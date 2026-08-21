@@ -1,0 +1,70 @@
+export type Flags = Set<string>
+
+export interface Option {
+  value: string
+  label: string
+  hint?: string
+  emoji?: string
+  flags?: string[]
+}
+
+export interface Question {
+  id: string
+  section: 'about' | 'worries' | 'setup' | 'friction'
+  type: 'single' | 'multi'
+  title: string
+  help?: string
+  options: Option[]
+  showIf?: (answers: Answers) => boolean
+}
+
+export type Answers = Record<string, string[]>
+
+export interface Threat {
+  id: string
+  name: string
+  blurb: string
+  likelihood: (f: Flags) => number
+  impact: (f: Flags) => number
+}
+
+export interface Rec {
+  id: string
+  title: string
+  category: 'accounts' | 'devices' | 'crypto' | 'opsec'
+  threats: string[]
+  effort: 1 | 2 | 3
+  reduction: number
+  why: string
+  steps: string[]
+  link?: { label: string; url: string }
+  warning?: string
+  show?: (f: Flags) => boolean
+  hide?: (f: Flags) => boolean
+  minTier?: 0 | 1 | 2
+}
+
+export interface Skip {
+  id: string
+  title: string
+  reason: string
+  revisit: string
+  show?: (f: Flags, tier: number) => boolean
+}
+
+export interface ScoredThreat {
+  threat: Threat
+  likelihood: number
+  impact: number
+  score: number
+}
+
+export interface PlanResult {
+  tier: 0 | 1 | 2
+  tierName: string
+  tierSummary: string
+  personas: string[]
+  threats: ScoredThreat[]
+  actions: Rec[]
+  skips: Skip[]
+}
