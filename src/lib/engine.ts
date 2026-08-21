@@ -81,14 +81,11 @@ function recScore(rec: Rec, threats: ScoredThreat[]): number {
   return risk / rec.effort
 }
 
-// How much raw protection an action adds, before the effort weighting used for points.
-function recRisk(rec: Rec, threats: ScoredThreat[]): number {
-  let risk = 0
-  for (const t of rec.threats) {
-    const scored = threats.find((s) => s.threat.id === t)
-    if (scored) risk += scored.score * rec.reduction
-  }
-  return Math.max(risk, 0.5)
+// Points reflect two things, independent of the user's profile:
+// how much work an action takes (effort tier) and how much protection it adds
+// (modeled risk reduction). A finished plan always sums to exactly 1000.
+function recValue(rec: Rec): number {
+  return 2 * rec.effort + 8 * rec.reduction
 }
 
 // Milestones: small urgent bucket first, then the weekly work, then structural stuff.
@@ -129,10 +126,8 @@ export function buildPlan(answers: Answers): PlanResult {
     .sort((a, b) => b.s - a.s)
 
   // Points: harder, longer actions that block more risk are worth more.
-  // The whole plan always sums to exactly 1000.
   const selected = ranked.slice(0, MAX_ACTIONS).map(({ rec }) => rec)
-  const effortWeight = (e: 1 | 2 | 3) => (e === 1 ? 1 : e === 2 ? 2.2 : 3.6)
-  const values = selected.map((rec) => recRisk(rec, threats) * effortWeight(rec.effort))
+  const values = selected.map((rec) => recValue(rec))
   const sumValues = values.reduce((a, b) => a + b, 0)
   const points = values.map((v) => Math.max(10, Math.round((v / sumValues) * 1000)))
   const drift = 1000 - points.reduce((a, b) => a + b, 0)

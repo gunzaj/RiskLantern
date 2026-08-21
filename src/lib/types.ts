@@ -30,6 +30,11 @@ export interface Threat {
 
 export type MilestoneId = 'today' | 'week' | 'later'
 
+export interface ToolLink {
+  name: string
+  url: string
+}
+
 export interface Rec {
   id: string
   title: string
@@ -40,7 +45,7 @@ export interface Rec {
   time: string
   why: string
   steps: string[]
-  link?: { label: string; url: string }
+  tools?: ToolLink[]
   warning?: string
   show?: (f: Flags) => boolean
   hide?: (f: Flags) => boolean

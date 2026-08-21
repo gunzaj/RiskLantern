@@ -1,46 +1,34 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { buildPlan } from '../lib/engine'
+import { MILESTONES } from '../lib/milestones'
 import { exportReport } from '../lib/export'
 import * as store from '../lib/storage'
-import type { Answers, MilestoneId, PlannedAction } from '../lib/types'
+import type { Answers, PlannedAction } from '../lib/types'
 import { Button, Card, CategoryBadge, Logo, RiskBar, ThreatChip } from '../components/ui'
-
-const MILESTONES: { id: MilestoneId; label: string; blurb: string }[] = [
-  {
-    id: 'today',
-    label: 'Do today',
-    blurb: 'Quick wins. Each takes minutes and blocks the most likely attacks.',
-  },
-  {
-    id: 'week',
-    label: 'This week',
-    blurb: 'Bigger upgrades worth an hour or so of your time.',
-  },
-  {
-    id: 'later',
-    label: 'Later',
-    blurb: 'Structural work that pays off as your stakes grow.',
-  },
-]
 
 function RecommendationCard({
   rec,
   index,
   done,
   onToggle,
+  onOpen,
 }: {
   rec: PlannedAction
   index: number
   done: boolean
   onToggle: () => void
+  onOpen: () => void
 }) {
   const [open, setOpen] = useState(false)
   return (
-    <Card className={`transition-opacity ${done ? 'opacity-55' : ''}`}>
-      <div className="flex items-start gap-4 p-5">
+    <Card className={`cursor-pointer transition-opacity hover:border-lantern-300 ${done ? 'opacity-55' : ''}`}>
+      <div className="flex items-start gap-4 p-5" onClick={onOpen}>
         <button
-          onClick={onToggle}
+          onClick={(e) => {
+            e.stopPropagation()
+            onToggle()
+          }}
           aria-label={done ? `Mark "${rec.title}" as not done` : `Mark "${rec.title}" as done`}
           className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
             done ? 'border-sage-500 bg-sage-500 text-white' : 'border-stone-300 bg-white hover:border-lantern-400'
@@ -86,22 +74,24 @@ function RecommendationCard({
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <ThreatChip id={rec.threats[0]} />
             <button
-              onClick={() => setOpen(!open)}
+              onClick={(e) => {
+                e.stopPropagation()
+                setOpen(!open)
+              }}
               className="text-xs font-semibold text-lantern-600 hover:text-lantern-700"
               aria-expanded={open}
             >
               {open ? '− Hide steps' : '+ How to do it'}
             </button>
-            {rec.link && (
-              <a
-                href={rec.link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-semibold text-stone-400 underline decoration-dotted hover:text-stone-600"
-              >
-                {rec.link.label} ↗
-              </a>
-            )}
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                onOpen()
+              }}
+              className="text-xs font-semibold text-stone-400 hover:text-stone-600"
+            >
+              Full details →
+            </button>
           </div>
         </div>
       </div>
@@ -257,6 +247,7 @@ export default function Plan() {
                       index={plan.actions.indexOf(rec)}
                       done={!!done[rec.id]}
                       onToggle={() => setDone((d) => ({ ...d, [rec.id]: !d[rec.id] }))}
+                      onOpen={() => navigate(`/action/${rec.id}`, { state: { answers } })}
                     />
                   ))}
                 </div>

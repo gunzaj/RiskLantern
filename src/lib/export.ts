@@ -1,10 +1,5 @@
 import type { PlannedAction, PlanResult } from './types'
-
-const MILESTONE_LABELS: Record<string, string> = {
-  today: 'Do today',
-  week: 'This week',
-  later: 'Later',
-}
+import { milestoneLabel } from './milestones'
 
 function esc(s: string): string {
   return s
@@ -21,9 +16,12 @@ function actionHtml(a: PlannedAction): string {
   const warning = a.warning
     ? `<p class="warning">${esc(a.warning)}</p>`
     : ''
-  const link = a.link
-    ? `<a class="link" href="${esc(a.link.url)}" target="_blank" rel="noopener noreferrer">${esc(a.link.label)} &nearr;</a>`
-    : ''
+  const tools = (a.tools ?? [])
+    .map(
+      (t) =>
+        `<a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.name)} &nearr;</a>`,
+    )
+    .join(' &middot; ')
   return `
   <article class="action" data-id="${esc(a.id)}" data-points="${a.points}">
     <label>
@@ -37,7 +35,7 @@ function actionHtml(a: PlannedAction): string {
         <p class="why">${esc(a.why)}</p>
         ${warning}
         <ol class="steps">${steps}</ol>
-        <p class="meta">Defends against: ${esc(a.threats[0].replace(/-/g, ' '))}${link ? ' &middot; ' + link : ''}</p>
+        <p class="meta">Defends against: ${esc(a.threats[0].replace(/-/g, ' '))}${tools ? ' &middot; Tools: ' + tools : ''}</p>
       </div>
     </label>
   </article>`
@@ -64,11 +62,11 @@ export function buildReportHtml(plan: PlanResult, done: Record<string, boolean>)
     )
     .join('')
 
-  const milestones = ['today', 'week', 'later']
+  const milestones = (['today', 'week', 'later'] as const)
     .map((id) => {
       const actions = plan.actions.filter((a) => a.milestone === id)
       if (actions.length === 0) return ''
-      return `<h2>${MILESTONE_LABELS[id]}</h2>${actions.map(actionHtml).join('')}`
+      return `<h2>${milestoneLabel(id)}</h2>${actions.map(actionHtml).join('')}`
     })
     .join('')
 

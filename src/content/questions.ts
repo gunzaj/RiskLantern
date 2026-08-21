@@ -179,8 +179,9 @@ export const QUESTIONS: Question[] = [
   {
     id: 'backup',
     section: 'setup',
-    type: 'single',
+    type: 'multi',
     title: 'Where does your seed backup live?',
+    help: 'Pick all that apply. Multiple copies in different places are common.',
     showIf: cryptoHolder,
     options: [
       { value: 'paper-one', label: 'One copy on paper', emoji: '📄', flags: ['backup.single-paper'] },
