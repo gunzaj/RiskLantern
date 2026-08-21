@@ -4,14 +4,30 @@ import { THREATS } from '../content/threats'
 export function Logo({ className = 'h-8 w-8' }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <path d="M32 10c-7.7 0-14 6.3-14 14v4h7v-4a7 7 0 1 1 14 0v4h7v-4c0-7.7-6.3-14-14-14z" fill="#f59e0b" />
       <path
-        d="M21 30h22l-2.7 19.5a4.5 4.5 0 0 1-4.5 3.9h-7.6a4.5 4.5 0 0 1-4.5-3.9L21 30z"
+        d="M23 17c0-6.6 4-10.5 9-10.5S41 10.4 41 17"
+        fill="none"
+        stroke="#d97706"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <rect x="16" y="15" width="32" height="7" rx="3.5" fill="#f59e0b" />
+      <circle cx="32" cy="39" r="14" fill="#fbbf24" opacity="0.4" />
+      <path
+        d="M20 25h24l-2.6 21.5a5 5 0 0 1-4.97 4.5h-8.86a5 5 0 0 1-4.97-4.5L20 25z"
         fill="#fef3c7"
         stroke="#f59e0b"
         strokeWidth="2.5"
       />
-      <circle cx="32" cy="40" r="5" fill="#f59e0b" />
+      <path
+        d="M32 30.5c3.4 4 5.5 7 5.5 10.1a5.5 5.5 0 1 1-11 0c0-3.1 2.1-6.1 5.5-10.1z"
+        fill="#fb923c"
+      />
+      <path
+        d="M32 36.5c1.8 2.2 2.9 3.8 2.9 5.5a2.9 2.9 0 1 1-5.8 0c0-1.7 1.1-3.3 2.9-5.5z"
+        fill="#fde047"
+      />
+      <rect x="18" y="52.5" width="28" height="6" rx="3" fill="#f59e0b" />
     </svg>
   )
 }
@@ -80,20 +96,6 @@ export function ThreatChip({ id }: { id: string }) {
   return (
     <span className="inline-flex items-center rounded-full bg-lantern-50 px-2.5 py-0.5 text-xs font-medium text-lantern-700 ring-1 ring-inset ring-lantern-200">
       defends against: {threat.name.toLowerCase()}
-    </span>
-  )
-}
-
-export function EffortDots({ effort }: { effort: number }) {
-  return (
-    <span className="inline-flex items-center gap-1" title={`Effort: ${effort}/3`}>
-      <span className="text-xs text-stone-400">effort</span>
-      {[1, 2, 3].map((i) => (
-        <span
-          key={i}
-          className={`h-1.5 w-1.5 rounded-full ${i <= effort ? 'bg-sage-500' : 'bg-stone-200'}`}
-        />
-      ))}
     </span>
   )
 }

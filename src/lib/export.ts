@@ -1,0 +1,208 @@
+import type { PlannedAction, PlanResult } from './types'
+
+const MILESTONE_LABELS: Record<string, string> = {
+  today: 'Do today',
+  week: 'This week',
+  later: 'Later',
+}
+
+function esc(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function actionHtml(a: PlannedAction): string {
+  const steps = a.steps
+    .map((s) => `<li>${esc(s)}</li>`)
+    .join('')
+  const warning = a.warning
+    ? `<p class="warning">${esc(a.warning)}</p>`
+    : ''
+  const link = a.link
+    ? `<a class="link" href="${esc(a.link.url)}" target="_blank" rel="noopener noreferrer">${esc(a.link.label)} &nearr;</a>`
+    : ''
+  return `
+  <article class="action" data-id="${esc(a.id)}" data-points="${a.points}">
+    <label>
+      <input type="checkbox" />
+      <span class="box" aria-hidden="true"></span>
+      <div class="body">
+        <h3><span class="title">${esc(a.title)}</span>
+          <span class="pts">+${a.points} pts</span>
+          <span class="time">${esc(a.time)}</span>
+        </h3>
+        <p class="why">${esc(a.why)}</p>
+        ${warning}
+        <ol class="steps">${steps}</ol>
+        <p class="meta">Defends against: ${esc(a.threats[0].replace(/-/g, ' '))}${link ? ' &middot; ' + link : ''}</p>
+      </div>
+    </label>
+  </article>`
+}
+
+export function buildReportHtml(plan: PlanResult, done: Record<string, boolean>): string {
+  const date = new Date().toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
+
+  const threats = plan.threats
+    .slice(0, 4)
+    .map(
+      ({ threat, likelihood, impact }, i) => `
+      <li>
+        <strong>${i + 1}. ${esc(threat.name)}</strong>
+        <p>${esc(threat.blurb)}</p>
+        <p class="scores">likelihood ${Math.round((likelihood / 3) * 100)}% &middot; impact ${Math.round(
+          (impact / 3) * 100,
+        )}%</p>
+      </li>`,
+    )
+    .join('')
+
+  const milestones = ['today', 'week', 'later']
+    .map((id) => {
+      const actions = plan.actions.filter((a) => a.milestone === id)
+      if (actions.length === 0) return ''
+      return `<h2>${MILESTONE_LABELS[id]}</h2>${actions.map(actionHtml).join('')}`
+    })
+    .join('')
+
+  const initialDone = JSON.stringify(
+    Object.fromEntries(plan.actions.map((a) => [a.id, !!done[a.id]])),
+  )
+
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiskLantern plan</title>
+<style>
+  :root { --amber:#f59e0b; --ink:#1c1917; --muted:#78716c; --line:#e7e5e4; }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:720px; padding:32px 20px 80px; font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#faf9f5; }
+  header { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  header .logo { width:28px; height:28px; }
+  header strong { font-size:18px; }
+  .date { color:var(--muted); font-size:13px; margin-bottom:24px; }
+  h1 { font-size:26px; letter-spacing:-0.02em; margin:0 0 4px; }
+  h2 { font-size:19px; margin:36px 0 12px; padding-bottom:6px; border-bottom:2px solid var(--amber); }
+  .scorecard { background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px; margin:20px 0; }
+  .score { font-size:34px; font-weight:900; letter-spacing:-0.02em; }
+  .score span { font-size:15px; font-weight:600; color:var(--muted); }
+  .bar { height:10px; background:#f5f5f4; border-radius:99px; overflow:hidden; margin:10px 0 8px; }
+  .bar div { height:100%; width:0%; background:var(--amber); border-radius:99px; transition:width .3s; }
+  .tier { font-size:14px; color:var(--muted); margin:0; }
+  .threats { background:#fff; border:1px solid var(--line); border-radius:16px; padding:4px 20px; margin:0 0 8px; }
+  .threats li { margin:14px 0; }
+  .threats p { margin:4px 0 0; font-size:14px; color:var(--muted); }
+  .scores { font-size:12px !important; }
+  .action { background:#fff; border:1px solid var(--line); border-radius:16px; margin-bottom:12px; transition:opacity .2s; }
+  .action.done { opacity:.55; }
+  .action label { display:flex; gap:14px; padding:18px; cursor:pointer; }
+  .action input { position:absolute; opacity:0; pointer-events:none; }
+  .box { flex:none; width:22px; height:22px; margin-top:2px; border:2px solid #d6d3d1; border-radius:99px; background:#fff; }
+  .action.done .box { background:#16a34a; border-color:#16a34a; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-size:12px; background-position:center; background-repeat:no-repeat; }
+  .body { min-width:0; }
+  h3 { margin:0; font-size:16px; }
+  .action.done .title { text-decoration:line-through; color:var(--muted); }
+  .pts, .time { display:inline-block; vertical-align:middle; font-size:11px; font-weight:700; margin-left:6px; padding:2px 8px; border-radius:99px; }
+  .pts { color:#b45309; background:#fef3c7; }
+  .time { color:var(--muted); background:#f5f5f4; font-weight:500; }
+  .why { margin:8px 0 0; font-size:14px; color:#57534e; }
+  .warning { margin:10px 0 0; font-size:13px; color:#b45309; background:#fef3c7; border-radius:10px; padding:8px 12px; }
+  .steps { margin:12px 0 0; padding-left:20px; font-size:14px; color:#44403c; }
+  .steps li { margin:6px 0; }
+  .meta { margin:12px 0 0; font-size:12px; color:#a8a29e; }
+  .meta a { color:#a8a29e; }
+  footer { margin-top:40px; font-size:12px; color:#a8a29e; text-align:center; }
+  button.reset { margin-top:16px; font-size:12px; color:var(--muted); background:none; border:none; cursor:pointer; text-decoration:underline; }
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 17c0-6.6 4-10.5 9-10.5S41 10.4 41 17" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"/><rect x="16" y="15" width="32" height="7" rx="3.5" fill="#f59e0b"/><circle cx="32" cy="39" r="14" fill="#fbbf24" opacity="0.4"/><path d="M20 25h24l-2.6 21.5a5 5 0 0 1-4.97 4.5h-8.86a5 5 0 0 1-4.97-4.5L20 25z" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><path d="M32 30.5c3.4 4 5.5 7 5.5 10.1a5.5 5.5 0 1 1-11 0c0-3.1 2.1-6.1 5.5-10.1z" fill="#fb923c"/><path d="M32 36.5c1.8 2.2 2.9 3.8 2.9 5.5a2.9 2.9 0 1 1-5.8 0c0-1.7 1.1-3.3 2.9-5.5z" fill="#fde047"/><rect x="18" y="52.5" width="28" height="6" rx="3" fill="#f59e0b"/></svg>
+  <strong>RiskLantern</strong>
+</header>
+<p class="date">Saved ${esc(date)} &middot; ${esc(plan.tierName)} &middot; ${plan.actions.length} actions</p>
+<h1>Your security plan</h1>
+
+<div class="scorecard">
+  <div class="score"><span id="earned">0</span> <span>/ 1000 points</span></div>
+  <div class="bar"><div id="fill"></div></div>
+  <p class="tier"><span id="progress"></span> Tick items off as you finish them. Your progress is saved in this file's browser storage.</p>
+  <button class="reset" id="reset">Uncheck everything</button>
+</div>
+
+<h2>Your biggest risks, ranked</h2>
+<ul class="threats">${threats}
+</ul>
+
+${milestones}
+
+<footer>Educational guidance only, not financial or professional security advice. Generated by RiskLantern.</footer>
+
+<script>
+(function () {
+  var ACTIONS = ${JSON.stringify(plan.actions.map((a) => ({ id: a.id, points: a.points })))};
+  var done = ${initialDone};
+  var KEY = 'risklantern-exported-plan';
+  try { done = JSON.parse(localStorage.getItem(KEY) || 'null') || done; } catch (e) {}
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+
+  function render() {
+    var earned = 0, count = 0;
+    document.querySelectorAll('.action').forEach(function (el) {
+      var id = el.getAttribute('data-id');
+      var isDone = !!done[id];
+      el.classList.toggle('done', isDone);
+      el.querySelector('input').checked = isDone;
+      if (isDone) { earned += parseInt(el.getAttribute('data-points'), 10); count++; }
+    });
+    document.getElementById('earned').textContent = earned;
+    document.getElementById('fill').style.width = Math.max(earned / 10, 1) + '%';
+    document.getElementById('progress').textContent = count + ' of ' + ACTIONS.length + ' done.';
+  }
+
+  document.querySelectorAll('.action').forEach(function (el) {
+    el.querySelector('input').addEventListener('change', function (ev) {
+      var id = el.getAttribute('data-id');
+      done[id] = ev.target.checked;
+      save();
+      render();
+    });
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    done = {};
+    save();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>`
+
+  return html
+}
+
+export function exportReport(plan: PlanResult, done: Record<string, boolean>): void {
+  const html = buildReportHtml(plan, done)
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'risklantern-plan.html'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}

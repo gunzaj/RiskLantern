@@ -1,9 +1,28 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { buildPlan } from '../lib/engine'
+import { exportReport } from '../lib/export'
 import * as store from '../lib/storage'
-import type { Answers, Rec } from '../lib/types'
-import { Button, Card, CategoryBadge, EffortDots, Logo, RiskBar, ThreatChip } from '../components/ui'
+import type { Answers, MilestoneId, PlannedAction } from '../lib/types'
+import { Button, Card, CategoryBadge, Logo, RiskBar, ThreatChip } from '../components/ui'
+
+const MILESTONES: { id: MilestoneId; label: string; blurb: string }[] = [
+  {
+    id: 'today',
+    label: 'Do today',
+    blurb: 'Quick wins. Each takes minutes and blocks the most likely attacks.',
+  },
+  {
+    id: 'week',
+    label: 'This week',
+    blurb: 'Bigger upgrades worth an hour or so of your time.',
+  },
+  {
+    id: 'later',
+    label: 'Later',
+    blurb: 'Structural work that pays off as your stakes grow.',
+  },
+]
 
 function RecommendationCard({
   rec,
@@ -11,7 +30,7 @@ function RecommendationCard({
   done,
   onToggle,
 }: {
-  rec: Rec
+  rec: PlannedAction
   index: number
   done: boolean
   onToggle: () => void
@@ -40,13 +59,16 @@ function RecommendationCard({
               {rec.title}
             </h3>
             <CategoryBadge category={rec.category} />
-            <EffortDots effort={rec.effort} />
+            <span className="rounded-full bg-lantern-50 px-2 py-0.5 text-xs font-semibold text-lantern-700 ring-1 ring-inset ring-lantern-200">
+              +{rec.points} pts
+            </span>
+            <span className="text-xs text-stone-400">{rec.time}</span>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-stone-500">{rec.why}</p>
 
           {rec.warning && (
             <p className="mt-3 rounded-xl bg-lantern-50 px-3 py-2 text-xs leading-relaxed text-lantern-700 ring-1 ring-inset ring-lantern-200">
-              ⚠️ {rec.warning}
+              {rec.warning}
             </p>
           )}
 
@@ -107,6 +129,7 @@ export default function Plan() {
   const plan = useMemo(() => buildPlan(answers), [answers])
   if (Object.keys(answers).length === 0) return null
 
+  const earned = plan.actions.reduce((sum, r) => sum + (done[r.id] ? r.points : 0), 0)
   const completed = plan.actions.filter((r) => done[r.id]).length
   const topThreats = plan.threats.slice(0, 4)
 
@@ -119,7 +142,7 @@ export default function Plan() {
         </Link>
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => window.print()}>
-            🖨 Print / PDF
+            Print / PDF
           </Button>
           <Button variant="secondary" onClick={() => navigate('/assessment', { state: { answers } })}>
             Edit answers
@@ -134,7 +157,7 @@ export default function Plan() {
             Your lantern report
           </p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Here’s what actually matters for you
+            Here's what actually matters for you
           </h1>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             {plan.personas.map((p) => (
@@ -148,14 +171,34 @@ export default function Plan() {
           </div>
         </section>
 
-        {/* Tier */}
+        {/* Score */}
         <Card className="mb-8 overflow-hidden">
           <div className="bg-gradient-to-r from-lantern-50 to-paper p-6">
-            <p className="text-xs font-bold uppercase tracking-wider text-lantern-700">
-              Your risk tier
+            <div className="flex items-baseline justify-between gap-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-lantern-700">
+                  Security score
+                </p>
+                <p className="mt-1 text-3xl font-black tracking-tight text-stone-800">
+                  {earned}
+                  <span className="text-base font-semibold text-stone-400"> / 1000</span>
+                </p>
+              </div>
+              <p className="text-right text-xs leading-relaxed text-stone-500">
+                {completed} of {plan.actions.length} done.
+                <br />
+                Every box you tick adds its points.
+              </p>
+            </div>
+            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white ring-1 ring-lantern-100">
+              <div
+                className="h-full rounded-full bg-lantern-400 transition-all duration-300"
+                style={{ width: `${Math.max((earned / 1000) * 100, earned > 0 ? 2 : 0)}%` }}
+              />
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-stone-600">
+              <span className="font-semibold">{plan.tierName}.</span> {plan.tierSummary}
             </p>
-            <h2 className="mt-1 text-xl font-bold">{plan.tierName}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-stone-600">{plan.tierSummary}</p>
           </div>
         </Card>
 
@@ -163,7 +206,7 @@ export default function Plan() {
         <section className="mb-12">
           <h2 className="mb-1 text-xl font-bold tracking-tight">Your biggest risks, ranked</h2>
           <p className="mb-5 text-sm text-stone-400">
-            Based on your answers — likelihood × impact for someone in your position.
+            Based on your answers. Likelihood and impact, scored for someone in your position.
           </p>
           <div className="space-y-3">
             {topThreats.map(({ threat, likelihood, impact }, i) => (
@@ -190,55 +233,48 @@ export default function Plan() {
             <div>
               <h2 className="text-xl font-bold tracking-tight">Your action plan</h2>
               <p className="text-sm text-stone-400">
-                Ordered by protection-per-effort. Do them top to bottom.
+                Bucketed into milestones, ordered by protection-per-effort. Work top to bottom.
               </p>
             </div>
             <span className="rounded-full bg-sage-50 px-3 py-1 text-xs font-semibold text-sage-700 ring-1 ring-inset ring-sage-100">
               {completed} of {plan.actions.length} done
             </span>
           </div>
-          <div className="space-y-4">
-            {plan.actions.map((rec, i) => (
-              <RecommendationCard
-                key={rec.id}
-                rec={rec}
-                index={i}
-                done={!!done[rec.id]}
-                onToggle={() => setDone((d) => ({ ...d, [rec.id]: !d[rec.id] }))}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* Skips */}
-        <section className="mb-12">
-          <h2 className="mb-1 text-xl font-bold tracking-tight">Safe to skip 🎉</h2>
-          <p className="mb-5 text-sm text-stone-400">
-            Security theater is a real budget drain. Based on your profile, you can ignore these
-            without losing sleep.
-          </p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {plan.skips.map((skip) => (
-              <Card key={skip.id} className="p-5">
-                <h3 className="font-semibold text-stone-700">
-                  <span aria-hidden>⏭</span> {skip.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-stone-500">{skip.reason}</p>
-                <p className="mt-3 text-xs italic leading-relaxed text-stone-400">{skip.revisit}</p>
-              </Card>
-            ))}
-          </div>
+          {MILESTONES.map((m) => {
+            const actions = plan.actions.filter((a) => a.milestone === m.id)
+            if (actions.length === 0) return null
+            return (
+              <div key={m.id} className="mb-8">
+                <div className="mb-3 flex items-baseline gap-3">
+                  <h3 className="font-bold tracking-tight text-stone-700">{m.label}</h3>
+                  <p className="text-xs text-stone-400">{m.blurb}</p>
+                </div>
+                <div className="space-y-4">
+                  {actions.map((rec) => (
+                    <RecommendationCard
+                      key={rec.id}
+                      rec={rec}
+                      index={plan.actions.indexOf(rec)}
+                      done={!!done[rec.id]}
+                      onToggle={() => setDone((d) => ({ ...d, [rec.id]: !d[rec.id] }))}
+                    />
+                  ))}
+                </div>
+              </div>
+            )
+          })}
         </section>
 
         {/* Footer actions */}
         <section className="no-print rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-200/80">
-          <h2 className="text-lg font-bold">That’s the whole list.</h2>
+          <h2 className="text-lg font-bold">That's the whole list.</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-stone-500">
-            A plan you finish beats a perfect one you abandon. Come back and re-run this when
-            facts change: new holdings, going public, travel plans, or a new scare in the news.
+            A plan you finish beats a perfect one you abandon. Save it so it doesn't live only in
+            this tab, and re-run the assessment when facts change: new holdings, going public,
+            travel plans, or a new scare in the news.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button onClick={() => window.print()}>🖨 Save as PDF</Button>
+            <Button onClick={() => exportReport(plan, done)}>Save plan as file</Button>
             <Button variant="secondary" onClick={() => navigate('/assessment', { state: { answers } })}>
               Tweak my answers
             </Button>
@@ -253,7 +289,7 @@ export default function Plan() {
             </Button>
           </div>
           <p className="mt-6 text-xs text-stone-300">
-            Your answers live only in this browser’s local storage. “Start over” deletes them.
+            Your answers live only in this browser's local storage. "Start over" deletes them.
           </p>
         </section>
       </main>

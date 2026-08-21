@@ -10,9 +10,6 @@ export default function Landing() {
           <span className="text-lg font-bold tracking-tight">RiskLantern</span>
         </div>
         <nav className="flex items-center gap-4 text-sm">
-          <Link to="/coldcard" className="text-stone-500 hover:text-stone-800">
-            The dice-rolling lesson
-          </Link>
           <Link to="/assessment">
             <Button>Start</Button>
           </Link>
@@ -30,9 +27,9 @@ export default function Landing() {
             <span className="block text-lantern-600">Your actual risks are quiet.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-stone-500">
-            Roll dice. Buy steel. Go air-gapped. Or… figure out which threats actually apply to
-            you first, and do the few things that block them. RiskLantern walks you through it —
-            and just as importantly, tells you what to skip.
+            Roll dice. Buy steel. Go air-gapped. Or figure out which threats actually apply to
+            you first, then do the few things that block them. RiskLantern turns your answers
+            into a scored action plan with time estimates, so you always know what to do next.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link to="/assessment" className="w-full sm:w-auto">
@@ -42,8 +39,8 @@ export default function Landing() {
               How it works ↓
             </a>
           </div>
-          <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-stone-400">
-            🔒 No account, no tracking, no cookies. Your answers never leave your browser.
+          <p className="mt-5 text-xs text-stone-400">
+            No account, no tracking, no cookies. Your answers never leave your browser.
           </p>
         </section>
 
@@ -54,24 +51,23 @@ export default function Landing() {
               {
                 step: '1',
                 title: 'Tell the lantern about you',
-                text: 'A dozen friendly questions: what you hold, what worries you, how much effort you’re honestly willing to spend.',
-                emoji: '🪔',
+                text: "A dozen friendly questions: what you hold, what worries you, how much effort you're honestly willing to spend.",
               },
               {
                 step: '2',
                 title: 'See your real risk picture',
-                text: 'Your threats ranked by how likely they are for someone like you — not by how scary they sound on Twitter.',
-                emoji: '📊',
+                text: 'Your threats ranked by how likely they are for someone like you, not by how scary they sound on Twitter.',
               },
               {
                 step: '3',
-                title: 'Get a plan you’ll finish',
-                text: 'A short, prioritized list ordered by protection-per-effort — plus an honest list of things you can safely ignore.',
-                emoji: '✅',
+                title: "Get a plan you'll finish",
+                text: 'Actions bucketed into milestones, each with a time estimate and a point value. Tick them off and watch your security score climb toward 1000.',
               },
             ].map((s) => (
               <Card key={s.step} className="p-6">
-                <div className="mb-3 text-3xl">{s.emoji}</div>
+                <div className="mb-2 text-xs font-bold uppercase tracking-widest text-lantern-500">
+                  Step {s.step}
+                </div>
                 <h3 className="font-semibold">{s.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-stone-500">{s.text}</p>
               </Card>
@@ -83,30 +79,24 @@ export default function Landing() {
         <section className="mt-20 grid items-center gap-10 rounded-3xl bg-white p-8 shadow-sm ring-1 ring-stone-200/80 sm:p-12 lg:grid-cols-2">
           <div>
             <h2 className="text-2xl font-bold tracking-tight">
-              Why “what are my threats?” comes before “what should I buy?”
+              Why "what are my threats?" comes before "what should I buy?"
             </h2>
             <p className="mt-4 leading-relaxed text-stone-500">
-              Security features aren’t universally “best” — they’re answers to specific threats.
-              When a wallet bug made headlines in 2026, thousands of people rushed to roll dice
-              and air-gap everything… while the attacks actually draining wallets were phishing,
-              fake support agents, and lost backups.
+              Security features aren't universally "best". They're answers to specific threats.
+              Every time a wallet bug or a hack makes headlines, thousands of people rush to roll
+              dice and air-gap everything, while the attacks actually draining wallets are
+              phishing, fake support agents, and lost backups.
             </p>
             <p className="mt-3 leading-relaxed text-stone-500">
-              Professionals use the same playbook: name what you’re protecting, who would want
-              it, how likely an attack is, and what you’ll accept. Then pick controls that match.
-              That’s exactly what this tool does with you.
+              Professionals use the same playbook: name what you're protecting, who would want
+              it, how likely an attack is, and what you'll accept. Then pick controls that match.
+              That's exactly what this tool does with you.
             </p>
-            <Link
-              to="/coldcard"
-              className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-lantern-600 hover:text-lantern-700"
-            >
-              Read the Coldcard story — a perfect case of the wrong lesson →
-            </Link>
           </div>
           <div className="rounded-2xl bg-paper p-6 ring-1 ring-stone-200/60">
             <blockquote className="text-sm italic leading-relaxed text-stone-600">
-              “If a control is painful and the attack it stops is rarer than the mistakes the
-              control introduces, it is the wrong control.”
+              "If a control is painful and the attack it stops is rarer than the mistakes the
+              control introduces, it is the wrong control."
             </blockquote>
             <p className="mt-3 text-xs font-medium text-stone-400">
               — The threat modeling golden rule (after Shostack, OWASP & EFF)
@@ -117,10 +107,10 @@ export default function Landing() {
         {/* Privacy */}
         <section className="mt-16 text-center">
           <div className="mx-auto max-w-xl rounded-2xl border border-sage-100 bg-sage-50 p-6">
-            <p className="font-semibold text-sage-700">🔒 Your answers are nobody’s business</p>
+            <p className="font-semibold text-sage-700">Your answers are nobody's business</p>
             <p className="mt-2 text-sm leading-relaxed text-sage-700/80">
               RiskLantern has no server, no account, and no analytics. Everything runs in your
-              browser and stays there. Close the tab and it’s between you and your lantern.
+              browser and stays there. Close the tab and it's between you and your lantern.
             </p>
           </div>
         </section>

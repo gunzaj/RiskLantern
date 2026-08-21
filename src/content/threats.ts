@@ -23,14 +23,15 @@ export const THREATS: Threat[] = [
     name: 'Reused & leaked passwords',
     blurb:
       'One breached site hands attackers the password you use everywhere else. Automated "credential stuffing" tries leaked passwords on your email, bank and exchange accounts.',
-    likelihood: (f) => Math.min(3, 2 + (f.has('pm.none') ? 0.5 : 0)),
+    likelihood: (f) =>
+      Math.min(3, 2 + (f.has('pm.none') ? 0.5 : 0) + (f.has('incident.breach') ? 0.5 : 0)),
     impact: () => 2.5,
   },
   {
     id: 'sim-swap',
     name: 'SIM-swap takeover',
     blurb:
-      'An attacker convinces or bribes your phone carrier to move your number to their SIM — intercepting SMS codes and resets for your most important accounts.',
+      'An attacker convinces or bribes your phone carrier to move your number to their SIM, intercepting SMS codes and resets for your most important accounts.',
     likelihood: (f) =>
       Math.min(
         3,
@@ -118,7 +119,7 @@ export const THREATS: Threat[] = [
     id: 'supply-chain',
     name: 'Vendor, firmware & supply-chain failure',
     blurb:
-      'A bug or backdoor in a wallet, app or update you trusted — like the 2026 Coldcard RNG flaw. Rare, but it can affect many users at once.',
+      'A bug or backdoor in a wallet, app or update you trusted. Rare, but it can affect many users at once.',
     likelihood: (f) =>
       has(f, 'crypto.small', 'crypto.medium', 'crypto.large')
         ? f.has('hww.yes')
@@ -131,7 +132,7 @@ export const THREATS: Threat[] = [
     id: 'targeting',
     name: 'Being identified as a target',
     blurb:
-      'Public posts, leaked databases and doxxing connect your name to your holdings — turning every other threat on this list from random to targeted.',
+      'Public posts, leaked databases and doxxing connect your name to your holdings, turning every other threat on this list from random to targeted.',
     likelihood: (f) =>
       Math.min(
         3,

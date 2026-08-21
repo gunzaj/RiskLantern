@@ -1,8 +1,7 @@
 import { THREATS } from '../content/threats'
 import { RECS } from '../content/recommendations'
-import { SKIPS } from '../content/skips'
 import { QUESTIONS } from '../content/questions'
-import type { Answers, Flags, PlanResult, Rec, ScoredThreat } from './types'
+import type { Answers, Flags, MilestoneId, PlanResult, PlannedAction, Rec, ScoredThreat } from './types'
 
 export function computeFlags(answers: Answers): Flags {
   const flags: Flags = new Set()
@@ -35,19 +34,19 @@ export function computeTier(f: Flags): 0 | 1 | 2 {
 
 const TIER_META: Record<0 | 1 | 2, { name: string; summary: string }> = {
   0: {
-    name: 'Tier 0 — Default',
+    name: 'Tier 0: Default',
     summary:
       'You face the everyday threats everyone faces: scams, reused passwords, lost devices. The good news: a short list of boring habits blocks nearly all of it. You can safely ignore the exotic stuff.',
   },
   1: {
-    name: 'Tier 1 — Elevated',
+    name: 'Tier 1: Elevated',
     summary:
       'Something links you to real money or public visibility, so a few adversaries get more capable and more persistent. Your plan adds redundancy and privacy on top of the fundamentals.',
   },
   2: {
-    name: 'Tier 2 — Targeted',
+    name: 'Tier 2: Targeted',
     summary:
-      'Your profile means some adversaries are capable, motivated, and specifically interested in you. Your plan is structural: independent layers, geographic separation, and hardening — not just habits.',
+      'Your profile means some adversaries are capable, motivated, and specifically interested in you. Your plan is structural: independent layers, geographic separation, and hardening, not just better habits.',
   },
 }
 
@@ -82,12 +81,45 @@ function recScore(rec: Rec, threats: ScoredThreat[]): number {
   return risk / rec.effort
 }
 
+// How much raw protection an action adds, before the effort weighting used for points.
+function recRisk(rec: Rec, threats: ScoredThreat[]): number {
+  let risk = 0
+  for (const t of rec.threats) {
+    const scored = threats.find((s) => s.threat.id === t)
+    if (scored) risk += scored.score * rec.reduction
+  }
+  return Math.max(risk, 0.5)
+}
+
+// Milestones: small urgent bucket first, then the weekly work, then structural stuff.
+// Quick wins beyond the "today" cap spill into "week" rather than vanishing.
+const TODAY_CAP = 3
+const WEEK_CAP = 5
+
+function milestoneFor(): (rec: Rec) => MilestoneId {
+  const counts = { today: 0, week: 0, later: 0 }
+  return function (rec: Rec): MilestoneId {
+    if (rec.effort === 1 && counts.today < TODAY_CAP) {
+      counts.today++
+      return 'today'
+    }
+    if (rec.effort <= 2 && counts.week < WEEK_CAP) {
+      counts.week++
+      return 'week'
+    }
+    counts.later++
+    return 'later'
+  }
+}
+
+const MAX_ACTIONS = 12
+
 export function buildPlan(answers: Answers): PlanResult {
   const f = computeFlags(answers)
   const tier = computeTier(f)
   const threats = scoreThreats(f)
 
-  const actions = RECS.filter((rec) => {
+  const ranked = RECS.filter((rec) => {
     if (rec.minTier !== undefined && tier < rec.minTier) return false
     if (rec.show && !rec.show(f)) return false
     if (rec.hide && rec.hide(f)) return false
@@ -95,13 +127,26 @@ export function buildPlan(answers: Answers): PlanResult {
   })
     .map((rec) => ({ rec, s: recScore(rec, threats) }))
     .sort((a, b) => b.s - a.s)
-    .map(({ rec }) => rec)
 
-  // Friction budget: low-effort users see the top quick wins first; cap list length.
-  const cap = f.has('friction.low') ? 6 : f.has('friction.medium') ? 9 : 12
-  const trimmed = actions.slice(0, cap)
+  // Points: harder, longer actions that block more risk are worth more.
+  // The whole plan always sums to exactly 1000.
+  const selected = ranked.slice(0, MAX_ACTIONS).map(({ rec }) => rec)
+  const effortWeight = (e: 1 | 2 | 3) => (e === 1 ? 1 : e === 2 ? 2.2 : 3.6)
+  const values = selected.map((rec) => recRisk(rec, threats) * effortWeight(rec.effort))
+  const sumValues = values.reduce((a, b) => a + b, 0)
+  const points = values.map((v) => Math.max(10, Math.round((v / sumValues) * 1000)))
+  const drift = 1000 - points.reduce((a, b) => a + b, 0)
+  if (drift !== 0) {
+    const biggest = points.indexOf(Math.max(...points))
+    points[biggest] += drift
+  }
 
-  const skips = SKIPS.filter((skip) => !skip.show || skip.show(f, tier))
+  const nextMilestone = milestoneFor()
+  const actions: PlannedAction[] = selected.map((rec, i) => ({
+    ...rec,
+    milestone: nextMilestone(rec),
+    points: points[i],
+  }))
 
   return {
     tier,
@@ -109,7 +154,6 @@ export function buildPlan(answers: Answers): PlanResult {
     tierSummary: TIER_META[tier].summary,
     personas: computePersonas(f),
     threats,
-    actions: trimmed,
-    skips,
+    actions,
   }
 }

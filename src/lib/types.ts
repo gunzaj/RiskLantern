@@ -10,7 +10,7 @@ export interface Option {
 
 export interface Question {
   id: string
-  section: 'about' | 'worries' | 'setup' | 'friction'
+  section: 'about' | 'worries' | 'setup'
   type: 'single' | 'multi'
   title: string
   help?: string
@@ -28,6 +28,8 @@ export interface Threat {
   impact: (f: Flags) => number
 }
 
+export type MilestoneId = 'today' | 'week' | 'later'
+
 export interface Rec {
   id: string
   title: string
@@ -35,6 +37,7 @@ export interface Rec {
   threats: string[]
   effort: 1 | 2 | 3
   reduction: number
+  time: string
   why: string
   steps: string[]
   link?: { label: string; url: string }
@@ -44,12 +47,9 @@ export interface Rec {
   minTier?: 0 | 1 | 2
 }
 
-export interface Skip {
-  id: string
-  title: string
-  reason: string
-  revisit: string
-  show?: (f: Flags, tier: number) => boolean
+export interface PlannedAction extends Rec {
+  milestone: MilestoneId
+  points: number
 }
 
 export interface ScoredThreat {
@@ -65,6 +65,5 @@ export interface PlanResult {
   tierSummary: string
   personas: string[]
   threats: ScoredThreat[]
-  actions: Rec[]
-  skips: Skip[]
+  actions: PlannedAction[]
 }
