@@ -45,6 +45,7 @@ export interface Rec {
   time: string
   why: string
   steps: string[]
+  subtasks?: string[]
   tools?: ToolLink[]
   warning?: string
   show?: (f: Flags) => boolean

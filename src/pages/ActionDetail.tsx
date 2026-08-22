@@ -2,6 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { buildPlan } from '../lib/engine'
 import { milestoneLabel } from '../lib/milestones'
+import {
+  isActionDone,
+  setActionDone,
+  setSubtaskDone,
+  subtaskKey,
+  subtaskProgress,
+} from '../lib/progress'
 import * as store from '../lib/storage'
 import type { Answers } from '../lib/types'
 import { Button, Card, CategoryBadge, Logo, ThreatChip } from '../components/ui'
@@ -32,11 +39,14 @@ export default function ActionDetail() {
 
   if (!plan || !action) return null
 
-  function toggleDone() {
-    const next = { ...done, [action!.id]: !done[action!.id] }
+  function persist(next: Record<string, boolean>) {
     setDone(next)
     store.save({ answers, done: next })
   }
+
+  const complete = isActionDone(action, done)
+  const { completed, total } = subtaskProgress(action, done)
+  const pct = total > 0 ? Math.round((completed / total) * 100) : complete ? 100 : 0
 
   return (
     <div className="min-h-screen">
@@ -64,12 +74,37 @@ export default function ActionDetail() {
           <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-600">
             {action.time}
           </span>
-          {done[action.id] && (
+          {complete && (
             <span className="rounded-full bg-sage-50 px-2.5 py-0.5 text-xs font-semibold text-sage-700 ring-1 ring-inset ring-sage-100">
               Done
             </span>
           )}
         </div>
+
+        {/* Progress */}
+        {total > 0 && (
+          <Card className="mt-8 p-5">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-stone-500">
+                Your progress
+              </h2>
+              <p className="text-xs font-semibold text-stone-400">
+                {completed} of {total} steps · {pct}%
+                {complete ? ' · complete' : ''}
+              </p>
+            </div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-stone-100">
+              <div
+                className="h-full rounded-full bg-lantern-400 transition-all duration-300"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-stone-400">
+              Work through the steps below one at a time. When every box is checked, this task
+              counts as done automatically.
+            </p>
+          </Card>
+        )}
 
         {/* Why */}
         <section className="mt-8">
@@ -79,9 +114,63 @@ export default function ActionDetail() {
           </Card>
         </section>
 
-        {/* What to do */}
+        {/* Subtask checklist */}
+        {total > 0 && (
+          <section className="mt-8">
+            <h2 className="text-lg font-bold tracking-tight">Step by step</h2>
+            <p className="mb-3 mt-1 text-sm text-stone-400">
+              One small thing at a time. Check each off as you finish it.
+            </p>
+            <ol className="space-y-2">
+              {action.subtasks!.map((sub, i) => {
+                const checked = !!done[subtaskKey(action.id, i)]
+                return (
+                  <li key={i}>
+                    <button
+                      onClick={() => persist(setSubtaskDone(action, done, i, !checked))}
+                      aria-pressed={checked}
+                      className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-colors ${
+                        checked
+                          ? 'border-sage-200 bg-sage-50/70'
+                          : 'border-stone-200 bg-white hover:border-lantern-300 hover:bg-lantern-50/40'
+                      }`}
+                    >
+                      <span
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
+                          checked ? 'border-sage-500 bg-sage-500 text-white' : 'border-stone-300 bg-white'
+                        }`}
+                      >
+                        {checked && (
+                          <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none">
+                            <path
+                              d="M2 6l3 3 5-6"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        )}
+                      </span>
+                      <span className="flex-1">
+                        <span className="mr-2 text-xs font-bold text-stone-300">{i + 1}</span>
+                        <span
+                          className={`leading-relaxed ${checked ? 'text-stone-400 line-through decoration-stone-300' : 'text-stone-700'}`}
+                        >
+                          {sub}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
+        )}
+
+        {/* Coarser overview */}
         <section className="mt-8">
-          <h2 className="text-lg font-bold tracking-tight">What to do</h2>
+          <h2 className="text-lg font-bold tracking-tight">The short version</h2>
           <Card className="mt-3 p-5">
             <ol className="space-y-3">
               {action.steps.map((step, i) => (
@@ -132,21 +221,26 @@ export default function ActionDetail() {
           </div>
         </section>
 
-        {/* Next step */}
-        <section className="mt-10 rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-200/80">
+        {/* Footer */}
+        <section className="no-print mt-10 rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-200/80">
           <h2 className="text-lg font-bold">
-            {done[action.id] ? 'Already done. Nice.' : 'Ready to knock this out?'}
+            {complete ? 'Already done. Nice.' : total > 0 ? 'Work through the steps above.' : 'Ready to knock this out?'}
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-stone-500">
-            {done[action.id]
+            {complete
               ? 'Head back to the plan and pick the next item.'
-              : `Budget about ${action.time}. Tick it off when you're finished to bank ${action.points} points.`}
+              : total > 0
+                ? `Budget about ${action.time}. Checking off all ${total} steps banks ${action.points} points automatically.`
+                : `Budget about ${action.time}. Tick it off when you're finished to bank ${action.points} points.`}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button onClick={toggleDone}>
-              {done[action.id] ? 'Mark as not done' : 'Mark as done'}
-            </Button>
-            <Button variant="secondary" onClick={() => navigate('/plan')}>
+            {!complete && total === 0 && <Button onClick={() => persist(setActionDone(action, done, true))}>Mark as done</Button>}
+            {complete && (
+              <Button variant="secondary" onClick={() => persist(setActionDone(action, done, false))}>
+                Reset to not done
+              </Button>
+            )}
+            <Button variant={complete ? 'primary' : 'ghost'} onClick={() => navigate('/plan')}>
               Back to plan
             </Button>
           </div>
