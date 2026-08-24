@@ -38,7 +38,16 @@ function RecommendationCard({
 
   return (
     <div
-      className={`group relative cursor-pointer overflow-hidden rounded-2xl border bg-white transition-colors duration-200 ${
+      role="button"
+      tabIndex={0}
+      aria-label={`${rec.title}${done ? ' (done)' : ''}. Open details.`}
+      onKeyDown={(e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
+          e.preventDefault()
+          onOpen()
+        }
+      }}
+      className={`group relative cursor-pointer overflow-hidden rounded-2xl border bg-white transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
         done ? 'border-transparent bg-[#fafaf8]' : 'border-ink/10 hover:border-ink/20'
       } ${flash ? 'task-just-done' : ''}`}
     >

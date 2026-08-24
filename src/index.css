@@ -192,6 +192,23 @@ h3 {
   body {
     background: white;
   }
+
+  /* Lighten night panels so printed pages (and PDFs) stay readable and
+     ink-friendly: white background, dark text, no glow. */
+  .night-panel {
+    background: white;
+    color: #191714;
+    border-radius: 0;
+    border-block: 1px solid #ddd;
+  }
+  .night-panel::before {
+    display: none;
+  }
+  .night-panel,
+  .night-panel * {
+    color: #191714 !important;
+    border-color: #ddd9d4 !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

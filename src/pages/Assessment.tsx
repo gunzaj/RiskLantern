@@ -20,6 +20,16 @@ export default function Assessment() {
 
   const currentValues = question ? (answers[question.id] ?? []) : []
 
+  // Move to the next visible question (or finish) given a possibly-updated
+  // answers object, so callers can advance in the same tick they answer.
+  function goToQuestion(from: Answers) {
+    if (!question) return
+    const qs = visibleQuestions(from)
+    const idx = qs.findIndex((q) => q.id === question.id)
+    if (idx + 1 < qs.length) setStep(idx + 1)
+    else navigate('/plan', { state: { answers: from } })
+  }
+
   function select(value: string, mode: 'single' | 'multi') {
     if (!question) return
     let next: string[]
@@ -30,16 +40,14 @@ export default function Assessment() {
         ? currentValues.filter((v) => v !== value)
         : [...currentValues, value]
     }
-    setAnswers((a) => ({ ...a, [question.id]: next }))
+    const nextAnswers: Answers = { ...answers, [question.id]: next }
+    setAnswers(nextAnswers)
+    // Single-choice answers are complete by definition — move on immediately.
+    if (mode === 'single') goToQuestion(nextAnswers)
   }
 
   function advance() {
-    if (!question) return
-    // Re-derive visible list with the newest answers before moving on.
-    const qs = visibleQuestions({ ...answers })
-    const idx = qs.findIndex((q) => q.id === question.id)
-    if (idx + 1 < qs.length) setStep(idx + 1)
-    else navigate('/plan', { state: { answers } })
+    goToQuestion(answers)
   }
 
   function back() {
