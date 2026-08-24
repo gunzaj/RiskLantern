@@ -1,4 +1,5 @@
 import type { PlannedAction, PlanResult } from './types'
+import { BADGE_META } from '../components/ui'
 import { milestoneLabel } from './milestones'
 
 function esc(s: string): string {
@@ -29,6 +30,7 @@ function actionHtml(a: PlannedAction): string {
       <span class="box" aria-hidden="true"></span>
       <div class="body">
         <h3><span class="title">${esc(a.title)}</span>
+          ${a.badges.map((b) => `<span class="badge">${esc(BADGE_META[b].label)}</span>`).join('')}
           <span class="pts">+${a.points} pts</span>
           <span class="time">${esc(a.time)}</span>
         </h3>
@@ -112,6 +114,7 @@ export function buildReportHtml(plan: PlanResult, done: Record<string, boolean>)
   .pts, .time { display:inline-block; vertical-align:middle; font-size:11px; font-weight:700; margin-left:6px; padding:2px 8px; border-radius:99px; }
   .pts { color:#b45309; background:#fef3c7; }
   .time { color:var(--muted); background:#f5f5f4; font-weight:500; }
+  .badge { display:inline-block; vertical-align:middle; font-size:11px; font-weight:700; margin-left:6px; padding:2px 8px; border-radius:99px; background:#e6ede2; color:#445c3b; }
   .why { margin:8px 0 0; font-size:14px; color:#57534e; }
   .warning { margin:10px 0 0; font-size:13px; color:#b45309; background:#fef3c7; border-radius:10px; padding:8px 12px; }
   .steps { margin:12px 0 0; padding-left:20px; font-size:14px; color:#44403c; }

@@ -3,20 +3,33 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
-  --color-paper: #faf9f5;
-  --color-ink: #292524;
-  --color-lantern-50: #fffbeb;
-  --color-lantern-100: #fef3c7;
-  --color-lantern-200: #fde68a;
-  --color-lantern-400: #fbbf24;
-  --color-lantern-500: #f59e0b;
-  --color-lantern-600: #d97706;
-  --color-lantern-700: #b45309;
-  --color-sage-50: #f6f8f4;
-  --color-sage-100: #e6ede2;
-  --color-sage-500: #6b8f5e;
-  --color-sage-600: #55754a;
-  --color-sage-700: #445c3b;
+  --font-display: "Bricolage Grotesque", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* v2 prototype palette */
+  --color-paper: #f5f4f0;
+  --color-chalk: #f5f4f0;
+  --color-ink: #191714;
+  --color-night: #16120e;
+  --color-nightline: rgba(255, 182, 39, 0.14);
+  --color-smoke: #8a8580;
+
+  /* flame (was lantern amber) — same token names so existing classes carry over */
+  --color-lantern-50: #fff8eb;
+  --color-lantern-100: #ffefc9;
+  --color-lantern-200: #ffdd92;
+  --color-lantern-300: #ffc954;
+  --color-lantern-400: #ffb627;
+  --color-lantern-500: #f09d12;
+  --color-lantern-600: #c07e14;
+  --color-lantern-700: #96620f;
+
+  /* moss (was sage) */
+  --color-sage-50: #f2f6f2;
+  --color-sage-100: #dfebe1;
+  --color-sage-500: #3f6f4f;
+  --color-sage-600: #355f43;
+  --color-sage-700: #2c4f38;
 }
 
 html {
@@ -27,11 +40,166 @@ body {
   @apply bg-paper text-ink antialiased;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* ── Night band ─────────────────────────────────────────── */
+
+.night-panel {
+  position: relative;
+  background: var(--color-night);
+  color: #efe9e1;
+  border-radius: 26px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.night-panel::before {
+  content: "";
+  position: absolute;
+  inset: -30% -10% auto -10%;
+  height: 150%;
+  background: radial-gradient(
+    52% 60% at 50% 22%,
+    rgba(255, 182, 39, calc(0.5 * (0.32 + var(--lit, 0)))) 0%,
+    rgba(255, 182, 39, calc(0.16 * (0.32 + var(--lit, 0)))) 34%,
+    rgba(255, 182, 39, 0) 70%
+  );
+  z-index: -1;
+  transition: background 1.2s cubic-bezier(0.22, 0.68, 0.24, 1);
+  animation: breathe 9s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ── Rail animations ────────────────────────────────────── */
+
+@keyframes flare {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* lantern mark glow: intensity follows --lit, replays a flare on mount */
+.flare {
+  position: relative;
+}
+.flare::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 182, 39, calc(0.55 * var(--lit, 0))) 0%,
+    transparent 68%
+  );
+  transition: background 0.8s cubic-bezier(0.22, 0.68, 0.24, 1);
+  animation: flare 0.75s cubic-bezier(0.22, 0.68, 0.24, 1);
+}
+
+@keyframes bump {
+  40% {
+    transform: scale(1.45) translateY(-2px);
+  }
+  100% {
+    transform: none;
+  }
+}
+.bump b {
+  animation: bump 0.45s cubic-bezier(0.22, 0.68, 0.24, 1);
+}
+
+@keyframes pip-pop {
+  0% {
+    transform: scaleY(1);
+  }
+  35% {
+    transform: scaleY(2.4);
+    box-shadow: 0 0 18px rgba(255, 182, 39, 0.9);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+.pip-just {
+  animation: pip-pop 0.6s cubic-bezier(0.22, 0.68, 0.24, 1);
+}
+
+/* ── Task card checkbox draw + spark ────────────────────── */
+
+.check-path {
+  stroke-dasharray: 18;
+  stroke-dashoffset: 18;
+}
+.task-done .check-path {
+  animation: draw 0.4s cubic-bezier(0.22, 0.68, 0.24, 1) forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.spark {
+  opacity: 0;
+  pointer-events: none;
+}
+.task-just-done .spark {
+  animation: float 1.4s cubic-bezier(0.22, 0.68, 0.24, 1) forwards;
+}
+@keyframes float {
+  0% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  18% {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;
   }
   body {
     background: white;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

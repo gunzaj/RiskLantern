@@ -48,14 +48,18 @@ export interface Rec {
   subtasks?: string[]
   tools?: ToolLink[]
   warning?: string
+  foundation?: boolean
   show?: (f: Flags) => boolean
   hide?: (f: Flags) => boolean
   minTier?: 0 | 1 | 2
 }
 
+export type ActionBadge = 'do-first' | 'best-value' | 'biggest-shield' | 'easiest'
+
 export interface PlannedAction extends Rec {
   milestone: MilestoneId
   points: number
+  badges: ActionBadge[]
 }
 
 export interface ScoredThreat {

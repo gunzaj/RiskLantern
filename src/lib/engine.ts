@@ -1,7 +1,7 @@
 import { THREATS } from '../content/threats'
 import { RECS } from '../content/recommendations'
 import { QUESTIONS } from '../content/questions'
-import type { Answers, Flags, MilestoneId, PlanResult, PlannedAction, Rec, ScoredThreat } from './types'
+import type { ActionBadge, Answers, Flags, MilestoneId, PlanResult, PlannedAction, Rec, ScoredThreat } from './types'
 
 export function computeFlags(answers: Answers): Flags {
   const flags: Flags = new Set()
@@ -111,6 +111,37 @@ function milestoneFor(): (rec: Rec) => MilestoneId {
 
 const MAX_ACTIONS = 12
 
+// Classifications, computed per plan so they always reflect the user's own
+// list: one foundation marker each, one value champion, one shield champion,
+// and the single least-effort item.
+function assignBadges(selected: Rec[], scores: number[]): Map<string, ActionBadge[]> {
+  const badges = new Map<string, ActionBadge[]>()
+  const add = (rec: Rec, badge: ActionBadge) => {
+    const list = badges.get(rec.id) ?? []
+    list.push(badge)
+    badges.set(rec.id, list)
+  }
+
+  selected.forEach((rec) => {
+    if (rec.foundation) add(rec, 'do-first')
+  })
+
+  const bestValueIdx = scores.indexOf(Math.max(...scores))
+  add(selected[bestValueIdx], 'best-value')
+
+  // recScore is risk/effort, so absolute risk reduction is score * effort.
+  const absoluteRisk = selected.map((rec, i) => scores[i] * rec.effort)
+  const biggestShieldIdx = absoluteRisk.indexOf(Math.max(...absoluteRisk))
+  if (biggestShieldIdx !== bestValueIdx) add(selected[biggestShieldIdx], 'biggest-shield')
+
+  const easiest = [...selected].sort(
+    (a, b) => a.effort - b.effort || (a.subtasks?.length ?? 0) - (b.subtasks?.length ?? 0),
+  )[0]
+  add(easiest, 'easiest')
+
+  return badges
+}
+
 export function buildPlan(answers: Answers): PlanResult {
   const f = computeFlags(answers)
   const tier = computeTier(f)
@@ -137,10 +168,12 @@ export function buildPlan(answers: Answers): PlanResult {
   }
 
   const nextMilestone = milestoneFor()
+  const badgeMap = assignBadges(selected, ranked.slice(0, MAX_ACTIONS).map(({ s }) => s))
   const actions: PlannedAction[] = selected.map((rec, i) => ({
     ...rec,
     milestone: nextMilestone(rec),
     points: points[i],
+    badges: badgeMap.get(rec.id) ?? [],
   }))
 
   return {

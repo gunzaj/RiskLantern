@@ -37,6 +37,7 @@ export const RECS: Rec[] = [
       { name: '1Password', url: 'https://1password.com' },
       { name: 'Heylogin', url: 'https://heylogin.com' },
     ],
+    foundation: true,
     hide: (f) => f.has('pm.all'),
   },
   {
@@ -69,6 +70,7 @@ export const RECS: Rec[] = [
       { name: '2FAS', url: 'https://2fas.com' },
       { name: 'NCSC: top tips for staying secure online', url: 'https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online' },
     ],
+    foundation: true,
     hide: (f) => f.has('mfa.app') || f.has('mfa.key'),
   },
   {
@@ -364,30 +366,9 @@ export const RECS: Rec[] = [
       { name: 'BitBox', url: 'https://bitbox.swiss' },
       { name: 'bitcoin.org wallet guide', url: 'https://bitcoin.org/en/choose-your-wallet' },
     ],
+    warning:
+      'The golden rule from day one: recovery words never get typed into any phone, computer, or website. Not support, not an upgrade, not a "validation" page — anyone who asks for them is an attacker. Every word typed into a device is a word malware can copy.',
     show: (f) => isCrypto(f) && !f.has('hww.yes') && (f.has('crypto.medium') || f.has('crypto.large')),
-  },
-  {
-    id: 'never-type-seed',
-    title: 'Never type recovery words into any device again',
-    category: 'crypto',
-    threats: ['phishing', 'remote-key-theft', 'malware'],
-    effort: 1,
-    reduction: 0.7,
-    time: '~5 minutes',
-    why: 'No legitimate service will ever ask for your seed words. Not support, not an upgrade, not a "validation" page. Every word typed into a computer or phone is a word malware or a fake website can copy. This rule alone defeats the most common crypto scams.',
-    steps: [
-      'Adopt the rule: seed words go into hardware wallets and paper/metal backups. Nowhere else. Ever.',
-      'If your seed has touched a device before, plan to migrate to a freshly-generated wallet.',
-      'Treat anyone asking for your words, whether by email, call, DM, or pop-up, as an attacker. Full stop.',
-    ],
-    subtasks: [
-      'Say the rule out loud: recovery words never get typed into any phone, computer, or website. No exceptions.',
-      'Search your phone photos and notes app for your seed words right now, to see if they are already exposed somewhere.',
-      'If you find them anywhere digital: plan to move your funds to a brand-new wallet (new seed) soon, not just delete the copy.',
-      'Delete any digital copies you found (photos, notes, cloud docs, password manager entries).',
-      'Memorize the tell: no legitimate support, upgrade, or validation EVER asks for your words.',
-    ],
-    show: (f) => isCrypto(f),
   },
   {
     id: 'verify-device-screen',
@@ -437,7 +418,8 @@ export const RECS: Rec[] = [
       'Put the paper somewhere safe and separate from the wallet itself (different room, safe, or trusted person).',
       'If you ever had a digital copy: delete the photos, notes, and cloud files, and empty the trash too.',
     ],
-    warning: 'Handle this carefully: anyone who sees those words owns the funds. Work privately, put things back immediately.',
+    warning:
+      'Handle this carefully: anyone who sees those words owns the funds. Work privately, put things back immediately. And remember the golden rule: the words belong on paper or metal only — never typed into any device or website, and no legitimate service will ever ask for them.',
     show: (f) => isCrypto(f) && (f.has('backup.none') || f.has('backup.digital') || f.has('backup.single-paper')),
   },
   {

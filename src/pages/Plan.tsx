@@ -1,58 +1,104 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { buildPlan } from '../lib/engine'
 import { MILESTONES } from '../lib/milestones'
 import { exportReport } from '../lib/export'
 import * as store from '../lib/storage'
 import type { Answers, PlannedAction } from '../lib/types'
-import { Button, Card, CategoryBadge, Logo, RiskBar, ThreatChip } from '../components/ui'
+import { Badges, Button, CategoryBadge, Logo, ThreatChip } from '../components/ui'
+import { ProgressRail } from '../components/ProgressRail'
 
 function RecommendationCard({
   rec,
-  index,
   done,
   onToggle,
   onOpen,
 }: {
   rec: PlannedAction
-  index: number
   done: boolean
   onToggle: () => void
   onOpen: () => void
 }) {
   const [open, setOpen] = useState(false)
+  const [flash, setFlash] = useState(false)
+  const prevDone = useRef(done)
+
+  useEffect(() => {
+    if (done && !prevDone.current) {
+      setFlash(true)
+      const t = setTimeout(() => setFlash(false), 1500)
+      prevDone.current = done
+      return () => clearTimeout(t)
+    }
+    prevDone.current = done
+  }, [done])
+
   return (
-    <Card className={`cursor-pointer transition-opacity hover:border-lantern-300 ${done ? 'opacity-55' : ''}`}>
-      <div className="flex items-start gap-4 p-5" onClick={onOpen}>
+    <div
+      className={`group relative cursor-pointer overflow-hidden rounded-2xl border bg-white transition-colors duration-200 ${
+        done ? 'border-transparent bg-[#fafaf8]' : 'border-ink/10 hover:border-ink/20'
+      } ${flash ? 'task-just-done' : ''}`}
+    >
+      {/* left accent bar */}
+      <span
+        className={`absolute bottom-3.5 left-0 top-3.5 w-[3px] rounded-r transition-transform duration-300 ease-out ${
+          done ? 'scale-y-100 bg-sage-500' : 'scale-y-0 bg-lantern-400 group-hover:scale-y-100'
+        }`}
+      />
+      <span className="spark absolute right-4 top-3.5 font-data text-[11px] font-semibold tracking-widest text-sage-600">
+        LIT
+      </span>
+
+      <div className="flex items-start gap-4 py-[17px] pl-5 pr-[19px]" onClick={onOpen}>
         <button
           onClick={(e) => {
             e.stopPropagation()
             onToggle()
           }}
           aria-label={done ? `Mark "${rec.title}" as not done` : `Mark "${rec.title}" as done`}
-          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
-            done ? 'border-sage-500 bg-sage-500 text-white' : 'border-stone-300 bg-white hover:border-lantern-400'
+          className={`task-done mt-0.5 grid h-[21px] w-[21px] shrink-0 place-items-center rounded-md border-[1.5px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
+            done ? 'border-sage-500 bg-sage-500' : 'border-ink/20 bg-white hover:border-lantern-500'
           }`}
         >
-          {done && (
-            <svg viewBox="0 0 12 12" className="h-3.5 w-3.5" fill="none">
-              <path d="M2 6l3 3 5-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          )}
+          <svg viewBox="0 0 14 14" className="h-3 w-3 overflow-visible">
+            <path
+              className="check-path"
+              d="M2 7.4 5.6 11 12 3.4"
+              fill="none"
+              stroke="#fff"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
+
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-xs font-bold text-stone-300">{String(index + 1).padStart(2, '0')}</span>
-            <h3 className={`font-semibold ${done ? 'line-through decoration-stone-300' : ''}`}>
+            <h3
+              className={`text-[15.5px] font-semibold tracking-tight ${
+                done ? 'text-smoke line-through decoration-ink/20' : ''
+              }`}
+            >
               {rec.title}
             </h3>
-            <CategoryBadge category={rec.category} />
-            <span className="rounded-full bg-lantern-50 px-2 py-0.5 text-xs font-semibold text-lantern-700 ring-1 ring-inset ring-lantern-200">
-              +{rec.points} pts
-            </span>
-            <span className="text-xs text-stone-400">{rec.time}</span>
+            <Badges badges={rec.badges} />
           </div>
-          <p className="mt-2 text-sm leading-relaxed text-stone-500">{rec.why}</p>
+          <p
+            className={`mt-1 text-sm leading-relaxed text-stone-500 ${done ? 'opacity-45' : ''}`}
+          >
+            {rec.why}
+          </p>
+          <div
+            className={`mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-data text-[11px] text-smoke ${
+              done ? 'opacity-45' : ''
+            }`}
+          >
+            <CategoryBadge category={rec.category} />
+            <span className="font-semibold text-lantern-700">+{rec.points} pts</span>
+            <span>{rec.time}</span>
+            <ThreatChip id={rec.threats[0]} />
+          </div>
 
           {rec.warning && (
             <p className="mt-3 rounded-xl bg-lantern-50 px-3 py-2 text-xs leading-relaxed text-lantern-700 ring-1 ring-inset ring-lantern-200">
@@ -71,14 +117,13 @@ function RecommendationCard({
             </ol>
           )}
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <ThreatChip id={rec.threats[0]} />
+          <div className="mt-3 flex flex-wrap items-center gap-4 font-data text-xs">
             <button
               onClick={(e) => {
                 e.stopPropagation()
                 setOpen(!open)
               }}
-              className="text-xs font-semibold text-lantern-600 hover:text-lantern-700"
+              className="font-semibold text-lantern-600 hover:text-lantern-700"
               aria-expanded={open}
             >
               {open ? '− Hide steps' : '+ How to do it'}
@@ -88,14 +133,14 @@ function RecommendationCard({
                 e.stopPropagation()
                 onOpen()
               }}
-              className="text-xs font-semibold text-stone-400 hover:text-stone-600"
+              className="text-smoke hover:text-ink"
             >
               Full details →
             </button>
           </div>
         </div>
       </div>
-    </Card>
+    </div>
   )
 }
 
@@ -108,6 +153,27 @@ export default function Plan() {
   })
   const [done, setDone] = useState<Record<string, boolean>>(() => store.load().done)
 
+  const plan = useMemo(() => buildPlan(answers), [answers])
+
+  const earned = plan.actions.reduce((sum, r) => sum + (done[r.id] ? r.points : 0), 0)
+  const completed = plan.actions.filter((r) => done[r.id]).length
+
+  const unlockThreshold = Math.min(5, plan.actions.length)
+
+  const heroRef = useRef<HTMLElement>(null)
+  const [railVisible, setRailVisible] = useState(false)
+
+  // A top risk is "covered" once every action defending it is done.
+  const coveredThreats = useMemo(() => {
+    const map: Record<string, boolean> = {}
+    for (const t of plan.threats.slice(0, 4)) {
+      const defenders = plan.actions.filter((a) => a.threats.includes(t.threat.id))
+      map[t.threat.id] =
+        defenders.length > 0 && defenders.every((a) => !!done[a.id])
+    }
+    return map
+  }, [plan, done])
+
   useEffect(() => {
     if (Object.keys(answers).length === 0) {
       navigate('/assessment', { replace: true })
@@ -116,23 +182,45 @@ export default function Plan() {
     store.save({ answers, done })
   }, [answers, done, navigate])
 
-  const plan = useMemo(() => buildPlan(answers), [answers])
-  if (Object.keys(answers).length === 0) return null
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      '--lit',
+      plan.actions.length ? String(completed / plan.actions.length) : '0',
+    )
+  }, [completed, plan.actions.length])
 
-  const earned = plan.actions.reduce((sum, r) => sum + (done[r.id] ? r.points : 0), 0)
-  const completed = plan.actions.filter((r) => done[r.id]).length
-  const topThreats = plan.threats.slice(0, 4)
+  useEffect(() => {
+    const el = heroRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([entry]) => setRailVisible(!entry.isIntersecting), {
+      threshold: 0.12,
+    })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  if (Object.keys(answers).length === 0) return null
 
   return (
     <div className="min-h-screen">
-      <header className="no-print mx-auto flex max-w-3xl items-center justify-between px-6 py-6">
+      <ProgressRail
+        visible={railVisible || completed > 0}
+        completed={completed}
+        total={plan.actions.length}
+        earned={earned}
+        maxPoints={1000}
+        threshold={unlockThreshold}
+      />
+      <header className="no-print mx-auto flex max-w-3xl items-center justify-between px-6 py-5 md:pt-16">
         <Link to="/" className="flex items-center gap-2">
           <Logo className="h-7 w-7" />
-          <span className="font-bold tracking-tight">RiskLantern</span>
+          <span className="font-display text-lg font-extrabold tracking-tight">
+            risk<span className="not-italic text-lantern-600">lantern</span>
+          </span>
         </Link>
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => window.print()}>
-            Print / PDF
+            Save as PDF
           </Button>
           <Button variant="secondary" onClick={() => navigate('/assessment', { state: { answers } })}>
             Edit answers
@@ -141,112 +229,99 @@ export default function Plan() {
       </header>
 
       <main className="mx-auto max-w-3xl px-6 pb-24">
-        {/* Header */}
-        <section className="pt-4 pb-10 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-lantern-600">
-            Your lantern report
-          </p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Here's what actually matters for you
-          </h1>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {plan.personas.map((p) => (
-              <span
-                key={p}
-                className="rounded-full bg-white px-3 py-1 text-xs font-medium text-stone-600 ring-1 ring-stone-200"
-              >
-                {p}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        {/* Score */}
-        <Card className="mb-8 overflow-hidden">
-          <div className="bg-gradient-to-r from-lantern-50 to-paper p-6">
-            <div className="flex items-baseline justify-between gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-lantern-700">
-                  Security score
-                </p>
-                <p className="mt-1 text-3xl font-black tracking-tight text-stone-800">
-                  {earned}
-                  <span className="text-base font-semibold text-stone-400"> / 1000</span>
-                </p>
-              </div>
-              <p className="text-right text-xs leading-relaxed text-stone-500">
-                {completed} of {plan.actions.length} done.
-                <br />
-                Every box you tick adds its points.
-              </p>
-            </div>
-            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white ring-1 ring-lantern-100">
-              <div
-                className="h-full rounded-full bg-lantern-400 transition-all duration-300"
-                style={{ width: `${Math.max((earned / 1000) * 100, earned > 0 ? 2 : 0)}%` }}
-              />
-            </div>
-            <p className="mt-3 text-sm leading-relaxed text-stone-600">
-              <span className="font-semibold">{plan.tierName}.</span> {plan.tierSummary}
+        {/* Night band: tier, summary, personas, biggest risks */}
+        <section ref={heroRef} className="night-panel scroll-mt-24">
+          <div className="p-7 sm:p-8">
+            <p className="font-data text-[10.5px] font-semibold uppercase tracking-[0.18em] text-lantern-400 opacity-85">
+              {plan.tierName}
             </p>
-          </div>
-        </Card>
+            <h1 className="mt-2 max-w-[16ch] text-[27px] font-extrabold leading-[1.08] tracking-tight sm:text-4xl sm:tracking-[-0.03em]">
+              Here's what actually matters for you
+            </h1>
+            <p className="mt-3 max-w-[52ch] text-sm leading-relaxed text-[#efe9e1]/60">
+              {plan.tierSummary}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {plan.personas.map((p) => (
+                <span
+                  key={p}
+                  className="rounded-full border border-nightline px-2.5 py-1 text-xs text-[#efe9e1]/70"
+                >
+                  {p}
+                </span>
+              ))}
+            </div>
 
-        {/* Top threats */}
-        <section className="mb-12">
-          <h2 className="mb-1 text-xl font-bold tracking-tight">Your biggest risks, ranked</h2>
-          <p className="mb-5 text-sm text-stone-400">
-            Based on your answers. Likelihood and impact, scored for someone in your position.
-          </p>
-          <div className="space-y-3">
-            {topThreats.map(({ threat, likelihood, impact }, i) => (
-              <Card key={threat.id} className="p-5">
-                <div className="flex items-baseline gap-3">
-                  <span className="text-lg font-black text-lantern-400">{i + 1}</span>
-                  <div className="flex-1">
-                    <h3 className="font-semibold">{threat.name}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-stone-500">{threat.blurb}</p>
-                    <div className="mt-3 space-y-1.5">
-                      <RiskBar label="likelihood" value={likelihood} max={3} />
-                      <RiskBar label="impact" value={impact} max={3} />
-                    </div>
+            <div className="mt-7 border-t border-nightline pt-6">
+              <h2 className="text-[15px] font-semibold text-[#efe9e1]/80">
+                Your four biggest risks, ranked
+              </h2>
+              {plan.threats.slice(0, 4).map(({ threat }, i) => (
+                <div
+                  key={threat.id}
+                  className={`flex items-start gap-4 border-b border-white/5 py-3.5 last:border-b-0 ${
+                    coveredThreats[threat.id] ? 'opacity-35' : ''
+                  }`}
+                >
+                  <span className="w-3.5 shrink-0 pt-0.5 font-data text-xs text-lantern-400 opacity-55">
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px] font-semibold leading-snug">{threat.name}</p>
+                    <p className="mt-0.5 max-w-[54ch] text-[13px] leading-relaxed text-[#efe9e1]/50 max-sm:hidden">
+                      {threat.blurb}
+                    </p>
                   </div>
+                  {coveredThreats[threat.id] && (
+                    <span className="shrink-0 pt-1 font-data text-[10px] uppercase tracking-[0.1em] text-[#9fcfae]">
+                      covered
+                    </span>
+                  )}
                 </div>
-              </Card>
-            ))}
+              ))}
+            </div>
           </div>
         </section>
 
         {/* Action plan */}
-        <section className="mb-12">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-bold tracking-tight">Your action plan</h2>
-              <p className="text-sm text-stone-400">
-                Bucketed into milestones, ordered by protection-per-effort. Work top to bottom.
-              </p>
-            </div>
-            <span className="rounded-full bg-sage-50 px-3 py-1 text-xs font-semibold text-sage-700 ring-1 ring-inset ring-sage-100">
+        <section className="pb-5 pt-10">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-2xl font-extrabold tracking-tight">Your plan</h2>
+            <p className="font-data text-[13px] text-smoke">
               {completed} of {plan.actions.length} done
-            </span>
+            </p>
           </div>
+
           {MILESTONES.map((m) => {
             const actions = plan.actions.filter((a) => a.milestone === m.id)
             if (actions.length === 0) return null
+            const bucketDone = actions.filter((a) => !!done[a.id]).length
             return (
-              <div key={m.id} className="mb-8">
-                <div className="mb-3 flex items-baseline gap-3">
-                  <h3 className="font-bold tracking-tight text-stone-700">{m.label}</h3>
-                  <p className="text-xs text-stone-400">{m.blurb}</p>
+              <div key={m.id}>
+                <div className="mb-3 mt-8 flex items-center gap-3 font-data text-[10.5px] font-semibold uppercase tracking-[0.16em] text-smoke">
+                  {m.label}
+                  <span className="tracking-[0.08em] text-lantern-700">
+                    {bucketDone} of {actions.length}
+                  </span>
+                  <i className="block h-px flex-1 bg-ink/10" />
                 </div>
-                <div className="space-y-4">
+                <p className="-mt-1 mb-3 hidden text-xs text-smoke sm:block">{m.blurb}</p>
+                <div className="space-y-2">
                   {actions.map((rec) => (
                     <RecommendationCard
                       key={rec.id}
                       rec={rec}
-                      index={plan.actions.indexOf(rec)}
                       done={!!done[rec.id]}
-                      onToggle={() => setDone((d) => ({ ...d, [rec.id]: !d[rec.id] }))}
+                      onToggle={() =>
+                        setDone((d) => {
+                          const next = { ...d, [rec.id]: !d[rec.id] }
+                          if (!next[rec.id]) {
+                            // unchecking the main task resets its subtasks too
+                            rec.subtasks?.forEach((_, i) => delete next[`${rec.id}:${i}`])
+                          }
+                          return next
+                        })
+                      }
                       onOpen={() => navigate(`/action/${rec.id}`, { state: { answers } })}
                     />
                   ))}
@@ -257,7 +332,7 @@ export default function Plan() {
         </section>
 
         {/* Footer actions */}
-        <section className="no-print rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-200/80">
+        <section className="no-print mt-10 rounded-3xl bg-white p-8 text-center ring-1 ring-ink/10">
           <h2 className="text-lg font-bold">That's the whole list.</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-stone-500">
             A plan you finish beats a perfect one you abandon. Save it so it doesn't live only in

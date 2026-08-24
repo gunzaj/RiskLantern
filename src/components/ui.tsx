@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { THREATS } from '../content/threats'
+import type { ActionBadge } from '../lib/types'
 
 export function Logo({ className = 'h-8 w-8' }: { className?: string }) {
   return (
@@ -34,7 +35,7 @@ export function Logo({ className = 'h-8 w-8' }: { className?: string }) {
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border border-stone-200/80 bg-white shadow-sm ${className}`}>
+    <div className={`rounded-2xl border border-ink/10 bg-white ${className}`}>
       {children}
     </div>
   )
@@ -57,10 +58,10 @@ export function Button({
 }) {
   const styles = {
     primary:
-      'bg-lantern-500 text-white hover:bg-lantern-600 shadow-sm shadow-lantern-500/30 focus-visible:outline-lantern-600',
+      'bg-ink text-paper border border-transparent hover:border-ink hover:bg-black focus-visible:outline-ink',
     secondary:
-      'bg-white text-stone-700 border border-stone-300 hover:bg-stone-50 focus-visible:outline-stone-400',
-    ghost: 'text-stone-500 hover:text-stone-800 hover:bg-stone-100 focus-visible:outline-stone-400',
+      'bg-white text-ink border border-stone-300/70 hover:border-stone-500 focus-visible:outline-stone-400',
+    ghost: 'text-smoke hover:text-ink hover:bg-white/60 focus-visible:outline-stone-400',
   }
   return (
     <button
@@ -84,9 +85,33 @@ const CATEGORY_META = {
 export function CategoryBadge({ category }: { category: keyof typeof CATEGORY_META }) {
   const meta = CATEGORY_META[category]
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-600">
+    <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 font-data text-xs font-medium text-smoke">
       {meta.emoji} {meta.label}
     </span>
+  )
+}
+
+export const BADGE_META = {
+  'do-first': { label: 'Do this first', cls: 'bg-lantern-400 text-ink' },
+  'best-value': { label: 'Best bang for buck', cls: 'bg-lantern-50 text-lantern-700 ring-1 ring-inset ring-lantern-200' },
+  'biggest-shield': { label: 'Biggest shield', cls: 'bg-night text-[#efe9e1]' },
+  easiest: { label: 'Easiest win', cls: 'bg-sage-100 text-sage-700' },
+} as const satisfies Record<ActionBadge, { label: string; cls: string }>
+
+export function Badges({ badges }: { badges: ActionBadge[] }) {
+  if (badges.length === 0) return null
+  return (
+    <>
+      {badges.map((b) => (
+        <span
+          key={b}
+          title={BADGE_META[b].label}
+          className={`rounded-full px-2.5 py-0.5 font-data text-xs font-semibold ${BADGE_META[b].cls}`}
+        >
+          {BADGE_META[b].label}
+        </span>
+      ))}
+    </>
   )
 }
 
@@ -94,7 +119,7 @@ export function ThreatChip({ id }: { id: string }) {
   const threat = THREATS.find((t) => t.id === id)
   if (!threat) return null
   return (
-    <span className="inline-flex items-center rounded-full bg-lantern-50 px-2.5 py-0.5 text-xs font-medium text-lantern-700 ring-1 ring-inset ring-lantern-200">
+    <span className="inline-flex items-center rounded-full bg-lantern-50 px-2.5 py-0.5 font-data text-xs font-medium text-lantern-700 ring-1 ring-inset ring-lantern-200">
       defends against: {threat.name.toLowerCase()}
     </span>
   )
@@ -104,7 +129,7 @@ export function RiskBar({ label, value, max }: { label: string; value: number; m
   const pct = Math.min(100, (value / max) * 100)
   return (
     <div className="flex items-center gap-2">
-      <span className="w-16 shrink-0 text-xs text-stone-400">{label}</span>
+      <span className="w-16 shrink-0 font-data text-xs text-smoke">{label}</span>
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-100">
         <div
           className="h-full rounded-full bg-lantern-400"

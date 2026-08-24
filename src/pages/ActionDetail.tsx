@@ -11,7 +11,7 @@ import {
 } from '../lib/progress'
 import * as store from '../lib/storage'
 import type { Answers } from '../lib/types'
-import { Button, Card, CategoryBadge, Logo, ThreatChip } from '../components/ui'
+import { Badges, Button, Card, CategoryBadge, Logo, ThreatChip } from '../components/ui'
 
 export default function ActionDetail() {
   const { id } = useParams()
@@ -67,6 +67,7 @@ export default function ActionDetail() {
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{action.title}</h1>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
+          <Badges badges={action.badges} />
           <CategoryBadge category={action.category} />
           <span className="rounded-full bg-lantern-50 px-2.5 py-0.5 text-xs font-semibold text-lantern-700 ring-1 ring-inset ring-lantern-200">
             +{action.points} pts
