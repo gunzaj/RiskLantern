@@ -185,6 +185,22 @@ h3 {
   }
 }
 
+/* ── Jump-to highlight ───────────────────────────────────── */
+
+.jump-flash {
+  animation: jump-flash 1.8s ease-out;
+}
+@keyframes jump-flash {
+  0%,
+  55% {
+    box-shadow: 0 0 0 2px #f59e0b, 0 0 24px rgba(245, 158, 11, 0.35);
+    border-color: transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;

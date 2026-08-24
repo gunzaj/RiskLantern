@@ -4,8 +4,8 @@ import { buildPlan } from '../lib/engine'
 import { MILESTONES } from '../lib/milestones'
 import { exportReport } from '../lib/export'
 import * as store from '../lib/storage'
-import type { Answers, PlannedAction } from '../lib/types'
-import { Badges, Button, CategoryBadge, Logo, ThreatChip } from '../components/ui'
+import type { ActionBadge, Answers, PlannedAction } from '../lib/types'
+import { BADGE_META, Badges, Button, CategoryBadge, Logo, ThreatChip } from '../components/ui'
 import { ProgressRail } from '../components/ProgressRail'
 import { subtaskProgress, setActionDone } from '../lib/progress'
 
@@ -38,6 +38,7 @@ function RecommendationCard({
 
   return (
     <div
+      id={`action-${rec.id}`}
       role="button"
       tabIndex={0}
       aria-label={`${rec.title}${done ? ' (done)' : ''}. Open details.`}
@@ -47,7 +48,7 @@ function RecommendationCard({
           onOpen()
         }
       }}
-      className={`group relative cursor-pointer overflow-hidden rounded-2xl border bg-white transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
+      className={`group relative cursor-pointer scroll-mt-24 overflow-hidden rounded-2xl border bg-white transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
         done ? 'border-transparent bg-[#fafaf8]' : 'border-ink/10 hover:border-ink/20'
       } ${flash ? 'task-just-done' : ''}`}
     >
@@ -191,6 +192,26 @@ export default function Plan() {
 
   const unlockThreshold = Math.min(5, plan.actions.length)
 
+  const badgeOrder: ActionBadge[] = ['do-first', 'easiest', 'best-value', 'biggest-shield']
+  const jumpTargets = useMemo(
+    () =>
+      plan.actions
+        .filter((a) => !done[a.id] && a.badges.length > 0)
+        .sort(
+          (a, b) =>
+            badgeOrder.indexOf(a.badges[0]) - badgeOrder.indexOf(b.badges[0]),
+        ),
+    [plan, done],
+  )
+
+  const scrollToAction = (id: string) => {
+    const el = document.getElementById(`action-${id}`)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el.classList.add('jump-flash')
+    setTimeout(() => el.classList.remove('jump-flash'), 1800)
+  }
+
   const heroRef = useRef<HTMLElement>(null)
   const [railVisible, setRailVisible] = useState(false)
 
@@ -322,6 +343,24 @@ export default function Plan() {
               {completed} of {plan.actions.length} done
             </p>
           </div>
+
+          {jumpTargets.length > 0 && (
+            <div className="no-print mt-5 flex flex-wrap items-center gap-2">
+              <span className="mr-1 font-data text-[10.5px] font-semibold uppercase tracking-[0.16em] text-smoke">
+                Jump to
+              </span>
+              {jumpTargets.map((a) => (
+                <button
+                  key={a.id}
+                  onClick={() => scrollToAction(a.id)}
+                  title={a.title}
+                  className={`rounded-full px-3 py-1 font-data text-xs font-semibold transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${BADGE_META[a.badges[0]].cls}`}
+                >
+                  {BADGE_META[a.badges[0]].label} ↓
+                </button>
+              ))}
+            </div>
+          )}
 
           {MILESTONES.map((m) => {
             const actions = plan.actions.filter((a) => a.milestone === m.id)
