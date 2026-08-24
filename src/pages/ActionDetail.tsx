@@ -50,10 +50,12 @@ export default function ActionDetail() {
 
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex max-w-3xl items-center justify-between px-6 py-6">
+      <header className="mx-auto flex max-w-3xl items-center justify-between px-6 py-5">
         <Link to="/plan" className="flex items-center gap-2">
           <Logo className="h-7 w-7" />
-          <span className="font-bold tracking-tight">RiskLantern</span>
+          <span className="font-display text-lg font-extrabold tracking-tight">
+            risk<span className="not-italic text-lantern-600">lantern</span>
+          </span>
         </Link>
         <Button variant="secondary" onClick={() => navigate('/plan')}>
           ← Back to plan
@@ -61,22 +63,24 @@ export default function ActionDetail() {
       </header>
 
       <main className="mx-auto max-w-2xl px-6 pb-24">
-        <p className="text-sm font-semibold uppercase tracking-widest text-lantern-600">
+        <p className="font-data text-[10.5px] font-semibold uppercase tracking-[0.18em] text-smoke">
           {milestoneLabel(action.milestone)}
         </p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{action.title}</h1>
+        <h1 className="mt-2 text-[27px] font-extrabold leading-[1.08] tracking-tight sm:text-4xl sm:tracking-[-0.03em]">
+          {action.title}
+        </h1>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Badges badges={action.badges} />
           <CategoryBadge category={action.category} />
-          <span className="rounded-full bg-lantern-50 px-2.5 py-0.5 text-xs font-semibold text-lantern-700 ring-1 ring-inset ring-lantern-200">
+          <span className="rounded-full bg-lantern-50 px-2.5 py-0.5 font-data text-xs font-semibold text-lantern-700 ring-1 ring-inset ring-lantern-200">
             +{action.points} pts
           </span>
-          <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-600">
+          <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-data text-xs font-medium text-smoke">
             {action.time}
           </span>
           {complete && (
-            <span className="rounded-full bg-sage-50 px-2.5 py-0.5 text-xs font-semibold text-sage-700 ring-1 ring-inset ring-sage-100">
+            <span className="rounded-full bg-sage-100 px-2.5 py-0.5 font-data text-xs font-semibold text-sage-700">
               Done
             </span>
           )}
@@ -86,10 +90,10 @@ export default function ActionDetail() {
         {total > 0 && (
           <Card className="mt-8 p-5">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-stone-500">
+              <h2 className="font-data text-xs font-bold uppercase tracking-[0.14em] text-smoke">
                 Your progress
               </h2>
-              <p className="text-xs font-semibold text-stone-400">
+              <p className="font-data text-xs text-smoke">
                 {completed} of {total} steps · {pct}%
                 {complete ? ' · complete' : ''}
               </p>
@@ -126,37 +130,49 @@ export default function ActionDetail() {
               {action.subtasks!.map((sub, i) => {
                 const checked = !!done[subtaskKey(action.id, i)]
                 return (
-                  <li key={i}>
+                  <li key={i} className="group relative">
+                    {!checked && (
+                      <span className="absolute bottom-3.5 left-0 top-3.5 w-[3px] rounded-r bg-lantern-400 opacity-0 transition-opacity group-hover:opacity-100" />
+                    )}
+                    {checked && (
+                      <span className="absolute bottom-3.5 left-0 top-3.5 w-[3px] rounded-r bg-sage-500" />
+                    )}
                     <button
                       onClick={() => persist(setSubtaskDone(action, done, i, !checked))}
                       aria-pressed={checked}
-                      className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-colors ${
+                      className={`flex w-full items-start gap-3.5 overflow-hidden rounded-2xl border py-4 pl-5 pr-4 text-left transition-colors ${
                         checked
-                          ? 'border-sage-200 bg-sage-50/70'
-                          : 'border-stone-200 bg-white hover:border-lantern-300 hover:bg-lantern-50/40'
+                          ? 'border-transparent bg-[#fafaf8]'
+                          : 'border-ink/10 bg-white hover:border-ink/20'
                       }`}
                     >
                       <span
-                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
-                          checked ? 'border-sage-500 bg-sage-500 text-white' : 'border-stone-300 bg-white'
+                        className={`mt-0.5 grid h-[21px] w-[21px] shrink-0 place-items-center rounded-md border-[1.5px] transition-colors ${
+                          checked ? 'border-sage-500 bg-sage-500' : 'border-ink/20 bg-white'
                         }`}
                       >
                         {checked && (
-                          <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none">
+                          <svg viewBox="0 0 14 14" className="h-3 w-3 overflow-visible">
                             <path
-                              d="M2 6l3 3 5-6"
-                              stroke="currentColor"
-                              strokeWidth="2"
+                              className="check-path"
+                              d="M2 7.4 5.6 11 12 3.4"
+                              fill="none"
+                              stroke="#fff"
+                              strokeWidth="2.4"
                               strokeLinecap="round"
                               strokeLinejoin="round"
                             />
                           </svg>
                         )}
                       </span>
-                      <span className="flex-1">
-                        <span className="mr-2 text-xs font-bold text-stone-300">{i + 1}</span>
+                      <span className="flex-1 pt-0.5">
+                        <span className="mr-2 font-data text-xs font-semibold text-stone-300">
+                          {i + 1}
+                        </span>
                         <span
-                          className={`leading-relaxed ${checked ? 'text-stone-400 line-through decoration-stone-300' : 'text-stone-700'}`}
+                          className={`leading-relaxed ${
+                            checked ? 'text-smoke line-through decoration-ink/20' : 'text-stone-700'
+                          }`}
                         >
                           {sub}
                         </span>
@@ -223,7 +239,7 @@ export default function ActionDetail() {
         </section>
 
         {/* Footer */}
-        <section className="no-print mt-10 rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-200/80">
+        <section className="no-print mt-10 rounded-3xl bg-white p-8 text-center ring-1 ring-ink/10">
           <h2 className="text-lg font-bold">
             {complete ? 'Already done. Nice.' : total > 0 ? 'Work through the steps above.' : 'Ready to knock this out?'}
           </h2>

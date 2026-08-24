@@ -4,10 +4,12 @@ import { Button, Card, Logo } from '../components/ui'
 export default function Landing() {
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-6">
-        <div className="flex items-center gap-2.5">
+      <header className="mx-auto flex max-w-3xl items-center justify-between px-6 py-5">
+        <div className="flex items-center gap-2">
           <Logo />
-          <span className="text-lg font-bold tracking-tight">RiskLantern</span>
+          <span className="font-display text-lg font-extrabold tracking-tight">
+            risk<span className="not-italic text-lantern-600">lantern</span>
+          </span>
         </div>
         <nav className="flex items-center gap-4 text-sm">
           <Link to="/assessment">
@@ -16,32 +18,39 @@ export default function Landing() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 pb-24">
+      <main className="mx-auto max-w-3xl px-6 pb-24">
         {/* Hero */}
-        <section className="pt-14 pb-16 text-center sm:pt-20">
-          <p className="mb-4 inline-block rounded-full bg-lantern-100 px-3 py-1 text-xs font-semibold text-lantern-700">
-            Free · Private · About 3 minutes
-          </p>
-          <h1 className="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
-            Security advice is loud.
-            <span className="block text-lantern-600">Your actual risks are quiet.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-stone-500">
-            Roll dice. Buy steel. Go air-gapped. Or figure out which threats actually apply to
-            you first, then do the few things that block them. RiskLantern turns your answers
-            into a scored action plan with time estimates, so you always know what to do next.
-          </p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link to="/assessment" className="w-full sm:w-auto">
-              <Button className="w-full px-8 py-3 text-base">Light my lantern →</Button>
-            </Link>
-            <a href="#how" className="text-sm font-medium text-stone-500 hover:text-stone-800">
-              How it works ↓
-            </a>
+        <section className="night-panel mt-2">
+          <div className="p-8 text-center sm:p-12">
+            <p className="inline-block rounded-full border border-nightline px-3 py-1 font-data text-[11px] font-semibold uppercase tracking-[0.16em] text-lantern-400 opacity-90">
+              Free · Private · About 3 minutes
+            </p>
+            <h1 className="mx-auto mt-5 max-w-[18ch] text-4xl font-extrabold leading-[1.05] tracking-tight text-balance sm:text-5xl sm:tracking-[-0.03em]">
+              Security advice is loud.
+              <span className="block text-lantern-400">Your actual risks are quiet.</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#efe9e1]/65">
+              Roll dice. Buy steel. Go air-gapped. Or figure out which threats actually apply to
+              you first, then do the few things that block them. RiskLantern turns your answers
+              into a scored action plan with time estimates, so you always know what to do next.
+            </p>
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link to="/assessment" className="w-full sm:w-auto">
+                <Button className="w-full bg-lantern-400 px-8 py-3 text-base text-ink hover:bg-lantern-300 sm:w-auto">
+                  Light my lantern →
+                </Button>
+              </Link>
+              <a
+                href="#how"
+                className="text-sm font-medium text-[#efe9e1]/55 transition-colors hover:text-[#efe9e1]"
+              >
+                How it works ↓
+              </a>
+            </div>
+            <p className="mt-6 font-data text-xs text-[#efe9e1]/40">
+              No account, no tracking, no cookies. Your answers never leave your browser.
+            </p>
           </div>
-          <p className="mt-5 text-xs text-stone-400">
-            No account, no tracking, no cookies. Your answers never leave your browser.
-          </p>
         </section>
 
         {/* How it works */}
@@ -65,7 +74,7 @@ export default function Landing() {
               },
             ].map((s) => (
               <Card key={s.step} className="p-6">
-                <div className="mb-2 text-xs font-bold uppercase tracking-widest text-lantern-500">
+                <div className="mb-2 font-data text-[11px] font-semibold uppercase tracking-[0.16em] text-lantern-600">
                   Step {s.step}
                 </div>
                 <h3 className="font-semibold">{s.title}</h3>
@@ -120,7 +129,7 @@ export default function Landing() {
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-2 px-6 text-center text-xs text-stone-400">
           <div className="flex items-center gap-1.5">
             <Logo className="h-4 w-4" />
-            <span className="font-semibold text-stone-500">RiskLantern</span>
+            <span className="font-display font-extrabold text-stone-500">risklantern</span>
           </div>
           <p className="max-w-md">
             Educational guidance, not financial or professional security advice. Recommendations

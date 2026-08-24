@@ -69,9 +69,9 @@ export default function Assessment() {
           </button>
           <button
             onClick={() => navigate('/')}
-            className="flex items-center gap-1.5 text-sm font-semibold text-stone-400 hover:text-stone-700"
+            className="flex items-center gap-1.5 font-display text-sm font-extrabold tracking-tight text-stone-400 transition-colors hover:text-ink"
           >
-            <Logo className="h-5 w-5" /> RiskLantern
+            <Logo className="h-5 w-5" /> risk<span className="not-italic text-lantern-600">lantern</span>
           </button>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-stone-200/70">
@@ -80,7 +80,7 @@ export default function Assessment() {
             style={{ width: `${Math.max(progress, 4)}%` }}
           />
         </div>
-        <p className="mt-2 text-right text-xs text-stone-400">
+        <p className="mt-2 text-right font-data text-[11px] uppercase tracking-[0.14em] text-smoke">
           question {Math.min(step + 1, total)} of ~{total}
         </p>
       </header>
@@ -108,8 +108,8 @@ export default function Assessment() {
                   aria-pressed={selected}
                   className={`flex items-center gap-4 rounded-2xl border p-4 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
                     selected
-                      ? 'border-lantern-400 bg-lantern-50 ring-1 ring-lantern-300'
-                      : 'border-stone-200 bg-white hover:border-stone-300 hover:bg-stone-50'
+                      ? 'border-lantern-400 bg-lantern-50/60 ring-1 ring-lantern-200'
+                      : 'border-ink/10 bg-white hover:border-ink/25'
                   }`}
                 >
                   {opt.emoji && <span className="text-2xl">{opt.emoji}</span>}
@@ -120,18 +120,17 @@ export default function Assessment() {
                     )}
                   </span>
                   <span
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                      selected
-                        ? 'border-lantern-500 bg-lantern-500 text-white'
-                        : 'border-stone-300 bg-white'
+                    className={`grid h-[21px] w-[21px] shrink-0 place-items-center rounded-md border-[1.5px] transition-colors ${
+                      selected ? 'border-lantern-500 bg-lantern-400' : 'border-ink/20 bg-white'
                     }`}
                   >
                     {selected && (
-                      <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none">
+                      <svg viewBox="0 0 14 14" className="h-3 w-3 overflow-visible">
                         <path
-                          d="M2 6l3 3 5-6"
-                          stroke="currentColor"
-                          strokeWidth="2"
+                          d="M2 7.4 5.6 11 12 3.4"
+                          fill="none"
+                          stroke="#191714"
+                          strokeWidth="2.4"
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />

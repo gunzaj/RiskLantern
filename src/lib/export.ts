@@ -11,23 +11,47 @@ function esc(s: string): string {
 }
 
 function actionHtml(a: PlannedAction): string {
-  const steps = a.steps
-    .map((s) => `<li>${esc(s)}</li>`)
-    .join('')
-  const warning = a.warning
-    ? `<p class="warning">${esc(a.warning)}</p>`
-    : ''
+  const warning = a.warning ? `<p class="warning">${esc(a.warning)}</p>` : ''
   const tools = (a.tools ?? [])
     .map(
       (t) =>
         `<a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.name)} &nearr;</a>`,
     )
     .join(' &middot; ')
+
+  // Actions with subtasks get one checkbox per step; the action completes
+  // automatically when all of them are ticked. Others keep a single checkbox.
+  let checklist: string
+  if (a.subtasks?.length) {
+    const subs = a.subtasks
+      .map(
+        (s, i) => `
+      <li>
+        <label class="sub">
+          <input type="checkbox" data-sub="${i}" />
+          <span class="box" aria-hidden="true"></span>
+          <span class="stext"><span class="snum">${i + 1}</span> ${esc(s)}</span>
+        </label>
+      </li>`,
+      )
+      .join('')
+    checklist = `
+      <div class="subs-head"><span class="subs-label">Step by step</span><span class="subs-count" id="count-${esc(a.id)}"></span></div>
+      <ol class="subs">${subs}</ol>`
+  } else {
+    const steps = a.steps.map((s) => `<li>${esc(s)}</li>`).join('')
+    checklist = `<ol class="steps">${steps}</ol>`
+  }
+
+  const box = a.subtasks?.length
+    ? ''
+    : `<input type="checkbox" class="main-check" />
+       <span class="box main-box" aria-hidden="true"></span>`
+
   return `
   <article class="action" data-id="${esc(a.id)}" data-points="${a.points}">
-    <label>
-      <input type="checkbox" />
-      <span class="box" aria-hidden="true"></span>
+    <div class="action-row">
+      ${box}
       <div class="body">
         <h3><span class="title">${esc(a.title)}</span>
           ${a.badges.map((b) => `<span class="badge">${esc(BADGE_META[b].label)}</span>`).join('')}
@@ -36,10 +60,10 @@ function actionHtml(a: PlannedAction): string {
         </h3>
         <p class="why">${esc(a.why)}</p>
         ${warning}
-        <ol class="steps">${steps}</ol>
+        ${checklist}
         <p class="meta">Defends against: ${esc(a.threats[0].replace(/-/g, ' '))}${tools ? ' &middot; Tools: ' + tools : ''}</p>
       </div>
-    </label>
+    </div>
   </article>`
 }
 
@@ -72,9 +96,17 @@ export function buildReportHtml(plan: PlanResult, done: Record<string, boolean>)
     })
     .join('')
 
-  const initialDone = JSON.stringify(
-    Object.fromEntries(plan.actions.map((a) => [a.id, !!done[a.id]])),
+  // Carry over everything relevant, including "id:index" subtask keys.
+  const relevantKeys = new Set<string>()
+  plan.actions.forEach((a) => {
+    relevantKeys.add(a.id)
+    a.subtasks?.forEach((_s, i) => relevantKeys.add(`${a.id}:${i}`))
+  })
+  const carried = Object.fromEntries(
+    Object.entries(done).filter(([k, v]) => relevantKeys.has(k) && v),
   )
+
+  const threshold = Math.min(5, plan.actions.length)
 
   const html = `<!doctype html>
 <html lang="en">
@@ -95,6 +127,8 @@ export function buildReportHtml(plan: PlanResult, done: Record<string, boolean>)
   .scorecard { background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px; margin:20px 0; }
   .score { font-size:34px; font-weight:900; letter-spacing:-0.02em; }
   .score span { font-size:15px; font-weight:600; color:var(--muted); }
+  .score.locked { color:#d6d3d1; }
+  .lockmsg { margin:6px 0 0; font-size:14px; color:var(--muted); }
   .bar { height:10px; background:#f5f5f4; border-radius:99px; overflow:hidden; margin:10px 0 8px; }
   .bar div { height:100%; width:0%; background:var(--amber); border-radius:99px; transition:width .3s; }
   .tier { font-size:14px; color:var(--muted); margin:0; }
@@ -119,6 +153,18 @@ export function buildReportHtml(plan: PlanResult, done: Record<string, boolean>)
   .warning { margin:10px 0 0; font-size:13px; color:#b45309; background:#fef3c7; border-radius:10px; padding:8px 12px; }
   .steps { margin:12px 0 0; padding-left:20px; font-size:14px; color:#44403c; }
   .steps li { margin:6px 0; }
+  .action-row { display:flex; gap:14px; padding:18px; }
+  .subs-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:16px 0 6px; padding-top:12px; border-top:1px solid var(--line); }
+  .subs-label { font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .subs-count { font-size:12px; font-weight:600; color:#445c3b; }
+  .subs { list-style:none; margin:0; padding:0; }
+  .subs li { margin:0; }
+  .subs label.sub { display:flex; gap:12px; align-items:flex-start; padding:9px 10px; border-radius:10px; cursor:pointer; font-size:14px; color:#44403c; }
+  .subs label.sub:hover { background:#f5f5f4; }
+  .action.done .subs .box, .subs input:checked + .box { background:#3f6f4f; border-color:#3f6f4f; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-size:12px; background-position:center; background-repeat:no-repeat; }
+  .subs input:checked ~ .stext { text-decoration:line-through; color:var(--muted); }
+  .snum { font-weight:700; font-size:11px; color:#c8c3bd; margin-right:4px; }
+  .stext { flex:1; min-width:0; }
   .meta { margin:12px 0 0; font-size:12px; color:#a8a29e; }
   .meta a { color:#a8a29e; }
   footer { margin-top:40px; font-size:12px; color:#a8a29e; text-align:center; }
@@ -134,8 +180,9 @@ export function buildReportHtml(plan: PlanResult, done: Record<string, boolean>)
 <h1>Your security plan</h1>
 
 <div class="scorecard">
-  <div class="score"><span id="earned">0</span> <span>/ 1000 points</span></div>
-  <div class="bar"><div id="fill"></div></div>
+  <div class="score locked" id="scorewrap"><span id="earned">0</span> <span>/ 1000 points</span></div>
+  <p class="lockmsg" id="lockmsg"></p>
+  <div class="bar" id="bar" style="display:none"><div id="fill"></div></div>
   <p class="tier"><span id="progress"></span> Tick items off as you finish them. Your progress is saved in this file's browser storage.</p>
   <button class="reset" id="reset">Uncheck everything</button>
 </div>
@@ -150,33 +197,76 @@ ${milestones}
 
 <script>
 (function () {
-  var ACTIONS = ${JSON.stringify(plan.actions.map((a) => ({ id: a.id, points: a.points })))};
-  var done = ${initialDone};
+  var THRESHOLD = ${threshold};
+  var ACTIONS = ${JSON.stringify(plan.actions.map((a) => ({ id: a.id, points: a.points, subs: a.subtasks?.length ?? 0 })))};
+  var done = ${JSON.stringify(carried)};
   var KEY = 'risklantern-exported-plan';
   try { done = JSON.parse(localStorage.getItem(KEY) || 'null') || done; } catch (e) {}
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
 
+  function isDone(a) {
+    if (a.subs) {
+      for (var i = 0; i < a.subs; i++) { if (!done[a.id + ':' + i]) return false; }
+      return true;
+    }
+    return !!done[a.id];
+  }
+
   function render() {
     var earned = 0, count = 0;
     document.querySelectorAll('.action').forEach(function (el) {
       var id = el.getAttribute('data-id');
-      var isDone = !!done[id];
-      el.classList.toggle('done', isDone);
-      el.querySelector('input').checked = isDone;
-      if (isDone) { earned += parseInt(el.getAttribute('data-points'), 10); count++; }
+      var a = ACTIONS.find(function (x) { return x.id === id; });
+      var complete = isDone(a);
+      el.classList.toggle('done', complete);
+      var main = el.querySelector('.main-check');
+      if (main) main.checked = complete;
+      if (a.subs) {
+        for (var i = 0; i < a.subs; i++) {
+          var input = el.querySelector('input[data-sub="' + i + '"]');
+          if (input) input.checked = !!done[id + ':' + i];
+        }
+        var n = 0;
+        for (var j = 0; j < a.subs; j++) { if (done[id + ':' + j]) n++; }
+        var label = document.getElementById('count-' + id);
+        if (label) {
+          label.textContent = n + ' of ' + a.subs;
+          if (complete) { label.textContent += ' \\u00b7 done'; }
+        }
+      }
+      if (complete) { earned += parseInt(el.getAttribute('data-points'), 10); count++; }
     });
-    document.getElementById('earned').textContent = earned;
-    document.getElementById('fill').style.width = Math.max(earned / 10, 1) + '%';
     document.getElementById('progress').textContent = count + ' of ' + ACTIONS.length + ' done.';
+    if (count >= THRESHOLD) {
+      document.getElementById('scorewrap').classList.remove('locked');
+      document.getElementById('lockmsg').style.display = 'none';
+      document.getElementById('bar').style.display = '';
+      document.getElementById('earned').textContent = earned;
+      document.getElementById('fill').style.width = Math.max(earned / 10, 1) + '%';
+    } else {
+      document.getElementById('lockmsg').textContent =
+        'Security score locked \\u2014 tick ' + (THRESHOLD - count) +
+        (THRESHOLD - count === 1 ? ' more action' : ' more actions') + ' to reveal it.';
+    }
   }
 
   document.querySelectorAll('.action').forEach(function (el) {
-    el.querySelector('input').addEventListener('change', function (ev) {
-      var id = el.getAttribute('data-id');
-      done[id] = ev.target.checked;
-      save();
-      render();
+    var id = el.getAttribute('data-id');
+    var main = el.querySelector('.main-check');
+    if (main) {
+      main.addEventListener('change', function (ev) {
+        done[id] = ev.target.checked;
+        save();
+        render();
+      });
+    }
+    el.querySelectorAll('input[data-sub]').forEach(function (input) {
+      input.addEventListener('change', function (ev) {
+        done[id + ':' + input.getAttribute('data-sub')] = ev.target.checked;
+        save();
+        render();
+      });
     });
   });
 

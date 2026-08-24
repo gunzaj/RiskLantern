@@ -7,15 +7,18 @@ import * as store from '../lib/storage'
 import type { Answers, PlannedAction } from '../lib/types'
 import { Badges, Button, CategoryBadge, Logo, ThreatChip } from '../components/ui'
 import { ProgressRail } from '../components/ProgressRail'
+import { subtaskProgress, setActionDone } from '../lib/progress'
 
 function RecommendationCard({
   rec,
   done,
+  subProgress,
   onToggle,
   onOpen,
 }: {
   rec: PlannedAction
   done: boolean
+  subProgress: { completed: number; total: number }
   onToggle: () => void
   onOpen: () => void
 }) {
@@ -99,6 +102,25 @@ function RecommendationCard({
             <span>{rec.time}</span>
             <ThreatChip id={rec.threats[0]} />
           </div>
+
+          {subProgress.total > 0 && (
+            <div className="mt-3 flex items-center gap-3">
+              <div className="h-1 flex-1 overflow-hidden rounded-full bg-stone-100">
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${done ? 'bg-sage-500' : 'bg-lantern-400'}`}
+                  style={{ width: `${(subProgress.completed / subProgress.total) * 100}%` }}
+                />
+              </div>
+              <span
+                className={`shrink-0 font-data text-[11px] ${
+                  done ? 'font-semibold text-sage-600' : 'text-smoke'
+                }`}
+              >
+                {subProgress.completed}/{subProgress.total}
+                {done ? ' · done' : ' steps'}
+              </span>
+            </div>
+          )}
 
           {rec.warning && (
             <p className="mt-3 rounded-xl bg-lantern-50 px-3 py-2 text-xs leading-relaxed text-lantern-700 ring-1 ring-inset ring-lantern-200">
@@ -228,7 +250,7 @@ export default function Plan() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-6 pb-24">
+      <main className="mx-auto max-w-3xl px-6 pb-24 max-md:pb-36">
         {/* Night band: tier, summary, personas, biggest risks */}
         <section ref={heroRef} className="night-panel scroll-mt-24">
           <div className="p-7 sm:p-8">
@@ -312,16 +334,8 @@ export default function Plan() {
                       key={rec.id}
                       rec={rec}
                       done={!!done[rec.id]}
-                      onToggle={() =>
-                        setDone((d) => {
-                          const next = { ...d, [rec.id]: !d[rec.id] }
-                          if (!next[rec.id]) {
-                            // unchecking the main task resets its subtasks too
-                            rec.subtasks?.forEach((_, i) => delete next[`${rec.id}:${i}`])
-                          }
-                          return next
-                        })
-                      }
+                      subProgress={subtaskProgress(rec, done)}
+                      onToggle={() => setDone((d) => setActionDone(rec, d, !done[rec.id]))}
                       onOpen={() => navigate(`/action/${rec.id}`, { state: { answers } })}
                     />
                   ))}
