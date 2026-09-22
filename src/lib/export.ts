@@ -96,6 +96,27 @@ export function buildReportHtml(plan: PlanResult, done: Record<string, boolean>)
     })
     .join('')
 
+  const worriesHtml = plan.worries.length
+    ? `<h2>What you said worries you</h2>
+<ul class="worries">
+${plan.worries
+  .map(
+    (w) => `  <li>
+    <span class="wtag ${w.verdict}">${w.verdict === 'high' ? 'real risk' : w.verdict === 'mid' ? 'real' : 'lower'}</span>
+    <span class="wlabel">${esc(w.label)}</span>
+    <p>${
+      w.verdict === 'high'
+        ? `Yes, this is #${w.rank} of ${w.total} for you. Worth the worry, and it is in your plan.`
+        : w.verdict === 'mid'
+          ? `Real, but only #${w.rank} of ${w.total} for you — behind more likely things.`
+          : `Lower than most people assume — #${w.rank} of ${w.total}. Your plan focuses elsewhere first.`
+    }</p>
+  </li>`,
+  )
+  .join('\n')}
+</ul>`
+    : ''
+
   // Carry over everything relevant, including "id:index" subtask keys.
   const relevantKeys = new Set<string>()
   plan.actions.forEach((a) => {
@@ -136,6 +157,15 @@ export function buildReportHtml(plan: PlanResult, done: Record<string, boolean>)
   .threats li { margin:14px 0; }
   .threats p { margin:4px 0 0; font-size:14px; color:var(--muted); }
   .scores { font-size:12px !important; }
+  .worries { list-style:none; margin:0; padding:0; background:#fff; border:1px solid var(--line); border-radius:16px; }
+  .worries li { margin:0; padding:14px 20px; border-bottom:1px solid var(--line); }
+  .worries li:last-child { border-bottom:none; }
+  .worries p { margin:4px 0 0; font-size:14px; color:var(--muted); }
+  .wtag { display:inline-block; vertical-align:middle; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-right:8px; padding:2px 8px; border-radius:99px; }
+  .wtag.high { background:var(--amber); color:var(--ink); }
+  .wtag.mid { background:#f5f5f4; color:var(--muted); }
+  .wtag.low { background:#dfebe1; color:#2c4f38; }
+  .wlabel { font-weight:600; }
   .action { background:#fff; border:1px solid var(--line); border-radius:16px; margin-bottom:12px; transition:opacity .2s; }
   .action.done { opacity:.55; }
   .action label { display:flex; gap:14px; padding:18px; cursor:pointer; }
@@ -184,12 +214,15 @@ export function buildReportHtml(plan: PlanResult, done: Record<string, boolean>)
   <p class="lockmsg" id="lockmsg"></p>
   <div class="bar" id="bar" style="display:none"><div id="fill"></div></div>
   <p class="tier"><span id="progress"></span> Tick items off as you finish them. Your progress is saved in this file's browser storage.</p>
+  <p class="tier" style="font-size:12px">The 1000 points measure how much of your own plan you have finished, not how safe you are in absolute terms.</p>
   <button class="reset" id="reset">Uncheck everything</button>
 </div>
 
 <h2>Your biggest risks, ranked</h2>
 <ul class="threats">${threats}
 </ul>
+
+${worriesHtml}
 
 ${milestones}
 
@@ -245,6 +278,13 @@ ${milestones}
       document.getElementById('earned').textContent = earned;
       document.getElementById('fill').style.width = Math.max(earned / 10, 1) + '%';
     } else {
+      // Locked again — e.g. after "Uncheck everything". The score must be hidden
+      // and zeroed, not left showing the last figure earned.
+      document.getElementById('scorewrap').classList.add('locked');
+      document.getElementById('bar').style.display = 'none';
+      document.getElementById('fill').style.width = '0%';
+      document.getElementById('earned').textContent = '0';
+      document.getElementById('lockmsg').style.display = '';
       document.getElementById('lockmsg').textContent =
         'Security score locked \\u2014 tick ' + (THRESHOLD - count) +
         (THRESHOLD - count === 1 ? ' more action' : ' more actions') + ' to reveal it.';

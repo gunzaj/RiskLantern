@@ -200,7 +200,7 @@ export const QUESTIONS: Question[] = [
     options: [
       { value: 'device', label: 'On the hardware wallet screen', emoji: '🛡️', flags: ['verify.device'] },
       { value: 'computer', label: 'On my computer or phone screen', emoji: '🖥️', flags: ['verify.computer'] },
-      { value: 'na', label: "I don't send transactions", emoji: '💤' },
+      { value: 'na', label: "I don't send transactions", emoji: '💤', flags: ['verify.na'] },
     ],
   },
   {

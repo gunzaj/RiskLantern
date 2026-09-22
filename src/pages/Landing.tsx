@@ -101,6 +101,11 @@ export default function Landing() {
               it, how likely an attack is, and what you'll accept. Then pick controls that match.
               That's exactly what this tool does with you.
             </p>
+            <p className="mt-3 leading-relaxed text-stone-500">
+              It is built mainly for people who hold their own crypto keys, so that is where the
+              depth is. If you hold none, you will still get a short and genuinely useful plan —
+              just not a deep one.
+            </p>
           </div>
           <div className="rounded-2xl bg-paper p-6 ring-1 ring-stone-200/60">
             <blockquote className="text-sm italic leading-relaxed text-stone-600">

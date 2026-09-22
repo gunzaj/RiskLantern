@@ -9,6 +9,10 @@ import { BADGE_META, Badges, Button, CategoryBadge, Logo, ThreatChip } from '../
 import { ProgressRail } from '../components/ProgressRail'
 import { subtaskProgress, setActionDone } from '../lib/progress'
 
+// Order the jump-to buttons by how much the badge should lead: the things worth
+// doing first come first. Module-level so the memo above has a stable dependency.
+const BADGE_ORDER: ActionBadge[] = ['do-first', 'easiest', 'best-value', 'biggest-shield']
+
 function RecommendationCard({
   rec,
   done,
@@ -192,14 +196,13 @@ export default function Plan() {
 
   const unlockThreshold = Math.min(5, plan.actions.length)
 
-  const badgeOrder: ActionBadge[] = ['do-first', 'easiest', 'best-value', 'biggest-shield']
   const jumpTargets = useMemo(
     () =>
       plan.actions
         .filter((a) => !done[a.id] && a.badges.length > 0)
         .sort(
           (a, b) =>
-            badgeOrder.indexOf(a.badges[0]) - badgeOrder.indexOf(b.badges[0]),
+            BADGE_ORDER.indexOf(a.badges[0]) - BADGE_ORDER.indexOf(b.badges[0]),
         ),
     [plan, done],
   )
@@ -332,6 +335,46 @@ export default function Plan() {
                 </div>
               ))}
             </div>
+
+            {/* Worries answered, not swallowed: each thing the user said worried
+                them, checked against where that threat actually ranks for them. */}
+            {plan.worries.length > 0 && (
+              <div className="mt-7 border-t border-nightline pt-6">
+                <h2 className="text-[15px] font-semibold text-[#efe9e1]/80">
+                  What you said worries you
+                </h2>
+                <p className="mt-1 max-w-[54ch] text-[13px] leading-relaxed text-[#efe9e1]/45">
+                  Here is where each one really sits for someone in your position. Some deserve the
+                  worry; some are lower than most people expect.
+                </p>
+                <div className="mt-4 space-y-3">
+                  {plan.worries.map((w) => (
+                    <div key={w.worryId} className="flex items-start gap-3">
+                      <span
+                        className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 font-data text-[10px] font-bold uppercase tracking-[0.08em] ${
+                          w.verdict === 'high'
+                            ? 'bg-lantern-400 text-ink'
+                            : w.verdict === 'mid'
+                              ? 'bg-white/10 text-[#efe9e1]/70'
+                              : 'bg-sage-500/25 text-[#9fcfae]'
+                        }`}
+                      >
+                        {w.verdict === 'high' ? 'real risk' : w.verdict === 'mid' ? 'real' : 'lower'}
+                      </span>
+                      <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-[#efe9e1]/70">
+                        <span className="font-semibold text-[#efe9e1]/90">{w.label}</span>
+                        {' — '}
+                        {w.verdict === 'high'
+                          ? `yes, this is #${w.rank} of ${w.total} for you. Worth the worry, and it is in your plan.`
+                          : w.verdict === 'mid'
+                            ? `real, but only #${w.rank} of ${w.total} for you — behind more likely things.`
+                            : `lower than most people assume — #${w.rank} of ${w.total}. Your plan focuses elsewhere first.`}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
@@ -400,6 +443,11 @@ export default function Plan() {
             A plan you finish beats a perfect one you abandon. Save it so it doesn't live only in
             this tab, and re-run the assessment when facts change: new holdings, going public,
             travel plans, or a new scare in the news.
+          </p>
+          <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-stone-400">
+            A note on the score: the 1000 points measure how much of your own plan you have
+            finished, not how safe you are in absolute terms. Two people who both reach 1000 will
+            have done very different amounts of work.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button onClick={() => exportReport(plan, done)}>Save plan as file</Button>

@@ -24,7 +24,13 @@ export const THREATS: Threat[] = [
     blurb:
       'One breached site hands attackers the password you use everywhere else. Automated "credential stuffing" tries leaked passwords on your email, bank and exchange accounts.',
     likelihood: (f) =>
-      Math.min(3, 2 + (f.has('pm.none') ? 0.5 : 0) + (f.has('incident.breach') ? 0.5 : 0)),
+      Math.min(
+        3,
+        2 +
+          (f.has('pm.none') ? 0.5 : 0) +
+          (f.has('incident.breach') ? 0.5 : 0) +
+          (f.has('incident.hack') ? 0.5 : 0),
+      ),
     impact: () => 2.5,
   },
   {
@@ -80,7 +86,8 @@ export const THREATS: Threat[] = [
           (f.has('crypto.large') ? 0.75 : 0) +
           (f.has('crypto.medium') ? 0.4 : 0) +
           (f.has('public.yes') ? 0.5 : 0) +
-          (f.has('travel.often') ? 0.35 : 0),
+          (f.has('travel.often') ? 0.35 : 0) +
+          (f.has('incident.theft') ? 0.5 : 0),
       ),
     impact: (f) => (has(f, 'crypto.medium', 'crypto.large') ? 2.5 : 2),
   },

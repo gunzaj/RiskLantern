@@ -1,7 +1,7 @@
 import { THREATS } from '../content/threats'
 import { RECS } from '../content/recommendations'
 import { QUESTIONS } from '../content/questions'
-import type { ActionBadge, Answers, Flags, MilestoneId, PlanResult, PlannedAction, Rec, ScoredThreat } from './types'
+import type { ActionBadge, Answers, Flags, MilestoneId, PlanResult, PlannedAction, Rec, ScoredThreat, WorryCheck } from './types'
 
 export function computeFlags(answers: Answers): Flags {
   const flags: Flags = new Set()
@@ -88,19 +88,26 @@ function recValue(rec: Rec): number {
   return 2 * rec.effort + 8 * rec.reduction
 }
 
-// Milestones: small urgent bucket first, then the weekly work, then structural stuff.
-// Quick wins beyond the "today" cap spill into "week" rather than vanishing.
-const TODAY_CAP = 3
-const WEEK_CAP = 5
+// Milestones by real duration, not by effort tier. The old version bucketed by
+// count of the highest-ranked items, so a 30-minute task could land in "Do today"
+// while 10-minute ones sat in "Later" — the label promised a time horizon the code
+// did not deliver. Now the buckets mean what they say.
+const TODAY_MAX_MINUTES = 15
+const WEEK_MAX_MINUTES = 60
+const TODAY_CAP = 4
+const WEEK_CAP = 6
 
 function milestoneFor(): (rec: Rec) => MilestoneId {
   const counts = { today: 0, week: 0, later: 0 }
   return function (rec: Rec): MilestoneId {
-    if (rec.effort === 1 && counts.today < TODAY_CAP) {
+    if (
+      rec.minutes <= TODAY_MAX_MINUTES &&
+      counts.today < TODAY_CAP
+    ) {
       counts.today++
       return 'today'
     }
-    if (rec.effort <= 2 && counts.week < WEEK_CAP) {
+    if (rec.minutes <= WEEK_MAX_MINUTES && counts.week < WEEK_CAP) {
       counts.week++
       return 'week'
     }
@@ -142,6 +149,47 @@ function assignBadges(selected: Rec[], scores: number[]): Map<string, ActionBadg
   return badges
 }
 
+// Each worry maps to the threat it is really about. A worry is answered, not
+// swallowed: the user is told where that threat actually ranks for them.
+const WORRY_TO_THREAT: Record<string, { threatId: string; label: string }> = {
+  'worry.phishing': { threatId: 'phishing', label: 'Scams & fake support' },
+  'worry.hacking': { threatId: 'password-reuse', label: 'Hackers breaking into accounts' },
+  'worry.simswap': { threatId: 'sim-swap', label: 'SIM swap' },
+  'worry.malware': { threatId: 'malware', label: 'Malware & viruses' },
+  'worry.theft': { threatId: 'physical-theft', label: 'Devices or backups stolen' },
+  'worry.coercion': { threatId: 'coercion', label: 'Physical confrontation' },
+  'worry.loss': { threatId: 'loss', label: 'Losing access myself' },
+  'worry.vendor': { threatId: 'supply-chain', label: 'My wallet company failing me' },
+  'worry.privacy': { threatId: 'targeting', label: 'People finding out what I hold' },
+}
+
+/** Answer the user's worries with the real ranking. "Not sure" is not a worry to
+ *  check — it is a request to be shown what matters, which the ranked list already
+ *  does. */
+export function checkWorries(f: Flags, threats: ScoredThreat[]): WorryCheck[] {
+  const checks: WorryCheck[] = []
+  for (const [flag, meta] of Object.entries(WORRY_TO_THREAT)) {
+    if (!f.has(flag)) continue
+    const rank = threats.findIndex((t) => t.threat.id === meta.threatId)
+    if (rank === -1) continue
+    const total = threats.length
+    // Top 3 = one of your real biggest risks. Bottom half = lower than most people assume.
+    const verdict: WorryCheck['verdict'] =
+      rank < 3 ? 'high' : rank < Math.ceil(total / 2) ? 'mid' : 'low'
+    checks.push({
+      worryId: flag,
+      label: meta.label,
+      threatId: meta.threatId,
+      threatName: threats[rank].threat.name,
+      rank: rank + 1,
+      total,
+      verdict,
+    })
+  }
+  // Most worrying first: the things that ARE big risks lead.
+  return checks.sort((a, b) => a.rank - b.rank)
+}
+
 export function buildPlan(answers: Answers): PlanResult {
   const f = computeFlags(answers)
   const tier = computeTier(f)
@@ -176,6 +224,14 @@ export function buildPlan(answers: Answers): PlanResult {
     badges: badgeMap.get(rec.id) ?? [],
   }))
 
+  // Within each bucket, shortest first — so "Do today" opens with the genuinely
+  // quickest win and the reader builds momentum. Points are unaffected.
+  const order: Record<MilestoneId, number> = { today: 0, week: 1, later: 2 }
+  actions.sort(
+    (a, b) =>
+      order[a.milestone] - order[b.milestone] || a.minutes - b.minutes,
+  )
+
   return {
     tier,
     tierName: TIER_META[tier].name,
@@ -183,5 +239,6 @@ export function buildPlan(answers: Answers): PlanResult {
     personas: computePersonas(f),
     threats,
     actions,
+    worries: checkWorries(f, threats),
   }
 }

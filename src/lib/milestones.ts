@@ -1,20 +1,22 @@
 import type { MilestoneId } from './types'
 
+// Labels describe what the buckets really contain: work of a given length, not
+// effort tier. The thresholds live in engine.ts and must stay in step with these.
 export const MILESTONES: { id: MilestoneId; label: string; blurb: string }[] = [
   {
     id: 'today',
     label: 'Do today',
-    blurb: 'Quick wins. Each takes minutes and blocks the most likely attacks.',
+    blurb: 'Under 15 minutes each. Start at the top and knock out a few.',
   },
   {
     id: 'week',
     label: 'This week',
-    blurb: 'Bigger upgrades worth an hour or so of your time.',
+    blurb: 'Up to an hour each. Worth setting aside an evening for.',
   },
   {
     id: 'later',
     label: 'Later',
-    blurb: 'Structural work that pays off as your stakes grow.',
+    blurb: 'The bigger jobs — an afternoon or more. These pay off most as your stakes grow.',
   },
 ]
 
