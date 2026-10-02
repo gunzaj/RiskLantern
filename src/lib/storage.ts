@@ -4,6 +4,7 @@ import type { Answers } from './types'
 
 export const SCHEMA_VERSION = 2
 const KEY = 'risklantern.v1'
+const DRAFT_KEY = 'risklantern.assessment.v1'
 
 interface Store {
   version: number
@@ -22,7 +23,7 @@ function validDoneKeys(): Set<string> {
   return keys
 }
 
-function sanitize(answers: Answers, done: Record<string, boolean>): Store {
+function sanitizeAnswers(answers: Answers): Answers {
   const cleanAnswers: Answers = {}
   for (const [qid, values] of Object.entries(answers)) {
     const question = QUESTIONS.find((q) => q.id === qid)
@@ -30,6 +31,11 @@ function sanitize(answers: Answers, done: Record<string, boolean>): Store {
     const validValues = values.filter((v) => question.options.some((o) => o.value === v))
     if (validValues.length > 0) cleanAnswers[qid] = validValues
   }
+  return cleanAnswers
+}
+
+function sanitize(answers: Answers, done: Record<string, boolean>): Store {
+  const cleanAnswers = sanitizeAnswers(answers)
 
   const keys = validDoneKeys()
   const cleanDone: Record<string, boolean> = {}
@@ -70,6 +76,44 @@ export function save(store: Pick<Store, 'answers' | 'done'>) {
 export function clear() {
   try {
     localStorage.removeItem(KEY)
+    localStorage.removeItem(DRAFT_KEY)
+  } catch {
+    // ignore
+  }
+}
+
+// Assessment draft: answers are saved on every change so a refresh or closed
+// tab never wipes progress. Cleared when the plan is reached or everything
+// is erased. Versioned and sanitized like the main store.
+export function saveDraft(answers: Answers) {
+  try {
+    localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({ version: SCHEMA_VERSION, answers: sanitizeAnswers(answers) }),
+    )
+  } catch {
+    // private mode etc., assessment still works in-memory
+  }
+}
+
+export function loadDraft(): Answers {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw) as { version?: number; answers?: Answers }
+      if (parsed.version === SCHEMA_VERSION) {
+        return sanitizeAnswers(parsed.answers ?? {})
+      }
+    }
+  } catch {
+    // corrupted or unavailable storage, start fresh
+  }
+  return {}
+}
+
+export function clearDraft() {
+  try {
+    localStorage.removeItem(DRAFT_KEY)
   } catch {
     // ignore
   }

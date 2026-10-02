@@ -7,12 +7,12 @@ model and hands you a scored, time-estimated action plan bucketed into milestone
 off to climb from 0 to a full 1000-point security score, and export the whole plan as a
 standalone HTML checklist you can keep.
 
-It is built mainly for **crypto self-custody**: someone who holds their own keys and is deciding how
-much protection is actually worth their time. Most of the depth is there — of the ten threats it scores,
-six are specific to holding crypto, and most of the 24 recommendations assume you have keys. The everyday
-digital-hygiene material (passwords, two-factor, updates, device locks) is a real and useful part of it, but
-it is the foundation of the plan rather than the point of it. If you hold no crypto, expect a short, good plan
-rather than a deep one.
+It is built for **everyone**: it starts with the everyday basics (passwords,
+two-factor, updates, backups) and then branches into bank accounts, brokerage and
+retirement, and crypto self-custody — only asking about what you actually hold.
+Crypto self-custody is where the depth is greatest, but investors, savers, and
+everyday users each get a plan matched to their own risks rather than a short
+version of someone else's.
 
 ## Why
 

@@ -18,10 +18,14 @@ export function computeFlags(answers: Answers): Flags {
 
 export function computeTier(f: Flags): 0 | 1 | 2 {
   const crypto = f.has('crypto.medium') || f.has('crypto.large')
+  const investBig = f.has('invest.medium') || f.has('invest.large')
   if (f.has('risk.profession')) return 2
-  if (f.has('public.yes') && crypto) return 2
+  if (f.has('public.yes') && (crypto || f.has('invest.large'))) return 2
   if (
     crypto ||
+    investBig ||
+    f.has('money.broker') ||
+    f.has('money.retirement') ||
     f.has('public.somewhat') ||
     f.has('public.yes') ||
     f.has('travel.often') ||
@@ -55,6 +59,9 @@ export function computePersonas(f: Flags): string[] {
   if (f.has('crypto.small')) p.push('Casual holder')
   if (f.has('crypto.medium')) p.push('Serious holder')
   if (f.has('crypto.large')) p.push('High-value holder')
+  if (f.has('money.broker') || f.has('invest.medium') || f.has('invest.large')) p.push('Investor')
+  else if (f.has('money.bank')) p.push('Saver')
+  if (f.has('money.retirement')) p.push('Retirement planner')
   if (f.has('public.yes')) p.push('Public figure')
   else if (f.has('public.somewhat')) p.push('Semi-public')
   if (f.has('risk.profession')) p.push('At-risk profession')
@@ -154,11 +161,15 @@ function assignBadges(selected: Rec[], scores: number[]): Map<string, ActionBadg
 const WORRY_TO_THREAT: Record<string, { threatId: string; label: string }> = {
   'worry.phishing': { threatId: 'phishing', label: 'Scams & fake support' },
   'worry.hacking': { threatId: 'password-reuse', label: 'Hackers breaking into accounts' },
+  'worry.banktakeover': { threatId: 'money-takeover', label: 'Someone draining my bank / broker' },
+  'worry.investscam': { threatId: 'investment-scams', label: 'Investment scams & fake advisors' },
+  'worry.identity': { threatId: 'identity-theft', label: 'Identity theft' },
   'worry.simswap': { threatId: 'sim-swap', label: 'SIM swap' },
   'worry.malware': { threatId: 'malware', label: 'Malware & viruses' },
   'worry.theft': { threatId: 'physical-theft', label: 'Devices or backups stolen' },
   'worry.coercion': { threatId: 'coercion', label: 'Physical confrontation' },
   'worry.loss': { threatId: 'loss', label: 'Losing access myself' },
+  'worry.dataloss': { threatId: 'data-loss', label: 'Losing photos & files' },
   'worry.vendor': { threatId: 'supply-chain', label: 'My wallet company failing me' },
   'worry.privacy': { threatId: 'targeting', label: 'People finding out what I hold' },
 }
@@ -232,13 +243,52 @@ export function buildPlan(answers: Answers): PlanResult {
       order[a.milestone] - order[b.milestone] || a.minutes - b.minutes,
   )
 
+  // Dependencies last: within each bucket, requirements come before the tasks
+  // that need them. Buckets still promise duration, so a requirement in a
+  // later bucket stays put and surfaces as a "do X first" hint instead.
+  const ordered = orderDependencies(actions)
+
   return {
     tier,
     tierName: TIER_META[tier].name,
     tierSummary: TIER_META[tier].summary,
     personas: computePersonas(f),
     threats,
-    actions,
+    actions: ordered,
     worries: checkWorries(f, threats),
   }
+}
+
+// Stable topological pass per milestone bucket. Requirements that are not in
+// the plan (or live in another bucket) count as satisfied here.
+function orderDependencies(actions: PlannedAction[]): PlannedAction[] {
+  const result: PlannedAction[] = []
+  for (const m of ['today', 'week', 'later'] as const) {
+    const bucket = actions.filter((a) => a.milestone === m)
+    const inBucket = new Set(bucket.map((a) => a.id))
+    const placed = new Set<string>()
+    const remaining = [...bucket]
+    while (remaining.length > 0) {
+      const idx = remaining.findIndex((a) =>
+        (a.requires ?? []).every((r) => !inBucket.has(r) || placed.has(r)),
+      )
+      // Cycle safety: if nothing qualifies, keep original relative order.
+      const [next] = remaining.splice(idx === -1 ? 0 : idx, 1)
+      placed.add(next.id)
+      result.push(next)
+    }
+  }
+  return result
+}
+
+// Requirements of an action that are in this plan but not done yet.
+export function unmetRequires(
+  action: PlannedAction,
+  actions: PlannedAction[],
+  done: Record<string, boolean>,
+): PlannedAction[] {
+  const byId = new Map(actions.map((a) => [a.id, a]))
+  return (action.requires ?? [])
+    .filter((r) => byId.has(r) && !done[r])
+    .map((r) => byId.get(r)!)
 }

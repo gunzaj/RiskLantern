@@ -1,147 +1,124 @@
 import { Link } from 'react-router-dom'
-import { Button, Card, Logo } from '../components/ui'
+import { Button, Logo } from '../components/ui'
+import { loadDraft } from '../lib/storage'
+
+const STEPS = [
+  {
+    n: '01',
+    title: 'Answer a few questions',
+    text: 'Basics first, then only what applies to you — bank, investments, crypto.',
+  },
+  {
+    n: '02',
+    title: 'See your real risks',
+    text: 'Ranked for someone in your position, not by headline fear.',
+  },
+  {
+    n: '03',
+    title: 'Work a short plan',
+    text: 'A dozen actions at most, with time estimates. Tick them off toward 1000 points.',
+  },
+]
 
 export default function Landing() {
+  const hasDraft = Object.keys(loadDraft()).length > 0
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex max-w-3xl items-center justify-between px-6 py-5">
+      <header className="mx-auto flex max-w-2xl items-center justify-between px-6 py-6">
         <div className="flex items-center gap-2">
-          <Logo />
-          <span className="font-display text-lg font-extrabold tracking-tight">
+          <Logo className="h-6 w-6" />
+          <span className="font-display text-[17px] font-extrabold tracking-tight">
             risk<span className="not-italic text-lantern-600">lantern</span>
           </span>
         </div>
-        <nav className="flex items-center gap-4 text-sm">
-          <Link to="/assessment">
-            <Button>Start</Button>
-          </Link>
-        </nav>
+        <Link
+          to="/assessment"
+          className="text-sm font-semibold text-stone-500 transition-colors hover:text-ink"
+        >
+          Start →
+        </Link>
       </header>
 
-      <main className="mx-auto max-w-3xl px-6 pb-24">
+      <main className="mx-auto max-w-2xl px-6 pb-20">
         {/* Hero */}
-        <section className="night-panel mt-2">
-          <div className="p-8 text-center sm:p-12">
-            <p className="inline-block rounded-full border border-nightline px-3 py-1 font-data text-[11px] font-semibold uppercase tracking-[0.16em] text-lantern-400 opacity-90">
-              Free · Private · About 3 minutes
-            </p>
-            <h1 className="mx-auto mt-5 max-w-[18ch] text-4xl font-extrabold leading-[1.05] tracking-tight text-balance sm:text-5xl sm:tracking-[-0.03em]">
-              Security advice is loud.
-              <span className="block text-lantern-400">Your actual risks are quiet.</span>
-            </h1>
-            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#efe9e1]/65">
-              Roll dice. Buy steel. Go air-gapped. Or figure out which threats actually apply to
-              you first, then do the few things that block them. RiskLantern turns your answers
-              into a scored action plan with time estimates, so you always know what to do next.
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link to="/assessment" className="w-full sm:w-auto">
-                <Button className="w-full bg-lantern-400 px-8 py-3 text-base text-ink hover:bg-lantern-300 sm:w-auto">
-                  Light my lantern →
-                </Button>
-              </Link>
-              <a
-                href="#how"
-                className="text-sm font-medium text-[#efe9e1]/55 transition-colors hover:text-[#efe9e1]"
-              >
-                How it works ↓
-              </a>
+        <section className="pt-10 text-center sm:pt-16">
+          <p className="font-data text-[11px] font-semibold uppercase tracking-[0.18em] text-lantern-700">
+            Free · Private · About 3 minutes
+          </p>
+          <h1 className="mx-auto mt-4 max-w-[20ch] text-4xl font-extrabold leading-[1.08] tracking-tight text-balance sm:text-[44px]">
+            Know which risks are actually yours.
+          </h1>
+          <p className="mx-auto mt-5 max-w-md text-[16px] leading-relaxed text-stone-500">
+            A short assessment that turns your situation into a ranked risk picture and a
+            plan you can finish.
+          </p>
+          <div className="mt-8">
+            <Link to="/assessment">
+              <Button className="px-8 py-3 text-[15px]">
+                {hasDraft ? 'Resume the assessment' : 'Start the assessment'}
+              </Button>
+            </Link>
+          </div>
+          <p className="mt-4 text-xs text-stone-400">
+            No account · No tracking · Answers stay in your browser
+          </p>
+          <p className="mt-2 text-[13px]">
+            <Link to="/sample" className="font-medium text-stone-400 hover:text-ink">
+              Just looking? See a sample plan →
+            </Link>
+          </p>
+        </section>
+
+        {/* Steps */}
+        <section className="mt-16 border-t border-stone-200/70 sm:mt-20">
+          {STEPS.map((s) => (
+            <div
+              key={s.n}
+              className="flex gap-5 border-b border-stone-200/70 py-6"
+            >
+              <span className="shrink-0 font-data text-xs font-semibold text-stone-300 pt-1">
+                {s.n}
+              </span>
+              <div>
+                <h2 className="text-[16px] font-bold tracking-tight">{s.title}</h2>
+                <p className="mt-1 text-sm leading-relaxed text-stone-500">{s.text}</p>
+              </div>
             </div>
-            <p className="mt-6 font-data text-xs text-[#efe9e1]/40">
-              No account, no tracking, no cookies. Your answers never leave your browser.
-            </p>
-          </div>
+          ))}
         </section>
 
-        {/* How it works */}
-        <section id="how" className="scroll-mt-8">
-          <div className="grid gap-5 sm:grid-cols-3">
-            {[
-              {
-                step: '1',
-                title: 'Tell the lantern about you',
-                text: "A dozen friendly questions: what you hold, what worries you, how much effort you're honestly willing to spend.",
-              },
-              {
-                step: '2',
-                title: 'See your real risk picture',
-                text: 'Your threats ranked by how likely they are for someone like you, not by how scary they sound on Twitter.',
-              },
-              {
-                step: '3',
-                title: "Get a plan you'll finish",
-                text: 'Actions bucketed into milestones, each with a time estimate and a point value. Tick them off and watch your security score climb toward 1000.',
-              },
-            ].map((s) => (
-              <Card key={s.step} className="p-6">
-                <div className="mb-2 font-data text-[11px] font-semibold uppercase tracking-[0.16em] text-lantern-600">
-                  Step {s.step}
-                </div>
-                <h3 className="font-semibold">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-stone-500">{s.text}</p>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        {/* Why threat model first */}
-        <section className="mt-20 grid items-center gap-10 rounded-3xl bg-white p-8 shadow-sm ring-1 ring-stone-200/80 sm:p-12 lg:grid-cols-2">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">
-              Why "what are my threats?" comes before "what should I buy?"
-            </h2>
-            <p className="mt-4 leading-relaxed text-stone-500">
-              Security features aren't universally "best". They're answers to specific threats.
-              Every time a wallet bug or a hack makes headlines, thousands of people rush to roll
-              dice and air-gap everything, while the attacks actually draining wallets are
-              phishing, fake support agents, and lost backups.
-            </p>
-            <p className="mt-3 leading-relaxed text-stone-500">
-              Professionals use the same playbook: name what you're protecting, who would want
-              it, how likely an attack is, and what you'll accept. Then pick controls that match.
-              That's exactly what this tool does with you.
-            </p>
-            <p className="mt-3 leading-relaxed text-stone-500">
-              It is built mainly for people who hold their own crypto keys, so that is where the
-              depth is. If you hold none, you will still get a short and genuinely useful plan —
-              just not a deep one.
-            </p>
-          </div>
-          <div className="rounded-2xl bg-paper p-6 ring-1 ring-stone-200/60">
-            <blockquote className="text-sm italic leading-relaxed text-stone-600">
-              "If a control is painful and the attack it stops is rarer than the mistakes the
-              control introduces, it is the wrong control."
-            </blockquote>
-            <p className="mt-3 text-xs font-medium text-stone-400">
-              — The threat modeling golden rule (after Shostack, OWASP & EFF)
-            </p>
-          </div>
+        {/* Why */}
+        <section className="mt-14">
+          <h2 className="text-xl font-extrabold tracking-tight">
+            Threats first, products second.
+          </h2>
+          <p className="mt-3 text-[15px] leading-relaxed text-stone-500">
+            Security features answer specific threats. Professionals start by naming what
+            matters, who would want it, and how likely an attack is — then pick controls
+            that match. This tool walks you through the same logic.
+          </p>
+          <blockquote className="mt-6 border-l-2 border-lantern-400 pl-4 text-[15px] italic leading-relaxed text-stone-600">
+            “If a control is painful and the attack it stops is rarer than the mistakes
+            the control introduces, it is the wrong control.”
+          </blockquote>
+          <p className="mt-2 pl-4 text-xs text-stone-400">
+            The threat-modeling golden rule, after Shostack, OWASP &amp; EFF
+          </p>
         </section>
 
         {/* Privacy */}
-        <section className="mt-16 text-center">
-          <div className="mx-auto max-w-xl rounded-2xl border border-sage-100 bg-sage-50 p-6">
-            <p className="font-semibold text-sage-700">Your answers are nobody's business</p>
-            <p className="mt-2 text-sm leading-relaxed text-sage-700/80">
-              RiskLantern has no server, no account, and no analytics. Everything runs in your
-              browser and stays there. Close the tab and it's between you and your lantern.
-            </p>
-          </div>
+        <section className="mt-14 rounded-2xl bg-white px-6 py-5 text-center ring-1 ring-stone-200/70">
+          <p className="text-sm font-semibold">Private by design</p>
+          <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-stone-500">
+            No server, no account, no analytics. Close the tab and it’s gone.
+          </p>
         </section>
       </main>
 
-      <footer className="border-t border-stone-200/70 py-8">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-2 px-6 text-center text-xs text-stone-400">
-          <div className="flex items-center gap-1.5">
-            <Logo className="h-4 w-4" />
-            <span className="font-display font-extrabold text-stone-500">risklantern</span>
-          </div>
-          <p className="max-w-md">
-            Educational guidance, not financial or professional security advice. Recommendations
-            reflect public guidance from NCSC, CISA, EFF, NIST and industry threat-modeling
-            practice.
-          </p>
-        </div>
+      <footer className="border-t border-stone-200/70 py-6">
+        <p className="mx-auto max-w-2xl px-6 text-center text-xs leading-relaxed text-stone-400">
+          Educational guidance only. Draws on public guidance from NCSC, CISA, EFF and NIST.
+        </p>
       </footer>
     </div>
   )

@@ -16,7 +16,7 @@ export const RECS: Rec[] = [
     minutes: 90,
     why: 'Reused passwords are how one leaked database becomes ten broken accounts. A manager creates and remembers a unique password for every site, and its autofill refuses to fill on lookalike phishing domains, which makes it an anti-phishing tool too. Fair warning: the switch itself is real work. Plan on an hour or two to install it, change your key passwords, and get comfortable with autofill.',
     steps: [
-      'Pick one: Bitwarden (free), Proton Pass, 1Password, or Heylogin.',
+      'Pick one: Bitwarden, Proton Pass, 1Password, or Heylogin.',
       'Install the browser extension and phone app, and create your vault.',
       'Change your email password first, then banks and exchanges.',
       'Let the manager generate long random passwords from now on.',
@@ -33,7 +33,7 @@ export const RECS: Rec[] = [
       'For the next week: whenever you log into anything else, save it into the manager instead of the browser.',
     ],
     tools: [
-      { name: 'Bitwarden (free, open source)', url: 'https://bitwarden.com' },
+      { name: 'Bitwarden', url: 'https://bitwarden.com' },
       { name: 'Proton Pass', url: 'https://proton.me/pass' },
       { name: '1Password', url: 'https://1password.com' },
       { name: 'Heylogin', url: 'https://heylogin.com' },
@@ -130,7 +130,7 @@ export const RECS: Rec[] = [
       { name: 'Aegis (Android)', url: 'https://getaegis.app' },
       { name: '2FAS', url: 'https://2fas.com' },
     ],
-    show: (f) => f.has('sms.money') || f.has('sms.unsure') || f.has('mfa.sms') || f.has('incident.simswap') || f.has('worry.simswap'),
+    show: (f) => f.has('sms.money') || f.has('sms.unsure') || f.has('mfa.sms') || f.has('moneymfa.sms') || f.has('incident.simswap') || f.has('worry.simswap'),
   },
   {
     id: 'carrier-pin',
@@ -157,10 +157,13 @@ export const RECS: Rec[] = [
     show: (f) =>
       f.has('sms.money') ||
       f.has('mfa.sms') ||
+      f.has('moneymfa.sms') ||
       f.has('incident.simswap') ||
       f.has('worry.simswap') ||
       f.has('crypto.medium') ||
-      f.has('crypto.large'),
+      f.has('crypto.large') ||
+      f.has('invest.medium') ||
+      f.has('invest.large'),
   },
   {
     id: 'breach-check',
@@ -244,7 +247,7 @@ export const RECS: Rec[] = [
       { name: 'AliasVault', url: 'https://aliasvault.net' },
       { name: 'SimpleLogin', url: 'https://simplelogin.io' },
     ],
-    show: (f) => f.has('worry.privacy') || f.has('public.somewhat') || f.has('public.yes') || isCrypto(f),
+    show: (f) => f.has('worry.privacy') || f.has('public.somewhat') || f.has('public.yes') || isCrypto(f) || f.has('money.broker') || f.has('invest.medium') || f.has('invest.large'),
   },
 
   // ── Devices ────────────────────────────────────────────────
@@ -346,6 +349,189 @@ export const RECS: Rec[] = [
     minTier: 2,
   },
 
+  // ── Money (bank, broker, retirement) ─────────────────────
+  {
+    id: 'money-mfa',
+    title: 'Lock your money accounts with app-based MFA',
+    category: 'money',
+    threats: ['money-takeover', 'sim-swap'],
+    effort: 1,
+    reduction: 0.8,
+    time: '~15 minutes per account',
+    minutes: 15,
+    why: 'Bank, broker, and retirement logins are worth more than your email, but most people protect them with less: a reused password plus SMS codes an attacker can intercept. An authenticator app or passkey on these accounts is the highest-leverage money defense there is.',
+    steps: [
+      'List your money accounts: bank, broker, retirement.',
+      'For each one, switch the second factor from SMS to an authenticator app or passkey.',
+      'Store the backup/recovery codes on paper, not as screenshots.',
+    ],
+    subtasks: [
+      'Write down every money account you log into (bank, broker, retirement, pension portal).',
+      'Open the first one and go to its security / login settings.',
+      'Add an authenticator app or passkey as the second factor.',
+      'Turn OFF text-message (SMS) codes for that account.',
+      'Save the backup codes on paper and store them safely.',
+      'Repeat for each remaining money account.',
+      'Sign out and sign back into one account to confirm the new method works.',
+    ],
+    tools: [
+      { name: 'Proton Authenticator', url: 'https://proton.me/authenticator' },
+      { name: 'Aegis (Android)', url: 'https://getaegis.app' },
+      { name: '2FAS', url: 'https://2fas.com' },
+    ],
+    foundation: true,
+    show: (f) =>
+      (f.has('money.bank') || f.has('money.broker') || f.has('money.retirement')) &&
+      (f.has('moneymfa.none') || f.has('moneymfa.sms') || f.has('moneymfa.unsure')),
+    hide: (f) => f.has('moneymfa.app') || f.has('moneymfa.key'),
+  },
+  {
+    id: 'money-alerts',
+    title: 'Turn on alerts for every money account',
+    category: 'money',
+    threats: ['money-takeover', 'investment-scams'],
+    effort: 1,
+    reduction: 0.5,
+    time: '~15 minutes',
+    minutes: 15,
+    why: 'Most account takeovers are discovered weeks later from a statement. Instant push alerts for logins, transfers, and withdrawals turn you into your own fraud department: you see the attack while it is still reversible.',
+    steps: [
+      'In each bank, broker, and retirement app, open notifications or alerts.',
+      'Enable alerts for sign-ins, transfers, withdrawals, and new payees.',
+      'Choose push + email so one failed channel does not silence you.',
+    ],
+    subtasks: [
+      'Open your banking app and find Alerts or Notifications in settings.',
+      'Turn on alerts for sign-ins, transfers, withdrawals, and new payees.',
+      'Enable both push and email delivery if offered.',
+      'Repeat in your brokerage app.',
+      'Repeat in your retirement / pension portal if it offers alerts.',
+      'Send yourself a test transfer or use the "send test alert" button if there is one.',
+    ],
+    show: (f) =>
+      (f.has('money.bank') || f.has('money.broker') || f.has('money.retirement') || f.has('money.crypto')) &&
+      (f.has('alerts.no') || f.has('alerts.unsure')),
+  },
+  {
+    id: 'credit-freeze',
+    title: 'Freeze your credit files',
+    category: 'money',
+    threats: ['identity-theft'],
+    effort: 1,
+    reduction: 0.6,
+    time: '~20 minutes',
+    minutes: 20,
+    why: 'A freeze locks the door identity thieves walk through: nobody can open credit in your name while it is frozen, including you — until you temporarily lift it, which takes minutes. It is free, reversible, and the single best defense against new-account fraud.',
+    steps: [
+      'Freeze with each major bureau (Equifax, Experian, TransUnion, plus your national equivalents).',
+      'Save each PIN or account login in your password manager.',
+      'Add a free fraud alert or credit-monitoring notice where offered.',
+    ],
+    subtasks: [
+      'Search for the official freeze page of each credit bureau in your country.',
+      'Request a freeze at each one and confirm you get a confirmation.',
+      'Save each PIN or login in your password manager.',
+      'Check whether your bank offers free credit monitoring and turn it on.',
+      'Note down how to temporarily lift a freeze for when you next apply for credit.',
+    ],
+    tools: [
+      { name: 'Equifax security freeze', url: 'https://www.equifax.com/personal/credit-report-services/credit-freeze/' },
+      { name: 'Experian security freeze', url: 'https://www.experian.com/freeze/center.html' },
+      { name: 'TransUnion credit freeze', url: 'https://www.transunion.com/credit-freeze' },
+    ],
+    show: (f) =>
+      f.has('money.bank') ||
+      f.has('money.broker') ||
+      f.has('money.retirement') ||
+      f.has('incident.breach') ||
+      f.has('incident.hack') ||
+      f.has('worry.identity'),
+  },
+  {
+    id: 'scam-rules',
+    title: 'Set personal rules for moving money',
+    category: 'money',
+    threats: ['investment-scams', 'phishing'],
+    effort: 1,
+    reduction: 0.5,
+    time: '~15 minutes',
+    minutes: 15,
+    why: 'Investment scams do not break in — they talk you into sending the money yourself, often over days of friendly chat. A few pre-committed rules (never rush, always verify through a second channel) block the whole category, because every version of the scam needs you to skip them.',
+    steps: [
+      'Adopt a 24-hour rule for any unexpected investment or urgent transfer.',
+      'Verify every new payee through a second channel you trust.',
+      'Decide in advance you will never install remote-access software for "support".',
+    ],
+    subtasks: [
+      'Write down your rule: no investment or transfer decided the same day it was proposed.',
+      'Write down your verification rule: every new recipient gets confirmed through a separate trusted channel (official app, known number, in person).',
+      'Tell one other person about your rules so they can hold you to them.',
+      'Delete or report one suspicious investment message you have received, as practice.',
+      'Bookmark the official sites of your bank and broker and reach them only through bookmarks from now on.',
+    ],
+    show: (f) =>
+      f.has('money.bank') ||
+      f.has('money.broker') ||
+      f.has('money.retirement') ||
+      f.has('money.crypto') ||
+      f.has('worry.investscam') ||
+      f.has('worry.banktakeover'),
+  },
+  {
+    id: 'device-backup',
+    title: 'Back up your phone and computer',
+    category: 'devices',
+    threats: ['data-loss'],
+    effort: 2,
+    reduction: 0.7,
+    time: '~45 minutes',
+    minutes: 45,
+    why: 'Phones get lost, stolen, and bricked; ransomware locks family computers every day. An automatic backup turns a disaster into an afternoon of restoring. This is the non-crypto twin of a seed backup: boring, cheap, and the thing people most regret skipping.',
+    steps: [
+      'Turn on automatic cloud backup for your phone (iCloud or Google One).',
+      'Turn on automatic backup for your computer (Time Machine, File History, or a cloud drive).',
+      'Check that photos, documents, and password-manager exports are included.',
+    ],
+    subtasks: [
+      'On your phone: open backup settings and confirm automatic backup is ON.',
+      'Check the last successful backup date — if it is old or missing, run one now.',
+      'On your computer: turn on the built-in backup (Time Machine on Mac, File History or OneDrive on Windows).',
+      'Confirm your most important folder (photos, documents) is inside the backup, not outside it.',
+      'Write down where the backup lives and how you would restore it.',
+    ],
+    foundation: true,
+    show: (f) => f.has('devicebackup.no') || f.has('devicebackup.partial') || f.has('devicebackup.unsure'),
+    hide: (f) => f.has('devicebackup.yes'),
+  },
+  {
+    id: 'money-inheritance',
+    title: 'Write down how your money is found',
+    category: 'money',
+    threats: ['data-loss', 'loss'],
+    effort: 2,
+    reduction: 0.5,
+    time: 'about an hour',
+    minutes: 60,
+    why: 'Without a map, your heirs inherit a scavenger hunt: unknown accounts, unknown logins, unknown advisors. A plain-language letter listing what exists and who to call — with no passwords in it — is what turns accounts into an inheritance.',
+    steps: [
+      'List every bank, broker, and retirement account by institution name only.',
+      'Name your person and where the letter lives (lawyer, safe, sealed envelope).',
+      'Never put passwords, PINs, or full account numbers in the letter.',
+    ],
+    subtasks: [
+      'Open a blank document and list each money institution by name (no logins, no numbers).',
+      'Note roughly where statements or login recovery would be found.',
+      'Name the person who should act, and one backup person.',
+      'Decide the mechanism: sealed letter with a lawyer, home safe, or trusted executor.',
+      'Store the letter where it will be found and tell that person it exists.',
+      'Put a yearly reminder in your calendar to update it.',
+    ],
+    show: (f) =>
+      f.has('family.yes') &&
+      (f.has('money.bank') || f.has('money.broker') || f.has('money.retirement')) &&
+      !isCrypto(f),
+  },
+
   // ── Crypto ─────────────────────────────────────────────────
   {
     id: 'get-hww',
@@ -406,6 +592,7 @@ export const RECS: Rec[] = [
       'From now on, when sending: always read the FULL address and amount on the device screen before pressing approve.',
       'For any brand-new recipient: send a small test amount first and confirm it lands before sending more.',
     ],
+    requires: ['get-hww'],
     show: (f) => isCrypto(f) && !f.has('verify.device') && !f.has('verify.na'),
   },
   {
@@ -461,6 +648,7 @@ export const RECS: Rec[] = [
       'Wipe or reset the test device again once everything matched.',
     ],
     warning: 'Never enter your seed into a software wallet, phone app, or website to "test" it.',
+    requires: ['backup-fix'],
     show: (f) => isCrypto(f) && (f.has('crypto.medium') || f.has('crypto.large')),
   },
   {
@@ -489,6 +677,7 @@ export const RECS: Rec[] = [
       { name: 'Cryptosteel', url: 'https://cryptosteel.com' },
       { name: 'Billfodl', url: 'https://billfodl.com' },
     ],
+    requires: ['backup-fix'],
     show: (f) => isCrypto(f) && (f.has('crypto.medium') || f.has('crypto.large')) && !f.has('backup.metal'),
   },
   {
@@ -514,6 +703,7 @@ export const RECS: Rec[] = [
       'Verify the transfer arrived on the hardware wallet side before calling it done.',
       'From now on, top up the hot wallet when it runs low instead of holding funds there.',
     ],
+    requires: ['get-hww'],
     show: (f) => f.has('crypto.medium') || f.has('crypto.large'),
   },
   {
@@ -541,6 +731,7 @@ export const RECS: Rec[] = [
       'Before moving real funds, do a dry run: restore seed + passphrase on a wiped device and check addresses match.',
     ],
     warning: 'Forget the passphrase and the funds are gone forever. If you might forget it, this is not your tool.',
+    requires: ['get-hww'],
     minTier: 1,
     // Someone who has never heard of a passphrase is at the stage of getting a
     // hardware wallet and a solid backup first. Telling them to add a 25th word they
@@ -606,6 +797,7 @@ export const RECS: Rec[] = [
       { name: 'Nunchuk', url: 'https://nunchuk.io' },
     ],
     minTier: 2,
+    requires: ['get-hww'],
     show: (f) => f.has('crypto.large'),
   },
   {
@@ -684,6 +876,6 @@ export const RECS: Rec[] = [
       'Check the big data-broker sites for your name and submit their opt-out/removal forms where offered.',
       'Going forward: talk about prices and tech in public, never about what you personally hold.',
     ],
-    show: (f) => f.has('public.somewhat') || f.has('public.yes') || f.has('crypto.medium') || f.has('crypto.large'),
+    show: (f) => f.has('public.somewhat') || f.has('public.yes') || f.has('crypto.medium') || f.has('crypto.large') || f.has('invest.large'),
   },
 ]

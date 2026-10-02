@@ -3,6 +3,21 @@ import type { Question } from '../lib/types'
 const cryptoHolder = (a: Record<string, string[]>) =>
   !(a.crypto_holdings || []).includes('none') && (a.crypto_holdings?.length ?? 0) > 0
 
+const moneyValues = (a: Record<string, string[]>) => a.money_accounts ?? []
+const hasMoney = (a: Record<string, string[]>, ...values: string[]) =>
+  values.some((v) => moneyValues(a).includes(v))
+const hasBankOrBroker = (a: Record<string, string[]>) =>
+  hasMoney(a, 'bank', 'broker', 'retirement')
+const hasAnyMoneyAccount = (a: Record<string, string[]>) =>
+  moneyValues(a).length > 0 && !moneyValues(a).includes('none')
+// Crypto branch opens when the user says they hold crypto. If money_accounts
+// was never answered (old saved plans), fall back to always showing it so
+// legacy answers still work.
+const cryptoSelected = (a: Record<string, string[]>) => {
+  if (!a.money_accounts || a.money_accounts.length === 0) return true
+  return moneyValues(a).includes('crypto')
+}
+
 export const QUESTIONS: Question[] = [
   // ── The basics: accounts and habits everyone has ───────────
   {
@@ -50,6 +65,19 @@ export const QUESTIONS: Question[] = [
       { value: 'yes', label: 'Yes, automatic', emoji: '✅', flags: ['updates.on'] },
       { value: 'no', label: 'No, I delay them', emoji: '⏸️', flags: ['updates.off'] },
       { value: 'unsure', label: 'Not sure', emoji: '🤷', flags: ['updates.unsure'] },
+    ],
+  },
+  {
+    id: 'device_backup',
+    section: 'setup',
+    type: 'single',
+    title: 'If your phone died tomorrow, would your photos and files survive?',
+    help: 'Automatic cloud or computer backups, not just photos on the device.',
+    options: [
+      { value: 'yes', label: 'Yes, backed up automatically', emoji: '☁️', flags: ['devicebackup.yes'] },
+      { value: 'partial', label: 'Some things, not everything', emoji: '🌗', flags: ['devicebackup.partial'] },
+      { value: 'no', label: 'No backup', emoji: '🕳️', flags: ['devicebackup.no'] },
+      { value: 'unsure', label: 'Not sure', emoji: '🤷', flags: ['devicebackup.unsure'] },
     ],
   },
 
@@ -115,6 +143,63 @@ export const QUESTIONS: Question[] = [
     ],
   },
 
+  // ── Money: what you hold shapes everything after this ──
+  {
+    id: 'money_accounts',
+    section: 'about',
+    type: 'multi',
+    title: 'Do you have any of these money accounts?',
+    help: 'Bank, investments, retirement, crypto. Pick all that apply — the next questions adapt to what you pick.',
+    options: [
+      { value: 'bank', label: 'Bank / savings account', emoji: '🏦', flags: ['money.bank'] },
+      { value: 'broker', label: 'Brokerage / stocks / ETFs', hint: 'Trading app, broker, fund platform', emoji: '📈', flags: ['money.broker'] },
+      { value: 'retirement', label: 'Retirement / pension', hint: '401(k), IRA, workplace pension', emoji: '🏖️', flags: ['money.retirement'] },
+      { value: 'crypto', label: 'Crypto (self-custody or exchange)', emoji: '🪙', flags: ['money.crypto'] },
+      { value: 'none', label: 'None of these', emoji: '➖', flags: ['money.none'] },
+    ],
+  },
+  {
+    id: 'invest_size',
+    section: 'about',
+    type: 'single',
+    title: 'Roughly how much do your bank + investment accounts hold combined?',
+    help: 'Excluding crypto — we ask about that separately. Rough ranges only, nobody sees this but you.',
+    showIf: hasBankOrBroker,
+    options: [
+      { value: 'small', label: 'Under $10,000', emoji: '🪙', flags: ['invest.small'] },
+      { value: 'medium', label: '$10,000 to $100,000', emoji: '💰', flags: ['invest.medium'] },
+      { value: 'large', label: 'Over $100,000', emoji: '💎', flags: ['invest.large'] },
+    ],
+  },
+  {
+    id: 'money_mfa',
+    section: 'setup',
+    type: 'single',
+    title: 'What protects your most important money account besides the password?',
+    help: 'Bank, broker, or retirement — the one you would least want to lose.',
+    showIf: hasBankOrBroker,
+    options: [
+      { value: 'none', label: 'Nothing, password only', emoji: '🚪', flags: ['moneymfa.none'] },
+      { value: 'sms', label: 'Text message codes (SMS)', emoji: '💬', flags: ['moneymfa.sms'] },
+      { value: 'app', label: 'Authenticator app', emoji: '📲', flags: ['moneymfa.app'] },
+      { value: 'key', label: 'Passkey or security key', emoji: '🔑', flags: ['moneymfa.key'] },
+      { value: 'unsure', label: 'Not sure', emoji: '🤷', flags: ['moneymfa.unsure'] },
+    ],
+  },
+  {
+    id: 'money_alerts',
+    section: 'setup',
+    type: 'single',
+    title: 'Do you get instant alerts when money moves?',
+    help: 'Push, text, or email alerts for logins, transfers, and withdrawals.',
+    showIf: hasAnyMoneyAccount,
+    options: [
+      { value: 'yes', label: 'Yes, alerts on', emoji: '🔔', flags: ['alerts.yes'] },
+      { value: 'no', label: 'No', emoji: '🔕', flags: ['alerts.no'] },
+      { value: 'unsure', label: 'Not sure', emoji: '🤷', flags: ['alerts.unsure'] },
+    ],
+  },
+
   // ── Worries ────────────────────────────────────────────────
   {
     id: 'worries',
@@ -125,11 +210,15 @@ export const QUESTIONS: Question[] = [
     options: [
       { value: 'scams', label: 'Scams & fake support', emoji: '🎣', flags: ['worry.phishing'] },
       { value: 'hackers', label: 'Hackers breaking into accounts', emoji: '🕵️', flags: ['worry.hacking'] },
+      { value: 'banktakeover', label: 'Someone draining my bank / broker', emoji: '🏦', flags: ['worry.banktakeover'] },
+      { value: 'investscam', label: 'Investment scams & fake advisors', emoji: '💸', flags: ['worry.investscam'] },
+      { value: 'identity', label: 'Identity theft', emoji: '🪪', flags: ['worry.identity'] },
       { value: 'simswap', label: 'SIM swap', emoji: '📱', flags: ['worry.simswap'] },
       { value: 'malware', label: 'Malware & viruses', emoji: '🐛', flags: ['worry.malware'] },
       { value: 'theft', label: 'Devices or backups stolen', emoji: '🎒', flags: ['worry.theft'] },
       { value: 'violence', label: 'Physical confrontation', emoji: '⚠️', flags: ['worry.coercion'] },
       { value: 'losing', label: 'Losing access myself', emoji: '🔥', flags: ['worry.loss'] },
+      { value: 'dataloss', label: 'Losing photos & files', emoji: '🖼️', flags: ['worry.dataloss'] },
       { value: 'vendor', label: 'My wallet company failing me', emoji: '🏭', flags: ['worry.vendor'] },
       { value: 'privacy', label: 'People finding out what I hold', emoji: '🕶️', flags: ['worry.privacy'] },
       { value: 'unsure', label: 'Not sure, show me what matters', emoji: '💡', flags: ['worry.unsure'] },
@@ -143,6 +232,7 @@ export const QUESTIONS: Question[] = [
     type: 'single',
     title: 'Do you hold cryptocurrency?',
     help: 'Rough ranges only. Nobody sees this but you.',
+    showIf: cryptoSelected,
     options: [
       { value: 'none', label: 'No crypto', emoji: '🏦', flags: ['crypto.none'] },
       { value: 'small', label: 'Yes, under $1,000', hint: 'Pocket money', emoji: '🪙', flags: ['crypto.small'] },

@@ -1,17 +1,37 @@
-import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { QUESTIONS } from '../content/questions'
 import type { Answers, Question } from '../lib/types'
+import { clearDraft, loadDraft, saveDraft } from '../lib/storage'
 import { Button, Logo } from '../components/ui'
 
 function visibleQuestions(answers: Answers): Question[] {
   return QUESTIONS.filter((q) => !q.showIf || q.showIf(answers))
 }
 
+// Resume where the user left off: first visible question with no answer yet.
+// A returning editor with complete answers lands on the last question.
+function firstUnansweredStep(answers: Answers): number {
+  const qs = visibleQuestions(answers)
+  const idx = qs.findIndex((q) => (answers[q.id] ?? []).length === 0)
+  return idx === -1 ? Math.max(qs.length - 1, 0) : idx
+}
+
 export default function Assessment() {
   const navigate = useNavigate()
-  const [answers, setAnswers] = useState<Answers>({})
-  const [step, setStep] = useState(0)
+  const location = useLocation()
+  const [answers, setAnswers] = useState<Answers>(() => {
+    const fromNav = (location.state as { answers?: Answers } | null)?.answers
+    return fromNav ?? loadDraft()
+  })
+  const [step, setStep] = useState(() => {
+    const fromNav = (location.state as { answers?: Answers } | null)?.answers
+    return firstUnansweredStep(fromNav ?? loadDraft())
+  })
+
+  useEffect(() => {
+    saveDraft(answers)
+  }, [answers])
 
   const questions = useMemo(() => visibleQuestions(answers), [answers])
   const question = questions[step]
@@ -27,7 +47,10 @@ export default function Assessment() {
     const qs = visibleQuestions(from)
     const idx = qs.findIndex((q) => q.id === question.id)
     if (idx + 1 < qs.length) setStep(idx + 1)
-    else navigate('/plan', { state: { answers: from } })
+    else {
+      clearDraft()
+      navigate('/plan', { state: { answers: from } })
+    }
   }
 
   function select(value: string, mode: 'single' | 'multi') {
@@ -56,6 +79,7 @@ export default function Assessment() {
   }
 
   function finish() {
+    clearDraft()
     navigate('/plan', { state: { answers } })
   }
 

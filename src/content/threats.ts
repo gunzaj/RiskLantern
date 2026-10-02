@@ -48,6 +48,70 @@ export const THREATS: Threat[] = [
     impact: (f) => (has(f, 'crypto.medium', 'crypto.large') ? 3 : 2.5),
   },
   {
+    id: 'money-takeover',
+    name: 'Bank & brokerage account takeover',
+    blurb:
+      'Stolen passwords, intercepted SMS codes, or a reset through your inbox let an attacker log in as you and move money out. Works against banks, brokers, and retirement accounts alike.',
+    likelihood: (f) =>
+      Math.min(
+        3,
+        (has(f, 'money.bank', 'money.broker', 'money.retirement') ? 1.5 : 0.4) +
+          (has(f, 'moneymfa.none') ? 0.8 : 0) +
+          (has(f, 'moneymfa.sms', 'moneymfa.unsure') ? 0.5 : 0) +
+          (has(f, 'mfa.sms', 'sms.money') ? 0.3 : 0) +
+          (has(f, 'incident.hack', 'incident.breach') ? 0.4 : 0),
+      ),
+    impact: (f) =>
+      has(f, 'invest.large') ? 3 : has(f, 'invest.medium') ? 2.5 : has(f, 'money.bank', 'money.broker', 'money.retirement') ? 2 : 1.5,
+  },
+  {
+    id: 'investment-scams',
+    name: 'Investment scams & fake advisors',
+    blurb:
+      'Pig-butchering chats, fake trading platforms, "guaranteed returns" tipsters, and impersonated support staff. The fastest-growing way ordinary investors lose money — no hacking required.',
+    likelihood: (f) =>
+      Math.min(
+        3,
+        1.5 +
+          (has(f, 'money.broker', 'money.crypto') ? 0.5 : 0) +
+          (has(f, 'public.somewhat', 'public.yes') ? 0.4 : 0) +
+          (has(f, 'incident.phishing') ? 0.4 : 0),
+      ),
+    impact: (f) =>
+      has(f, 'invest.large', 'crypto.large') ? 3 : has(f, 'invest.medium', 'crypto.medium') ? 2.5 : 2,
+  },
+  {
+    id: 'identity-theft',
+    name: 'Identity theft & credit fraud',
+    blurb:
+      'Leaked personal data gets reused to open credit, loans, or phone contracts in your name. You usually get the money back, but cleanup costs weeks.',
+    likelihood: (f) =>
+      Math.min(
+        3,
+        1.4 +
+          (has(f, 'incident.breach') ? 0.5 : 0) +
+          (has(f, 'incident.hack') ? 0.3 : 0) +
+          (has(f, 'public.yes', 'public.somewhat') ? 0.3 : 0),
+      ),
+    impact: () => 2,
+  },
+  {
+    id: 'data-loss',
+    name: 'Losing photos, files & logins',
+    blurb:
+      'A dead phone, ransomware, or a forgotten password with no recovery path. No attacker needed — and for most people this is more likely than any targeted hack.',
+    likelihood: (f) =>
+      Math.min(
+        3,
+        1.2 +
+          (has(f, 'devicebackup.no') ? 0.9 : 0) +
+          (has(f, 'devicebackup.partial', 'devicebackup.unsure') ? 0.4 : 0) +
+          (has(f, 'pm.none') ? 0.3 : 0) +
+          (has(f, 'family.yes') ? 0.2 : 0),
+      ),
+    impact: (f) => (has(f, 'family.yes') ? 2.5 : 2),
+  },
+  {
     id: 'malware',
     name: 'Malware & clipboard hijackers',
     blurb:

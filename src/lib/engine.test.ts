@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeFlags, computeTier, buildPlan } from './engine'
+import { buildPlan, computeFlags, computeTier, unmetRequires } from './engine'
 import type { Answers } from '../lib/types'
 
 const answersWith = (q: string, values: string[]): Answers => ({ [q]: values })
@@ -168,8 +168,7 @@ describe('buildPlan — worries are answered, not swallowed', () => {
   })
 })
 
-describe('buildPlan — the passphrase question is not inert', () => {
-  const big: Answers = {
+describe('buildPlan — the passphrase question is not inert', () => {  const big: Answers = {
     pm: ['all'],
     email_mfa: ['key'],
     sms_money: ['no'],
@@ -194,5 +193,127 @@ describe('buildPlan — the passphrase question is not inert', () => {
     expect(has('no')).toBe(true)
     expect(has('yes')).toBe(false)
     expect(has('unknown')).toBe(false)
+  })
+})
+
+describe('buildPlan — task dependencies', () => {
+  const cryptoBase: Answers = {
+    pm: ['all'],
+    email_mfa: ['key'],
+    sms_money: ['no'],
+    updates: ['yes'],
+    device_backup: ['yes'],
+    past_incidents: ['nothing'],
+    family: ['no'],
+    travel: ['no'],
+    public_profile: ['no'],
+    at_risk: ['no'],
+    worries: ['unsure'],
+    money_accounts: ['crypto'],
+    crypto_holdings: ['medium'],
+    hww: ['no'],
+    seed_handling: ['typed'],
+    backup: ['digital'],
+    verify: ['computer'],
+    passphrase: ['no'],
+  }
+
+  it('orders backup-fix before test-recovery in the same bucket', () => {
+    const plan = buildPlan(cryptoBase)
+    const ids = plan.actions.map((a) => a.id)
+    expect(ids).toContain('backup-fix')
+    expect(ids).toContain('test-recovery')
+    expect(ids.indexOf('backup-fix')).toBeLessThan(ids.indexOf('test-recovery'))
+  })
+
+  it('reports unfinished in-plan requirements', () => {
+    const plan = buildPlan(cryptoBase)
+    const recovery = plan.actions.find((a) => a.id === 'test-recovery')!
+    expect(unmetRequires(recovery, plan.actions, {}).map((a) => a.id)).toEqual(['backup-fix'])
+    expect(
+      unmetRequires(recovery, plan.actions, { 'backup-fix': true }).map((a) => a.id),
+    ).toEqual([])
+  })
+
+  it('ignores requirements that are not in the plan', () => {
+    const plan = buildPlan(cryptoBase)
+    const recovery = plan.actions.find((a) => a.id === 'test-recovery')!
+    // backup-fix done plus a bogus requirement id
+    const withBogus = { ...recovery, requires: [...(recovery.requires ?? []), 'nope'] }
+    expect(unmetRequires(withBogus, plan.actions, { 'backup-fix': true })).toEqual([])
+  })
+})
+
+describe('buildPlan — general audience branches', () => {
+  const saver: Answers = {
+    pm: ['some'],
+    email_mfa: ['app'],
+    sms_money: ['no'],
+    updates: ['yes'],
+    device_backup: ['no'],
+    past_incidents: ['nothing'],
+    family: ['no'],
+    travel: ['no'],
+    public_profile: ['no'],
+    at_risk: ['no'],
+    money_accounts: ['bank'],
+    invest_size: ['small'],
+    money_mfa: ['sms'],
+    money_alerts: ['no'],
+    worries: ['banktakeover', 'dataloss'],
+    crypto_holdings: ['none'],
+  }
+
+  const investor: Answers = {
+    pm: ['all'],
+    email_mfa: ['app'],
+    sms_money: ['no'],
+    updates: ['yes'],
+    device_backup: ['yes'],
+    past_incidents: ['breach'],
+    family: ['yes'],
+    travel: ['no'],
+    public_profile: ['no'],
+    at_risk: ['no'],
+    money_accounts: ['bank', 'broker', 'retirement'],
+    invest_size: ['large'],
+    money_mfa: ['none'],
+    money_alerts: ['no'],
+    worries: ['investscam', 'identity'],
+    crypto_holdings: ['none'],
+  }
+
+  it('gives a saver money + backup actions and no crypto actions', () => {
+    const plan = buildPlan(saver)
+    const ids = plan.actions.map((a) => a.id)
+    expect(ids).toContain('money-alerts')
+    expect(ids).toContain('device-backup')
+    expect(ids.some((id) => plan.actions.find((a) => a.id === id)?.category === 'crypto')).toBe(false)
+    expect(plan.personas).toContain('Saver')
+  })
+
+  it('escalates an investor to tier 1+ with money defenses', () => {
+    const plan = buildPlan(investor)
+    expect(plan.tier).toBeGreaterThanOrEqual(1)
+    const ids = plan.actions.map((a) => a.id)
+    expect(ids).toContain('money-mfa')
+    expect(ids).toContain('credit-freeze')
+    expect(ids).toContain('scam-rules')
+    expect(plan.personas).toContain('Investor')
+  })
+
+  it('answers the new money worries against real threats', () => {
+    const plan = buildPlan(investor)
+    expect(plan.worries.map((w) => w.worryId).sort()).toEqual([
+      'worry.identity',
+      'worry.investscam',
+    ])
+  })
+
+  it('ranks money-takeover high for weak money MFA', () => {
+    const weak = buildPlan(investor)
+    const strong = buildPlan({ ...investor, money_mfa: ['key'] })
+    const score = (p: typeof weak, id: string) => p.threats.find((t) => t.threat.id === id)!.score
+    expect(score(weak, 'money-takeover')).toBeGreaterThan(score(strong, 'money-takeover'))
   })
 })

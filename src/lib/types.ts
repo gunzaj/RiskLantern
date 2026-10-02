@@ -38,7 +38,7 @@ export interface ToolLink {
 export interface Rec {
   id: string
   title: string
-  category: 'accounts' | 'devices' | 'crypto' | 'opsec'
+  category: 'accounts' | 'devices' | 'crypto' | 'money' | 'opsec'
   threats: string[]
   effort: 1 | 2 | 3
   reduction: number
@@ -52,6 +52,11 @@ export interface Rec {
   tools?: ToolLink[]
   warning?: string
   foundation?: boolean
+  /** Ids of tasks that should be done first. Ignored for requirements that
+   *  are not in the user's own plan. Buckets still promise duration, so a
+   *  requirement in a later bucket surfaces as a "do X first" hint instead
+   *  of reordering across buckets. */
+  requires?: string[]
   show?: (f: Flags) => boolean
   hide?: (f: Flags) => boolean
   minTier?: 0 | 1 | 2
