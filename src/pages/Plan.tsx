@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { BADGE_META } from '../lib/badges'
 import { buildPlan } from '../lib/engine'
 import { MILESTONES } from '../lib/milestones'
 import { exportReport } from '../lib/export'
 import * as store from '../lib/storage'
 import type { ActionBadge, Answers, PlannedAction } from '../lib/types'
-import { BADGE_META, Badges, Button, CategoryBadge, Logo, ThreatChip } from '../components/ui'
+import { Badges, Button, CategoryBadge, Logo, ThreatChip } from '../components/ui'
 import { ProgressRail } from '../components/ProgressRail'
 import {
   coveredThreats,

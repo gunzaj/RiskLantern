@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { THREATS } from '../content/threats'
+import { BADGE_META } from '../lib/badges'
 import type { ActionBadge } from '../lib/types'
 
 export function Logo({ className = 'h-8 w-8' }: { className?: string }) {
@@ -113,13 +114,6 @@ export function CategoryBadge({ category }: { category: keyof typeof CATEGORY_ME
     </span>
   )
 }
-
-export const BADGE_META = {
-  'do-first': { label: 'Do this first', cls: 'bg-lantern-400 text-ink' },
-  'best-value': { label: 'Best bang for buck', cls: 'bg-lantern-50 text-lantern-700 ring-1 ring-inset ring-lantern-200' },
-  'biggest-shield': { label: 'Biggest shield', cls: 'bg-night text-[#efe9e1]' },
-  easiest: { label: 'Easiest win', cls: 'bg-sage-100 text-sage-700' },
-} as const satisfies Record<ActionBadge, { label: string; cls: string }>
 
 export function Badges({ badges }: { badges: ActionBadge[] }) {
   if (badges.length === 0) return null

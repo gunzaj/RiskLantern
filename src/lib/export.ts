@@ -1,5 +1,5 @@
 import type { PlannedAction, PlanResult } from './types'
-import { BADGE_META } from '../components/ui'
+import { BADGE_META } from './badges'
 import { milestoneLabel } from './milestones'
 import { scoreUnlockThreshold } from './progress'
 
