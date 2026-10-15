@@ -123,7 +123,7 @@ export function Badges({ badges }: { badges: ActionBadge[] }) {
       {badges.map((b) => (
         <span
           key={b}
-          title={BADGE_META[b].label}
+          title={BADGE_META[b].hint}
           className={`rounded-full px-2.5 py-0.5 font-data text-xs font-semibold ${BADGE_META[b].cls}`}
         >
           {BADGE_META[b].label}

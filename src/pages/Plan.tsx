@@ -82,7 +82,9 @@ function RecommendationCard({
             {primaryBadge && (
               <>
                 {' · '}
-                <span className="font-semibold text-lantern-700">{BADGE_META[primaryBadge].label}</span>
+                <span className="font-semibold text-lantern-700" title={BADGE_META[primaryBadge].hint}>
+                  {BADGE_META[primaryBadge].label}
+                </span>
               </>
             )}
             {subProgress.total > 0 && (

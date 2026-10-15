@@ -74,7 +74,7 @@ function actionHtml(a: PlannedAction): string {
       ${box}
       <div class="body">
         <h3><span class="title">${esc(a.title)}</span>
-          ${a.badges.map((b) => `<span class="badge">${esc(BADGE_META[b].label)}</span>`).join('')}
+          ${a.badges.map((b) => `<span class="badge" title="${esc(BADGE_META[b].hint)}">${esc(BADGE_META[b].label)}</span>`).join('')}
           <span class="pts">+${a.points} pts</span>
           <span class="time">${esc(a.time)}</span>
         </h3>
