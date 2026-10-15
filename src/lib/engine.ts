@@ -37,6 +37,13 @@ export function computeTier(f: Flags): 0 | 1 | 2 {
   return 0
 }
 
+// Short names for the three levels, in order, for UI scales.
+export const TIER_LEVELS = ['Default', 'Elevated', 'Targeted'] as const
+
+// What computeTier looks at, in plain words for the plan page.
+export const TIER_BASIS =
+  'Set by how much money is at stake, how visible you are, your work and travel, and any past SIM swap or account takeover.'
+
 const TIER_META: Record<0 | 1 | 2, { name: string; summary: string }> = {
   0: {
     name: 'Tier 0: Default',

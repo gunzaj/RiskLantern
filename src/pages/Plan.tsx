@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { BADGE_META } from '../lib/badges'
-import { buildPlan, unmetRequires } from '../lib/engine'
+import { buildPlan, TIER_BASIS, TIER_LEVELS, unmetRequires } from '../lib/engine'
 import { MILESTONES } from '../lib/milestones'
 import { exportReport } from '../lib/export'
 import * as store from '../lib/storage'
@@ -264,15 +264,31 @@ export default function Plan({ demo }: { demo?: Answers }) {
         )}
         {/* Summary */}
         <section ref={heroRef} className="scroll-mt-24 pt-2">
-          <p className="font-data text-[11px] font-semibold uppercase tracking-[0.18em] text-lantern-700">
-            {plan.tierName}
-          </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-data text-[11px] font-semibold uppercase tracking-[0.18em] text-lantern-700">
+              Risk level
+            </span>
+            <ol className="flex items-center gap-1" aria-label={`Risk level: ${TIER_LEVELS[plan.tier]}, ${plan.tier + 1} of 3`}>
+              {TIER_LEVELS.map((label, i) => (
+                <li
+                  key={label}
+                  aria-current={i === plan.tier ? 'true' : undefined}
+                  className={`rounded-full px-2 py-0.5 font-data text-[11px] font-semibold uppercase tracking-[0.1em] ${
+                    i === plan.tier ? 'bg-lantern-400 text-ink' : 'text-muted'
+                  }`}
+                >
+                  {label}
+                </li>
+              ))}
+            </ol>
+          </div>
           <h1 className="mt-2 text-3xl font-extrabold leading-[1.1] tracking-tight text-balance sm:text-4xl">
             Your risks, ranked.
           </h1>
           <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-muted">
             {plan.tierSummary}
           </p>
+          <p className="mt-2 max-w-[52ch] text-[13px] text-muted">{TIER_BASIS}</p>
           {plan.personas.length > 0 && (
             <p className="mt-3 text-[13px] text-muted">
               {plan.personas.join(' · ')}
