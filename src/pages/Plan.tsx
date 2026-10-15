@@ -239,11 +239,14 @@ export default function Plan() {
     store.save({ answers, done })
   }, [answers, done])
 
+  // Lantern glow follows plan progress; reset it when leaving so other pages
+  // (e.g. the landing hero) keep their default glow.
   useEffect(() => {
-    document.documentElement.style.setProperty(
-      '--lit',
-      plan.actions.length ? String(completed / plan.actions.length) : '0',
-    )
+    const root = document.documentElement
+    root.style.setProperty('--lit', plan.actions.length ? String(completed / plan.actions.length) : '0')
+    return () => {
+      root.style.removeProperty('--lit')
+    }
   }, [completed, plan.actions.length])
 
   useEffect(() => {
