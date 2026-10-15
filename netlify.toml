@@ -3,7 +3,7 @@
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "22"
+  NODE_VERSION = "22"  # keep in sync with .nvmrc
 
 # Keep in sync with vercel.json (src/deploy.test.ts checks this).
 [[headers]]
