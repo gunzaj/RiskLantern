@@ -48,7 +48,7 @@ function RecommendationCard({
   return (
     <div
       id={`action-${rec.id}`}
-      className={`group relative cursor-pointer scroll-mt-24 overflow-hidden rounded-2xl border bg-white transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
+      className={`group relative cursor-pointer scroll-mt-24 overflow-hidden rounded-2xl border bg-white transition-colors duration-200 ${
         done ? 'border-transparent bg-[#fafaf8]' : 'border-ink/10 hover:border-ink/20'
       } ${flash ? 'task-just-done' : ''}`}
     >
