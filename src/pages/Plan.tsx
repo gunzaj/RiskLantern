@@ -9,6 +9,7 @@ import type { Answers, PlannedAction } from '../lib/types'
 import { Button, Logo } from '../components/ui'
 import { PromptBox } from '../components/PromptBox'
 import { pickStarter } from '../lib/starter'
+import { usePageTitle } from '../lib/usePageTitle'
 import { ProgressRail } from '../components/ProgressRail'
 import {
   earnedPoints,
@@ -49,7 +50,9 @@ function RecommendationCard({
         {/* 44px tap target around a 22px circle */}
         <button
           onClick={onToggle}
-          aria-label={done ? `Mark "${rec.title}" as not done` : `Mark "${rec.title}" as done`}
+          role="checkbox"
+          aria-checked={done}
+          aria-label={`Done: ${rec.title}`}
           className="group/check -my-2.5 -ml-2.5 grid h-11 w-11 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-lantern-500"
         >
           <span
@@ -140,6 +143,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
   const [done, setDone] = useState<Record<string, boolean>>(() => (demo ? {} : store.load().done))
 
   const plan = useMemo(() => buildPlan(answers), [answers])
+  usePageTitle(isDemo ? 'Sample plan' : 'Your plan')
 
   const earned = earnedPoints(plan.actions, done)
   const completed = plan.actions.filter((r) => isActionDone(r, done)).length

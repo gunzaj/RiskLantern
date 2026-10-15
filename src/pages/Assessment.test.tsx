@@ -111,4 +111,9 @@ describe('Assessment', () => {
     expect(screen.getByText('Crypto', { selector: '[aria-current="step"]' })).toBeTruthy()
     expect(screen.getByText(/Crypto · 1 of 1/)).toBeTruthy()
   })
+
+  it('names the page in the document title', () => {
+    renderAssessment()
+    expect(document.title).toBe('Assessment · RiskLantern')
+  })
 })

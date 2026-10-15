@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import type { Answers } from '../lib/types'
 import { visibleGroups, visibleQuestions } from '../lib/questions'
 import { clearDraft, loadDraft, saveDraft } from '../lib/storage'
+import { usePageTitle } from '../lib/usePageTitle'
 import { Button, Logo } from '../components/ui'
 
 // Resume where the user left off: first visible question with no answer yet.
@@ -29,6 +30,7 @@ export default function Assessment() {
     saveDraft(answers)
   }, [answers])
 
+  usePageTitle('Assessment')
   const questions = useMemo(() => visibleQuestions(answers), [answers])
   // Step can drift if a showIf question disappears (e.g. going back and
   // changing a gating answer), so clamp it to the current visible list.

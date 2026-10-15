@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { BADGE_META } from '../lib/badges'
 import { buildPlan, unmetRequires } from '../lib/engine'
 import { linkify } from '../lib/linkify'
+import { usePageTitle } from '../lib/usePageTitle'
 import { milestoneLabel } from '../lib/milestones'
 import {
   isActionDone,
@@ -96,6 +97,7 @@ export default function ActionDetail() {
     [answers],
   )
   const action = plan?.actions.find((a) => a.id === id)
+  usePageTitle(action ? action.title : null)
 
   useEffect(() => {
     if (plan && !action) navigate(backTarget, { replace: true })
