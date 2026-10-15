@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { BADGE_META } from '../lib/badges'
 import { buildPlan, unmetRequires } from '../lib/engine'
+import { linkify } from '../lib/linkify'
 import { milestoneLabel } from '../lib/milestones'
 import {
   isActionDone,
@@ -10,9 +12,66 @@ import {
   subtaskProgress,
 } from '../lib/progress'
 import * as store from '../lib/storage'
-import type { Answers } from '../lib/types'
-import { Badges, Button, Card, CategoryBadge, Logo, ThreatChip } from '../components/ui'
+import type { Answers, Rec, ToolLink } from '../lib/types'
+import { THREATS } from '../content/threats'
+import { Button, Logo } from '../components/ui'
 import { PromptBox } from '../components/PromptBox'
+
+const CATEGORY_LABEL: Record<Rec['category'], string> = {
+  accounts: 'Accounts',
+  devices: 'Devices',
+  money: 'Money',
+  crypto: 'Self-custody',
+  opsec: 'Low profile',
+}
+
+// Step text with any mentioned tool turned into a link, right where it's read.
+function StepText({ text, tools }: { text: string; tools?: ToolLink[] }) {
+  return (
+    <>
+      {linkify(text, tools).map((seg, i) =>
+        seg.url ? (
+          <a
+            key={i}
+            href={seg.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="font-medium text-lantern-700 underline decoration-lantern-300 underline-offset-2 hover:decoration-lantern-700"
+          >
+            {seg.text}
+          </a>
+        ) : (
+          <span key={i}>{seg.text}</span>
+        ),
+      )}
+    </>
+  )
+}
+
+function Check({ checked }: { checked: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors ${
+        checked ? 'border-sage-500 bg-sage-500' : 'border-control bg-white'
+      }`}
+    >
+      {checked && (
+        <svg viewBox="0 0 14 14" className="h-3 w-3 overflow-visible">
+          <path
+            d="M2 7.4 5.6 11 12 3.4"
+            fill="none"
+            stroke="#fff"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
+    </span>
+  )
+}
 
 export default function ActionDetail() {
   const { id } = useParams()
@@ -51,80 +110,106 @@ export default function ActionDetail() {
 
   const complete = isActionDone(action, done)
   const { completed, total } = subtaskProgress(action, done)
-  const pct = total > 0 ? Math.round((completed / total) * 100) : complete ? 100 : 0
-  const blockers = plan && action ? unmetRequires(action, plan.actions, done) : []
+  const blockers = unmetRequires(action, plan.actions, done)
+  const badge = action.badges[0]
+  const threatNames = action.threats
+    .map((tid) => THREATS.find((t) => t.id === tid)?.name)
+    .filter(Boolean)
+    .join(' · ')
+  const navStateFor = { answers, ...(isDemo ? { demo: true } : {}) }
 
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex max-w-3xl items-center justify-between px-6 py-5">
-        <Link to={backTarget} className="flex items-center gap-2">
-          <Logo className="h-7 w-7" />
-          <span className="font-display text-lg font-extrabold tracking-tight">
+      <header className="no-print mx-auto flex max-w-2xl items-center justify-between px-6 py-6 md:pt-14">
+        <Link to={backTarget} className="flex items-center gap-1.5">
+          <Logo className="h-6 w-6" />
+          <span className="font-display text-[17px] font-extrabold tracking-tight">
             risk<span className="not-italic text-lantern-600">lantern</span>
           </span>
         </Link>
-        <Button variant="secondary" onClick={() => navigate(backTarget)}>
+        <Link
+          to={backTarget}
+          className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-ink"
+        >
           ← Back to plan
-        </Button>
+        </Link>
       </header>
 
       <main className="mx-auto max-w-2xl px-6 pb-24">
-        <p className="font-data text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted">
-          {milestoneLabel(action.milestone)}
-        </p>
-        <h1 className="mt-2 text-[27px] font-extrabold leading-[1.08] tracking-tight sm:text-4xl sm:tracking-[-0.03em]">
-          {action.title}
-        </h1>
-
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Badges badges={action.badges} />
-          <CategoryBadge category={action.category} />
-          <span className="rounded-full bg-lantern-50 px-2.5 py-0.5 font-data text-xs font-semibold text-lantern-700 ring-1 ring-inset ring-lantern-200">
-            +{action.points} pts
-          </span>
-          <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-data text-xs font-medium text-muted">
-            {action.time}
-          </span>
-          {complete && (
-            <span className="rounded-full bg-sage-100 px-2.5 py-0.5 font-data text-xs font-semibold text-sage-700">
-              Done
-            </span>
-          )}
-        </div>
-
-        {blockers.length > 0 && !complete && (
-          <div className="mt-6 rounded-2xl border border-lantern-200 bg-lantern-50/60 px-5 py-4">
-            <p className="text-sm leading-relaxed text-stone-600">
-              This builds on{' '}
-              <button
-                onClick={() =>
-                  navigate(`/action/${blockers[0].id}`, {
-                    state: { answers, ...(isDemo ? { demo: true } : {}) },
-                  })
-                }
-                className="font-semibold text-lantern-700 hover:underline"
-              >
-                {blockers[0].title} →
-              </button>
-              <span className="text-muted"> Do that first, then come back here.</span>
-            </p>
+        {isDemo && (
+          <div className="no-print mb-6 rounded-2xl border border-lantern-200 bg-lantern-50/60 px-5 py-3 text-center text-sm">
+            <span className="font-semibold">Sample task — ticks here aren’t saved.</span>{' '}
+            <Link to="/assessment" className="font-medium text-lantern-700 hover:underline">
+              Start your own assessment →
+            </Link>
           </div>
         )}
 
-        {/* Progress */}
-        {total > 0 && (
-          <Card className="mt-8 p-5">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="font-data text-xs font-bold uppercase tracking-[0.14em] text-muted">
-                Your progress
-              </h2>
-              <p className="font-data text-xs text-muted">
-                {completed} of {total} steps · {pct}%
-                {complete ? ' · complete' : ''}
+        <p className="font-data text-[11px] font-semibold uppercase tracking-[0.18em] text-lantern-700">
+          {milestoneLabel(action.milestone)}
+        </p>
+        <h1 className="mt-2 text-3xl font-extrabold leading-[1.1] tracking-tight text-balance sm:text-4xl">
+          {action.title}
+        </h1>
+        <p className="mt-3 text-[13px] text-muted">
+          {action.time} · +{action.points} pts · {CATEGORY_LABEL[action.category]}
+          {badge && (
+            <>
+              {' · '}
+              <span className="font-semibold text-lantern-700" title={BADGE_META[badge].hint}>
+                {BADGE_META[badge].label}
+              </span>
+            </>
+          )}
+          {complete && (
+            <>
+              {' · '}
+              <span className="font-semibold text-sage-600">Done</span>
+            </>
+          )}
+        </p>
+
+        {blockers.length > 0 && !complete && (
+          <p className="mt-6 rounded-2xl border border-lantern-200 bg-lantern-50/60 px-5 py-4 text-sm leading-relaxed text-stone-600">
+            This builds on{' '}
+            <button
+              onClick={() => navigate(`/action/${blockers[0].id}`, { state: navStateFor })}
+              className="font-semibold text-lantern-700 hover:underline"
+            >
+              {blockers[0].title} →
+            </button>{' '}
+            Do that first, then come back here.
+          </p>
+        )}
+
+        {/* Why */}
+        <section className="mt-8 border-t border-stone-200/70 pt-6">
+          <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">
+            Why this matters
+          </h2>
+          <p className="mt-2 max-w-[60ch] text-[15px] leading-relaxed text-stone-600">{action.why}</p>
+          {action.warning && (
+            <p className="mt-4 rounded-xl bg-lantern-50 px-4 py-3 text-sm leading-relaxed text-lantern-700 ring-1 ring-inset ring-lantern-200">
+              {action.warning}
+            </p>
+          )}
+        </section>
+
+        {/* Steps: a checklist when the task has subtasks, else the plain steps */}
+        <section className="mt-8 border-t border-stone-200/70 pt-6">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">
+              {total > 0 ? 'Step by step' : 'How to do it'}
+            </h2>
+            {completed > 0 && (
+              <p className="font-data text-xs text-muted" aria-live="polite">
+                {completed} of {total} done{complete ? ' · task complete' : ''}
               </p>
-            </div>
+            )}
+          </div>
+          {completed > 0 && (
             <div
-              className="mt-3 h-2 overflow-hidden rounded-full bg-stone-100"
+              className="mt-3 h-1 overflow-hidden rounded-full bg-stone-200/70"
               role="progressbar"
               aria-valuenow={completed}
               aria-valuemin={0}
@@ -132,170 +217,132 @@ export default function ActionDetail() {
               aria-label={`${action.title} progress`}
             >
               <div
-                className="h-full rounded-full bg-lantern-400 transition-all duration-300"
-                style={{ width: `${pct}%` }}
+                className={`h-full rounded-full transition-all duration-300 ${complete ? 'bg-sage-500' : 'bg-lantern-400'}`}
+                style={{ width: `${(completed / total) * 100}%` }}
               />
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-muted">
-              Work through the steps below one at a time. When every box is checked, this task
-              counts as done automatically.
-            </p>
-          </Card>
-        )}
+          )}
 
-        {/* Why */}
-        <section className="mt-8">
-          <h2 className="text-lg font-bold tracking-tight">Why this matters</h2>
-          <Card className="mt-3 p-5">
-            <p className="leading-relaxed text-stone-600">{action.why}</p>
-          </Card>
-        </section>
-
-        {/* Subtask checklist */}
-        {total > 0 && (
-          <section className="mt-8">
-            <h2 className="text-lg font-bold tracking-tight">Step by step</h2>
-            <p className="mb-3 mt-1 text-sm text-muted">
-              One small thing at a time. Check each off as you finish it.
-            </p>
-            <ol className="space-y-2">
+          {total > 0 ? (
+            <ol className="mt-3">
               {action.subtasks!.map((sub, i) => {
                 const checked = !!done[subtaskKey(action.id, i)]
+                const toggle = () => persist(setSubtaskDone(action, done, i, !checked))
                 return (
-                  <li key={i} className="group relative">
-                    {!checked && (
-                      <span className="absolute bottom-3.5 left-0 top-3.5 w-[3px] rounded-r bg-lantern-400 opacity-0 transition-opacity group-hover:opacity-100" />
-                    )}
-                    {checked && (
-                      <span className="absolute bottom-3.5 left-0 top-3.5 w-[3px] rounded-r bg-sage-500" />
-                    )}
-                    <button
-                      onClick={() => persist(setSubtaskDone(action, done, i, !checked))}
+                  <li key={i} className="border-b border-stone-200/70 last:border-b-0">
+                    <div
                       role="checkbox"
                       aria-checked={checked}
-                      className={`flex w-full items-start gap-3.5 overflow-hidden rounded-2xl border py-4 pl-5 pr-4 text-left transition-colors ${
-                        checked
-                          ? 'border-transparent bg-[#fafaf8]'
-                          : 'border-ink/10 bg-white hover:border-ink/20'
-                      }`}
+                      tabIndex={0}
+                      onClick={toggle}
+                      onKeyDown={(e) => {
+                        if (e.key === ' ' || e.key === 'Enter') {
+                          e.preventDefault()
+                          toggle()
+                        }
+                      }}
+                      className="flex min-h-11 cursor-pointer items-start gap-3.5 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500"
                     >
+                      <span className="pt-px">
+                        <Check checked={checked} />
+                      </span>
                       <span
-                        className={`mt-0.5 grid h-[21px] w-[21px] shrink-0 place-items-center rounded-md border-[1.5px] transition-colors ${
-                          checked ? 'border-sage-500 bg-sage-500' : 'border-control bg-white'
+                        className={`flex-1 text-[15px] leading-relaxed ${
+                          checked ? 'text-muted line-through decoration-ink/20' : 'text-ink'
                         }`}
                       >
-                        {checked && (
-                          <svg viewBox="0 0 14 14" className="h-3 w-3 overflow-visible">
-                            <path
-                              className="check-path"
-                              d="M2 7.4 5.6 11 12 3.4"
-                              fill="none"
-                              stroke="#fff"
-                              strokeWidth="2.4"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        )}
+                        <StepText text={sub} tools={action.tools} />
                       </span>
-                      <span className="flex-1 pt-0.5">
-                        <span className="mr-2 font-data text-xs font-semibold text-muted">
-                          {i + 1}
-                        </span>
-                        <span
-                          className={`leading-relaxed ${
-                            checked ? 'text-muted line-through decoration-ink/20' : 'text-stone-700'
-                          }`}
-                        >
-                          {sub}
-                        </span>
-                      </span>
-                    </button>
+                    </div>
                   </li>
                 )
               })}
             </ol>
-          </section>
-        )}
-
-        {/* Coarser overview */}
-        <section className="mt-8">
-          <h2 className="text-lg font-bold tracking-tight">The short version</h2>
-          <Card className="mt-3 p-5">
-            <ol className="space-y-3">
+          ) : (
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-[15px] leading-relaxed">
               {action.steps.map((step, i) => (
-                <li key={i} className="flex gap-3 leading-relaxed text-stone-600">
-                  <span className="font-bold text-lantern-500">{i + 1}.</span>
-                  <span>{step}</span>
+                <li key={i}>
+                  <StepText text={step} tools={action.tools} />
                 </li>
               ))}
             </ol>
-            {action.warning && (
-              <p className="mt-4 rounded-xl bg-lantern-50 px-4 py-3 text-sm leading-relaxed text-lantern-700 ring-1 ring-inset ring-lantern-200">
-                {action.warning}
-              </p>
-            )}
-          </Card>
+          )}
+
+          {total > 0 && (
+            <details className="group mt-4">
+              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+                The short version
+                <span aria-hidden="true" className="transition-transform group-open:rotate-180">
+                  ↓
+                </span>
+              </summary>
+              <ol className="mt-1 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-stone-600">
+                {action.steps.map((step, i) => (
+                  <li key={i}>
+                    <StepText text={step} tools={action.tools} />
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
         </section>
 
-        {/* Tools */}
+        {/* Tools: also linked inline above; listed here for steps that say "see the tools below" */}
         {action.tools && action.tools.length > 0 && (
-          <section className="mt-8">
-            <h2 className="text-lg font-bold tracking-tight">Tools you can use</h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <section className="mt-8 border-t border-stone-200/70 pt-6">
+            <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">
+              Tools
+            </h2>
+            <ul className="mt-2 flex flex-wrap gap-x-5">
               {action.tools.map((tool) => (
-                <a
-                  key={tool.url}
-                  href={tool.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group rounded-2xl border border-stone-200 bg-white p-4 transition-colors hover:border-lantern-300 hover:bg-lantern-50/50"
-                >
-                  <p className="font-semibold text-stone-700 group-hover:text-lantern-700">
+                <li key={tool.url}>
+                  <a
+                    href={tool.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center text-[15px] font-medium text-lantern-700 hover:underline"
+                  >
                     {tool.name} ↗
-                  </p>
-                  <p className="mt-0.5 truncate text-xs text-muted">{tool.url}</p>
-                </a>
+                  </a>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         )}
 
-        {/* Threats covered */}
-        <section className="mt-8">
-          <h2 className="text-lg font-bold tracking-tight">What this defends against</h2>
-          <div className="mt-3 space-y-2">
-            {action.threats.map((tid) => (
-              <ThreatChip key={tid} id={tid} />
-            ))}
-          </div>
+        <section className="mt-8 border-t border-stone-200/70 pt-6">
+          <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">
+            Defends against
+          </h2>
+          <p className="mt-2 text-[15px] text-stone-600">{threatNames}</p>
         </section>
 
-        {/* AI prompt */}
-        <section className="mt-8">
+        <section className="no-print mt-8">
           <PromptBox rec={action} />
         </section>
 
         {/* Footer */}
-        <section className="no-print mt-10 rounded-3xl bg-white p-8 text-center ring-1 ring-ink/10">
-          <h2 className="text-lg font-bold">
-            {complete ? 'Already done. Nice.' : total > 0 ? 'Work through the steps above.' : 'Ready to knock this out?'}
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+        <section className="no-print mt-14 border-t border-stone-200/70 pt-8 text-center">
+          <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted">
             {complete
-              ? 'Head back to the plan and pick the next item.'
+              ? 'Done. Head back to the plan and pick the next one.'
               : total > 0
-                ? `Budget about ${action.time}. Checking off all ${total} steps banks ${action.points} points automatically.`
-                : `Budget about ${action.time}. Tick it off when you're finished to bank ${action.points} points.`}
+                ? `Budget ${action.time}. Ticking all ${total} steps banks ${action.points} points.`
+                : `Budget ${action.time}. Mark it done to bank ${action.points} points.`}
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            {!complete && total === 0 && <Button onClick={() => persist(setActionDone(action, done, true))}>Mark as done</Button>}
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            {!complete && total === 0 && (
+              <Button onClick={() => persist(setActionDone(action, done, true))}>Mark as done</Button>
+            )}
             {complete && (
               <Button variant="secondary" onClick={() => persist(setActionDone(action, done, false))}>
                 Reset to not done
               </Button>
             )}
-            <Button variant={complete ? 'primary' : 'ghost'} onClick={() => navigate(backTarget)}>
+            <Button
+              variant={complete || total > 0 ? 'primary' : 'secondary'}
+              onClick={() => navigate(backTarget)}
+            >
               Back to plan
             </Button>
           </div>

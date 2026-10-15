@@ -1,8 +1,5 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { THREATS } from '../content/threats'
-import { BADGE_META } from '../lib/badges'
-import type { ActionBadge } from '../lib/types'
 
 export function Logo({ className = 'h-8 w-8' }: { className?: string }) {
   return (
@@ -32,14 +29,6 @@ export function Logo({ className = 'h-8 w-8' }: { className?: string }) {
       />
       <rect x="18" y="52.5" width="28" height="6" rx="3" fill="#f59e0b" />
     </svg>
-  )
-}
-
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={`rounded-2xl border border-ink/10 bg-white ${className}`}>
-      {children}
-    </div>
   )
 }
 
@@ -99,46 +88,3 @@ export function ButtonLink({
   )
 }
 
-const CATEGORY_META = {
-  accounts: { label: 'Accounts', emoji: '📧' },
-  devices: { label: 'Devices', emoji: '📱' },
-  money: { label: 'Money', emoji: '🏦' },
-  crypto: { label: 'Self-custody', emoji: '🔑' },
-  opsec: { label: 'Low profile', emoji: '🕶️' },
-} as const
-
-export function CategoryBadge({ category }: { category: keyof typeof CATEGORY_META }) {
-  const meta = CATEGORY_META[category]
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 font-data text-xs font-medium text-muted">
-      <span aria-hidden="true">{meta.emoji}</span> {meta.label}
-    </span>
-  )
-}
-
-export function Badges({ badges }: { badges: ActionBadge[] }) {
-  if (badges.length === 0) return null
-  return (
-    <>
-      {badges.map((b) => (
-        <span
-          key={b}
-          title={BADGE_META[b].hint}
-          className={`rounded-full px-2.5 py-0.5 font-data text-xs font-semibold ${BADGE_META[b].cls}`}
-        >
-          {BADGE_META[b].label}
-        </span>
-      ))}
-    </>
-  )
-}
-
-export function ThreatChip({ id }: { id: string }) {
-  const threat = THREATS.find((t) => t.id === id)
-  if (!threat) return null
-  return (
-    <span className="inline-flex items-center rounded-full bg-lantern-50 px-2.5 py-0.5 font-data text-xs font-medium text-lantern-700 ring-1 ring-inset ring-lantern-200">
-      defends against: {threat.name.toLowerCase()}
-    </span>
-  )
-}

@@ -135,7 +135,9 @@ export default function Plan({ demo }: { demo?: Answers }) {
     const fromNav = (location.state as { answers?: Answers } | null)?.answers
     return fromNav ?? store.load().answers
   })
-  const [done, setDone] = useState<Record<string, boolean>>(() => store.load().done)
+  // The sample starts blank and is never saved, so it can't show (or touch)
+  // the visitor's own progress.
+  const [done, setDone] = useState<Record<string, boolean>>(() => (demo ? {} : store.load().done))
 
   const plan = useMemo(() => buildPlan(answers), [answers])
 
