@@ -102,6 +102,7 @@ export function ButtonLink({
 const CATEGORY_META = {
   accounts: { label: 'Accounts', emoji: '📧' },
   devices: { label: 'Devices', emoji: '📱' },
+  money: { label: 'Money', emoji: '🏦' },
   crypto: { label: 'Self-custody', emoji: '🔑' },
   opsec: { label: 'Low profile', emoji: '🕶️' },
 } as const

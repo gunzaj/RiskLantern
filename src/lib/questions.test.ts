@@ -36,4 +36,11 @@ describe('relevantAnswers', () => {
     const answers = { crypto_holdings: ['small'], hww: ['no'] }
     expect(relevantAnswers(answers)).toEqual(answers)
   })
+
+  it('drops answers hidden through a chain of gates', () => {
+    // No money accounts hides crypto_holdings, which in turn hides hww.
+    expect(
+      relevantAnswers({ money_accounts: ['none'], crypto_holdings: ['medium'], hww: ['no'] }),
+    ).toEqual({ money_accounts: ['none'] })
+  })
 })

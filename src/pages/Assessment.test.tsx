@@ -12,11 +12,14 @@ const BEFORE_CRYPTO: Answers = {
   email_mfa: ['app'],
   sms_money: ['no'],
   updates: ['yes'],
+  device_backup: ['yes'],
   past_incidents: ['nothing'],
   family: ['yes'],
   travel: ['often'],
   public_profile: ['no'],
   at_risk: ['no'],
+  money_accounts: ['crypto'],
+  money_alerts: ['yes'],
   worries: ['scams'],
 }
 
@@ -50,11 +53,17 @@ describe('Assessment', () => {
     expect(heading()).toBe('How do you manage passwords?')
     fireEvent.click(screen.getByRole('radio', { name: /some accounts/ }))
     expect(heading()).toBe('What protects your main email account besides the password?')
-    expect(store.load().answers).toEqual({ pm: ['some'] })
+    expect(store.loadDraft()).toEqual({ pm: ['some'] })
   })
 
   it('requires at least one pick on multi-choice questions', () => {
-    store.save({ answers: { pm: ['all'], email_mfa: ['app'], sms_money: ['no'], updates: ['yes'] }, done: {} })
+    store.saveDraft({
+      pm: ['all'],
+      email_mfa: ['app'],
+      sms_money: ['no'],
+      updates: ['yes'],
+      device_backup: ['yes'],
+    })
     renderAssessment()
     expect(heading()).toBe('Has any of this ever happened to you?')
     const next = screen.getByRole('button', { name: /Continue/ })
@@ -66,17 +75,17 @@ describe('Assessment', () => {
   })
 
   it('resumes at the first unanswered question', () => {
-    store.save({ answers: BEFORE_CRYPTO, done: {} })
+    store.saveDraft(BEFORE_CRYPTO)
     renderAssessment()
     expect(heading()).toBe('Do you hold cryptocurrency?')
   })
 
   it('reveals crypto questions for holders and finishes without them otherwise', () => {
-    store.save({ answers: BEFORE_CRYPTO, done: {} })
+    store.saveDraft(BEFORE_CRYPTO)
     renderAssessment()
     fireEvent.click(screen.getByRole('radio', { name: /under \$1,000/ }))
     expect(heading()).toBe('Do you use a hardware wallet?')
-    expect(screen.getByText(/question 12 of ~16/)).toBeTruthy()
+    expect(screen.getByText(/question 15 of ~19/)).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /Back/ }))
     expect(heading()).toBe('Do you hold cryptocurrency?')

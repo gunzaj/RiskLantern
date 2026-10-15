@@ -19,6 +19,7 @@ const withSubs: PlannedAction = {
   effort: 1,
   reduction: 0.5,
   time: '~5 minutes',
+  minutes: 5,
   why: 'w',
   steps: ['s1'],
   subtasks: ['one', 'two', 'three'],
@@ -115,6 +116,7 @@ describe('coveredThreats', () => {
     tierName: '',
     tierSummary: '',
     personas: [],
+    worries: [],
     threats: [
       {
         threat: {

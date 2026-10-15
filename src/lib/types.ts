@@ -38,17 +38,25 @@ export interface ToolLink {
 export interface Rec {
   id: string
   title: string
-  category: 'accounts' | 'devices' | 'crypto' | 'opsec'
+  category: 'accounts' | 'devices' | 'crypto' | 'money' | 'opsec'
   threats: string[]
   effort: 1 | 2 | 3
   reduction: number
   time: string
+  /** Numeric duration in minutes. `time` is the human label; this is what the
+   *  plan sorts and buckets on, so "Do today" really means short work. */
+  minutes: number
   why: string
   steps: string[]
   subtasks?: string[]
   tools?: ToolLink[]
   warning?: string
   foundation?: boolean
+  /** Ids of tasks that should be done first. Ignored for requirements that
+   *  are not in the user's own plan. Buckets still promise duration, so a
+   *  requirement in a later bucket surfaces as a "do X first" hint instead
+   *  of reordering across buckets. */
+  requires?: string[]
   show?: (f: Flags) => boolean
   hide?: (f: Flags) => boolean
   minTier?: 0 | 1 | 2
@@ -69,6 +77,22 @@ export interface ScoredThreat {
   score: number
 }
 
+/** One worry the user picked, checked against what the numbers actually say.
+ *  This is what turns "what keeps you up at night?" from a question we silently
+ *  discarded into the most useful part of the plan. */
+export interface WorryCheck {
+  worryId: string
+  label: string
+  threatId: string
+  threatName: string
+  /** 1-based position in the ranked threat list. */
+  rank: number
+  total: number
+  /** 'high' = genuinely one of your biggest risks; 'mid' = real but not top;
+   *  'low' = lower than most people expect. */
+  verdict: 'high' | 'mid' | 'low'
+}
+
 export interface PlanResult {
   tier: 0 | 1 | 2
   tierName: string
@@ -76,4 +100,5 @@ export interface PlanResult {
   personas: string[]
   threats: ScoredThreat[]
   actions: PlannedAction[]
+  worries: WorryCheck[]
 }

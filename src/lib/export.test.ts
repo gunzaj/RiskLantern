@@ -10,6 +10,7 @@ const action: PlannedAction = {
   effort: 1,
   reduction: 0.5,
   time: '~5 minutes',
+  minutes: 5,
   why: 'Why <b>bold</b>',
   steps: ['Step one', 'Step two'],
   subtasks: ['sub one', 'sub two'],
@@ -23,11 +24,12 @@ const plan: PlanResult = {
   tierName: 'Tier 0: Default',
   tierSummary: 'Summary',
   personas: [],
+  worries: [],
   threats: [
     {
       threat: {
         id: 'phishing',
-        name: 'Phishing & impersonation scams',
+        name: 'Phishing & <em>impersonation</em> scams',
         blurb: 'Fake <em>emails</em>',
         likelihood: () => 0,
         impact: () => 0,
@@ -41,12 +43,12 @@ const plan: PlanResult = {
 }
 
 describe('buildReportHtml', () => {
-  it('escapes HTML in titles, steps and threat blurbs', () => {
+  it('escapes HTML in titles, text and threat names', () => {
     const html = buildReportHtml(plan, {})
     expect(html).toContain('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;')
     expect(html).not.toContain('<script>alert')
     expect(html).toContain('Why &lt;b&gt;bold&lt;/b&gt;')
-    expect(html).toContain('Fake &lt;em&gt;emails&lt;/em&gt;')
+    expect(html).toContain('Phishing &amp; &lt;em&gt;impersonation&lt;/em&gt; scams')
   })
 
   it('lists every defended threat, not just the first', () => {
@@ -83,13 +85,13 @@ describe('buildReportHtml', () => {
 })
 
 // Runs the exported file's inline script against a minimal fake DOM and
-// returns the "N of M done." text it renders.
+// returns the "N of M tasks done." text it renders.
 function openExport(html: string, storage: Map<string, string>): string {
   const script = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'))
   const el = () => ({
     textContent: '',
     style: {},
-    classList: { toggle() {}, remove() {} },
+    classList: { toggle() {}, add() {}, remove() {} },
     addEventListener() {},
   })
   const els: Record<string, ReturnType<typeof el>> = {}
@@ -126,7 +128,7 @@ describe('exported plan storage', () => {
       `risklantern-exported-plan:${planFingerprint(plan)}`,
       JSON.stringify({ base: 1000, done: {} }),
     )
-    expect(openExport(buildReportHtml(plan, allDone, 2000), storage)).toBe('1 of 1 done.')
+    expect(openExport(buildReportHtml(plan, allDone, 2000), storage)).toBe('1 of 1 tasks done.')
   })
 
   it('keeps progress saved from the same or a later export', () => {
@@ -135,12 +137,12 @@ describe('exported plan storage', () => {
       `risklantern-exported-plan:${planFingerprint(plan)}`,
       JSON.stringify({ base: 2000, done: allDone }),
     )
-    expect(openExport(buildReportHtml(plan, {}, 2000), storage)).toBe('1 of 1 done.')
-    expect(openExport(buildReportHtml(plan, {}, 1000), storage)).toBe('1 of 1 done.')
+    expect(openExport(buildReportHtml(plan, {}, 2000), storage)).toBe('1 of 1 tasks done.')
+    expect(openExport(buildReportHtml(plan, {}, 1000), storage)).toBe('1 of 1 tasks done.')
   })
 
   it('ignores progress saved under the old shared key', () => {
     const storage = new Map([['risklantern-exported-plan', JSON.stringify(allDone)]])
-    expect(openExport(buildReportHtml(plan, {}, 2000), storage)).toBe('0 of 1 done.')
+    expect(openExport(buildReportHtml(plan, {}, 2000), storage)).toBe('0 of 1 tasks done.')
   })
 })

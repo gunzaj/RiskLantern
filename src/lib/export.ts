@@ -2,6 +2,7 @@ import type { PlannedAction, PlanResult } from './types'
 import { BADGE_META } from './badges'
 import { milestoneLabel } from './milestones'
 import { scoreUnlockThreshold } from './progress'
+import { buildLearnPrompt } from './prompt'
 
 function esc(s: string): string {
   return s
@@ -80,6 +81,11 @@ function actionHtml(a: PlannedAction): string {
         <p class="why">${esc(a.why)}</p>
         ${warning}
         ${checklist}
+        <details class="aiprompt">
+          <summary>Learn more with AI — copy this prompt</summary>
+          <p class="aiprompt-help">Paste it into ChatGPT, Claude, Gemini, or any AI you like for a beginner-friendly walkthrough of this exact task.</p>
+          <pre>${esc(buildLearnPrompt(a))}</pre>
+        </details>
         <p class="meta">Defends against: ${esc(a.threats.map((t) => t.replace(/-/g, ' ')).join(', '))}${tools ? ' &middot; Tools: ' + tools : ''}</p>
       </div>
     </div>
@@ -98,18 +104,18 @@ export function buildReportHtml(
   })
 
   const threats = plan.threats
-    .slice(0, 4)
+    .slice(0, 3)
     .map(
-      ({ threat, likelihood, impact }, i) => `
+      ({ threat }, i) => `
       <li>
-        <strong>${i + 1}. ${esc(threat.name)}</strong>
-        <p>${esc(threat.blurb)}</p>
-        <p class="scores">likelihood ${Math.round((likelihood / 3) * 100)}% &middot; impact ${Math.round(
-          (impact / 3) * 100,
-        )}%</p>
+        <strong><span class="tnum">${String(i + 1).padStart(2, '0')}</span> ${esc(threat.name)}</strong>
       </li>`,
     )
     .join('')
+
+  const personas = plan.personas.length
+    ? `<p class="personas">${esc(plan.personas.join(' · '))}</p>`
+    : ''
 
   const milestones = (['today', 'week', 'later'] as const)
     .map((id) => {
@@ -119,7 +125,29 @@ export function buildReportHtml(
     })
     .join('')
 
-  // Carry over everything relevant, including "id:index" subtask keys.
+  const worriesHtml = plan.worries.length
+    ? `<details class="worries-wrap">
+<summary>What about your worries? <span>${plan.worries.length} checked</span></summary>
+<ul class="worries">
+${plan.worries
+  .map(
+    (w) => `  <li>
+    <span class="wtag ${w.verdict}">${w.verdict === 'high' ? 'real risk' : w.verdict === 'mid' ? 'real' : 'lower'}</span>
+    <span class="wlabel">${esc(w.label)}</span>
+    <p>${
+      w.verdict === 'high'
+        ? `Yes, this is #${w.rank} of ${w.total} for you. Worth the worry, and it is in your plan.`
+        : w.verdict === 'mid'
+          ? `Real, but only #${w.rank} of ${w.total} for you — behind more likely things.`
+          : `Lower than most people assume — #${w.rank} of ${w.total}. Your plan focuses elsewhere first.`
+    }</p>
+  </li>`,
+  )
+  .join('\n')}
+</ul>
+</details>`
+    : ''
+
   const relevantKeys = new Set<string>()
   plan.actions.forEach((a) => {
     relevantKeys.add(a.id)
@@ -155,10 +183,23 @@ export function buildReportHtml(
   .bar { height:10px; background:#f5f5f4; border-radius:99px; overflow:hidden; margin:10px 0 8px; }
   .bar div { height:100%; width:0%; background:var(--amber); border-radius:99px; transition:width .3s; }
   .tier { font-size:14px; color:var(--muted); margin:0; }
-  .threats { background:#fff; border:1px solid var(--line); border-radius:16px; padding:4px 20px; margin:0 0 8px; }
-  .threats li { margin:14px 0; }
-  .threats p { margin:4px 0 0; font-size:14px; color:var(--muted); }
-  .scores { font-size:12px !important; }
+  .eyebrow { font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#96620f; margin:0 0 6px; }
+  .personas { font-size:13px; color:var(--muted); margin:8px 0 0; }
+  .threats { list-style:none; margin:16px 0 8px; padding:4px 20px; background:#fff; border:1px solid var(--line); border-radius:16px; }
+  .threats li { margin:0; padding:12px 0; border-bottom:1px solid var(--line); }
+  .threats li:last-child { border-bottom:none; }
+  .tnum { font-size:11px; color:#c8c3bd; margin-right:8px; }
+  .worries-wrap { margin:16px 0 8px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 20px; }
+  .worries-wrap summary { cursor:pointer; font-size:14px; font-weight:700; }
+  .worries-wrap summary span { font-weight:400; color:var(--muted); }
+  .worries li { margin:0; padding:14px 20px; border-bottom:1px solid var(--line); }
+  .worries li:last-child { border-bottom:none; }
+  .worries p { margin:4px 0 0; font-size:14px; color:var(--muted); }
+  .wtag { display:inline-block; vertical-align:middle; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-right:8px; padding:2px 8px; border-radius:99px; }
+  .wtag.high { background:var(--amber); color:var(--ink); }
+  .wtag.mid { background:#f5f5f4; color:var(--muted); }
+  .wtag.low { background:#dfebe1; color:#2c4f38; }
+  .wlabel { font-weight:600; }
   .action { background:#fff; border:1px solid var(--line); border-radius:16px; margin-bottom:12px; transition:opacity .2s; }
   .action.done { opacity:.55; }
   .main-label { position:relative; display:flex; cursor:pointer; }
@@ -191,6 +232,10 @@ export function buildReportHtml(
   .stext { flex:1; min-width:0; }
   .meta { margin:12px 0 0; font-size:12px; color:#a8a29e; }
   .meta a { color:#a8a29e; }
+  .aiprompt { margin:12px 0 0; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#fbfaf8; }
+  .aiprompt summary { cursor:pointer; font-size:13px; font-weight:700; }
+  .aiprompt-help { margin:6px 0 8px; font-size:12px; color:var(--muted); }
+  .aiprompt pre { margin:0; padding:10px; background:#fff; border:1px solid var(--line); border-radius:8px; font-size:12px; line-height:1.55; white-space:pre-wrap; font-family:inherit; color:#44403c; }
   footer { margin-top:40px; font-size:12px; color:#a8a29e; text-align:center; }
   button.reset { margin-top:16px; font-size:12px; color:var(--muted); background:none; border:none; cursor:pointer; text-decoration:underline; }
 </style>
@@ -200,20 +245,27 @@ export function buildReportHtml(
   <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 17c0-6.6 4-10.5 9-10.5S41 10.4 41 17" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"/><rect x="16" y="15" width="32" height="7" rx="3.5" fill="#f59e0b"/><circle cx="32" cy="39" r="14" fill="#fbbf24" opacity="0.4"/><path d="M20 25h24l-2.6 21.5a5 5 0 0 1-4.97 4.5h-8.86a5 5 0 0 1-4.97-4.5L20 25z" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><path d="M32 30.5c3.4 4 5.5 7 5.5 10.1a5.5 5.5 0 1 1-11 0c0-3.1 2.1-6.1 5.5-10.1z" fill="#fb923c"/><path d="M32 36.5c1.8 2.2 2.9 3.8 2.9 5.5a2.9 2.9 0 1 1-5.8 0c0-1.7 1.1-3.3 2.9-5.5z" fill="#fde047"/><rect x="18" y="52.5" width="28" height="6" rx="3" fill="#f59e0b"/></svg>
   <strong>RiskLantern</strong>
 </header>
-<p class="date">Saved ${esc(date)} &middot; ${esc(plan.tierName)} &middot; ${plan.actions.length} actions</p>
-<h1>Your security plan</h1>
+<p class="date">Saved ${esc(date)} &middot; ${esc(plan.tierName)} &middot; ${plan.actions.length} tasks</p>
+<p class="eyebrow">${esc(plan.tierName)}</p>
+<h1>Your risks, ranked.</h1>
+<p class="tier">${esc(plan.tierSummary)}</p>
+${personas}
+
+<ul class="threats">${threats}
+</ul>
+
+${worriesHtml}
+
+<h2>Your plan</h2>
 
 <div class="scorecard">
   <div class="score locked" id="scorewrap"><span id="earned">0</span> <span>/ 1000 points</span></div>
   <p class="lockmsg" id="lockmsg"></p>
   <div class="bar" id="bar" style="display:none"><div id="fill"></div></div>
-  <p class="tier"><span id="progress"></span> Tick items off as you finish them. Your progress is saved in this file's browser storage.</p>
+  <p class="tier"><span id="progress"></span> Only finished tasks count toward the score — ticking single steps does nothing until every step of that task is done. Your progress is saved in this file's browser storage.</p>
+  <p class="tier" style="font-size:12px">The 1000 points measure how much of your own plan you have finished, not how safe you are in absolute terms.</p>
   <button class="reset" id="reset">Uncheck everything</button>
 </div>
-
-<h2>Your biggest risks, ranked</h2>
-<ul class="threats">${threats}
-</ul>
 
 ${milestones}
 
@@ -268,7 +320,7 @@ ${milestones}
       }
       if (complete) { earned += parseInt(el.getAttribute('data-points'), 10); count++; }
     });
-    document.getElementById('progress').textContent = count + ' of ' + ACTIONS.length + ' done.';
+    document.getElementById('progress').textContent = count + ' of ' + ACTIONS.length + ' tasks done.';
     if (count >= THRESHOLD) {
       document.getElementById('scorewrap').classList.remove('locked');
       document.getElementById('lockmsg').style.display = 'none';
@@ -276,9 +328,16 @@ ${milestones}
       document.getElementById('earned').textContent = earned;
       document.getElementById('fill').style.width = Math.max(earned / 10, 1) + '%';
     } else {
+      // Locked again — e.g. after "Uncheck everything". The score must be hidden
+      // and zeroed, not left showing the last figure earned.
+      document.getElementById('scorewrap').classList.add('locked');
+      document.getElementById('bar').style.display = 'none';
+      document.getElementById('fill').style.width = '0%';
+      document.getElementById('earned').textContent = '0';
+      document.getElementById('lockmsg').style.display = '';
       document.getElementById('lockmsg').textContent =
-        'Security score locked \\u2014 tick ' + (THRESHOLD - count) +
-        (THRESHOLD - count === 1 ? ' more action' : ' more actions') + ' to reveal it.';
+        'Security score locked \\u2014 complete ' + (THRESHOLD - count) +
+        (THRESHOLD - count === 1 ? ' more task' : ' more tasks') + ' to reveal it. Single steps don\\u2019t count until the whole task is done.';
     }
   }
 

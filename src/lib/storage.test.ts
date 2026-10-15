@@ -28,7 +28,7 @@ function fakeStorage() {
 const storage = fakeStorage()
 ;(globalThis as { localStorage?: unknown }).localStorage = storage
 
-import { SCHEMA_VERSION, clear, load, save, saveAnswers } from './storage'
+import { SCHEMA_VERSION, clear, clearDraft, load, loadDraft, save, saveDraft } from './storage'
 import type { Answers } from './types'
 
 beforeEach(() => {
@@ -101,14 +101,40 @@ describe('storage', () => {
     clear()
     expect(load().answers).toEqual({})
   })
+})
 
-  it('saveAnswers updates answers and keeps progress', () => {
-    save({ answers: { pm: ['none'] }, done: { 'password-manager': true } })
-    saveAnswers({ pm: ['some'] })
-    expect(load()).toEqual({
-      version: SCHEMA_VERSION,
-      answers: { pm: ['some'] },
-      done: { 'password-manager': true },
-    })
+describe('assessment draft', () => {
+  it('round-trips in-progress answers', () => {
+    saveDraft({ pm: ['some'], email_mfa: ['app'] })
+    expect(loadDraft()).toEqual({ pm: ['some'], email_mfa: ['app'] })
+  })
+
+  it('drops answers referencing unknown questions', () => {
+    saveDraft({ pm: ['none'], bogus_question: ['x'] })
+    const draft = loadDraft()
+    expect(draft.pm).toEqual(['none'])
+    expect(draft.bogus_question).toBeUndefined()
+  })
+
+  it('rejects drafts from other schema versions', () => {
+    storage.setItem(
+      'risklantern.assessment.v1',
+      JSON.stringify({ answers: { pm: ['none'] } }),
+    )
+    expect(loadDraft()).toEqual({})
+  })
+
+  it('clearDraft empties the draft but keeps the plan store', () => {
+    save({ answers: { pm: ['none'] }, done: {} })
+    saveDraft({ pm: ['some'] })
+    clearDraft()
+    expect(loadDraft()).toEqual({})
+    expect(load().answers).toEqual({ pm: ['none'] })
+  })
+
+  it('clear removes the draft too', () => {
+    saveDraft({ pm: ['some'] })
+    clear()
+    expect(loadDraft()).toEqual({})
   })
 })

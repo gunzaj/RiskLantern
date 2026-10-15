@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { buildPlan } from '../lib/engine'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { buildPlan, unmetRequires } from '../lib/engine'
 import { milestoneLabel } from '../lib/milestones'
 import {
   isActionDone,
@@ -12,16 +12,25 @@ import {
 import * as store from '../lib/storage'
 import type { Answers } from '../lib/types'
 import { Badges, Button, Card, CategoryBadge, Logo, ThreatChip } from '../components/ui'
+import { PromptBox } from '../components/PromptBox'
 
 export default function ActionDetail() {
   const { id } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
+  const navState = location.state as { answers?: Answers; demo?: boolean } | null
+  const isDemo = !!navState?.demo
+  const backTarget = isDemo ? '/sample' : '/plan'
   const [answers] = useState<Answers>(() => {
-    const fromNav = (location.state as { answers?: Answers } | null)?.answers
-    return fromNav ?? store.load().answers
+    return navState?.answers ?? store.load().answers
   })
-  const [done, setDone] = useState<Record<string, boolean>>(() => store.load().done)
+  const [done, setDone] = useState<Record<string, boolean>>(() =>
+    isDemo ? {} : store.load().done,
+  )
+
+  useEffect(() => {
+    if (!isDemo && Object.keys(answers).length === 0) navigate('/assessment', { replace: true })
+  }, [answers, navigate, isDemo])
 
   const plan = useMemo(
     () => (Object.keys(answers).length === 0 ? null : buildPlan(answers)),
@@ -29,28 +38,32 @@ export default function ActionDetail() {
   )
   const action = plan?.actions.find((a) => a.id === id)
 
-  if (Object.keys(answers).length === 0) return <Navigate to="/assessment" replace />
-  if (!action) return <Navigate to="/plan" replace />
+  useEffect(() => {
+    if (plan && !action) navigate(backTarget, { replace: true })
+  }, [plan, action, navigate, backTarget])
+
+  if (!plan || !action) return null
 
   function persist(next: Record<string, boolean>) {
     setDone(next)
-    store.save({ answers, done: next })
+    if (!isDemo) store.save({ answers, done: next })
   }
 
   const complete = isActionDone(action, done)
   const { completed, total } = subtaskProgress(action, done)
   const pct = total > 0 ? Math.round((completed / total) * 100) : complete ? 100 : 0
+  const blockers = plan && action ? unmetRequires(action, plan.actions, done) : []
 
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-6 py-5">
-        <Link to="/plan" className="flex items-center gap-2">
+        <Link to={backTarget} className="flex items-center gap-2">
           <Logo className="h-7 w-7" />
           <span className="font-display text-lg font-extrabold tracking-tight">
             risk<span className="not-italic text-lantern-600">lantern</span>
           </span>
         </Link>
-        <Button variant="secondary" onClick={() => navigate('/plan')}>
+        <Button variant="secondary" onClick={() => navigate(backTarget)}>
           ← Back to plan
         </Button>
       </header>
@@ -78,6 +91,25 @@ export default function ActionDetail() {
             </span>
           )}
         </div>
+
+        {blockers.length > 0 && !complete && (
+          <div className="mt-6 rounded-2xl border border-lantern-200 bg-lantern-50/60 px-5 py-4">
+            <p className="text-sm leading-relaxed text-stone-600">
+              This builds on{' '}
+              <button
+                onClick={() =>
+                  navigate(`/action/${blockers[0].id}`, {
+                    state: { answers, ...(isDemo ? { demo: true } : {}) },
+                  })
+                }
+                className="font-semibold text-lantern-700 hover:underline"
+              >
+                {blockers[0].title} →
+              </button>
+              <span className="text-stone-500"> Do that first, then come back here.</span>
+            </p>
+          </div>
+        )}
 
         {/* Progress */}
         {total > 0 && (
@@ -239,6 +271,11 @@ export default function ActionDetail() {
           </div>
         </section>
 
+        {/* AI prompt */}
+        <section className="mt-8">
+          <PromptBox rec={action} />
+        </section>
+
         {/* Footer */}
         <section className="no-print mt-10 rounded-3xl bg-white p-8 text-center ring-1 ring-ink/10">
           <h2 className="text-lg font-bold">
@@ -258,7 +295,7 @@ export default function ActionDetail() {
                 Reset to not done
               </Button>
             )}
-            <Button variant={complete ? 'primary' : 'ghost'} onClick={() => navigate('/plan')}>
+            <Button variant={complete ? 'primary' : 'ghost'} onClick={() => navigate(backTarget)}>
               Back to plan
             </Button>
           </div>
