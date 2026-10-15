@@ -13,6 +13,15 @@ describe('computeFlags', () => {
   })
 })
 
+describe('computeFlags with hidden answers', () => {
+  it('ignores answers to questions the user can no longer see', () => {
+    const f = computeFlags({ crypto_holdings: ['none'], hww: ['no'], seed_handling: ['typed'] })
+    expect(f.has('crypto.none')).toBe(true)
+    expect(f.has('hww.no')).toBe(false)
+    expect(f.has('seed.typed')).toBe(false)
+  })
+})
+
 describe('computeTier', () => {
   it('is tier 0 for a plain user', () => {
     const tier = computeTier(computeFlags(answersWith('crypto_holdings', ['none'])))

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { visibleQuestions } from './questions'
+import { relevantAnswers, visibleQuestions } from './questions'
 
 describe('visibleQuestions', () => {
   const cryptoIds = ['hww', 'seed_handling', 'backup', 'verify', 'passphrase']
@@ -22,5 +22,18 @@ describe('visibleQuestions', () => {
     const qs = visibleQuestions({ crypto_holdings: ['none'] })
     const ids = qs.map((q) => q.id)
     cryptoIds.forEach((id) => expect(ids).not.toContain(id))
+  })
+})
+
+describe('relevantAnswers', () => {
+  it('drops answers to questions hidden by a gating answer', () => {
+    expect(
+      relevantAnswers({ crypto_holdings: ['none'], hww: ['no'], seed_handling: ['typed'], pm: ['all'] }),
+    ).toEqual({ crypto_holdings: ['none'], pm: ['all'] })
+  })
+
+  it('keeps answers to questions that are visible', () => {
+    const answers = { crypto_holdings: ['small'], hww: ['no'] }
+    expect(relevantAnswers(answers)).toEqual(answers)
   })
 })

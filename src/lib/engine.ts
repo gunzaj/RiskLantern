@@ -1,11 +1,12 @@
 import { THREATS } from '../content/threats'
 import { RECS } from '../content/recommendations'
 import { QUESTIONS } from '../content/questions'
+import { relevantAnswers } from './questions'
 import type { ActionBadge, Answers, Flags, MilestoneId, PlanResult, PlannedAction, Rec, ScoredThreat } from './types'
 
 export function computeFlags(answers: Answers): Flags {
   const flags: Flags = new Set()
-  for (const [questionId, values] of Object.entries(answers)) {
+  for (const [questionId, values] of Object.entries(relevantAnswers(answers))) {
     const question = QUESTIONS.find((q) => q.id === questionId)
     if (!question) continue
     for (const v of values) {
