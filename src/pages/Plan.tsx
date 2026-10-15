@@ -268,24 +268,61 @@ export default function Plan({ demo }: { demo?: Answers }) {
           )}
 
           <ol className="mt-8 border-t border-stone-200/70">
-            {plan.threats.slice(0, 3).map(({ threat }, i) => (
-              <li
-                key={threat.id}
-                className="flex items-baseline gap-4 border-b border-stone-200/70 py-3.5"
-              >
-                <span className="shrink-0 font-data text-xs text-muted">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span className={`text-[15px] font-semibold tracking-tight ${coveredThreats[threat.id] ? 'text-muted line-through' : ''}`}>
-                  {threat.name}
-                </span>
-                {coveredThreats[threat.id] && (
-                  <span className="ml-auto shrink-0 text-xs font-medium text-sage-600">
-                    Covered
-                  </span>
-                )}
-              </li>
-            ))}
+            {plan.threats.slice(0, 3).map(({ threat }, i) => {
+              const covered = coveredThreats[threat.id]
+              const defenders = plan.actions.filter((a) => a.threats.includes(threat.id))
+              return (
+                <li key={threat.id} className="border-b border-stone-200/70">
+                  <details className="group">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-baseline gap-4 py-3.5 [&::-webkit-details-marker]:hidden">
+                      <span className="shrink-0 font-data text-xs text-muted">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span
+                        className={`text-[15px] font-semibold tracking-tight ${covered ? 'text-muted line-through' : ''}`}
+                      >
+                        {threat.name}
+                      </span>
+                      <span className="ml-auto flex shrink-0 items-baseline gap-3">
+                        {covered && <span className="text-xs font-medium text-sage-600">Covered</span>}
+                        <span
+                          aria-hidden="true"
+                          className="text-muted transition-transform group-open:rotate-180"
+                        >
+                          ↓
+                        </span>
+                      </span>
+                    </summary>
+                    <div className="pb-4 pl-8">
+                      <p className="max-w-[60ch] text-sm leading-relaxed text-muted">{threat.blurb}</p>
+                      {defenders.length > 0 ? (
+                        <div className="no-print mt-3 flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-medium text-muted">Addressed by</span>
+                          {defenders.map((a) => (
+                            <button
+                              key={a.id}
+                              onClick={() => scrollToAction(a.id)}
+                              className={`min-h-8 rounded-full px-3 py-1 text-left text-xs font-medium ring-1 ring-inset transition-colors ${
+                                done[a.id]
+                                  ? 'bg-sage-50 text-sage-700 ring-sage-100'
+                                  : 'bg-white text-ink ring-stone-200 hover:ring-ink/40'
+                              }`}
+                            >
+                              {done[a.id] ? '✓ ' : ''}
+                              {a.title}
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="mt-3 text-xs text-muted">
+                          No task on your list targets this directly yet.
+                        </p>
+                      )}
+                    </div>
+                  </details>
+                </li>
+              )
+            })}
           </ol>
 
           {plan.worries.length > 0 && (
