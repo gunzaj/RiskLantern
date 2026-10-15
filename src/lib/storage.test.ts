@@ -28,7 +28,7 @@ function fakeStorage() {
 const storage = fakeStorage()
 ;(globalThis as { localStorage?: unknown }).localStorage = storage
 
-import { SCHEMA_VERSION, clear, load, save } from './storage'
+import { SCHEMA_VERSION, clear, load, save, saveAnswers } from './storage'
 import type { Answers } from './types'
 
 beforeEach(() => {
@@ -100,5 +100,15 @@ describe('storage', () => {
     save({ answers: { pm: ['none'] }, done: {} })
     clear()
     expect(load().answers).toEqual({})
+  })
+
+  it('saveAnswers updates answers and keeps progress', () => {
+    save({ answers: { pm: ['none'] }, done: { 'password-manager': true } })
+    saveAnswers({ pm: ['some'] })
+    expect(load()).toEqual({
+      version: SCHEMA_VERSION,
+      answers: { pm: ['some'] },
+      done: { 'password-manager': true },
+    })
   })
 })

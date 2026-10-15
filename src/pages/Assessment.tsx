@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import * as store from '../lib/storage'
 import { visibleQuestions } from '../lib/questions'
@@ -12,7 +12,17 @@ export default function Assessment() {
     const fromNav = (location.state as { answers?: Answers } | null)?.answers
     return fromNav ?? store.load().answers
   })
-  const [step, setStep] = useState(0)
+  // Resume at the first unanswered question; when editing a finished
+  // assessment, start from the top.
+  const [step, setStep] = useState(() => {
+    const idx = visibleQuestions(answers).findIndex((q) => !answers[q.id]?.length)
+    return idx === -1 ? 0 : idx
+  })
+
+  // Persist as the user goes, so a reload mid-assessment loses nothing.
+  useEffect(() => {
+    store.saveAnswers(answers)
+  }, [answers])
 
   const questions = useMemo(() => visibleQuestions(answers), [answers])
   // Step can drift if a showIf question disappears (e.g. going back and

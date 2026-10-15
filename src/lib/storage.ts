@@ -67,6 +67,12 @@ export function save(store: Pick<Store, 'answers' | 'done'>) {
   }
 }
 
+// Saves answers without touching progress, e.g. while the assessment is
+// still in flight.
+export function saveAnswers(answers: Answers) {
+  save({ answers, done: load().done })
+}
+
 export function clear() {
   try {
     localStorage.removeItem(KEY)
