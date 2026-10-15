@@ -11,5 +11,8 @@ const securityHeaders = Object.fromEntries(
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // No data: URIs: the CSP only allows fonts from 'self', and Vite would
+  // otherwise inline small font subsets.
+  build: { assetsInlineLimit: 0 },
   preview: { headers: securityHeaders },
 })
