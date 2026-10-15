@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom'
-import { Button, Logo } from '../components/ui'
+import { ButtonLink, Logo } from '../components/ui'
 
 export default function NotFound() {
   return (
@@ -10,9 +9,7 @@ export default function NotFound() {
         That page doesn't exist. Your plan and answers are still safe in this browser.
       </p>
       <div className="mt-8">
-        <Link to="/">
-          <Button>Back to safety</Button>
-        </Link>
+        <ButtonLink to="/">Back to safety</ButtonLink>
       </div>
     </div>
   )

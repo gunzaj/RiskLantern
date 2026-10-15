@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom'
-import { Button, Card, Logo } from '../components/ui'
+import { ButtonLink, Card, Logo } from '../components/ui'
 
 export default function Landing() {
   return (
@@ -12,9 +11,7 @@ export default function Landing() {
           </span>
         </div>
         <nav className="flex items-center gap-4 text-sm">
-          <Link to="/assessment">
-            <Button>Start</Button>
-          </Link>
+          <ButtonLink to="/assessment">Start</ButtonLink>
         </nav>
       </header>
 
@@ -35,11 +32,12 @@ export default function Landing() {
               into a scored action plan with time estimates, so you always know what to do next.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link to="/assessment" className="w-full sm:w-auto">
-                <Button className="w-full bg-lantern-400 px-8 py-3 text-base text-ink hover:bg-lantern-300 sm:w-auto">
-                  Light my lantern →
-                </Button>
-              </Link>
+              <ButtonLink
+                to="/assessment"
+                className="w-full bg-lantern-400 px-8 py-3 text-base text-ink hover:bg-lantern-300 sm:w-auto"
+              >
+                Light my lantern →
+              </ButtonLink>
               <a
                 href="#how"
                 className="text-sm font-medium text-[#efe9e1]/55 transition-colors hover:text-[#efe9e1]"

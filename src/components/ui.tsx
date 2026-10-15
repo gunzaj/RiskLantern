@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { THREATS } from '../content/threats'
 import type { ActionBadge } from '../lib/types'
 
@@ -41,6 +42,20 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
   )
 }
 
+type ButtonVariant = 'primary' | 'secondary' | 'ghost'
+
+const BUTTON_STYLES: Record<ButtonVariant, string> = {
+  primary:
+    'bg-ink text-paper border border-transparent hover:border-ink hover:bg-black focus-visible:outline-ink',
+  secondary:
+    'bg-white text-ink border border-stone-300/70 hover:border-stone-500 focus-visible:outline-stone-400',
+  ghost: 'text-smoke hover:text-ink hover:bg-white/60 focus-visible:outline-stone-400',
+}
+
+function buttonClass(variant: ButtonVariant, className: string): string {
+  return `inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_STYLES[variant]} ${className}`
+}
+
 export function Button({
   children,
   onClick,
@@ -51,27 +66,35 @@ export function Button({
 }: {
   children: ReactNode
   onClick?: () => void
-  variant?: 'primary' | 'secondary' | 'ghost'
+  variant?: ButtonVariant
   type?: 'button' | 'submit'
   className?: string
   disabled?: boolean
 }) {
-  const styles = {
-    primary:
-      'bg-ink text-paper border border-transparent hover:border-ink hover:bg-black focus-visible:outline-ink',
-    secondary:
-      'bg-white text-ink border border-stone-300/70 hover:border-stone-500 focus-visible:outline-stone-400',
-    ghost: 'text-smoke hover:text-ink hover:bg-white/60 focus-visible:outline-stone-400',
-  }
   return (
-    <button
-      type={type}
-      onClick={onClick}
-      disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${styles[variant]} ${className}`}
-    >
+    <button type={type} onClick={onClick} disabled={disabled} className={buttonClass(variant, className)}>
       {children}
     </button>
+  )
+}
+
+// A router link styled as a button. Use instead of wrapping <Button> in
+// <Link>, which nests interactive elements and adds a second tab stop.
+export function ButtonLink({
+  children,
+  to,
+  variant = 'primary',
+  className = '',
+}: {
+  children: ReactNode
+  to: string
+  variant?: ButtonVariant
+  className?: string
+}) {
+  return (
+    <Link to={to} className={buttonClass(variant, className)}>
+      {children}
+    </Link>
   )
 }
 
