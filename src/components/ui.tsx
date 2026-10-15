@@ -36,10 +36,10 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost'
 
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary:
-    'bg-ink text-paper border border-transparent hover:border-ink hover:bg-black focus-visible:outline-ink',
+    'bg-ink text-paper border border-transparent hover:border-ink hover:bg-ink/90 focus-visible:outline-ink',
   secondary:
-    'bg-white text-ink border border-stone-300/70 hover:border-stone-500 focus-visible:outline-stone-400',
-  ghost: 'text-muted hover:text-ink hover:bg-white/60 focus-visible:outline-stone-400',
+    'bg-surface text-ink border border-stone-300/70 hover:border-stone-500 focus-visible:outline-stone-400',
+  ghost: 'text-muted hover:text-ink hover:bg-surface/60 focus-visible:outline-stone-400',
 }
 
 function buttonClass(variant: ButtonVariant, className: string): string {

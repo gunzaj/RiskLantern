@@ -180,7 +180,7 @@ export default function Assessment() {
                   className={`flex items-center gap-4 rounded-2xl border p-4 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
                     selected
                       ? 'border-lantern-400 bg-lantern-50/60 ring-1 ring-lantern-200'
-                      : 'border-ink/10 bg-white hover:border-ink/25'
+                      : 'border-ink/10 bg-surface hover:border-ink/25'
                   }`}
                 >
                   {opt.emoji && <span className="text-2xl" aria-hidden="true">{opt.emoji}</span>}
@@ -194,7 +194,7 @@ export default function Assessment() {
                     <span
                       aria-hidden="true"
                       className={`grid h-[21px] w-[21px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors ${
-                        selected ? 'border-lantern-500' : 'border-control bg-white'
+                        selected ? 'border-lantern-500' : 'border-control bg-surface'
                       }`}
                     >
                       {selected && <span className="h-[11px] w-[11px] rounded-full bg-lantern-500" />}
@@ -203,7 +203,7 @@ export default function Assessment() {
                     <span
                       aria-hidden="true"
                       className={`grid h-[21px] w-[21px] shrink-0 place-items-center rounded-md border-[1.5px] transition-colors ${
-                        selected ? 'border-lantern-500 bg-lantern-400' : 'border-control bg-white'
+                        selected ? 'border-lantern-500 bg-lantern-400' : 'border-control bg-surface'
                       }`}
                     >
                       {selected && (
@@ -211,7 +211,7 @@ export default function Assessment() {
                           <path
                             d="M2 7.4 5.6 11 12 3.4"
                             fill="none"
-                            stroke="#191714"
+                            stroke="var(--color-on-accent)"
                             strokeWidth="2.4"
                             strokeLinecap="round"
                             strokeLinejoin="round"

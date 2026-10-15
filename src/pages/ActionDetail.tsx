@@ -55,7 +55,7 @@ function Check({ checked }: { checked: boolean }) {
     <span
       aria-hidden="true"
       className={`grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors ${
-        checked ? 'border-sage-500 bg-sage-500' : 'border-control bg-white'
+        checked ? 'border-sage-500 bg-sage-500' : 'border-control bg-surface'
       }`}
     >
       {checked && (

@@ -58,7 +58,7 @@ export function ProgressRail({
   return (
     <div
       aria-label="Progress"
-      className={`no-print fixed inset-x-0 z-40 border-stone-200/70 bg-white/90 text-ink shadow-[0_1px_12px_rgba(0,0,0,0.06)] backdrop-blur-md transition-transform duration-300 ease-out max-md:bottom-0 max-md:border-t md:top-0 md:border-b ${
+      className={`no-print fixed inset-x-0 z-40 border-stone-200/70 bg-surface/90 text-ink shadow-[0_1px_12px_rgba(0,0,0,0.06)] backdrop-blur-md transition-transform duration-300 ease-out max-md:bottom-0 max-md:border-t md:top-0 md:border-b ${
         visible ? 'translate-y-0' : 'max-md:translate-y-full md:-translate-y-full'
       }`}
     >

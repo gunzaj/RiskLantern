@@ -51,14 +51,14 @@ export function PromptBox({ rec, compact = false }: { rec: Rec; compact?: boolea
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-stone-200/70 bg-white">
+    <div className="overflow-hidden rounded-2xl border border-stone-200/70 bg-surface">
       <div className="flex items-center justify-between gap-3 px-5 pt-4">
         <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">
           Learn more with AI
         </p>
         <button
           onClick={onCopy}
-          className="shrink-0 rounded-full bg-ink px-4 py-1.5 text-[13px] font-semibold text-white transition-opacity hover:opacity-85"
+          className="shrink-0 rounded-full bg-ink px-4 py-1.5 text-[13px] font-semibold text-paper transition-opacity hover:opacity-85"
         >
           {copied ? 'Copied ✓' : 'Copy prompt'}
         </button>

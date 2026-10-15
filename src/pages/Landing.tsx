@@ -105,7 +105,7 @@ export default function Landing() {
         </section>
 
         {/* Privacy */}
-        <section className="mt-14 rounded-2xl bg-white px-6 py-5 text-center ring-1 ring-stone-200/70">
+        <section className="mt-14 rounded-2xl bg-surface px-6 py-5 text-center ring-1 ring-stone-200/70">
           <p className="text-sm font-semibold">Private by design</p>
           <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-muted text-balance">
             No server, no account, no analytics. Your answers are saved only in this browser,

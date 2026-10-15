@@ -42,7 +42,7 @@ function RecommendationCard({
   return (
     <div
       id={`action-${rec.id}`}
-      className={`scroll-mt-24 rounded-2xl border bg-white transition-colors ${
+      className={`scroll-mt-24 rounded-2xl border bg-surface transition-colors ${
         done ? 'border-transparent bg-stone-50' : 'border-stone-200/70'
       }`}
     >
@@ -57,7 +57,7 @@ function RecommendationCard({
         >
           <span
             className={`grid h-[22px] w-[22px] place-items-center rounded-full border-[1.5px] transition-colors ${
-              done ? 'border-sage-500 bg-sage-500' : 'border-control bg-white group-hover/check:border-ink'
+              done ? 'border-sage-500 bg-sage-500' : 'border-control bg-surface group-hover/check:border-ink'
             }`}
           >
           {done && (
@@ -274,7 +274,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
                   key={label}
                   aria-current={i === plan.tier ? 'true' : undefined}
                   className={`rounded-full px-2 py-0.5 font-data text-[11px] font-semibold uppercase tracking-[0.1em] ${
-                    i === plan.tier ? 'bg-lantern-400 text-ink' : 'text-muted'
+                    i === plan.tier ? 'bg-lantern-400 text-on-accent' : 'text-muted'
                   }`}
                 >
                   {label}
@@ -333,7 +333,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
                               className={`min-h-8 rounded-full px-3 py-1 text-left text-xs font-medium ring-1 ring-inset transition-colors ${
                                 done[a.id]
                                   ? 'bg-sage-50 text-sage-700 ring-sage-100'
-                                  : 'bg-white text-ink ring-stone-200 hover:ring-ink/40'
+                                  : 'bg-surface text-ink ring-stone-200 hover:ring-ink/40'
                               }`}
                             >
                               {done[a.id] ? '✓ ' : ''}
@@ -354,7 +354,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
           </ol>
 
           {plan.worries.length > 0 && (
-            <details className="group mt-6 rounded-2xl bg-white px-5 py-4 ring-1 ring-stone-200/70">
+            <details className="group mt-6 rounded-2xl bg-surface px-5 py-4 ring-1 ring-stone-200/70">
               <summary className="flex min-h-6 cursor-pointer list-none items-baseline text-sm font-semibold [&::-webkit-details-marker]:hidden">
                 What about your worries?
                 <span className="ml-2 font-normal text-muted">
@@ -393,9 +393,9 @@ export default function Plan({ demo }: { demo?: Answers }) {
           {startWith && (
             <button
               onClick={() => scrollToAction(startWith.id)}
-              className="no-print mt-4 w-full rounded-2xl bg-ink px-5 py-3.5 text-left text-white transition-opacity hover:opacity-90"
+              className="no-print mt-4 w-full rounded-2xl bg-ink px-5 py-3.5 text-left text-paper transition-opacity hover:opacity-90"
             >
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
+              <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-paper/50">
                 Start with this
               </span>
               <span className="mt-0.5 block text-[15px] font-semibold">
