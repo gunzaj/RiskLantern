@@ -1,6 +1,7 @@
 import type { PlannedAction, PlanResult } from './types'
 import { BADGE_META } from '../components/ui'
 import { milestoneLabel } from './milestones'
+import { scoreUnlockThreshold } from './progress'
 
 function esc(s: string): string {
   return s
@@ -128,7 +129,7 @@ export function buildReportHtml(
     Object.entries(done).filter(([k, v]) => relevantKeys.has(k) && v),
   )
 
-  const threshold = Math.min(5, plan.actions.length)
+  const threshold = scoreUnlockThreshold(plan.actions)
 
   const html = `<!doctype html>
 <html lang="en">

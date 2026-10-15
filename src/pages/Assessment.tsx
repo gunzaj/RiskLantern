@@ -77,8 +77,7 @@ export default function Assessment() {
 
   if (!question) return null
 
-  const isLast =
-    visibleQuestions({ ...answers }).findIndex((q) => q.id === question.id) === total - 1
+  const isLast = safeStep === total - 1
   const canContinue = question.type === 'multi' ? currentValues.length > 0 : true
 
   return (

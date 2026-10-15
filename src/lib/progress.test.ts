@@ -3,6 +3,7 @@ import {
   coveredThreats,
   earnedPoints,
   isActionDone,
+  scoreUnlockThreshold,
   setActionDone,
   setSubtaskDone,
   subtaskKey,
@@ -141,5 +142,12 @@ describe('coveredThreats', () => {
   it('does not mark a threat with no defenders', () => {
     const noDefenders: PlanResult = { ...plan, actions: [] }
     expect(coveredThreats(noDefenders, {})).toEqual({ phishing: false })
+  })
+})
+
+describe('scoreUnlockThreshold', () => {
+  it('unlocks after five actions, or all of them for shorter plans', () => {
+    expect(scoreUnlockThreshold(Array(12).fill(withSubs))).toBe(5)
+    expect(scoreUnlockThreshold([withSubs, noSubs])).toBe(2)
   })
 })

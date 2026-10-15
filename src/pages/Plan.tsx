@@ -7,7 +7,14 @@ import * as store from '../lib/storage'
 import type { ActionBadge, Answers, PlannedAction } from '../lib/types'
 import { BADGE_META, Badges, Button, CategoryBadge, Logo, ThreatChip } from '../components/ui'
 import { ProgressRail } from '../components/ProgressRail'
-import { isActionDone, subtaskProgress, setActionDone, coveredThreats } from '../lib/progress'
+import {
+  coveredThreats,
+  earnedPoints,
+  isActionDone,
+  scoreUnlockThreshold,
+  setActionDone,
+  subtaskProgress,
+} from '../lib/progress'
 
 const BADGE_ORDER: ActionBadge[] = ['do-first', 'easiest', 'best-value', 'biggest-shield']
 
@@ -198,10 +205,10 @@ export default function Plan() {
 
   const plan = useMemo(() => buildPlan(answers), [answers])
 
-  const earned = plan.actions.reduce((sum, r) => sum + (isActionDone(r, done) ? r.points : 0), 0)
+  const earned = earnedPoints(plan.actions, done)
   const completed = plan.actions.filter((r) => isActionDone(r, done)).length
 
-  const unlockThreshold = Math.min(5, plan.actions.length)
+  const unlockThreshold = scoreUnlockThreshold(plan.actions)
 
   const jumpTargets = useMemo(
     () =>

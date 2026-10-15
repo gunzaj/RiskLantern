@@ -64,6 +64,14 @@ export function setActionDone(
   return next
 }
 
+// The score stays hidden until this many actions are done (or all of them,
+// for very short plans), so early progress isn't judged by a tiny number.
+const SCORE_UNLOCK_AFTER = 5
+
+export function scoreUnlockThreshold(actions: PlannedAction[]): number {
+  return Math.min(SCORE_UNLOCK_AFTER, actions.length)
+}
+
 // Score only counts fully completed actions.
 export function earnedPoints(actions: PlannedAction[], done: Record<string, boolean>): number {
   return actions.reduce((sum, a) => sum + (isActionDone(a, done) ? a.points : 0), 0)
