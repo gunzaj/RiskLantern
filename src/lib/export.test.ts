@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildReportHtml } from './export'
+import { buildReportHtml, planFingerprint } from './export'
 import type { PlanResult, PlannedAction } from '../lib/types'
 
 const action: PlannedAction = {
@@ -66,5 +66,74 @@ describe('buildReportHtml', () => {
     expect(html).toContain('"demo:0":true')
     expect(html).not.toContain('"demo:1"')
     expect(html).not.toContain('stale-action')
+  })
+
+  it('keeps inline JSON from closing the script tag', () => {
+    const html = buildReportHtml(plan, { 'demo:0': true })
+    const script = html.slice(html.lastIndexOf('<script>'))
+    expect(script.match(/<\/script>/g)).toHaveLength(1)
+  })
+})
+
+// Runs the exported file's inline script against a minimal fake DOM and
+// returns the "N of M done." text it renders.
+function openExport(html: string, storage: Map<string, string>): string {
+  const script = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'))
+  const el = () => ({
+    textContent: '',
+    style: {},
+    classList: { toggle() {}, remove() {} },
+    addEventListener() {},
+  })
+  const els: Record<string, ReturnType<typeof el>> = {}
+  const actionEl = {
+    getAttribute: (n: string) => (n === 'data-id' ? 'demo' : '50'),
+    classList: { toggle() {} },
+    querySelector: () => null,
+    querySelectorAll: () => [],
+  }
+  new Function('localStorage', 'document', script)(
+    {
+      getItem: (k: string) => storage.get(k) ?? null,
+      setItem: (k: string, v: string) => storage.set(k, v),
+    },
+    {
+      querySelectorAll: () => [actionEl],
+      getElementById: (id: string) => (els[id] ??= el()),
+    },
+  )
+  return els.progress.textContent
+}
+
+describe('exported plan storage', () => {
+  const allDone = { demo: true, 'demo:0': true, 'demo:1': true }
+
+  it('scopes storage to the plan', () => {
+    const other = { ...plan, actions: [{ ...action, id: 'other' }] }
+    expect(planFingerprint(plan)).not.toBe(planFingerprint(other))
+  })
+
+  it('prefers the progress embedded in a newer export over older saved progress', () => {
+    const storage = new Map<string, string>()
+    storage.set(
+      `risklantern-exported-plan:${planFingerprint(plan)}`,
+      JSON.stringify({ base: 1000, done: {} }),
+    )
+    expect(openExport(buildReportHtml(plan, allDone, 2000), storage)).toBe('1 of 1 done.')
+  })
+
+  it('keeps progress saved from the same or a later export', () => {
+    const storage = new Map<string, string>()
+    storage.set(
+      `risklantern-exported-plan:${planFingerprint(plan)}`,
+      JSON.stringify({ base: 2000, done: allDone }),
+    )
+    expect(openExport(buildReportHtml(plan, {}, 2000), storage)).toBe('1 of 1 done.')
+    expect(openExport(buildReportHtml(plan, {}, 1000), storage)).toBe('1 of 1 done.')
+  })
+
+  it('ignores progress saved under the old shared key', () => {
+    const storage = new Map([['risklantern-exported-plan', JSON.stringify(allDone)]])
+    expect(openExport(buildReportHtml(plan, {}, 2000), storage)).toBe('0 of 1 done.')
   })
 })

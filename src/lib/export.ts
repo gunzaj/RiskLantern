@@ -10,6 +10,22 @@ function esc(s: string): string {
     .replace(/"/g, '&quot;')
 }
 
+// Inline JSON inside <script> must not be able to close the tag early.
+function scriptJson(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, '\\u003c')
+}
+
+// Short stable fingerprint of the plan's action list, so each distinct plan
+// keeps its own progress in the exported file's browser storage.
+export function planFingerprint(plan: PlanResult): string {
+  let h = 0x811c9dc5
+  for (const ch of plan.actions.map((a) => a.id).join('|')) {
+    h ^= ch.charCodeAt(0)
+    h = Math.imul(h, 0x01000193)
+  }
+  return (h >>> 0).toString(36)
+}
+
 function actionHtml(a: PlannedAction): string {
   const warning = a.warning ? `<p class="warning">${esc(a.warning)}</p>` : ''
   const tools = (a.tools ?? [])
@@ -67,8 +83,12 @@ function actionHtml(a: PlannedAction): string {
   </article>`
 }
 
-export function buildReportHtml(plan: PlanResult, done: Record<string, boolean>): string {
-  const date = new Date().toLocaleDateString(undefined, {
+export function buildReportHtml(
+  plan: PlanResult,
+  done: Record<string, boolean>,
+  exportedAt: number = Date.now(),
+): string {
+  const date = new Date(exportedAt).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -199,12 +219,19 @@ ${milestones}
 <script>
 (function () {
   var THRESHOLD = ${threshold};
-  var ACTIONS = ${JSON.stringify(plan.actions.map((a) => ({ id: a.id, points: a.points, subs: a.subtasks?.length ?? 0 })))};
-  var done = ${JSON.stringify(carried)};
-  var KEY = 'risklantern-exported-plan';
-  try { done = JSON.parse(localStorage.getItem(KEY) || 'null') || done; } catch (e) {}
+  var ACTIONS = ${scriptJson(plan.actions.map((a) => ({ id: a.id, points: a.points, subs: a.subtasks?.length ?? 0 })))};
+  var done = ${scriptJson(carried)};
+  // One storage slot per plan. Progress saved from this file (or a later
+  // export of the same plan) wins; progress from an older export does not.
+  var EXPORTED_AT = ${exportedAt};
+  var KEY = 'risklantern-exported-plan:${planFingerprint(plan)}';
+  var base = EXPORTED_AT;
+  try {
+    var stored = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (stored && stored.done && stored.base >= EXPORTED_AT) { done = stored.done; base = stored.base; }
+  } catch (e) {}
 
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ base: base, done: done })); } catch (e) {} }
 
   function isDone(a) {
     if (a.subs) {
