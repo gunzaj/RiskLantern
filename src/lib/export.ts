@@ -302,6 +302,7 @@ ${milestones}
   });
 
   document.getElementById('reset').addEventListener('click', function () {
+    if (!window.confirm('Uncheck every item in this plan?')) return;
     done = {};
     save();
     render();

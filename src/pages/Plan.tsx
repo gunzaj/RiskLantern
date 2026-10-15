@@ -407,6 +407,7 @@ export default function Plan() {
             <Button
               variant="ghost"
               onClick={() => {
+                if (!window.confirm('Erase your answers and progress from this browser? This cannot be undone.')) return
                 store.clear()
                 navigate('/')
               }}
