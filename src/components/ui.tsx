@@ -86,7 +86,7 @@ export function CategoryBadge({ category }: { category: keyof typeof CATEGORY_ME
   const meta = CATEGORY_META[category]
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 font-data text-xs font-medium text-smoke">
-      {meta.emoji} {meta.label}
+      <span aria-hidden="true">{meta.emoji}</span> {meta.label}
     </span>
   )
 }
@@ -122,20 +122,5 @@ export function ThreatChip({ id }: { id: string }) {
     <span className="inline-flex items-center rounded-full bg-lantern-50 px-2.5 py-0.5 font-data text-xs font-medium text-lantern-700 ring-1 ring-inset ring-lantern-200">
       defends against: {threat.name.toLowerCase()}
     </span>
-  )
-}
-
-export function RiskBar({ label, value, max }: { label: string; value: number; max: number }) {
-  const pct = Math.min(100, (value / max) * 100)
-  return (
-    <div className="flex items-center gap-2">
-      <span className="w-16 shrink-0 font-data text-xs text-smoke">{label}</span>
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-100">
-        <div
-          className="h-full rounded-full bg-lantern-400"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-    </div>
   )
 }

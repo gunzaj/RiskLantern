@@ -54,7 +54,7 @@ export default function Landing() {
         </section>
 
         {/* How it works */}
-        <section id="how" className="scroll-mt-8">
+        <section id="how" className="mt-12 scroll-mt-8">
           <div className="grid gap-5 sm:grid-cols-3">
             {[
               {

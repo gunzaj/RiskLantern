@@ -67,4 +67,19 @@ describe('buildPlan', () => {
     const plan2 = buildPlan({ ...answers, pm: ['all'] })
     expect(plan2.actions.find((a) => a.id === 'password-manager')).toBeUndefined()
   })
+
+  it('assigns every action a milestone and respects the today/week caps', () => {
+    const m = plan.actions.map((a) => a.milestone)
+    expect(m.every((x) => ['today', 'week', 'later'].includes(x))).toBe(true)
+    expect(plan.actions.filter((a) => a.milestone === 'today').length).toBeLessThanOrEqual(3)
+    expect(plan.actions.filter((a) => a.milestone === 'week').length).toBeLessThanOrEqual(5)
+  })
+
+  it('builds a valid, non-negative plan for empty or partial answers without crashing', () => {
+    expect(() => buildPlan({})).not.toThrow()
+    const empty = buildPlan({})
+    expect(empty.actions.length).toBeGreaterThan(0)
+    expect(empty.actions.every((a) => a.points >= 1)).toBe(true)
+    expect(empty.actions.reduce((s, a) => s + a.points, 0)).toBe(1000)
+  })
 })

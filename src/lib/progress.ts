@@ -1,4 +1,4 @@
-import type { PlannedAction } from './types'
+import type { PlanResult, PlannedAction } from './types'
 
 // Progress state lives in one flat map: the action id marks the main task done,
 // and "id:index" keys mark individual subtasks done. Checking the last subtask
@@ -67,4 +67,17 @@ export function setActionDone(
 // Score only counts fully completed actions.
 export function earnedPoints(actions: PlannedAction[], done: Record<string, boolean>): number {
   return actions.reduce((sum, a) => sum + (isActionDone(a, done) ? a.points : 0), 0)
+}
+
+// A top threat is "covered" once every action defending it is done.
+export function coveredThreats(
+  plan: PlanResult,
+  done: Record<string, boolean>,
+): Record<string, boolean> {
+  const map: Record<string, boolean> = {}
+  for (const t of plan.threats.slice(0, 4)) {
+    const defenders = plan.actions.filter((a) => a.threats.includes(t.threat.id))
+    map[t.threat.id] = defenders.length > 0 && defenders.every((a) => isActionDone(a, done))
+  }
+  return map
 }

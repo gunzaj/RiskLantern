@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { buildPlan } from '../lib/engine'
 import { MILESTONES } from '../lib/milestones'
 import { exportReport } from '../lib/export'
@@ -7,7 +7,9 @@ import * as store from '../lib/storage'
 import type { ActionBadge, Answers, PlannedAction } from '../lib/types'
 import { BADGE_META, Badges, Button, CategoryBadge, Logo, ThreatChip } from '../components/ui'
 import { ProgressRail } from '../components/ProgressRail'
-import { subtaskProgress, setActionDone } from '../lib/progress'
+import { isActionDone, subtaskProgress, setActionDone, coveredThreats } from '../lib/progress'
+
+const BADGE_ORDER: ActionBadge[] = ['do-first', 'easiest', 'best-value', 'biggest-shield']
 
 function RecommendationCard({
   rec,
@@ -39,15 +41,6 @@ function RecommendationCard({
   return (
     <div
       id={`action-${rec.id}`}
-      role="button"
-      tabIndex={0}
-      aria-label={`${rec.title}${done ? ' (done)' : ''}. Open details.`}
-      onKeyDown={(e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
-          e.preventDefault()
-          onOpen()
-        }
-      }}
       className={`group relative cursor-pointer scroll-mt-24 overflow-hidden rounded-2xl border bg-white transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
         done ? 'border-transparent bg-[#fafaf8]' : 'border-ink/10 hover:border-ink/20'
       } ${flash ? 'task-just-done' : ''}`}
@@ -69,6 +62,8 @@ function RecommendationCard({
             onToggle()
           }}
           aria-label={done ? `Mark "${rec.title}" as not done` : `Mark "${rec.title}" as done`}
+          role="checkbox"
+          aria-checked={done}
           className={`task-done mt-0.5 grid h-[21px] w-[21px] shrink-0 place-items-center rounded-md border-[1.5px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
             done ? 'border-sage-500 bg-sage-500' : 'border-ink/20 bg-white hover:border-lantern-500'
           }`}
@@ -93,7 +88,16 @@ function RecommendationCard({
                 done ? 'text-smoke line-through decoration-ink/20' : ''
               }`}
             >
-              {rec.title}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onOpen()
+                }}
+                className="text-left text-[15.5px] font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500"
+              >
+                {rec.title}
+              </button>
             </h3>
             <Badges badges={rec.badges} />
           </div>
@@ -115,7 +119,14 @@ function RecommendationCard({
 
           {subProgress.total > 0 && (
             <div className="mt-3 flex items-center gap-3">
-              <div className="h-1 flex-1 overflow-hidden rounded-full bg-stone-100">
+              <div
+                className="h-1 flex-1 overflow-hidden rounded-full bg-stone-100"
+                role="progressbar"
+                aria-valuenow={subProgress.completed}
+                aria-valuemin={0}
+                aria-valuemax={subProgress.total}
+                aria-label={`${rec.title} progress`}
+              >
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${done ? 'bg-sage-500' : 'bg-lantern-400'}`}
                   style={{ width: `${(subProgress.completed / subProgress.total) * 100}%` }}
@@ -187,19 +198,18 @@ export default function Plan() {
 
   const plan = useMemo(() => buildPlan(answers), [answers])
 
-  const earned = plan.actions.reduce((sum, r) => sum + (done[r.id] ? r.points : 0), 0)
-  const completed = plan.actions.filter((r) => done[r.id]).length
+  const earned = plan.actions.reduce((sum, r) => sum + (isActionDone(r, done) ? r.points : 0), 0)
+  const completed = plan.actions.filter((r) => isActionDone(r, done)).length
 
   const unlockThreshold = Math.min(5, plan.actions.length)
 
-  const badgeOrder: ActionBadge[] = ['do-first', 'easiest', 'best-value', 'biggest-shield']
   const jumpTargets = useMemo(
     () =>
       plan.actions
-        .filter((a) => !done[a.id] && a.badges.length > 0)
+        .filter((a) => !isActionDone(a, done) && a.badges.length > 0)
         .sort(
           (a, b) =>
-            badgeOrder.indexOf(a.badges[0]) - badgeOrder.indexOf(b.badges[0]),
+            BADGE_ORDER.indexOf(a.badges[0]) - BADGE_ORDER.indexOf(b.badges[0]),
         ),
     [plan, done],
   )
@@ -216,23 +226,11 @@ export default function Plan() {
   const [railVisible, setRailVisible] = useState(false)
 
   // A top risk is "covered" once every action defending it is done.
-  const coveredThreats = useMemo(() => {
-    const map: Record<string, boolean> = {}
-    for (const t of plan.threats.slice(0, 4)) {
-      const defenders = plan.actions.filter((a) => a.threats.includes(t.threat.id))
-      map[t.threat.id] =
-        defenders.length > 0 && defenders.every((a) => !!done[a.id])
-    }
-    return map
-  }, [plan, done])
+  const coveredThreatsMap = useMemo(() => coveredThreats(plan, done), [plan, done])
 
   useEffect(() => {
-    if (Object.keys(answers).length === 0) {
-      navigate('/assessment', { replace: true })
-      return
-    }
     store.save({ answers, done })
-  }, [answers, done, navigate])
+  }, [answers, done])
 
   useEffect(() => {
     document.documentElement.style.setProperty(
@@ -251,7 +249,7 @@ export default function Plan() {
     return () => io.disconnect()
   }, [])
 
-  if (Object.keys(answers).length === 0) return null
+  if (Object.keys(answers).length === 0) return <Navigate to="/assessment" replace />
 
   return (
     <div className="min-h-screen">
@@ -312,7 +310,7 @@ export default function Plan() {
                 <div
                   key={threat.id}
                   className={`flex items-start gap-4 border-b border-white/5 py-3.5 last:border-b-0 ${
-                    coveredThreats[threat.id] ? 'opacity-35' : ''
+                    coveredThreatsMap[threat.id] ? 'opacity-35' : ''
                   }`}
                 >
                   <span className="w-3.5 shrink-0 pt-0.5 font-data text-xs text-lantern-400 opacity-55">
@@ -320,11 +318,11 @@ export default function Plan() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[15px] font-semibold leading-snug">{threat.name}</p>
-                    <p className="mt-0.5 max-w-[54ch] text-[13px] leading-relaxed text-[#efe9e1]/50 max-sm:hidden">
+                    <p className="mt-0.5 max-w-[54ch] text-[13px] leading-relaxed text-[#efe9e1]/50">
                       {threat.blurb}
                     </p>
                   </div>
-                  {coveredThreats[threat.id] && (
+                  {coveredThreatsMap[threat.id] && (
                     <span className="shrink-0 pt-1 font-data text-[10px] uppercase tracking-[0.1em] text-[#9fcfae]">
                       covered
                     </span>
@@ -365,7 +363,7 @@ export default function Plan() {
           {MILESTONES.map((m) => {
             const actions = plan.actions.filter((a) => a.milestone === m.id)
             if (actions.length === 0) return null
-            const bucketDone = actions.filter((a) => !!done[a.id]).length
+            const bucketDone = actions.filter((a) => isActionDone(a, done)).length
             return (
               <div key={m.id}>
                 <div className="mb-3 mt-8 flex items-center gap-3 font-data text-[10.5px] font-semibold uppercase tracking-[0.16em] text-smoke">
@@ -381,9 +379,9 @@ export default function Plan() {
                     <RecommendationCard
                       key={rec.id}
                       rec={rec}
-                      done={!!done[rec.id]}
+                      done={isActionDone(rec, done)}
                       subProgress={subtaskProgress(rec, done)}
-                      onToggle={() => setDone((d) => setActionDone(rec, d, !done[rec.id]))}
+                      onToggle={() => setDone((d) => setActionDone(rec, d, !isActionDone(rec, d)))}
                       onOpen={() => navigate(`/action/${rec.id}`, { state: { answers } })}
                     />
                   ))}

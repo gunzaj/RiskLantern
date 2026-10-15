@@ -1,22 +1,26 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { QUESTIONS } from '../content/questions'
-import type { Answers, Question } from '../lib/types'
+import { useLocation, useNavigate } from 'react-router-dom'
+import * as store from '../lib/storage'
+import { visibleQuestions } from '../lib/questions'
+import type { Answers } from '../lib/types'
 import { Button, Logo } from '../components/ui'
-
-function visibleQuestions(answers: Answers): Question[] {
-  return QUESTIONS.filter((q) => !q.showIf || q.showIf(answers))
-}
 
 export default function Assessment() {
   const navigate = useNavigate()
-  const [answers, setAnswers] = useState<Answers>({})
+  const location = useLocation()
+  const [answers, setAnswers] = useState<Answers>(() => {
+    const fromNav = (location.state as { answers?: Answers } | null)?.answers
+    return fromNav ?? store.load().answers
+  })
   const [step, setStep] = useState(0)
 
   const questions = useMemo(() => visibleQuestions(answers), [answers])
-  const question = questions[step]
+  // Step can drift if a showIf question disappears (e.g. going back and
+  // changing a gating answer), so clamp it to the current visible list.
+  const safeStep = Math.min(step, Math.max(0, questions.length - 1))
+  const question = questions[safeStep]
   const total = questions.length
-  const progress = Math.round((step / total) * 100)
+  const progress = total > 0 ? Math.round((safeStep / total) * 100) : 0
 
   const currentValues = question ? (answers[question.id] ?? []) : []
 
@@ -51,7 +55,9 @@ export default function Assessment() {
   }
 
   function back() {
-    if (step > 0) setStep(step - 1)
+    const qs = visibleQuestions(answers)
+    const idx = qs.findIndex((q) => q.id === question.id)
+    if (idx > 0) setStep(idx - 1)
     else navigate('/')
   }
 
@@ -82,14 +88,21 @@ export default function Assessment() {
             <Logo className="h-5 w-5" /> risk<span className="not-italic text-lantern-600">lantern</span>
           </button>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-stone-200/70">
+        <div
+          className="h-1.5 overflow-hidden rounded-full bg-stone-200/70"
+          role="progressbar"
+          aria-valuenow={progress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Assessment progress"
+        >
           <div
             className="h-full rounded-full bg-lantern-400 transition-all duration-300"
             style={{ width: `${Math.max(progress, 4)}%` }}
           />
         </div>
         <p className="mt-2 text-right font-data text-[11px] uppercase tracking-[0.14em] text-smoke">
-          question {Math.min(step + 1, total)} of ~{total}
+          question {Math.min(safeStep + 1, total)} of ~{total}
         </p>
       </header>
 
@@ -109,18 +122,20 @@ export default function Assessment() {
           >
             {question.options.map((opt) => {
               const selected = currentValues.includes(opt.value)
+              const role = question.type === 'multi' ? 'checkbox' : 'radio'
               return (
                 <button
                   key={opt.value}
                   onClick={() => select(opt.value, question.type)}
-                  aria-pressed={selected}
+                  role={role}
+                  aria-checked={selected}
                   className={`flex items-center gap-4 rounded-2xl border p-4 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
                     selected
                       ? 'border-lantern-400 bg-lantern-50/60 ring-1 ring-lantern-200'
                       : 'border-ink/10 bg-white hover:border-ink/25'
                   }`}
                 >
-                  {opt.emoji && <span className="text-2xl">{opt.emoji}</span>}
+                  {opt.emoji && <span className="text-2xl" aria-hidden="true">{opt.emoji}</span>}
                   <span className="flex-1">
                     <span className="block font-medium">{opt.label}</span>
                     {opt.hint && (

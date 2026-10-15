@@ -61,7 +61,7 @@ function actionHtml(a: PlannedAction): string {
         <p class="why">${esc(a.why)}</p>
         ${warning}
         ${checklist}
-        <p class="meta">Defends against: ${esc(a.threats[0].replace(/-/g, ' '))}${tools ? ' &middot; Tools: ' + tools : ''}</p>
+        <p class="meta">Defends against: ${esc(a.threats.map((t) => t.replace(/-/g, ' ')).join(', '))}${tools ? ' &middot; Tools: ' + tools : ''}</p>
       </div>
     </div>
   </article>`
@@ -140,6 +140,7 @@ export function buildReportHtml(plan: PlanResult, done: Record<string, boolean>)
   .action.done { opacity:.55; }
   .action label { display:flex; gap:14px; padding:18px; cursor:pointer; }
   .action input { position:absolute; opacity:0; pointer-events:none; }
+  .action input:focus-visible + .box { outline:2px solid var(--amber); outline-offset:2px; }
   .box { flex:none; width:22px; height:22px; margin-top:2px; border:2px solid #d6d3d1; border-radius:99px; background:#fff; }
   .action.done .box { background:#16a34a; border-color:#16a34a; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-size:12px; background-position:center; background-repeat:no-repeat; }
   .body { min-width:0; }
@@ -256,14 +257,17 @@ ${milestones}
     var main = el.querySelector('.main-check');
     if (main) {
       main.addEventListener('change', function (ev) {
-        done[id] = ev.target.checked;
+        if (ev.target.checked) done[id] = true;
+        else delete done[id];
         save();
         render();
       });
     }
     el.querySelectorAll('input[data-sub]').forEach(function (input) {
       input.addEventListener('change', function (ev) {
-        done[id + ':' + input.getAttribute('data-sub')] = ev.target.checked;
+        var k = id + ':' + input.getAttribute('data-sub');
+        if (ev.target.checked) done[k] = true;
+        else delete done[k];
         save();
         render();
       });
