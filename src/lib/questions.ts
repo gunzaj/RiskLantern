@@ -21,3 +21,26 @@ export function relevantAnswers(answers: Answers): Answers {
     current = next
   }
 }
+
+// Sections shown to the user while answering. Kept separate from the content's
+// internal `section` field, which groups by scoring purpose, not reading order.
+export const QUESTION_GROUPS: { label: string; ids: string[] }[] = [
+  { label: 'Basics', ids: ['pm', 'email_mfa', 'sms_money', 'updates', 'device_backup'] },
+  { label: 'About you', ids: ['past_incidents', 'family', 'travel', 'public_profile', 'at_risk'] },
+  { label: 'Money', ids: ['money_accounts', 'invest_size', 'money_mfa', 'money_alerts'] },
+  { label: 'Worries', ids: ['worries'] },
+  { label: 'Crypto', ids: ['crypto_holdings', 'hww', 'seed_handling', 'backup', 'verify', 'passphrase'] },
+]
+
+export function questionGroup(questionId: string): string | undefined {
+  return QUESTION_GROUPS.find((g) => g.ids.includes(questionId))?.label
+}
+
+// The sections that currently have at least one visible question, in order.
+export function visibleGroups(answers: Answers): { label: string; questions: Question[] }[] {
+  const qs = visibleQuestions(answers)
+  return QUESTION_GROUPS.map((g) => ({
+    label: g.label,
+    questions: qs.filter((q) => g.ids.includes(q.id)),
+  })).filter((g) => g.questions.length > 0)
+}

@@ -95,4 +95,20 @@ describe('Assessment', () => {
     expect(answers.crypto_holdings).toEqual(['none'])
     expect(answers.hww).toBeUndefined()
   })
+
+  it('labels the button Skip until a single-choice answer is picked', () => {
+    store.saveDraft({ pm: ['all'] })
+    renderAssessment()
+    expect(screen.getByRole('button', { name: /Skip/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
+    expect(heading()).toBe('How do you manage passwords?')
+    expect(screen.getByRole('button', { name: /Continue/ })).toBeTruthy()
+  })
+
+  it('shows which section the question belongs to', () => {
+    store.saveDraft(BEFORE_CRYPTO)
+    renderAssessment()
+    expect(screen.getByText('Crypto', { selector: '[aria-current="step"]' })).toBeTruthy()
+    expect(screen.getByText(/Crypto · 1 of 1/)).toBeTruthy()
+  })
 })

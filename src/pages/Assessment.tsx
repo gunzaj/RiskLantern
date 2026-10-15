@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { Answers } from '../lib/types'
-import { visibleQuestions } from '../lib/questions'
+import { visibleGroups, visibleQuestions } from '../lib/questions'
 import { clearDraft, loadDraft, saveDraft } from '../lib/storage'
 import { Button, Logo } from '../components/ui'
 
@@ -87,6 +87,13 @@ export default function Assessment() {
   if (!question) return null
 
   const isLast = safeStep === total - 1
+  const groups = visibleGroups(answers)
+  const groupIndex = groups.findIndex((g) => g.questions.some((q) => q.id === question.id))
+  const group = groups[groupIndex]
+  const groupPosition = (group?.questions.findIndex((q) => q.id === question.id) ?? 0) + 1
+  const isSingle = question.type === 'single'
+  // A single-choice question with no pick yet can be skipped; say so.
+  const skipping = isSingle && currentValues.length === 0
   const canContinue = question.type === 'multi' ? currentValues.length > 0 : true
 
   return (
@@ -95,17 +102,33 @@ export default function Assessment() {
         <div className="mb-6 flex items-center justify-between">
           <button
             onClick={back}
-            className="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:bg-stone-100 hover:text-stone-700"
+            className="-ml-3 min-h-11 rounded-full px-3 text-sm text-muted transition-colors hover:bg-stone-100 hover:text-ink"
           >
             ← Back
           </button>
           <button
             onClick={() => navigate('/')}
-            className="flex items-center gap-1.5 font-display text-sm font-extrabold tracking-tight text-muted transition-colors hover:text-ink"
+            className="flex min-h-11 items-center gap-1.5 font-display text-sm font-extrabold tracking-tight text-muted transition-colors hover:text-ink"
+            aria-label="RiskLantern home"
           >
-            <Logo className="h-5 w-5" /> risk<span className="not-italic text-lantern-600">lantern</span>
+            <Logo className="h-5 w-5" />
+            <span>
+              risk<span className="not-italic text-lantern-600">lantern</span>
+            </span>
           </button>
         </div>
+        <ol className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-label="Sections">
+          {groups.map((g, i) => (
+            <li
+              key={g.label}
+              aria-current={i === groupIndex ? 'step' : undefined}
+              className={i === groupIndex ? 'font-semibold text-ink' : 'text-muted'}
+            >
+              {i < groupIndex && <span aria-hidden="true">✓ </span>}
+              {g.label}
+            </li>
+          ))}
+        </ol>
         <div
           className="h-1.5 overflow-hidden rounded-full bg-stone-200/70"
           role="progressbar"
@@ -119,8 +142,13 @@ export default function Assessment() {
             style={{ width: `${Math.max(progress, 4)}%` }}
           />
         </div>
-        <p className="mt-2 text-right font-data text-[11px] uppercase tracking-[0.14em] text-muted">
-          question {Math.min(safeStep + 1, total)} of ~{total}
+        <p className="mt-2 flex justify-between font-data text-[11px] uppercase tracking-[0.14em] text-muted">
+          <span>
+            {group?.label} · {groupPosition} of {group?.questions.length}
+          </span>
+          <span>
+            question {Math.min(safeStep + 1, total)} of ~{total}
+          </span>
         </p>
       </header>
 
@@ -160,40 +188,56 @@ export default function Assessment() {
                       <span className="block text-xs text-muted">{opt.hint}</span>
                     )}
                   </span>
-                  <span
-                    className={`grid h-[21px] w-[21px] shrink-0 place-items-center rounded-md border-[1.5px] transition-colors ${
-                      selected ? 'border-lantern-500 bg-lantern-400' : 'border-control bg-white'
-                    }`}
-                  >
-                    {selected && (
-                      <svg viewBox="0 0 14 14" className="h-3 w-3 overflow-visible">
-                        <path
-                          d="M2 7.4 5.6 11 12 3.4"
-                          fill="none"
-                          stroke="#191714"
-                          strokeWidth="2.4"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    )}
-                  </span>
+                  {isSingle ? (
+                    <span
+                      aria-hidden="true"
+                      className={`grid h-[21px] w-[21px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors ${
+                        selected ? 'border-lantern-500' : 'border-control bg-white'
+                      }`}
+                    >
+                      {selected && <span className="h-[11px] w-[11px] rounded-full bg-lantern-500" />}
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className={`grid h-[21px] w-[21px] shrink-0 place-items-center rounded-md border-[1.5px] transition-colors ${
+                        selected ? 'border-lantern-500 bg-lantern-400' : 'border-control bg-white'
+                      }`}
+                    >
+                      {selected && (
+                        <svg viewBox="0 0 14 14" className="h-3 w-3 overflow-visible">
+                          <path
+                            d="M2 7.4 5.6 11 12 3.4"
+                            fill="none"
+                            stroke="#191714"
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      )}
+                    </span>
+                  )}
                 </button>
               )
             })}
           </div>
 
-          <div className="mt-10 flex items-center justify-between">
+          <div className="mt-10 flex items-center justify-between gap-4">
             <p className="text-xs text-muted">
-              {question.type === 'multi' ? 'Pick all that apply' : ' '}
+              {isSingle ? 'Pick one, or skip if it doesn’t apply' : 'Pick all that apply'}
             </p>
             {isLast ? (
               <Button onClick={finish} disabled={!canContinue} className="px-8 py-3 text-base">
-                Show my plan ✨
+                {skipping ? 'Skip & show my plan' : 'Show my plan'}
               </Button>
             ) : (
-              <Button onClick={advance} disabled={!canContinue}>
-                Continue →
+              <Button
+                onClick={advance}
+                disabled={!canContinue}
+                variant={skipping ? 'secondary' : 'primary'}
+              >
+                {skipping ? 'Skip →' : 'Continue →'}
               </Button>
             )}
           </div>

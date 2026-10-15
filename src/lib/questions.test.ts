@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { relevantAnswers, visibleQuestions } from './questions'
+import { QUESTIONS } from '../content/questions'
+import { QUESTION_GROUPS, questionGroup, relevantAnswers, visibleGroups, visibleQuestions } from './questions'
 
 describe('visibleQuestions', () => {
   const cryptoIds = ['hww', 'seed_handling', 'backup', 'verify', 'passphrase']
@@ -42,5 +43,19 @@ describe('relevantAnswers', () => {
     expect(
       relevantAnswers({ money_accounts: ['none'], crypto_holdings: ['medium'], hww: ['no'] }),
     ).toEqual({ money_accounts: ['none'] })
+  })
+})
+
+describe('question groups', () => {
+  it('puts every question in exactly one group, in content order', () => {
+    const grouped = QUESTION_GROUPS.flatMap((g) => g.ids)
+    expect(grouped).toEqual(QUESTIONS.map((q) => q.id))
+    for (const q of QUESTIONS) expect(questionGroup(q.id), q.id).toBeDefined()
+  })
+
+  it('only lists groups that have visible questions', () => {
+    const labels = visibleGroups({ money_accounts: ['none'] }).map((g) => g.label)
+    expect(labels).toContain('Basics')
+    expect(labels).not.toContain('Crypto')
   })
 })
