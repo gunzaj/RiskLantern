@@ -69,7 +69,7 @@ export default function ActionDetail() {
       </header>
 
       <main className="mx-auto max-w-2xl px-6 pb-24">
-        <p className="font-data text-[10.5px] font-semibold uppercase tracking-[0.18em] text-smoke">
+        <p className="font-data text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted">
           {milestoneLabel(action.milestone)}
         </p>
         <h1 className="mt-2 text-[27px] font-extrabold leading-[1.08] tracking-tight sm:text-4xl sm:tracking-[-0.03em]">
@@ -82,7 +82,7 @@ export default function ActionDetail() {
           <span className="rounded-full bg-lantern-50 px-2.5 py-0.5 font-data text-xs font-semibold text-lantern-700 ring-1 ring-inset ring-lantern-200">
             +{action.points} pts
           </span>
-          <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-data text-xs font-medium text-smoke">
+          <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-data text-xs font-medium text-muted">
             {action.time}
           </span>
           {complete && (
@@ -106,7 +106,7 @@ export default function ActionDetail() {
               >
                 {blockers[0].title} →
               </button>
-              <span className="text-stone-500"> Do that first, then come back here.</span>
+              <span className="text-muted"> Do that first, then come back here.</span>
             </p>
           </div>
         )}
@@ -115,10 +115,10 @@ export default function ActionDetail() {
         {total > 0 && (
           <Card className="mt-8 p-5">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="font-data text-xs font-bold uppercase tracking-[0.14em] text-smoke">
+              <h2 className="font-data text-xs font-bold uppercase tracking-[0.14em] text-muted">
                 Your progress
               </h2>
-              <p className="font-data text-xs text-smoke">
+              <p className="font-data text-xs text-muted">
                 {completed} of {total} steps · {pct}%
                 {complete ? ' · complete' : ''}
               </p>
@@ -136,7 +136,7 @@ export default function ActionDetail() {
                 style={{ width: `${pct}%` }}
               />
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-stone-400">
+            <p className="mt-3 text-xs leading-relaxed text-muted">
               Work through the steps below one at a time. When every box is checked, this task
               counts as done automatically.
             </p>
@@ -155,7 +155,7 @@ export default function ActionDetail() {
         {total > 0 && (
           <section className="mt-8">
             <h2 className="text-lg font-bold tracking-tight">Step by step</h2>
-            <p className="mb-3 mt-1 text-sm text-stone-400">
+            <p className="mb-3 mt-1 text-sm text-muted">
               One small thing at a time. Check each off as you finish it.
             </p>
             <ol className="space-y-2">
@@ -181,7 +181,7 @@ export default function ActionDetail() {
                     >
                       <span
                         className={`mt-0.5 grid h-[21px] w-[21px] shrink-0 place-items-center rounded-md border-[1.5px] transition-colors ${
-                          checked ? 'border-sage-500 bg-sage-500' : 'border-ink/20 bg-white'
+                          checked ? 'border-sage-500 bg-sage-500' : 'border-control bg-white'
                         }`}
                       >
                         {checked && (
@@ -199,12 +199,12 @@ export default function ActionDetail() {
                         )}
                       </span>
                       <span className="flex-1 pt-0.5">
-                        <span className="mr-2 font-data text-xs font-semibold text-stone-300">
+                        <span className="mr-2 font-data text-xs font-semibold text-muted">
                           {i + 1}
                         </span>
                         <span
                           className={`leading-relaxed ${
-                            checked ? 'text-smoke line-through decoration-ink/20' : 'text-stone-700'
+                            checked ? 'text-muted line-through decoration-ink/20' : 'text-stone-700'
                           }`}
                         >
                           {sub}
@@ -254,7 +254,7 @@ export default function ActionDetail() {
                   <p className="font-semibold text-stone-700 group-hover:text-lantern-700">
                     {tool.name} ↗
                   </p>
-                  <p className="mt-0.5 truncate text-xs text-stone-400">{tool.url}</p>
+                  <p className="mt-0.5 truncate text-xs text-muted">{tool.url}</p>
                 </a>
               ))}
             </div>
@@ -281,7 +281,7 @@ export default function ActionDetail() {
           <h2 className="text-lg font-bold">
             {complete ? 'Already done. Nice.' : total > 0 ? 'Work through the steps above.' : 'Ready to knock this out?'}
           </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-stone-500">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
             {complete
               ? 'Head back to the plan and pick the next item.'
               : total > 0

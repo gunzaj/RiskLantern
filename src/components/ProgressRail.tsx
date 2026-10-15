@@ -71,7 +71,7 @@ export function ProgressRail({
           className="bump shrink-0 font-data text-sm font-semibold text-ink"
         >
           <b>{completed}</b>
-          <span className="text-stone-300">/{total}</span>
+          <span className="text-muted">/{total}</span>
         </span>
         <span className="flex min-w-14 flex-1 gap-1" aria-hidden="true">
           {Array.from({ length: total }, (_, i) => (
@@ -92,7 +92,7 @@ export function ProgressRail({
               className="bump font-data text-xl font-semibold leading-none text-ink"
             >
               {shownScore}
-              <span className="text-xs font-normal text-stone-400"> /{maxPoints}</span>
+              <span className="text-xs font-normal text-muted"> /{maxPoints}</span>
             </span>
           ) : (
             <>
@@ -106,7 +106,7 @@ export function ProgressRail({
                   />
                 ))}
               </span>
-              <span className="font-data text-[10px] leading-tight tracking-wide text-stone-400 max-sm:hidden">
+              <span className="font-data text-[10px] leading-tight tracking-wide text-muted max-sm:hidden">
                 Complete {Math.max(threshold - completed, 0)} more{' '}
                 {threshold - completed === 1 ? 'task' : 'tasks'}
                 <br />
@@ -125,7 +125,7 @@ export function ProgressRail({
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-6 py-3">
           <div>
             <p className="text-sm font-semibold">Security score unlocked</p>
-            <p className="mt-0.5 text-xs text-stone-500">
+            <p className="mt-0.5 text-xs text-muted">
               {remaining > 0
                 ? `Only finished tasks count — single steps add nothing until the whole task is done.`
                 : 'Everything on your list is done.'}
@@ -133,7 +133,7 @@ export function ProgressRail({
           </div>
           <button
             onClick={() => setBannerOpen(false)}
-            className="shrink-0 text-xs font-medium text-stone-400 hover:text-ink"
+            className="shrink-0 text-xs font-medium text-muted hover:text-ink"
           >
             Got it
           </button>

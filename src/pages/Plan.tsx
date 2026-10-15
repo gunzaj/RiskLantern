@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { BADGE_META } from '../lib/badges'
 import { buildPlan, unmetRequires } from '../lib/engine'
 import { MILESTONES } from '../lib/milestones'
 import { exportReport } from '../lib/export'
@@ -49,7 +50,7 @@ function RecommendationCard({
           onClick={onToggle}
           aria-label={done ? `Mark "${rec.title}" as not done` : `Mark "${rec.title}" as done`}
           className={`mt-0.5 grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
-            done ? 'border-sage-500 bg-sage-500' : 'border-stone-300 bg-white hover:border-stone-500'
+            done ? 'border-sage-500 bg-sage-500' : 'border-control bg-white hover:border-ink'
           }`}
         >
           {done && (
@@ -70,18 +71,19 @@ function RecommendationCard({
           <button onClick={onOpen} className="block w-full text-left">
             <span
               className={`text-[15px] font-semibold leading-snug tracking-tight hover:underline decoration-stone-300 underline-offset-4 ${
-                done ? 'text-stone-400 line-through' : ''
+                done ? 'text-muted line-through' : ''
               }`}
             >
               {rec.title}
             </span>
           </button>
-          <p className={`mt-1 text-[13px] text-stone-400 ${done ? 'opacity-60' : ''}`}>
+          <p className={`mt-1 text-[13px] text-muted ${done ? 'opacity-60' : ''}`}>
             {rec.time} · +{rec.points} pts
             {primaryBadge && (
-              <span className="text-stone-300">
-                {' '}· {primaryBadge === 'do-first' ? 'Do this first' : primaryBadge === 'best-value' ? 'Best value' : primaryBadge === 'biggest-shield' ? 'Biggest shield' : 'Easiest win'}
-              </span>
+              <>
+                {' · '}
+                <span className="font-semibold text-lantern-700">{BADGE_META[primaryBadge].label}</span>
+              </>
             )}
             {subProgress.total > 0 && (
               <span> · {subProgress.completed}/{subProgress.total} steps</span>
@@ -91,20 +93,20 @@ function RecommendationCard({
           {blockedBy.length > 0 && !done && (
             <button
               onClick={() => onJump(blockedBy[0].id)}
-              className="mt-1.5 block text-left text-[13px] font-medium text-lantern-700 hover:text-lantern-600"
+              className="mt-1.5 block text-left text-[13px] font-medium text-lantern-700 hover:underline"
             >
               Do “{blockedBy[0].title}” first →
             </button>
           )}
 
           {open && (
-            <p className="mt-2.5 text-sm leading-relaxed text-stone-500">{rec.why}</p>
+            <p className="mt-2.5 text-sm leading-relaxed text-muted">{rec.why}</p>
           )}
 
           <div className="mt-1.5 flex items-center gap-4">
             <button
               onClick={() => setOpen(!open)}
-              className="text-[13px] font-medium text-stone-400 hover:text-ink"
+              className="text-[13px] font-medium text-muted hover:text-ink"
               aria-expanded={open}
             >
               {open ? 'Show less' : 'Why this matters'}
@@ -213,13 +215,13 @@ export default function Plan({ demo }: { demo?: Answers }) {
                 ? navigate('/assessment')
                 : navigate('/assessment', { state: { answers } })
             }
-            className="font-medium text-stone-400 hover:text-ink"
+            className="font-medium text-muted hover:text-ink"
           >
             {isDemo ? 'Start your own' : 'Edit answers'}
           </button>
           <button
             onClick={() => window.print()}
-            className="font-medium text-stone-400 hover:text-ink"
+            className="font-medium text-muted hover:text-ink"
           >
             PDF
           </button>
@@ -233,7 +235,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
             <div className="mt-1 flex items-center justify-center gap-4 text-sm">
               <Link
                 to="/"
-                className="font-medium text-stone-400 hover:text-ink"
+                className="font-medium text-muted hover:text-ink"
               >
                 ← Back to home
               </Link>
@@ -254,11 +256,11 @@ export default function Plan({ demo }: { demo?: Answers }) {
           <h1 className="mt-2 text-3xl font-extrabold leading-[1.1] tracking-tight text-balance sm:text-4xl">
             Your risks, ranked.
           </h1>
-          <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-stone-500">
+          <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-muted">
             {plan.tierSummary}
           </p>
           {plan.personas.length > 0 && (
-            <p className="mt-3 text-[13px] text-stone-400">
+            <p className="mt-3 text-[13px] text-muted">
               {plan.personas.join(' · ')}
             </p>
           )}
@@ -269,10 +271,10 @@ export default function Plan({ demo }: { demo?: Answers }) {
                 key={threat.id}
                 className="flex items-baseline gap-4 border-b border-stone-200/70 py-3.5"
               >
-                <span className="shrink-0 font-data text-xs text-stone-300">
+                <span className="shrink-0 font-data text-xs text-muted">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <span className={`text-[15px] font-semibold tracking-tight ${coveredThreats[threat.id] ? 'text-stone-300 line-through' : ''}`}>
+                <span className={`text-[15px] font-semibold tracking-tight ${coveredThreats[threat.id] ? 'text-muted line-through' : ''}`}>
                   {threat.name}
                 </span>
                 {coveredThreats[threat.id] && (
@@ -288,16 +290,16 @@ export default function Plan({ demo }: { demo?: Answers }) {
             <details className="group mt-6 rounded-2xl bg-white px-5 py-4 ring-1 ring-stone-200/70">
               <summary className="cursor-pointer list-none text-sm font-semibold">
                 What about your worries?
-                <span className="ml-2 font-normal text-stone-400">
+                <span className="ml-2 font-normal text-muted">
                   {plan.worries.length} checked
                 </span>
-                <span className="float-right text-stone-300 transition-transform group-open:rotate-180">↓</span>
+                <span className="float-right text-muted transition-transform group-open:rotate-180">↓</span>
               </summary>
               <div className="mt-3 space-y-2.5 border-t border-stone-100 pt-3">
                 {plan.worries.map((w) => (
-                  <p key={w.worryId} className="text-sm leading-relaxed text-stone-500">
+                  <p key={w.worryId} className="text-sm leading-relaxed text-muted">
                     <span className="font-semibold text-ink">{w.label}</span>
-                    <span className="text-stone-400">
+                    <span className="text-muted">
                       {' — '}
                       {w.verdict === 'high'
                         ? `#${w.rank} for you. Worth the worry.`
@@ -316,7 +318,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
         <section className="pt-12">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-xl font-extrabold tracking-tight">Your plan</h2>
-            <p className="text-[13px] text-stone-400">
+            <p className="text-[13px] text-muted">
               {completed} of {plan.actions.length} tasks done · only finished tasks score
             </p>
           </div>
@@ -342,10 +344,10 @@ export default function Plan({ demo }: { demo?: Answers }) {
             return (
               <div key={m.id}>
                 <div className="mb-3 mt-10 flex items-baseline justify-between gap-3">
-                  <h3 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-stone-400">
+                  <h3 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">
                     {m.label}
                   </h3>
-                  <span className="text-xs text-stone-300">
+                  <span className="text-xs text-muted">
                     {bucketDone} of {actions.length} tasks
                   </span>
                 </div>
@@ -374,7 +376,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
 
         {/* Footer */}
         <section className="no-print mt-14 border-t border-stone-200/70 pt-8 text-center">
-          <p className="mx-auto max-w-sm text-sm leading-relaxed text-stone-400">
+          <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted">
             Finish beats perfect. Save your plan, and re-run when life changes.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2.5">
@@ -399,7 +401,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
                 store.clear()
                 navigate('/')
               }}
-              className="mt-5 text-xs text-stone-300 hover:text-stone-500"
+              className="mt-5 text-xs text-muted hover:text-ink"
             >
               Start over &amp; erase everything
             </button>

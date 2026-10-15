@@ -26,7 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
           <Logo className="h-10 w-10" />
           <h1 className="mt-6 text-3xl font-extrabold tracking-tight">Something went wrong</h1>
-          <p className="mt-3 max-w-md leading-relaxed text-stone-500">
+          <p className="mt-3 max-w-md leading-relaxed text-muted">
             An unexpected error occurred. Your answers stay in this browser, so reload to pick up
             where you left off.
           </p>

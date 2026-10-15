@@ -95,13 +95,13 @@ export default function Assessment() {
         <div className="mb-6 flex items-center justify-between">
           <button
             onClick={back}
-            className="rounded-full px-3 py-1.5 text-sm text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700"
+            className="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:bg-stone-100 hover:text-stone-700"
           >
             ← Back
           </button>
           <button
             onClick={() => navigate('/')}
-            className="flex items-center gap-1.5 font-display text-sm font-extrabold tracking-tight text-stone-400 transition-colors hover:text-ink"
+            className="flex items-center gap-1.5 font-display text-sm font-extrabold tracking-tight text-muted transition-colors hover:text-ink"
           >
             <Logo className="h-5 w-5" /> risk<span className="not-italic text-lantern-600">lantern</span>
           </button>
@@ -119,7 +119,7 @@ export default function Assessment() {
             style={{ width: `${Math.max(progress, 4)}%` }}
           />
         </div>
-        <p className="mt-2 text-right font-data text-[11px] uppercase tracking-[0.14em] text-smoke">
+        <p className="mt-2 text-right font-data text-[11px] uppercase tracking-[0.14em] text-muted">
           question {Math.min(safeStep + 1, total)} of ~{total}
         </p>
       </header>
@@ -128,7 +128,7 @@ export default function Assessment() {
         <div key={question.id} className="animate-[fadeIn_0.25s_ease-out] pt-8">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{question.title}</h2>
           {question.help && (
-            <p className="mt-2 leading-relaxed text-stone-500">{question.help}</p>
+            <p className="mt-2 leading-relaxed text-muted">{question.help}</p>
           )}
 
           <div
@@ -157,12 +157,12 @@ export default function Assessment() {
                   <span className="flex-1">
                     <span className="block font-medium">{opt.label}</span>
                     {opt.hint && (
-                      <span className="block text-xs text-stone-400">{opt.hint}</span>
+                      <span className="block text-xs text-muted">{opt.hint}</span>
                     )}
                   </span>
                   <span
                     className={`grid h-[21px] w-[21px] shrink-0 place-items-center rounded-md border-[1.5px] transition-colors ${
-                      selected ? 'border-lantern-500 bg-lantern-400' : 'border-ink/20 bg-white'
+                      selected ? 'border-lantern-500 bg-lantern-400' : 'border-control bg-white'
                     }`}
                   >
                     {selected && (
@@ -184,7 +184,7 @@ export default function Assessment() {
           </div>
 
           <div className="mt-10 flex items-center justify-between">
-            <p className="text-xs text-stone-400">
+            <p className="text-xs text-muted">
               {question.type === 'multi' ? 'Pick all that apply' : ' '}
             </p>
             {isLast ? (

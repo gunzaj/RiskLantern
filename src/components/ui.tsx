@@ -50,7 +50,7 @@ const BUTTON_STYLES: Record<ButtonVariant, string> = {
     'bg-ink text-paper border border-transparent hover:border-ink hover:bg-black focus-visible:outline-ink',
   secondary:
     'bg-white text-ink border border-stone-300/70 hover:border-stone-500 focus-visible:outline-stone-400',
-  ghost: 'text-smoke hover:text-ink hover:bg-white/60 focus-visible:outline-stone-400',
+  ghost: 'text-muted hover:text-ink hover:bg-white/60 focus-visible:outline-stone-400',
 }
 
 function buttonClass(variant: ButtonVariant, className: string): string {
@@ -110,7 +110,7 @@ const CATEGORY_META = {
 export function CategoryBadge({ category }: { category: keyof typeof CATEGORY_META }) {
   const meta = CATEGORY_META[category]
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 font-data text-xs font-medium text-smoke">
+    <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 font-data text-xs font-medium text-muted">
       <span aria-hidden="true">{meta.emoji}</span> {meta.label}
     </span>
   )

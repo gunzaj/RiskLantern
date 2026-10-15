@@ -33,7 +33,7 @@ export default function Landing() {
         </div>
         <Link
           to="/assessment"
-          className="text-sm font-semibold text-stone-500 transition-colors hover:text-ink"
+          className="text-sm font-semibold text-muted transition-colors hover:text-ink"
         >
           Start →
         </Link>
@@ -48,7 +48,7 @@ export default function Landing() {
           <h1 className="mx-auto mt-4 max-w-[20ch] text-4xl font-extrabold leading-[1.08] tracking-tight text-balance sm:text-[44px]">
             Know which risks are actually yours.
           </h1>
-          <p className="mx-auto mt-5 max-w-md text-[16px] leading-relaxed text-stone-500">
+          <p className="mx-auto mt-5 max-w-md text-[16px] leading-relaxed text-muted">
             A short assessment that turns your situation into a ranked risk picture and a
             plan you can finish.
           </p>
@@ -57,11 +57,11 @@ export default function Landing() {
               {hasDraft ? 'Resume the assessment' : 'Start the assessment'}
             </ButtonLink>
           </div>
-          <p className="mt-4 text-xs text-stone-400">
+          <p className="mt-4 text-xs text-muted">
             No account · No tracking · Answers stay in your browser
           </p>
           <p className="mt-2 text-[13px]">
-            <Link to="/sample" className="font-medium text-stone-400 hover:text-ink">
+            <Link to="/sample" className="font-medium text-muted hover:text-ink">
               Just looking? See a sample plan →
             </Link>
           </p>
@@ -74,12 +74,12 @@ export default function Landing() {
               key={s.n}
               className="flex gap-5 border-b border-stone-200/70 py-6"
             >
-              <span className="shrink-0 font-data text-xs font-semibold text-stone-300 pt-1">
+              <span className="shrink-0 font-data text-xs font-semibold text-muted pt-1">
                 {s.n}
               </span>
               <div>
                 <h2 className="text-[16px] font-bold tracking-tight">{s.title}</h2>
-                <p className="mt-1 text-sm leading-relaxed text-stone-500">{s.text}</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{s.text}</p>
               </div>
             </div>
           ))}
@@ -90,7 +90,7 @@ export default function Landing() {
           <h2 className="text-xl font-extrabold tracking-tight">
             Threats first, products second.
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-stone-500">
+          <p className="mt-3 text-[15px] leading-relaxed text-muted">
             Security features answer specific threats. Professionals start by naming what
             matters, who would want it, and how likely an attack is — then pick controls
             that match. This tool walks you through the same logic.
@@ -99,7 +99,7 @@ export default function Landing() {
             “If a control is painful and the attack it stops is rarer than the mistakes
             the control introduces, it is the wrong control.”
           </blockquote>
-          <p className="mt-2 pl-4 text-xs text-stone-400">
+          <p className="mt-2 pl-4 text-xs text-muted">
             The threat-modeling golden rule, after Shostack, OWASP &amp; EFF
           </p>
         </section>
@@ -107,14 +107,14 @@ export default function Landing() {
         {/* Privacy */}
         <section className="mt-14 rounded-2xl bg-white px-6 py-5 text-center ring-1 ring-stone-200/70">
           <p className="text-sm font-semibold">Private by design</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-stone-500">
+          <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-muted">
             No server, no account, no analytics. Close the tab and it’s gone.
           </p>
         </section>
       </main>
 
       <footer className="border-t border-stone-200/70 py-6">
-        <p className="mx-auto max-w-2xl px-6 text-center text-xs leading-relaxed text-stone-400">
+        <p className="mx-auto max-w-2xl px-6 text-center text-xs leading-relaxed text-muted">
           Educational guidance only. Draws on public guidance from NCSC, CISA, EFF and NIST.
         </p>
       </footer>

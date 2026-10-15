@@ -42,7 +42,7 @@ export function PromptBox({ rec, compact = false }: { rec: Rec; compact?: boolea
           e.stopPropagation()
           onCopy()
         }}
-        className="text-[13px] font-medium text-stone-400 hover:text-ink"
+        className="text-[13px] font-medium text-muted hover:text-ink"
         title="Copy a prompt you can paste into any AI assistant to learn more"
       >
         {copied ? 'Copied ✓' : 'Copy AI prompt'}
@@ -53,7 +53,7 @@ export function PromptBox({ rec, compact = false }: { rec: Rec; compact?: boolea
   return (
     <div className="overflow-hidden rounded-2xl border border-stone-200/70 bg-white">
       <div className="flex items-center justify-between gap-3 px-5 pt-4">
-        <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-stone-400">
+        <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">
           Learn more with AI
         </p>
         <button
@@ -63,7 +63,7 @@ export function PromptBox({ rec, compact = false }: { rec: Rec; compact?: boolea
           {copied ? 'Copied ✓' : 'Copy prompt'}
         </button>
       </div>
-      <p className="px-5 pt-2 text-sm leading-relaxed text-stone-500">
+      <p className="px-5 pt-2 text-sm leading-relaxed text-muted">
         Paste this into ChatGPT, Claude, Gemini, or any AI you like for a
         beginner-friendly walkthrough of this exact task.
       </p>

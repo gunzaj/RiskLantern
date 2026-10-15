@@ -12,7 +12,11 @@
   --color-ink: #191714;
   --color-night: #16120e;
   --color-nightline: rgba(255, 182, 39, 0.14);
-  --color-smoke: #8a8580;
+  /* Secondary text. Meets WCAG AA (≥4.5:1) on paper, white and stone-50/100;
+     lighter grays are for borders and decoration only, never for text. */
+  --color-muted: #6d6761;
+  /* Unchecked checkbox/radio outlines: ≥3:1 against white (WCAG 1.4.11). */
+  --color-control: #8a8580;
 
   /* flame (was lantern amber) — same token names so existing classes carry over */
   --color-lantern-50: #fff8eb;
