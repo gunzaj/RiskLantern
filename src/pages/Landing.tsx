@@ -33,7 +33,7 @@ export default function Landing() {
         </div>
         <Link
           to="/assessment"
-          className="text-sm font-semibold text-muted transition-colors hover:text-ink"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-muted transition-colors hover:text-ink"
         >
           Start →
         </Link>
@@ -61,7 +61,7 @@ export default function Landing() {
             No account · No tracking · Answers stay in your browser
           </p>
           <p className="mt-2 text-[13px]">
-            <Link to="/sample" className="font-medium text-muted hover:text-ink">
+            <Link to="/sample" className="inline-flex min-h-11 items-center font-medium text-muted hover:text-ink">
               Just looking? See a sample plan →
             </Link>
           </p>

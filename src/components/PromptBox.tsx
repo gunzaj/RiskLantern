@@ -42,7 +42,7 @@ export function PromptBox({ rec, compact = false }: { rec: Rec; compact?: boolea
           e.stopPropagation()
           onCopy()
         }}
-        className="text-[13px] font-medium text-muted hover:text-ink"
+        className="inline-flex min-h-11 items-center text-[13px] font-medium text-muted hover:text-ink"
         title="Copy a prompt you can paste into any AI assistant to learn more"
       >
         {copied ? 'Copied ✓' : 'Copy AI prompt'}

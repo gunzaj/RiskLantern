@@ -133,7 +133,7 @@ export function ProgressRail({
           </div>
           <button
             onClick={() => setBannerOpen(false)}
-            className="shrink-0 text-xs font-medium text-muted hover:text-ink"
+            className="-mr-3 min-h-11 shrink-0 px-3 text-xs font-medium text-muted hover:text-ink"
           >
             Got it
           </button>

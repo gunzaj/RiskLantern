@@ -45,14 +45,18 @@ function RecommendationCard({
         done ? 'border-transparent bg-stone-50' : 'border-stone-200/70'
       }`}
     >
-      <div className="flex items-start gap-3.5 px-5 py-4">
+      <div className="flex items-start gap-1 py-4 pl-5 pr-5">
+        {/* 44px tap target around a 22px circle */}
         <button
           onClick={onToggle}
           aria-label={done ? `Mark "${rec.title}" as not done` : `Mark "${rec.title}" as done`}
-          className={`mt-0.5 grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
-            done ? 'border-sage-500 bg-sage-500' : 'border-control bg-white hover:border-ink'
-          }`}
+          className="group/check -my-2.5 -ml-2.5 grid h-11 w-11 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-lantern-500"
         >
+          <span
+            className={`grid h-[22px] w-[22px] place-items-center rounded-full border-[1.5px] transition-colors ${
+              done ? 'border-sage-500 bg-sage-500' : 'border-control bg-white group-hover/check:border-ink'
+            }`}
+          >
           {done && (
             <svg viewBox="0 0 14 14" className="h-3 w-3 overflow-visible">
               <path
@@ -65,10 +69,11 @@ function RecommendationCard({
               />
             </svg>
           )}
+          </span>
         </button>
 
         <div className="min-w-0 flex-1">
-          <button onClick={onOpen} className="block w-full text-left">
+          <button onClick={onOpen} className="block min-h-6 w-full text-left">
             <span
               className={`text-[15px] font-semibold leading-snug tracking-tight hover:underline decoration-stone-300 underline-offset-4 ${
                 done ? 'text-muted line-through' : ''
@@ -105,10 +110,10 @@ function RecommendationCard({
             <p className="mt-2.5 text-sm leading-relaxed text-muted">{rec.why}</p>
           )}
 
-          <div className="mt-1.5 flex items-center gap-4">
+          <div className="-mb-2 mt-0.5 flex items-center gap-4">
             <button
               onClick={() => setOpen(!open)}
-              className="text-[13px] font-medium text-muted hover:text-ink"
+              className="inline-flex min-h-11 items-center text-[13px] font-medium text-muted hover:text-ink"
               aria-expanded={open}
             >
               {open ? 'Show less' : 'Why this matters'}
@@ -217,13 +222,14 @@ export default function Plan({ demo }: { demo?: Answers }) {
                 ? navigate('/assessment')
                 : navigate('/assessment', { state: { answers } })
             }
-            className="font-medium text-muted hover:text-ink"
+            className="inline-flex min-h-11 items-center font-medium text-muted hover:text-ink"
           >
             {isDemo ? 'Start your own' : 'Edit answers'}
           </button>
           <button
             onClick={() => window.print()}
-            className="font-medium text-muted hover:text-ink"
+            className="inline-flex min-h-11 items-center font-medium text-muted hover:text-ink"
+            aria-label="Print or save as PDF"
           >
             PDF
           </button>
@@ -234,16 +240,16 @@ export default function Plan({ demo }: { demo?: Answers }) {
         {isDemo && (
           <div className="no-print mb-6 rounded-2xl border border-lantern-200 bg-lantern-50/60 px-5 py-4 text-center">
             <p className="text-sm font-semibold">This is a sample plan — explore freely, nothing is saved.</p>
-            <div className="mt-1 flex items-center justify-center gap-4 text-sm">
+            <div className="mt-1 flex flex-col items-center justify-center text-sm sm:flex-row sm:gap-4">
               <Link
                 to="/"
-                className="font-medium text-muted hover:text-ink"
+                className="inline-flex min-h-11 items-center font-medium text-muted hover:text-ink"
               >
                 ← Back to home
               </Link>
               <Link
                 to="/assessment"
-                className="font-medium text-lantern-700 hover:underline"
+                className="inline-flex min-h-11 items-center font-medium text-lantern-700 hover:underline"
               >
                 Start your own assessment →
               </Link>
@@ -327,12 +333,12 @@ export default function Plan({ demo }: { demo?: Answers }) {
 
           {plan.worries.length > 0 && (
             <details className="group mt-6 rounded-2xl bg-white px-5 py-4 ring-1 ring-stone-200/70">
-              <summary className="cursor-pointer list-none text-sm font-semibold">
+              <summary className="flex min-h-6 cursor-pointer list-none items-baseline text-sm font-semibold [&::-webkit-details-marker]:hidden">
                 What about your worries?
                 <span className="ml-2 font-normal text-muted">
                   {plan.worries.length} checked
                 </span>
-                <span className="float-right text-muted transition-transform group-open:rotate-180">↓</span>
+                <span aria-hidden="true" className="ml-auto text-muted transition-transform group-open:rotate-180">↓</span>
               </summary>
               <div className="mt-3 space-y-2.5 border-t border-stone-100 pt-3">
                 {plan.worries.map((w) => (
@@ -355,8 +361,8 @@ export default function Plan({ demo }: { demo?: Answers }) {
 
         {/* Plan */}
         <section className="pt-12">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-xl font-extrabold tracking-tight">Your plan</h2>
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+            <h2 className="whitespace-nowrap text-xl font-extrabold tracking-tight">Your plan</h2>
             <p className="text-[13px] text-muted">
               {completed} of {plan.actions.length} tasks done · only finished tasks score
             </p>
@@ -440,7 +446,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
                 store.clear()
                 navigate('/')
               }}
-              className="mt-5 text-xs text-muted hover:text-ink"
+              className="mt-3 inline-flex min-h-11 items-center text-xs text-muted hover:text-ink"
             >
               Start over &amp; erase everything
             </button>
