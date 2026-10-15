@@ -61,8 +61,10 @@ function actionHtml(a: PlannedAction): string {
 
   const box = a.subtasks?.length
     ? ''
-    : `<input type="checkbox" class="main-check" />
-       <span class="box main-box" aria-hidden="true"></span>`
+    : `<label class="main-label">
+        <input type="checkbox" class="main-check" aria-label="Mark &quot;${esc(a.title)}&quot; as done" />
+        <span class="box main-box" aria-hidden="true"></span>
+      </label>`
 
   return `
   <article class="action" data-id="${esc(a.id)}" data-points="${a.points}">
@@ -158,7 +160,7 @@ export function buildReportHtml(
   .scores { font-size:12px !important; }
   .action { background:#fff; border:1px solid var(--line); border-radius:16px; margin-bottom:12px; transition:opacity .2s; }
   .action.done { opacity:.55; }
-  .action label { display:flex; gap:14px; padding:18px; cursor:pointer; }
+  .main-label { position:relative; display:flex; cursor:pointer; }
   .action input { position:absolute; opacity:0; pointer-events:none; }
   .action input:focus-visible + .box { outline:2px solid var(--amber); outline-offset:2px; }
   .box { flex:none; width:22px; height:22px; margin-top:2px; border:2px solid #d6d3d1; border-radius:99px; background:#fff; }

@@ -68,6 +68,13 @@ describe('buildReportHtml', () => {
     expect(html).not.toContain('stale-action')
   })
 
+  it('wraps the main checkbox in a label so it can be clicked', () => {
+    const plain = { ...plan, actions: [{ ...action, subtasks: undefined }] }
+    expect(buildReportHtml(plain, {})).toMatch(
+      /<label class="main-label">\s*<input type="checkbox" class="main-check"/,
+    )
+  })
+
   it('keeps inline JSON from closing the script tag', () => {
     const html = buildReportHtml(plan, { 'demo:0': true })
     const script = html.slice(html.lastIndexOf('<script>'))
