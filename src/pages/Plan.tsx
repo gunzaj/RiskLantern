@@ -395,7 +395,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
               onClick={() => scrollToAction(startWith.id)}
               className="no-print mt-4 w-full rounded-2xl bg-ink px-5 py-3.5 text-left text-paper transition-opacity hover:opacity-90"
             >
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-paper/50">
+              <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-paper/70">
                 Start with this
               </span>
               <span className="mt-0.5 block text-[15px] font-semibold">
