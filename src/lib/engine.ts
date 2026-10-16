@@ -1,11 +1,12 @@
 import { THREATS } from '../content/threats'
 import { RECS } from '../content/recommendations'
 import { QUESTIONS } from '../content/questions'
+import { relevantAnswers } from './questions'
 import type { ActionBadge, Answers, Flags, MilestoneId, PlanResult, PlannedAction, Rec, ScoredThreat, WorryCheck } from './types'
 
 export function computeFlags(answers: Answers): Flags {
   const flags: Flags = new Set()
-  for (const [questionId, values] of Object.entries(answers)) {
+  for (const [questionId, values] of Object.entries(relevantAnswers(answers))) {
     const question = QUESTIONS.find((q) => q.id === questionId)
     if (!question) continue
     for (const v of values) {
@@ -130,6 +131,7 @@ const MAX_ACTIONS = 12
 // and the single least-effort item.
 function assignBadges(selected: Rec[], scores: number[]): Map<string, ActionBadge[]> {
   const badges = new Map<string, ActionBadge[]>()
+  if (selected.length === 0) return badges
   const add = (rec: Rec, badge: ActionBadge) => {
     const list = badges.get(rec.id) ?? []
     list.push(badge)
@@ -219,11 +221,14 @@ export function buildPlan(answers: Answers): PlanResult {
   const selected = ranked.slice(0, MAX_ACTIONS).map(({ rec }) => rec)
   const values = selected.map((rec) => recValue(rec))
   const sumValues = values.reduce((a, b) => a + b, 0)
-  const points = values.map((v) => Math.max(10, Math.round((v / sumValues) * 1000)))
-  const drift = 1000 - points.reduce((a, b) => a + b, 0)
-  if (drift !== 0) {
-    const biggest = points.indexOf(Math.max(...points))
-    points[biggest] += drift
+  // Guard against an empty plan (all recs filtered out): no actions, no crash.
+  const points = sumValues > 0 ? values.map((v) => Math.max(10, Math.round((v / sumValues) * 1000))) : []
+  if (points.length > 0) {
+    const drift = 1000 - points.reduce((a, b) => a + b, 0)
+    if (drift !== 0) {
+      const biggest = points.indexOf(Math.max(...points))
+      points[biggest] = Math.max(1, points[biggest] + drift)
+    }
   }
 
   const nextMilestone = milestoneFor()

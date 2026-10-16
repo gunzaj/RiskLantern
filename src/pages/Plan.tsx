@@ -9,7 +9,13 @@ import { Button, Logo } from '../components/ui'
 import { PromptBox } from '../components/PromptBox'
 import { pickStarter } from '../lib/starter'
 import { ProgressRail } from '../components/ProgressRail'
-import { subtaskProgress, setActionDone } from '../lib/progress'
+import {
+  earnedPoints,
+  isActionDone,
+  scoreUnlockThreshold,
+  setActionDone,
+  subtaskProgress,
+} from '../lib/progress'
 
 function RecommendationCard({
   rec,
@@ -124,10 +130,10 @@ export default function Plan({ demo }: { demo?: Answers }) {
 
   const plan = useMemo(() => buildPlan(answers), [answers])
 
-  const earned = plan.actions.reduce((sum, r) => sum + (done[r.id] ? r.points : 0), 0)
-  const completed = plan.actions.filter((r) => done[r.id]).length
+  const earned = earnedPoints(plan.actions, done)
+  const completed = plan.actions.filter((r) => isActionDone(r, done)).length
 
-  const unlockThreshold = Math.min(5, plan.actions.length)
+  const unlockThreshold = scoreUnlockThreshold(plan.actions)
 
   const startWith = useMemo(() => pickStarter(plan.actions, done), [plan, done])
 
@@ -161,11 +167,14 @@ export default function Plan({ demo }: { demo?: Answers }) {
     store.save({ answers, done })
   }, [answers, done, navigate, isDemo])
 
+  // Lantern glow follows plan progress; reset it when leaving so other pages
+  // (e.g. the landing hero) keep their default glow.
   useEffect(() => {
-    document.documentElement.style.setProperty(
-      '--lit',
-      plan.actions.length ? String(completed / plan.actions.length) : '0',
-    )
+    const root = document.documentElement
+    root.style.setProperty('--lit', plan.actions.length ? String(completed / plan.actions.length) : '0')
+    return () => {
+      root.style.removeProperty('--lit')
+    }
   }, [completed, plan.actions.length])
 
   useEffect(() => {
@@ -386,6 +395,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
           {!isDemo && (
             <button
               onClick={() => {
+                if (!window.confirm('Erase your answers and progress from this browser? This cannot be undone.')) return
                 store.clear()
                 navigate('/')
               }}

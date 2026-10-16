@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Button, Logo } from '../components/ui'
+import { ButtonLink, Logo } from '../components/ui'
 import { loadDraft } from '../lib/storage'
 
 const STEPS = [
@@ -53,11 +53,9 @@ export default function Landing() {
             plan you can finish.
           </p>
           <div className="mt-8">
-            <Link to="/assessment">
-              <Button className="px-8 py-3 text-[15px]">
-                {hasDraft ? 'Resume the assessment' : 'Start the assessment'}
-              </Button>
-            </Link>
+            <ButtonLink to="/assessment" className="px-8 py-3 text-[15px]">
+              {hasDraft ? 'Resume the assessment' : 'Start the assessment'}
+            </ButtonLink>
           </div>
           <p className="mt-4 text-xs text-stone-400">
             No account · No tracking · Answers stay in your browser

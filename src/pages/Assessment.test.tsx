@@ -1,0 +1,98 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import Assessment from './Assessment'
+import * as store from '../lib/storage'
+import type { Answers } from '../lib/types'
+
+// Answers to every question before the crypto gate.
+const BEFORE_CRYPTO: Answers = {
+  pm: ['all'],
+  email_mfa: ['app'],
+  sms_money: ['no'],
+  updates: ['yes'],
+  device_backup: ['yes'],
+  past_incidents: ['nothing'],
+  family: ['yes'],
+  travel: ['often'],
+  public_profile: ['no'],
+  at_risk: ['no'],
+  money_accounts: ['crypto'],
+  money_alerts: ['yes'],
+  worries: ['scams'],
+}
+
+function PlanStub() {
+  const state = useLocation().state as { answers: Answers }
+  return <pre data-testid="plan">{JSON.stringify(state.answers)}</pre>
+}
+
+function renderAssessment() {
+  render(
+    <MemoryRouter initialEntries={['/assessment']}>
+      <Routes>
+        <Route path="/" element={<p>landing</p>} />
+        <Route path="/assessment" element={<Assessment />} />
+        <Route path="/plan" element={<PlanStub />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+const heading = () => screen.getByRole('heading', { level: 2 }).textContent
+
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+})
+
+describe('Assessment', () => {
+  it('auto-advances after a single-choice answer and saves it', () => {
+    renderAssessment()
+    expect(heading()).toBe('How do you manage passwords?')
+    fireEvent.click(screen.getByRole('radio', { name: /some accounts/ }))
+    expect(heading()).toBe('What protects your main email account besides the password?')
+    expect(store.loadDraft()).toEqual({ pm: ['some'] })
+  })
+
+  it('requires at least one pick on multi-choice questions', () => {
+    store.saveDraft({
+      pm: ['all'],
+      email_mfa: ['app'],
+      sms_money: ['no'],
+      updates: ['yes'],
+      device_backup: ['yes'],
+    })
+    renderAssessment()
+    expect(heading()).toBe('Has any of this ever happened to you?')
+    const next = screen.getByRole('button', { name: /Continue/ })
+    expect(next).toHaveProperty('disabled', true)
+    fireEvent.click(screen.getByRole('checkbox', { name: /phished/ }))
+    expect(next).toHaveProperty('disabled', false)
+    fireEvent.click(next)
+    expect(heading()).toBe('Would anyone need access to your assets if something happened to you?')
+  })
+
+  it('resumes at the first unanswered question', () => {
+    store.saveDraft(BEFORE_CRYPTO)
+    renderAssessment()
+    expect(heading()).toBe('Do you hold cryptocurrency?')
+  })
+
+  it('reveals crypto questions for holders and finishes without them otherwise', () => {
+    store.saveDraft(BEFORE_CRYPTO)
+    renderAssessment()
+    fireEvent.click(screen.getByRole('radio', { name: /under \$1,000/ }))
+    expect(heading()).toBe('Do you use a hardware wallet?')
+    expect(screen.getByText(/question 15 of ~19/)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
+    expect(heading()).toBe('Do you hold cryptocurrency?')
+    fireEvent.click(screen.getByRole('radio', { name: /No crypto/ }))
+
+    const answers = JSON.parse(screen.getByTestId('plan').textContent!) as Answers
+    expect(answers.crypto_holdings).toEqual(['none'])
+    expect(answers.hww).toBeUndefined()
+  })
+})

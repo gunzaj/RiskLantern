@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import {
+  coveredThreats,
+  earnedPoints,
   isActionDone,
+  scoreUnlockThreshold,
   setActionDone,
   setSubtaskDone,
   subtaskKey,
   subtaskProgress,
 } from './progress'
-import type { PlannedAction } from '../lib/types'
+import type { PlanResult, PlannedAction } from '../lib/types'
 
 const withSubs: PlannedAction = {
   id: 'demo',
@@ -89,5 +92,64 @@ describe('setActionDone', () => {
     const on = setActionDone(noSubs, {}, true)
     expect(on.plain).toBe(true)
     expect(setActionDone(noSubs, on, false).plain).toBeUndefined()
+  })
+})
+
+describe('earnedPoints', () => {
+  it('only counts actions that are fully complete', () => {
+    const partial = { 'demo:0': true, 'demo:1': true, 'demo:2': true, plain: true }
+    expect(earnedPoints([withSubs, noSubs], partial)).toBe(100)
+  })
+
+  it('ignores an action whose subtasks are incomplete even if flagged', () => {
+    const done = { demo: true, 'demo:0': true, 'demo:1': true }
+    expect(earnedPoints([withSubs], done)).toBe(0)
+  })
+})
+
+describe('coveredThreats', () => {
+  const actionA: PlannedAction = { ...noSubs, id: 'a', threats: ['phishing'], points: 50 }
+  const actionB: PlannedAction = { ...withSubs, id: 'b', threats: ['phishing'], points: 50 }
+
+  const plan: PlanResult = {
+    tier: 0,
+    tierName: '',
+    tierSummary: '',
+    personas: [],
+    worries: [],
+    threats: [
+      {
+        threat: {
+          id: 'phishing',
+          name: 'Phishing',
+          blurb: '',
+          likelihood: () => 0,
+          impact: () => 0,
+        },
+        likelihood: 0,
+        impact: 0,
+        score: 0,
+      },
+    ],
+    actions: [actionA, actionB],
+  }
+
+  it('marks a threat covered only when every defender is done', () => {
+    expect(coveredThreats(plan, { a: true, 'b:0': true, 'b:1': true, 'b:2': true })).toEqual({
+      phishing: true,
+    })
+    expect(coveredThreats(plan, { a: true, 'b:0': true })).toEqual({ phishing: false })
+  })
+
+  it('does not mark a threat with no defenders', () => {
+    const noDefenders: PlanResult = { ...plan, actions: [] }
+    expect(coveredThreats(noDefenders, {})).toEqual({ phishing: false })
+  })
+})
+
+describe('scoreUnlockThreshold', () => {
+  it('unlocks after five actions, or all of them for shorter plans', () => {
+    expect(scoreUnlockThreshold(Array(12).fill(withSubs))).toBe(5)
+    expect(scoreUnlockThreshold([withSubs, noSubs])).toBe(2)
   })
 })

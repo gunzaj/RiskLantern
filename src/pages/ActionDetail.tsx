@@ -123,7 +123,14 @@ export default function ActionDetail() {
                 {complete ? ' · complete' : ''}
               </p>
             </div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-stone-100">
+            <div
+              className="mt-3 h-2 overflow-hidden rounded-full bg-stone-100"
+              role="progressbar"
+              aria-valuenow={completed}
+              aria-valuemin={0}
+              aria-valuemax={total}
+              aria-label={`${action.title} progress`}
+            >
               <div
                 className="h-full rounded-full bg-lantern-400 transition-all duration-300"
                 style={{ width: `${pct}%` }}
@@ -164,7 +171,8 @@ export default function ActionDetail() {
                     )}
                     <button
                       onClick={() => persist(setSubtaskDone(action, done, i, !checked))}
-                      aria-pressed={checked}
+                      role="checkbox"
+                      aria-checked={checked}
                       className={`flex w-full items-start gap-3.5 overflow-hidden rounded-2xl border py-4 pl-5 pr-4 text-left transition-colors ${
                         checked
                           ? 'border-transparent bg-[#fafaf8]'

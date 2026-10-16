@@ -1,6 +1,7 @@
 import type { PlannedAction, PlanResult } from './types'
-import { BADGE_META } from '../components/ui'
+import { BADGE_META } from './badges'
 import { milestoneLabel } from './milestones'
+import { scoreUnlockThreshold } from './progress'
 import { buildLearnPrompt } from './prompt'
 
 function esc(s: string): string {
@@ -9,6 +10,22 @@ function esc(s: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+}
+
+// Inline JSON inside <script> must not be able to close the tag early.
+function scriptJson(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, '\\u003c')
+}
+
+// Short stable fingerprint of the plan's action list, so each distinct plan
+// keeps its own progress in the exported file's browser storage.
+export function planFingerprint(plan: PlanResult): string {
+  let h = 0x811c9dc5
+  for (const ch of plan.actions.map((a) => a.id).join('|')) {
+    h ^= ch.charCodeAt(0)
+    h = Math.imul(h, 0x01000193)
+  }
+  return (h >>> 0).toString(36)
 }
 
 function actionHtml(a: PlannedAction): string {
@@ -46,8 +63,10 @@ function actionHtml(a: PlannedAction): string {
 
   const box = a.subtasks?.length
     ? ''
-    : `<input type="checkbox" class="main-check" />
-       <span class="box main-box" aria-hidden="true"></span>`
+    : `<label class="main-label">
+        <input type="checkbox" class="main-check" aria-label="Mark &quot;${esc(a.title)}&quot; as done" />
+        <span class="box main-box" aria-hidden="true"></span>
+      </label>`
 
   return `
   <article class="action" data-id="${esc(a.id)}" data-points="${a.points}">
@@ -67,14 +86,18 @@ function actionHtml(a: PlannedAction): string {
           <p class="aiprompt-help">Paste it into ChatGPT, Claude, Gemini, or any AI you like for a beginner-friendly walkthrough of this exact task.</p>
           <pre>${esc(buildLearnPrompt(a))}</pre>
         </details>
-        <p class="meta">Defends against: ${esc(a.threats[0].replace(/-/g, ' '))}${tools ? ' &middot; Tools: ' + tools : ''}</p>
+        <p class="meta">Defends against: ${esc(a.threats.map((t) => t.replace(/-/g, ' ')).join(', '))}${tools ? ' &middot; Tools: ' + tools : ''}</p>
       </div>
     </div>
   </article>`
 }
 
-export function buildReportHtml(plan: PlanResult, done: Record<string, boolean>): string {
-  const date = new Date().toLocaleDateString(undefined, {
+export function buildReportHtml(
+  plan: PlanResult,
+  done: Record<string, boolean>,
+  exportedAt: number = Date.now(),
+): string {
+  const date = new Date(exportedAt).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -134,7 +157,7 @@ ${plan.worries
     Object.entries(done).filter(([k, v]) => relevantKeys.has(k) && v),
   )
 
-  const threshold = Math.min(5, plan.actions.length)
+  const threshold = scoreUnlockThreshold(plan.actions)
 
   const html = `<!doctype html>
 <html lang="en">
@@ -179,8 +202,9 @@ ${plan.worries
   .wlabel { font-weight:600; }
   .action { background:#fff; border:1px solid var(--line); border-radius:16px; margin-bottom:12px; transition:opacity .2s; }
   .action.done { opacity:.55; }
-  .action label { display:flex; gap:14px; padding:18px; cursor:pointer; }
+  .main-label { position:relative; display:flex; cursor:pointer; }
   .action input { position:absolute; opacity:0; pointer-events:none; }
+  .action input:focus-visible + .box { outline:2px solid var(--amber); outline-offset:2px; }
   .box { flex:none; width:22px; height:22px; margin-top:2px; border:2px solid #d6d3d1; border-radius:99px; background:#fff; }
   .action.done .box { background:#16a34a; border-color:#16a34a; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-size:12px; background-position:center; background-repeat:no-repeat; }
   .body { min-width:0; }
@@ -250,12 +274,19 @@ ${milestones}
 <script>
 (function () {
   var THRESHOLD = ${threshold};
-  var ACTIONS = ${JSON.stringify(plan.actions.map((a) => ({ id: a.id, points: a.points, subs: a.subtasks?.length ?? 0 })))};
-  var done = ${JSON.stringify(carried)};
-  var KEY = 'risklantern-exported-plan';
-  try { done = JSON.parse(localStorage.getItem(KEY) || 'null') || done; } catch (e) {}
+  var ACTIONS = ${scriptJson(plan.actions.map((a) => ({ id: a.id, points: a.points, subs: a.subtasks?.length ?? 0 })))};
+  var done = ${scriptJson(carried)};
+  // One storage slot per plan. Progress saved from this file (or a later
+  // export of the same plan) wins; progress from an older export does not.
+  var EXPORTED_AT = ${exportedAt};
+  var KEY = 'risklantern-exported-plan:${planFingerprint(plan)}';
+  var base = EXPORTED_AT;
+  try {
+    var stored = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (stored && stored.done && stored.base >= EXPORTED_AT) { done = stored.done; base = stored.base; }
+  } catch (e) {}
 
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ base: base, done: done })); } catch (e) {} }
 
   function isDone(a) {
     if (a.subs) {
@@ -315,14 +346,17 @@ ${milestones}
     var main = el.querySelector('.main-check');
     if (main) {
       main.addEventListener('change', function (ev) {
-        done[id] = ev.target.checked;
+        if (ev.target.checked) done[id] = true;
+        else delete done[id];
         save();
         render();
       });
     }
     el.querySelectorAll('input[data-sub]').forEach(function (input) {
       input.addEventListener('change', function (ev) {
-        done[id + ':' + input.getAttribute('data-sub')] = ev.target.checked;
+        var k = id + ':' + input.getAttribute('data-sub');
+        if (ev.target.checked) done[k] = true;
+        else delete done[k];
         save();
         render();
       });
@@ -330,6 +364,7 @@ ${milestones}
   });
 
   document.getElementById('reset').addEventListener('click', function () {
+    if (!window.confirm('Uncheck every item in this plan?')) return;
     done = {};
     save();
     render();
