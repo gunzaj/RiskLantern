@@ -116,6 +116,13 @@ describe('assessment draft', () => {
     expect(draft.bogus_question).toBeUndefined()
   })
 
+  it('repairs contradictory multi-choice answers from older drafts', () => {
+    saveDraft({ money_accounts: ['none', 'bank'] })
+    expect(loadDraft().money_accounts).toEqual(['bank'])
+    saveDraft({ money_accounts: ['bank', 'none'] })
+    expect(loadDraft().money_accounts).toEqual(['none'])
+  })
+
   it('rejects drafts from other schema versions', () => {
     storage.setItem(
       'risklantern.assessment.v1',

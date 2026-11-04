@@ -19,6 +19,20 @@ export function buildLearnPrompt(rec: Rec): string {
         ]
       : []
 
+  const asks =
+    tools.length > 0
+      ? [
+          `Help me pick the right tool from the list (ask about my devices, budget, and must-have features first).`,
+          `Walk me through the task step by step, assuming I am a complete beginner.`,
+          `Warn me about the 2-3 most common mistakes people make with this.`,
+          `Tell me how to verify I did it correctly when I'm done.`,
+        ]
+      : [
+          `Walk me through the task step by step, assuming I am a complete beginner.`,
+          `Warn me about the 2-3 most common mistakes people make with this.`,
+          `Tell me how to verify I did it correctly when I'm done.`,
+        ]
+
   return [
     `I want to learn how to do this security task properly. Act as a patient, plain-language security coach for a non-technical beginner.`,
     ``,
@@ -28,20 +42,14 @@ export function buildLearnPrompt(rec: Rec): string {
     ``,
     `The steps I plan to follow:`,
     steps,
-    rec.warning ? `` : ``,
-    rec.warning ? `Important warning I was given: ${rec.warning}` : ``,
+    ...(rec.warning ? [``, `Important warning I was given: ${rec.warning}`] : []),
     ``,
     `It defends against: ${threats}.`,
     ...toolSection,
     ``,
     `Please:`,
     `1. Explain in simple terms why this task matters and what goes wrong without it.`,
-    tools.length > 0
-      ? `2. Help me pick the right tool from the list (ask about my devices, budget, and must-have features first).`
-      : `2. Walk me through it step by step, assuming I am a complete beginner.`,
-    `3. Walk me through the task step by step, assuming I am a complete beginner.`,
-    `4. Warn me about the 2-3 most common mistakes people make with this.`,
-    `5. Tell me how to verify I did it correctly when I'm done.`,
+    ...asks.map((ask, i) => `${i + 2}. ${ask}`),
     ``,
     `Keep it jargon-free, encouraging, and under ~400 words. Ask me one clarifying question first if my device or situation changes the instructions (e.g. iPhone vs Android, Mac vs Windows).`,
   ]

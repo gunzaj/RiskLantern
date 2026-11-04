@@ -77,13 +77,15 @@ export function earnedPoints(actions: PlannedAction[], done: Record<string, bool
   return actions.reduce((sum, a) => sum + (isActionDone(a, done) ? a.points : 0), 0)
 }
 
-// A top threat is "covered" once every action defending it is done.
+// A top threat is "covered" once every action defending it is done. The plan
+// page shows the top three, so callers can pass a smaller limit.
 export function coveredThreats(
   plan: PlanResult,
   done: Record<string, boolean>,
+  limit = 4,
 ): Record<string, boolean> {
   const map: Record<string, boolean> = {}
-  for (const t of plan.threats.slice(0, 4)) {
+  for (const t of plan.threats.slice(0, limit)) {
     const defenders = plan.actions.filter((a) => a.threats.includes(t.threat.id))
     map[t.threat.id] = defenders.length > 0 && defenders.every((a) => isActionDone(a, done))
   }

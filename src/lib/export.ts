@@ -74,7 +74,7 @@ function actionHtml(a: PlannedAction): string {
       ${box}
       <div class="body">
         <h3><span class="title">${esc(a.title)}</span>
-          ${a.badges.map((b) => `<span class="badge">${esc(BADGE_META[b].label)}</span>`).join('')}
+          ${a.badges.map((b) => `<span class="badge" title="${esc(BADGE_META[b].hint)}">${esc(BADGE_META[b].label)}</span>`).join('')}
           <span class="pts">+${a.points} pts</span>
           <span class="time">${esc(a.time)}</span>
         </h3>
@@ -136,7 +136,7 @@ ${plan.worries
     <span class="wlabel">${esc(w.label)}</span>
     <p>${
       w.verdict === 'high'
-        ? `Yes, this is #${w.rank} of ${w.total} for you. Worth the worry, and it is in your plan.`
+        ? `Yes, this is #${w.rank} of ${w.total} for you. Worth the worry.`
         : w.verdict === 'mid'
           ? `Real, but only #${w.rank} of ${w.total} for you — behind more likely things.`
           : `Lower than most people assume — #${w.rank} of ${w.total}. Your plan focuses elsewhere first.`
@@ -166,7 +166,7 @@ ${plan.worries
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RiskLantern plan</title>
 <style>
-  :root { --amber:#f59e0b; --ink:#1c1917; --muted:#78716c; --line:#e7e5e4; }
+  :root { --amber:#f59e0b; --ink:#1c1917; --muted:#6d6761; --line:#e7e5e4; }
   * { box-sizing:border-box; }
   body { margin:0 auto; max-width:720px; padding:32px 20px 80px; font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#faf9f5; }
   header { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
@@ -178,7 +178,7 @@ ${plan.worries
   .scorecard { background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px; margin:20px 0; }
   .score { font-size:34px; font-weight:900; letter-spacing:-0.02em; }
   .score span { font-size:15px; font-weight:600; color:var(--muted); }
-  .score.locked { color:#d6d3d1; }
+  .score.locked { color:var(--muted); }
   .lockmsg { margin:6px 0 0; font-size:14px; color:var(--muted); }
   .bar { height:10px; background:#f5f5f4; border-radius:99px; overflow:hidden; margin:10px 0 8px; }
   .bar div { height:100%; width:0%; background:var(--amber); border-radius:99px; transition:width .3s; }
@@ -188,7 +188,7 @@ ${plan.worries
   .threats { list-style:none; margin:16px 0 8px; padding:4px 20px; background:#fff; border:1px solid var(--line); border-radius:16px; }
   .threats li { margin:0; padding:12px 0; border-bottom:1px solid var(--line); }
   .threats li:last-child { border-bottom:none; }
-  .tnum { font-size:11px; color:#c8c3bd; margin-right:8px; }
+  .tnum { font-size:11px; color:var(--muted); margin-right:8px; }
   .worries-wrap { margin:16px 0 8px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 20px; }
   .worries-wrap summary { cursor:pointer; font-size:14px; font-weight:700; }
   .worries-wrap summary span { font-weight:400; color:var(--muted); }
@@ -205,7 +205,7 @@ ${plan.worries
   .main-label { position:relative; display:flex; cursor:pointer; }
   .action input { position:absolute; opacity:0; pointer-events:none; }
   .action input:focus-visible + .box { outline:2px solid var(--amber); outline-offset:2px; }
-  .box { flex:none; width:22px; height:22px; margin-top:2px; border:2px solid #d6d3d1; border-radius:99px; background:#fff; }
+  .box { flex:none; width:22px; height:22px; margin-top:2px; border:2px solid #8a8580; border-radius:99px; background:#fff; }
   .action.done .box { background:#16a34a; border-color:#16a34a; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-size:12px; background-position:center; background-repeat:no-repeat; }
   .body { min-width:0; }
   h3 { margin:0; font-size:16px; }
@@ -228,15 +228,15 @@ ${plan.worries
   .subs label.sub:hover { background:#f5f5f4; }
   .action.done .subs .box, .subs input:checked + .box { background:#3f6f4f; border-color:#3f6f4f; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-size:12px; background-position:center; background-repeat:no-repeat; }
   .subs input:checked ~ .stext { text-decoration:line-through; color:var(--muted); }
-  .snum { font-weight:700; font-size:11px; color:#c8c3bd; margin-right:4px; }
+  .snum { font-weight:700; font-size:11px; color:var(--muted); margin-right:4px; }
   .stext { flex:1; min-width:0; }
-  .meta { margin:12px 0 0; font-size:12px; color:#a8a29e; }
-  .meta a { color:#a8a29e; }
+  .meta { margin:12px 0 0; font-size:12px; color:var(--muted); }
+  .meta a { color:var(--muted); }
   .aiprompt { margin:12px 0 0; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#fbfaf8; }
   .aiprompt summary { cursor:pointer; font-size:13px; font-weight:700; }
   .aiprompt-help { margin:6px 0 8px; font-size:12px; color:var(--muted); }
   .aiprompt pre { margin:0; padding:10px; background:#fff; border:1px solid var(--line); border-radius:8px; font-size:12px; line-height:1.55; white-space:pre-wrap; font-family:inherit; color:#44403c; }
-  footer { margin-top:40px; font-size:12px; color:#a8a29e; text-align:center; }
+  footer { margin-top:40px; font-size:12px; color:var(--muted); text-align:center; }
   button.reset { margin-top:16px; font-size:12px; color:var(--muted); background:none; border:none; cursor:pointer; text-decoration:underline; }
 </style>
 </head>

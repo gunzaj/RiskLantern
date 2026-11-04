@@ -10,9 +10,17 @@
   --color-paper: #f5f4f0;
   --color-chalk: #f5f4f0;
   --color-ink: #191714;
+  /* Cards and raised panels. */
+  --color-surface: #ffffff;
+  /* Text on amber fills; stays dark in both themes. */
+  --color-on-accent: #191714;
   --color-night: #16120e;
   --color-nightline: rgba(255, 182, 39, 0.14);
-  --color-smoke: #8a8580;
+  /* Secondary text. Meets WCAG AA (≥4.5:1) on paper, white and stone-50/100;
+     lighter grays are for borders and decoration only, never for text. */
+  --color-muted: #6d6761;
+  /* Unchecked checkbox/radio outlines: ≥3:1 against white (WCAG 1.4.11). */
+  --color-control: #8a8580;
 
   /* flame (was lantern amber) — same token names so existing classes carry over */
   --color-lantern-50: #fff8eb;
@@ -30,6 +38,41 @@
   --color-sage-500: #3f6f4f;
   --color-sage-600: #355f43;
   --color-sage-700: #2c4f38;
+}
+
+/* Dark mode: redefine the palette, not the components. Every color above is
+   used by role (paper = page, surface = cards, ink = text and primary fills,
+   muted = secondary text, stone = neutral lines and fills), so swapping the
+   values flips the whole UI. Screen only, so printing stays light. Contrast
+   is AA or better: muted text ≥5.8:1, body text ≥9.5:1 on every surface. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-paper: #14120f;
+    --color-chalk: #14120f;
+    --color-ink: #f2efe9;
+    --color-surface: #1e1b17;
+    --color-muted: #a39d95;
+    --color-control: #7a746d;
+
+    --color-stone-50: #1a1814;
+    --color-stone-100: #26231e;
+    --color-stone-200: #34302a;
+    --color-stone-300: #4a453e;
+    --color-stone-500: #8a8580;
+    --color-stone-600: #cfc9c1;
+    --color-stone-700: #ddd7cf;
+
+    --color-lantern-50: #2a2114;
+    --color-lantern-200: #5a4316;
+    --color-lantern-300: #7a5a1c;
+    --color-lantern-700: #f2b84b;
+
+    --color-sage-50: #17221b;
+    --color-sage-100: #1f3326;
+    --color-sage-600: #8cc49c;
+    --color-sage-700: #a9d6b6;
+  }
 }
 
 html {
@@ -148,9 +191,10 @@ h3 {
 
 .check-path {
   stroke-dasharray: 18;
-  stroke-dashoffset: 18;
+  stroke-dashoffset: 0;
 }
-.task-done .check-path {
+.task-just-done .check-path {
+  stroke-dashoffset: 18;
   animation: draw 0.4s cubic-bezier(0.22, 0.68, 0.24, 1) forwards;
 }
 @keyframes draw {

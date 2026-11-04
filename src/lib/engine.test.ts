@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPlan, computeFlags, computeTier, unmetRequires } from './engine'
+import { TIER_LEVELS, buildPlan, computeFlags, computeTier, unmetRequires } from './engine'
 import type { Answers } from '../lib/types'
 
 const answersWith = (q: string, values: string[]): Answers => ({ [q]: values })
@@ -339,5 +339,15 @@ describe('buildPlan — general audience branches', () => {
     const strong = buildPlan({ ...investor, money_mfa: ['key'] })
     const score = (p: typeof weak, id: string) => p.threats.find((t) => t.threat.id === id)!.score
     expect(score(weak, 'money-takeover')).toBeGreaterThan(score(strong, 'money-takeover'))
+  })
+})
+
+describe('TIER_LEVELS', () => {
+  it('matches the tier names the plan reports', () => {
+    const cases: Answers[] = [{}, { money_accounts: ['broker'] }, { at_risk: ['yes'] }]
+    for (const answers of cases) {
+      const plan = buildPlan(answers)
+      expect(plan.tierName).toContain(TIER_LEVELS[plan.tier])
+    }
   })
 })

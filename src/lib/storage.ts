@@ -1,5 +1,6 @@
 import { QUESTIONS } from '../content/questions'
 import { RECS } from '../content/recommendations'
+import { normalizeSelection } from './questions'
 import type { Answers } from './types'
 
 export const SCHEMA_VERSION = 2
@@ -28,7 +29,7 @@ function sanitizeAnswers(answers: Answers): Answers {
   for (const [qid, values] of Object.entries(answers)) {
     const question = QUESTIONS.find((q) => q.id === qid)
     if (!question) continue
-    const validValues = values.filter((v) => question.options.some((o) => o.value === v))
+    const validValues = normalizeSelection(question, values)
     if (validValues.length > 0) cleanAnswers[qid] = validValues
   }
   return cleanAnswers

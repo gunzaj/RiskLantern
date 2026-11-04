@@ -14,9 +14,9 @@ async function copyText(text: string): Promise<boolean> {
       ta.style.opacity = '0'
       document.body.appendChild(ta)
       ta.select()
-      document.execCommand('copy')
+      const ok = document.execCommand('copy')
       ta.remove()
-      return true
+      return ok
     } catch {
       return false
     }
@@ -42,7 +42,7 @@ export function PromptBox({ rec, compact = false }: { rec: Rec; compact?: boolea
           e.stopPropagation()
           onCopy()
         }}
-        className="text-[13px] font-medium text-stone-400 hover:text-ink"
+        className="inline-flex min-h-11 items-center text-[13px] font-medium text-muted hover:text-ink"
         title="Copy a prompt you can paste into any AI assistant to learn more"
       >
         {copied ? 'Copied ✓' : 'Copy AI prompt'}
@@ -51,19 +51,19 @@ export function PromptBox({ rec, compact = false }: { rec: Rec; compact?: boolea
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-stone-200/70 bg-white">
+    <div className="overflow-hidden rounded-2xl border border-stone-200/70 bg-surface">
       <div className="flex items-center justify-between gap-3 px-5 pt-4">
-        <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-stone-400">
+        <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">
           Learn more with AI
         </p>
         <button
           onClick={onCopy}
-          className="shrink-0 rounded-full bg-ink px-4 py-1.5 text-[13px] font-semibold text-white transition-opacity hover:opacity-85"
+          className="shrink-0 rounded-full bg-ink px-4 py-1.5 text-[13px] font-semibold text-paper transition-opacity hover:opacity-85"
         >
           {copied ? 'Copied ✓' : 'Copy prompt'}
         </button>
       </div>
-      <p className="px-5 pt-2 text-sm leading-relaxed text-stone-500">
+      <p className="px-5 pt-2 text-sm leading-relaxed text-muted">
         Paste this into ChatGPT, Claude, Gemini, or any AI you like for a
         beginner-friendly walkthrough of this exact task.
       </p>

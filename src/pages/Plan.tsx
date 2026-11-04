@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { buildPlan, unmetRequires } from '../lib/engine'
+import { BADGE_META } from '../lib/badges'
+import { buildPlan, TIER_BASIS, TIER_LEVELS, TIER_SUMMARIES, unmetRequires } from '../lib/engine'
 import { MILESTONES } from '../lib/milestones'
 import { exportReport } from '../lib/export'
 import * as store from '../lib/storage'
@@ -8,18 +9,27 @@ import type { Answers, PlannedAction } from '../lib/types'
 import { Button, Logo } from '../components/ui'
 import { PromptBox } from '../components/PromptBox'
 import { pickStarter } from '../lib/starter'
+import { usePageTitle } from '../lib/usePageTitle'
+import { burstFrom } from '../lib/motion'
 import { ProgressRail } from '../components/ProgressRail'
+import { RiskDial } from '../components/RiskDial'
+import { TaskSheet } from '../components/TaskSheet'
+import { Celebration } from '../components/Celebration'
+import { HoldToErase } from '../components/HoldToErase'
 import {
+  coveredThreats,
   earnedPoints,
   isActionDone,
   scoreUnlockThreshold,
   setActionDone,
+  setSubtaskDone,
   subtaskProgress,
 } from '../lib/progress'
 
 function RecommendationCard({
   rec,
   done,
+  justDone,
   subProgress,
   blockedBy,
   onToggle,
@@ -28,6 +38,8 @@ function RecommendationCard({
 }: {
   rec: PlannedAction
   done: boolean
+  /** True for the render right after the user finished this task, to play the check-in. */
+  justDone: boolean
   subProgress: { completed: number; total: number }
   blockedBy: PlannedAction[]
   onToggle: () => void
@@ -35,53 +47,76 @@ function RecommendationCard({
   onJump: (id: string) => void
 }) {
   const [open, setOpen] = useState(false)
+  const checkRef = useRef<HTMLSpanElement>(null)
   const primaryBadge = rec.badges[0]
+
+  useEffect(() => {
+    if (justDone) burstFrom(checkRef.current, 14, 70)
+  }, [justDone])
 
   return (
     <div
       id={`action-${rec.id}`}
-      className={`scroll-mt-24 rounded-2xl border bg-white transition-colors ${
-        done ? 'border-transparent bg-stone-50' : 'border-stone-200/70'
-      }`}
+      className={`scroll-mt-24 rounded-2xl border bg-surface transition-colors ${
+        done ? 'task-done border-transparent bg-stone-50' : 'border-stone-200/70'
+      } ${justDone ? 'task-just-done' : ''}`}
     >
-      <div className="flex items-start gap-3.5 px-5 py-4">
+      <div className="flex items-start gap-1 py-4 pl-5 pr-5">
+        {/* 44px tap target around a 22px circle */}
         <button
           onClick={onToggle}
-          aria-label={done ? `Mark "${rec.title}" as not done` : `Mark "${rec.title}" as done`}
-          className={`mt-0.5 grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
-            done ? 'border-sage-500 bg-sage-500' : 'border-stone-300 bg-white hover:border-stone-500'
-          }`}
+          role="checkbox"
+          aria-checked={done}
+          aria-label={`Done: ${rec.title}`}
+          className="group/check -my-2.5 -ml-2.5 grid h-11 w-11 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-lantern-500"
         >
-          {done && (
-            <svg viewBox="0 0 14 14" className="h-3 w-3 overflow-visible">
-              <path
-                d="M2 7.4 5.6 11 12 3.4"
-                fill="none"
-                stroke="#fff"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          )}
+          <span
+            ref={checkRef}
+            className={`relative grid h-[22px] w-[22px] place-items-center rounded-full border-[1.5px] transition-colors ${
+              done ? 'border-sage-500 bg-sage-500' : 'border-control bg-surface group-hover/check:border-ink'
+            }`}
+          >
+            {done && (
+              <svg viewBox="0 0 14 14" className="h-3 w-3 overflow-visible">
+                <path
+                  className="check-path"
+                  d="M2 7.4 5.6 11 12 3.4"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
+            <span
+              aria-hidden="true"
+              className="spark pointer-events-none absolute -top-1 left-full ml-1 whitespace-nowrap font-data text-xs font-semibold text-sage-600"
+            >
+              +{rec.points}
+            </span>
+          </span>
         </button>
 
         <div className="min-w-0 flex-1">
-          <button onClick={onOpen} className="block w-full text-left">
+          <button onClick={onOpen} className="block min-h-6 w-full text-left">
             <span
               className={`text-[15px] font-semibold leading-snug tracking-tight hover:underline decoration-stone-300 underline-offset-4 ${
-                done ? 'text-stone-400 line-through' : ''
+                done ? 'text-muted line-through' : ''
               }`}
             >
               {rec.title}
             </span>
           </button>
-          <p className={`mt-1 text-[13px] text-stone-400 ${done ? 'opacity-60' : ''}`}>
+          <p className={`mt-1 text-[13px] text-muted ${done ? 'opacity-60' : ''}`}>
             {rec.time} · +{rec.points} pts
             {primaryBadge && (
-              <span className="text-stone-300">
-                {' '}· {primaryBadge === 'do-first' ? 'Do this first' : primaryBadge === 'best-value' ? 'Best value' : primaryBadge === 'biggest-shield' ? 'Biggest shield' : 'Easiest win'}
-              </span>
+              <>
+                {' · '}
+                <span className="font-semibold text-lantern-700" title={BADGE_META[primaryBadge].hint}>
+                  {BADGE_META[primaryBadge].label}
+                </span>
+              </>
             )}
             {subProgress.total > 0 && (
               <span> · {subProgress.completed}/{subProgress.total} steps</span>
@@ -91,20 +126,20 @@ function RecommendationCard({
           {blockedBy.length > 0 && !done && (
             <button
               onClick={() => onJump(blockedBy[0].id)}
-              className="mt-1.5 block text-left text-[13px] font-medium text-lantern-700 hover:text-lantern-600"
+              className="mt-1.5 block text-left text-[13px] font-medium text-lantern-700 hover:underline"
             >
               Do “{blockedBy[0].title}” first →
             </button>
           )}
 
           {open && (
-            <p className="mt-2.5 text-sm leading-relaxed text-stone-500">{rec.why}</p>
+            <p className="mt-2.5 text-sm leading-relaxed text-muted">{rec.why}</p>
           )}
 
-          <div className="mt-1.5 flex items-center gap-4">
+          <div className="-mb-2 mt-0.5 flex items-center gap-4">
             <button
               onClick={() => setOpen(!open)}
-              className="text-[13px] font-medium text-stone-400 hover:text-ink"
+              className="inline-flex min-h-11 items-center text-[13px] font-medium text-muted hover:text-ink"
               aria-expanded={open}
             >
               {open ? 'Show less' : 'Why this matters'}
@@ -126,9 +161,12 @@ export default function Plan({ demo }: { demo?: Answers }) {
     const fromNav = (location.state as { answers?: Answers } | null)?.answers
     return fromNav ?? store.load().answers
   })
-  const [done, setDone] = useState<Record<string, boolean>>(() => store.load().done)
+  // The sample starts blank and is never saved, so it can't show (or touch)
+  // the visitor's own progress.
+  const [done, setDone] = useState<Record<string, boolean>>(() => (demo ? {} : store.load().done))
 
   const plan = useMemo(() => buildPlan(answers), [answers])
+  usePageTitle(isDemo ? 'Sample plan' : 'Your plan')
 
   const earned = earnedPoints(plan.actions, done)
   const completed = plan.actions.filter((r) => isActionDone(r, done)).length
@@ -136,6 +174,22 @@ export default function Plan({ demo }: { demo?: Answers }) {
   const unlockThreshold = scoreUnlockThreshold(plan.actions)
 
   const startWith = useMemo(() => pickStarter(plan.actions, done), [plan, done])
+
+  const [justDone, setJustDone] = useState<string | null>(null)
+  const [sheetId, setSheetId] = useState<string | null>(null)
+  const [celebrating, setCelebrating] = useState(false)
+  const sheetAction = plan.actions.find((a) => a.id === sheetId) ?? null
+
+  // Every change to progress goes through here so the check-in animation and
+  // the all-done celebration fire on the transition, never on page load.
+  function applyDone(rec: PlannedAction, next: Record<string, boolean>) {
+    const finished = !isActionDone(rec, done) && isActionDone(rec, next)
+    setDone(next)
+    if (!finished) return
+    setJustDone(rec.id)
+    setTimeout(() => setJustDone((id) => (id === rec.id ? null : id)), 1800)
+    if (plan.actions.every((a) => isActionDone(a, next))) setTimeout(() => setCelebrating(true), 700)
+  }
 
   const scrollToAction = (id: string) => {
     const el = document.getElementById(`action-${id}`)
@@ -148,15 +202,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
   const heroRef = useRef<HTMLElement>(null)
   const [railVisible, setRailVisible] = useState(false)
 
-  const coveredThreats = useMemo(() => {
-    const map: Record<string, boolean> = {}
-    for (const t of plan.threats.slice(0, 3)) {
-      const defenders = plan.actions.filter((a) => a.threats.includes(t.threat.id))
-      map[t.threat.id] =
-        defenders.length > 0 && defenders.every((a) => !!done[a.id])
-    }
-    return map
-  }, [plan, done])
+  const coverage = useMemo(() => coveredThreats(plan, done, 3), [plan, done])
 
   useEffect(() => {
     if (isDemo) return
@@ -211,15 +257,16 @@ export default function Plan({ demo }: { demo?: Answers }) {
             onClick={() =>
               isDemo
                 ? navigate('/assessment')
-                : navigate('/assessment', { state: { answers } })
+                : navigate('/assessment', { state: { answers, edit: true } })
             }
-            className="font-medium text-stone-400 hover:text-ink"
+            className="inline-flex min-h-11 items-center font-medium text-muted hover:text-ink"
           >
             {isDemo ? 'Start your own' : 'Edit answers'}
           </button>
           <button
             onClick={() => window.print()}
-            className="font-medium text-stone-400 hover:text-ink"
+            className="inline-flex min-h-11 items-center font-medium text-muted hover:text-ink"
+            aria-label="Print or save as PDF"
           >
             PDF
           </button>
@@ -230,16 +277,16 @@ export default function Plan({ demo }: { demo?: Answers }) {
         {isDemo && (
           <div className="no-print mb-6 rounded-2xl border border-lantern-200 bg-lantern-50/60 px-5 py-4 text-center">
             <p className="text-sm font-semibold">This is a sample plan — explore freely, nothing is saved.</p>
-            <div className="mt-1 flex items-center justify-center gap-4 text-sm">
+            <div className="mt-1 flex flex-col items-center justify-center text-sm sm:flex-row sm:gap-4">
               <Link
                 to="/"
-                className="font-medium text-stone-400 hover:text-ink"
+                className="inline-flex min-h-11 items-center font-medium text-muted hover:text-ink"
               >
                 ← Back to home
               </Link>
               <Link
                 to="/assessment"
-                className="font-medium text-lantern-700 hover:underline"
+                className="inline-flex min-h-11 items-center font-medium text-lantern-700 hover:underline"
               >
                 Start your own assessment →
               </Link>
@@ -248,56 +295,89 @@ export default function Plan({ demo }: { demo?: Answers }) {
         )}
         {/* Summary */}
         <section ref={heroRef} className="scroll-mt-24 pt-2">
-          <p className="font-data text-[11px] font-semibold uppercase tracking-[0.18em] text-lantern-700">
-            {plan.tierName}
-          </p>
-          <h1 className="mt-2 text-3xl font-extrabold leading-[1.1] tracking-tight text-balance sm:text-4xl">
+          <RiskDial tier={plan.tier} levels={TIER_LEVELS} summaries={TIER_SUMMARIES()} />
+          <h1 className="mt-8 text-3xl font-extrabold leading-[1.1] tracking-tight text-balance sm:text-4xl">
             Your risks, ranked.
           </h1>
-          <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-stone-500">
-            {plan.tierSummary}
-          </p>
+          <p className="mt-2 max-w-[52ch] text-[13px] text-muted">{TIER_BASIS}</p>
           {plan.personas.length > 0 && (
-            <p className="mt-3 text-[13px] text-stone-400">
+            <p className="mt-3 text-[13px] text-muted">
               {plan.personas.join(' · ')}
             </p>
           )}
 
           <ol className="mt-8 border-t border-stone-200/70">
-            {plan.threats.slice(0, 3).map(({ threat }, i) => (
-              <li
-                key={threat.id}
-                className="flex items-baseline gap-4 border-b border-stone-200/70 py-3.5"
-              >
-                <span className="shrink-0 font-data text-xs text-stone-300">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span className={`text-[15px] font-semibold tracking-tight ${coveredThreats[threat.id] ? 'text-stone-300 line-through' : ''}`}>
-                  {threat.name}
-                </span>
-                {coveredThreats[threat.id] && (
-                  <span className="ml-auto shrink-0 text-xs font-medium text-sage-600">
-                    Covered
-                  </span>
-                )}
-              </li>
-            ))}
+            {plan.threats.slice(0, 3).map(({ threat }, i) => {
+              const covered = coverage[threat.id]
+              const defenders = plan.actions.filter((a) => a.threats.includes(threat.id))
+              return (
+                <li key={threat.id} className="border-b border-stone-200/70">
+                  <details className="group">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-baseline gap-4 py-3.5 [&::-webkit-details-marker]:hidden">
+                      <span className="shrink-0 font-data text-xs text-muted">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span
+                        className={`text-[15px] font-semibold tracking-tight ${covered ? 'text-muted line-through' : ''}`}
+                      >
+                        {threat.name}
+                      </span>
+                      <span className="ml-auto flex shrink-0 items-baseline gap-3">
+                        {covered && <span className="text-xs font-medium text-sage-600">Covered</span>}
+                        <span
+                          aria-hidden="true"
+                          className="text-muted transition-transform group-open:rotate-180"
+                        >
+                          ↓
+                        </span>
+                      </span>
+                    </summary>
+                    <div className="pb-4 pl-8">
+                      <p className="max-w-[60ch] text-sm leading-relaxed text-muted">{threat.blurb}</p>
+                      {defenders.length > 0 ? (
+                        <div className="no-print mt-3 flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-medium text-muted">Addressed by</span>
+                          {defenders.map((a) => (
+                            <button
+                              key={a.id}
+                              onClick={() => scrollToAction(a.id)}
+                              className={`min-h-8 rounded-full px-3 py-1 text-left text-xs font-medium ring-1 ring-inset transition-colors ${
+                                done[a.id]
+                                  ? 'bg-sage-50 text-sage-700 ring-sage-100'
+                                  : 'bg-surface text-ink ring-stone-200 hover:ring-ink/40'
+                              }`}
+                            >
+                              {done[a.id] ? '✓ ' : ''}
+                              {a.title}
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="mt-3 text-xs text-muted">
+                          No task on your list targets this directly yet.
+                        </p>
+                      )}
+                    </div>
+                  </details>
+                </li>
+              )
+            })}
           </ol>
 
           {plan.worries.length > 0 && (
-            <details className="group mt-6 rounded-2xl bg-white px-5 py-4 ring-1 ring-stone-200/70">
-              <summary className="cursor-pointer list-none text-sm font-semibold">
+            <details className="group mt-6 rounded-2xl bg-surface px-5 py-4 ring-1 ring-stone-200/70">
+              <summary className="flex min-h-6 cursor-pointer list-none items-baseline text-sm font-semibold [&::-webkit-details-marker]:hidden">
                 What about your worries?
-                <span className="ml-2 font-normal text-stone-400">
+                <span className="ml-2 font-normal text-muted">
                   {plan.worries.length} checked
                 </span>
-                <span className="float-right text-stone-300 transition-transform group-open:rotate-180">↓</span>
+                <span aria-hidden="true" className="ml-auto text-muted transition-transform group-open:rotate-180">↓</span>
               </summary>
               <div className="mt-3 space-y-2.5 border-t border-stone-100 pt-3">
                 {plan.worries.map((w) => (
-                  <p key={w.worryId} className="text-sm leading-relaxed text-stone-500">
+                  <p key={w.worryId} className="text-sm leading-relaxed text-muted">
                     <span className="font-semibold text-ink">{w.label}</span>
-                    <span className="text-stone-400">
+                    <span className="text-muted">
                       {' — '}
                       {w.verdict === 'high'
                         ? `#${w.rank} for you. Worth the worry.`
@@ -314,9 +394,9 @@ export default function Plan({ demo }: { demo?: Answers }) {
 
         {/* Plan */}
         <section className="pt-12">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-xl font-extrabold tracking-tight">Your plan</h2>
-            <p className="text-[13px] text-stone-400">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+            <h2 className="whitespace-nowrap text-xl font-extrabold tracking-tight">Your plan</h2>
+            <p className="text-[13px] text-muted">
               {completed} of {plan.actions.length} tasks done · only finished tasks score
             </p>
           </div>
@@ -324,9 +404,9 @@ export default function Plan({ demo }: { demo?: Answers }) {
           {startWith && (
             <button
               onClick={() => scrollToAction(startWith.id)}
-              className="no-print mt-4 w-full rounded-2xl bg-ink px-5 py-3.5 text-left text-white transition-opacity hover:opacity-90"
+              className="no-print mt-4 w-full rounded-2xl bg-ink px-5 py-3.5 text-left text-paper transition-opacity hover:opacity-90"
             >
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
+              <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-paper/70">
                 Start with this
               </span>
               <span className="mt-0.5 block text-[15px] font-semibold">
@@ -342,10 +422,10 @@ export default function Plan({ demo }: { demo?: Answers }) {
             return (
               <div key={m.id}>
                 <div className="mb-3 mt-10 flex items-baseline justify-between gap-3">
-                  <h3 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-stone-400">
+                  <h3 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">
                     {m.label}
                   </h3>
-                  <span className="text-xs text-stone-300">
+                  <span className="text-xs text-muted">
                     {bucketDone} of {actions.length} tasks
                   </span>
                 </div>
@@ -355,14 +435,11 @@ export default function Plan({ demo }: { demo?: Answers }) {
                       key={rec.id}
                       rec={rec}
                       done={!!done[rec.id]}
+                      justDone={justDone === rec.id}
                       subProgress={subtaskProgress(rec, done)}
                       blockedBy={unmetRequires(rec, plan.actions, done)}
-                      onToggle={() => setDone((d) => setActionDone(rec, d, !done[rec.id]))}
-                      onOpen={() =>
-                        navigate(`/action/${rec.id}`, {
-                          state: { answers, ...(isDemo ? { demo: true } : {}) },
-                        })
-                      }
+                      onToggle={() => applyDone(rec, setActionDone(rec, done, !done[rec.id]))}
+                      onOpen={() => setSheetId(rec.id)}
                       onJump={scrollToAction}
                     />
                   ))}
@@ -374,7 +451,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
 
         {/* Footer */}
         <section className="no-print mt-14 border-t border-stone-200/70 pt-8 text-center">
-          <p className="mx-auto max-w-sm text-sm leading-relaxed text-stone-400">
+          <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted">
             Finish beats perfect. Save your plan, and re-run when life changes.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2.5">
@@ -386,26 +463,42 @@ export default function Plan({ demo }: { demo?: Answers }) {
             ) : (
               <Button
                 variant="secondary"
-                onClick={() => navigate('/assessment', { state: { answers } })}
+                onClick={() => navigate('/assessment', { state: { answers, edit: true } })}
               >
                 Tweak answers
               </Button>
             )}
           </div>
           {!isDemo && (
-            <button
-              onClick={() => {
-                if (!window.confirm('Erase your answers and progress from this browser? This cannot be undone.')) return
+            <HoldToErase
+              label="Start over & erase everything"
+              onConfirm={() => {
                 store.clear()
                 navigate('/')
               }}
-              className="mt-5 text-xs text-stone-300 hover:text-stone-500"
-            >
-              Start over &amp; erase everything
-            </button>
+            />
           )}
         </section>
       </main>
+
+      <TaskSheet
+        action={sheetAction}
+        actions={plan.actions}
+        done={done}
+        onClose={() => setSheetId(null)}
+        onSetSubtask={(a, i, v) => applyDone(a, setSubtaskDone(a, done, i, v))}
+        onSetDone={(a, v) => applyDone(a, setActionDone(a, done, v))}
+        onOpenOther={(id) => {
+          setSheetId(null)
+          setTimeout(() => scrollToAction(id), 350)
+        }}
+      />
+      <Celebration
+        open={celebrating}
+        score={earned}
+        onClose={() => setCelebrating(false)}
+        onSave={() => exportReport(plan, done)}
+      />
     </div>
   )
 }

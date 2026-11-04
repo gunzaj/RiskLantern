@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { relevantAnswers, visibleQuestions } from './questions'
+import { QUESTIONS } from '../content/questions'
+import {
+  QUESTION_GROUPS,
+  normalizeSelection,
+  questionGroup,
+  relevantAnswers,
+  visibleGroups,
+  visibleQuestions,
+} from './questions'
 
 describe('visibleQuestions', () => {
   const cryptoIds = ['hww', 'seed_handling', 'backup', 'verify', 'passphrase']
@@ -23,6 +31,38 @@ describe('visibleQuestions', () => {
     const ids = qs.map((q) => q.id)
     cryptoIds.forEach((id) => expect(ids).not.toContain(id))
   })
+
+  it('does not let a hidden gate answer keep follow-up questions visible', () => {
+    const qs = visibleQuestions({
+      money_accounts: ['none'],
+      crypto_holdings: ['medium'],
+      hww: ['no'],
+    })
+    const ids = qs.map((q) => q.id)
+    expect(ids).toContain('money_accounts')
+    cryptoIds.forEach((id) => expect(ids).not.toContain(id))
+  })
+})
+
+describe('normalizeSelection', () => {
+  const money = QUESTIONS.find((q) => q.id === 'money_accounts')!
+  const pm = QUESTIONS.find((q) => q.id === 'pm')!
+
+  it('makes an exclusive answer clear the others', () => {
+    expect(normalizeSelection(money, ['bank', 'broker', 'none'])).toEqual(['none'])
+  })
+
+  it('clears an exclusive answer when a real answer follows', () => {
+    expect(normalizeSelection(money, ['none', 'bank'])).toEqual(['bank'])
+  })
+
+  it('drops duplicate and unknown values', () => {
+    expect(normalizeSelection(money, ['bank', 'bank', 'nope'])).toEqual(['bank'])
+  })
+
+  it('keeps a single-choice question to its last value', () => {
+    expect(normalizeSelection(pm, ['all', 'some'])).toEqual(['some'])
+  })
 })
 
 describe('relevantAnswers', () => {
@@ -42,5 +82,19 @@ describe('relevantAnswers', () => {
     expect(
       relevantAnswers({ money_accounts: ['none'], crypto_holdings: ['medium'], hww: ['no'] }),
     ).toEqual({ money_accounts: ['none'] })
+  })
+})
+
+describe('question groups', () => {
+  it('puts every question in exactly one group, in content order', () => {
+    const grouped = QUESTION_GROUPS.flatMap((g) => g.ids)
+    expect(grouped).toEqual(QUESTIONS.map((q) => q.id))
+    for (const q of QUESTIONS) expect(questionGroup(q.id), q.id).toBeDefined()
+  })
+
+  it('only lists groups that have visible questions', () => {
+    const labels = visibleGroups({ money_accounts: ['none'] }).map((g) => g.label)
+    expect(labels).toContain('Basics')
+    expect(labels).not.toContain('Crypto')
   })
 })

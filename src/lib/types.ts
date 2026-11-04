@@ -6,6 +6,9 @@ export interface Option {
   hint?: string
   emoji?: string
   flags?: string[]
+  /** A "none of these" style answer. It clears every other pick, and picking
+   *  anything else clears it, so the answers cannot contradict each other. */
+  exclusive?: boolean
 }
 
 export interface Question {
@@ -33,6 +36,26 @@ export type MilestoneId = 'today' | 'week' | 'later'
 export interface ToolLink {
   name: string
   url: string
+  /** One plain-language line on why this tool is on the list. */
+  note?: string
+  /** Short facts shown as chips: "Free", "Open source", "iPhone", ... */
+  tags?: string[]
+  /** The tool we would suggest a complete beginner starts with. At most one per task. */
+  pick?: boolean
+}
+
+/** A tool that needs no download (iCloud backup, Time Machine, ...). Shown like
+ *  a ToolLink but with no URL, so it never goes through linkify. */
+export interface BuiltInOption {
+  name: string
+  note?: string
+  tags?: string[]
+}
+
+/** A beginner question with a plain-language answer, shown collapsed. */
+export interface Explainer {
+  q: string
+  a: string
 }
 
 export interface Rec {
@@ -50,6 +73,16 @@ export interface Rec {
   steps: string[]
   subtasks?: string[]
   tools?: ToolLink[]
+  /** Heading for the tools block when "Tools" is wrong, e.g. "Authenticator apps". */
+  toolsTitle?: string
+  /** Options that ship with the device, for tasks where the answer is "use what you have". */
+  builtIn?: BuiltInOption[]
+  /** What to have ready before starting ("Your phone and a pen"). */
+  need?: string
+  /** Plain-language answers to what a newcomer is likely to wonder. */
+  learn?: Explainer[]
+  /** Checklist for judging a tool you were not given, shown under the tools. */
+  lookFor?: string[]
   warning?: string
   foundation?: boolean
   /** Ids of tasks that should be done first. Ignored for requirements that

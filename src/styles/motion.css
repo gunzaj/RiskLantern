@@ -1,0 +1,60 @@
+/* Shared motion primitives. Component-specific CSS lives beside the component
+   in its own file under src/styles/. */
+
+:root {
+  --ease: cubic-bezier(0.22, 0.68, 0.24, 1);
+  --spring: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+
+#fx {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  overflow: hidden;
+}
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform, opacity;
+}
+
+.toast {
+  position: fixed;
+  z-index: 95;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 24px);
+  opacity: 0;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.4s var(--spring);
+  pointer-events: none;
+}
+.toast.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+/* Animated lantern parts (Logo adds these classes). */
+@keyframes flicker {
+  0%, 100% { transform: scale(1) rotate(0); }
+  30% { transform: scale(1.04, 0.97) rotate(-1.5deg); }
+  60% { transform: scale(0.97, 1.04) rotate(1.2deg); }
+}
+.lantern-live .flame-o,
+.lantern-live .flame-i {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: flicker 2.6s ease-in-out infinite;
+}
+.lantern-live .flame-i { animation-duration: 2.1s; animation-delay: -0.7s; }
+.lantern-live .lamp-glow { opacity: calc(0.25 + 0.6 * var(--lit, 0)); transition: opacity 0.8s var(--ease); }
+
+@media print {
+  #fx, .toast { display: none !important; }
+}
