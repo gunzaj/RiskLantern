@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { BADGE_META } from '../lib/badges'
-import { buildPlan, TIER_BASIS, TIER_LEVELS, unmetRequires } from '../lib/engine'
+import { buildPlan, TIER_BASIS, TIER_LEVELS, TIER_SUMMARIES, unmetRequires } from '../lib/engine'
 import { MILESTONES } from '../lib/milestones'
 import { exportReport } from '../lib/export'
 import * as store from '../lib/storage'
@@ -10,19 +10,26 @@ import { Button, Logo } from '../components/ui'
 import { PromptBox } from '../components/PromptBox'
 import { pickStarter } from '../lib/starter'
 import { usePageTitle } from '../lib/usePageTitle'
+import { burstFrom } from '../lib/motion'
 import { ProgressRail } from '../components/ProgressRail'
+import { RiskDial } from '../components/RiskDial'
+import { TaskSheet } from '../components/TaskSheet'
+import { Celebration } from '../components/Celebration'
+import { HoldToErase } from '../components/HoldToErase'
 import {
   coveredThreats,
   earnedPoints,
   isActionDone,
   scoreUnlockThreshold,
   setActionDone,
+  setSubtaskDone,
   subtaskProgress,
 } from '../lib/progress'
 
 function RecommendationCard({
   rec,
   done,
+  justDone,
   subProgress,
   blockedBy,
   onToggle,
@@ -31,6 +38,8 @@ function RecommendationCard({
 }: {
   rec: PlannedAction
   done: boolean
+  /** True for the render right after the user finished this task, to play the check-in. */
+  justDone: boolean
   subProgress: { completed: number; total: number }
   blockedBy: PlannedAction[]
   onToggle: () => void
@@ -38,14 +47,19 @@ function RecommendationCard({
   onJump: (id: string) => void
 }) {
   const [open, setOpen] = useState(false)
+  const checkRef = useRef<HTMLSpanElement>(null)
   const primaryBadge = rec.badges[0]
+
+  useEffect(() => {
+    if (justDone) burstFrom(checkRef.current, 14, 70)
+  }, [justDone])
 
   return (
     <div
       id={`action-${rec.id}`}
       className={`scroll-mt-24 rounded-2xl border bg-surface transition-colors ${
-        done ? 'border-transparent bg-stone-50' : 'border-stone-200/70'
-      }`}
+        done ? 'task-done border-transparent bg-stone-50' : 'border-stone-200/70'
+      } ${justDone ? 'task-just-done' : ''}`}
     >
       <div className="flex items-start gap-1 py-4 pl-5 pr-5">
         {/* 44px tap target around a 22px circle */}
@@ -57,22 +71,30 @@ function RecommendationCard({
           className="group/check -my-2.5 -ml-2.5 grid h-11 w-11 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-lantern-500"
         >
           <span
-            className={`grid h-[22px] w-[22px] place-items-center rounded-full border-[1.5px] transition-colors ${
+            ref={checkRef}
+            className={`relative grid h-[22px] w-[22px] place-items-center rounded-full border-[1.5px] transition-colors ${
               done ? 'border-sage-500 bg-sage-500' : 'border-control bg-surface group-hover/check:border-ink'
             }`}
           >
-          {done && (
-            <svg viewBox="0 0 14 14" className="h-3 w-3 overflow-visible">
-              <path
-                d="M2 7.4 5.6 11 12 3.4"
-                fill="none"
-                stroke="#fff"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          )}
+            {done && (
+              <svg viewBox="0 0 14 14" className="h-3 w-3 overflow-visible">
+                <path
+                  className="check-path"
+                  d="M2 7.4 5.6 11 12 3.4"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
+            <span
+              aria-hidden="true"
+              className="spark pointer-events-none absolute -top-1 left-full ml-1 whitespace-nowrap font-data text-xs font-semibold text-sage-600"
+            >
+              +{rec.points}
+            </span>
           </span>
         </button>
 
@@ -152,6 +174,22 @@ export default function Plan({ demo }: { demo?: Answers }) {
   const unlockThreshold = scoreUnlockThreshold(plan.actions)
 
   const startWith = useMemo(() => pickStarter(plan.actions, done), [plan, done])
+
+  const [justDone, setJustDone] = useState<string | null>(null)
+  const [sheetId, setSheetId] = useState<string | null>(null)
+  const [celebrating, setCelebrating] = useState(false)
+  const sheetAction = plan.actions.find((a) => a.id === sheetId) ?? null
+
+  // Every change to progress goes through here so the check-in animation and
+  // the all-done celebration fire on the transition, never on page load.
+  function applyDone(rec: PlannedAction, next: Record<string, boolean>) {
+    const finished = !isActionDone(rec, done) && isActionDone(rec, next)
+    setDone(next)
+    if (!finished) return
+    setJustDone(rec.id)
+    setTimeout(() => setJustDone((id) => (id === rec.id ? null : id)), 1800)
+    if (plan.actions.every((a) => isActionDone(a, next))) setTimeout(() => setCelebrating(true), 700)
+  }
 
   const scrollToAction = (id: string) => {
     const el = document.getElementById(`action-${id}`)
@@ -257,30 +295,10 @@ export default function Plan({ demo }: { demo?: Answers }) {
         )}
         {/* Summary */}
         <section ref={heroRef} className="scroll-mt-24 pt-2">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="font-data text-[11px] font-semibold uppercase tracking-[0.18em] text-lantern-700">
-              Risk level
-            </span>
-            <ol className="flex items-center gap-1" aria-label={`Risk level: ${TIER_LEVELS[plan.tier]}, ${plan.tier + 1} of 3`}>
-              {TIER_LEVELS.map((label, i) => (
-                <li
-                  key={label}
-                  aria-current={i === plan.tier ? 'true' : undefined}
-                  className={`rounded-full px-2 py-0.5 font-data text-[11px] font-semibold uppercase tracking-[0.1em] ${
-                    i === plan.tier ? 'bg-lantern-400 text-on-accent' : 'text-muted'
-                  }`}
-                >
-                  {label}
-                </li>
-              ))}
-            </ol>
-          </div>
-          <h1 className="mt-2 text-3xl font-extrabold leading-[1.1] tracking-tight text-balance sm:text-4xl">
+          <RiskDial tier={plan.tier} levels={TIER_LEVELS} summaries={TIER_SUMMARIES()} />
+          <h1 className="mt-8 text-3xl font-extrabold leading-[1.1] tracking-tight text-balance sm:text-4xl">
             Your risks, ranked.
           </h1>
-          <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-muted">
-            {plan.tierSummary}
-          </p>
           <p className="mt-2 max-w-[52ch] text-[13px] text-muted">{TIER_BASIS}</p>
           {plan.personas.length > 0 && (
             <p className="mt-3 text-[13px] text-muted">
@@ -417,14 +435,11 @@ export default function Plan({ demo }: { demo?: Answers }) {
                       key={rec.id}
                       rec={rec}
                       done={!!done[rec.id]}
+                      justDone={justDone === rec.id}
                       subProgress={subtaskProgress(rec, done)}
                       blockedBy={unmetRequires(rec, plan.actions, done)}
-                      onToggle={() => setDone((d) => setActionDone(rec, d, !done[rec.id]))}
-                      onOpen={() =>
-                        navigate(`/action/${rec.id}`, {
-                          state: { answers, ...(isDemo ? { demo: true } : {}) },
-                        })
-                      }
+                      onToggle={() => applyDone(rec, setActionDone(rec, done, !done[rec.id]))}
+                      onOpen={() => setSheetId(rec.id)}
                       onJump={scrollToAction}
                     />
                   ))}
@@ -455,19 +470,35 @@ export default function Plan({ demo }: { demo?: Answers }) {
             )}
           </div>
           {!isDemo && (
-            <button
-              onClick={() => {
-                if (!window.confirm('Erase your answers and progress from this browser? This cannot be undone.')) return
+            <HoldToErase
+              label="Start over & erase everything"
+              onConfirm={() => {
                 store.clear()
                 navigate('/')
               }}
-              className="mt-3 inline-flex min-h-11 items-center text-xs text-muted hover:text-ink"
-            >
-              Start over &amp; erase everything
-            </button>
+            />
           )}
         </section>
       </main>
+
+      <TaskSheet
+        action={sheetAction}
+        actions={plan.actions}
+        done={done}
+        onClose={() => setSheetId(null)}
+        onSetSubtask={(a, i, v) => applyDone(a, setSubtaskDone(a, done, i, v))}
+        onSetDone={(a, v) => applyDone(a, setActionDone(a, done, v))}
+        onOpenOther={(id) => {
+          setSheetId(null)
+          setTimeout(() => scrollToAction(id), 350)
+        }}
+      />
+      <Celebration
+        open={celebrating}
+        score={earned}
+        onClose={() => setCelebrating(false)}
+        onSave={() => exportReport(plan, done)}
+      />
     </div>
   )
 }

@@ -73,3 +73,41 @@ describe('content integrity', () => {
     expect(rec.show!(flags('yes'))).toBe(true)
   })
 })
+
+describe('beginner guidance', () => {
+  const nonEmpty = (s: unknown) => typeof s === 'string' && s.trim().length > 0
+
+  it('marks at most one tool per task as the beginner pick', () => {
+    for (const r of RECS) {
+      expect((r.tools ?? []).filter((t) => t.pick).length, r.id).toBeLessThanOrEqual(1)
+    }
+  })
+
+  it('gives every explainer a question and an answer', () => {
+    for (const r of RECS) {
+      for (const l of r.learn ?? []) {
+        expect(nonEmpty(l.q) && nonEmpty(l.a), `${r.id}: ${l.q}`).toBe(true)
+      }
+    }
+  })
+
+  it('keeps tags non-empty and tool notes short', () => {
+    for (const r of RECS) {
+      const items = [...(r.tools ?? []), ...(r.builtIn ?? [])]
+      for (const t of items) {
+        for (const tag of t.tags ?? []) expect(nonEmpty(tag), `${r.id}: ${t.name}`).toBe(true)
+        if (t.note !== undefined) {
+          expect(nonEmpty(t.note), `${r.id}: ${t.name}`).toBe(true)
+          expect(t.note.length, `${r.id}: ${t.name}`).toBeLessThanOrEqual(160)
+        }
+      }
+    }
+  })
+
+  it('names every built-in option and lookFor line', () => {
+    for (const r of RECS) {
+      for (const b of r.builtIn ?? []) expect(nonEmpty(b.name), r.id).toBe(true)
+      for (const l of r.lookFor ?? []) expect(nonEmpty(l), r.id).toBe(true)
+    }
+  })
+})

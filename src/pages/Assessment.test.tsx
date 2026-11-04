@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import Assessment from './Assessment'
 import * as store from '../lib/storage'
@@ -56,8 +56,20 @@ function renderAssessment(state?: { answers: Answers; edit?: boolean }) {
 
 const heading = () => screen.getByRole('heading', { level: 2 }).textContent
 
+// Single-choice picks advance after a short beat; settle it.
+const finishBuild = () =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(12000)
+  })
+const settle = () => act(() => vi.advanceTimersByTime(500))
+
+beforeEach(() => {
+  vi.useFakeTimers()
+})
+
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   localStorage.clear()
 })
 
@@ -66,6 +78,9 @@ describe('Assessment', () => {
     renderAssessment()
     expect(heading()).toBe('How do you manage passwords?')
     fireEvent.click(screen.getByRole('radio', { name: /some accounts/ }))
+    expect(heading()).toBe('How do you manage passwords?')
+    expect(store.loadDraft()).toEqual({ pm: ['some'] })
+    settle()
     expect(heading()).toBe('What protects your main email account besides the password?')
     expect(store.loadDraft()).toEqual({ pm: ['some'] })
   })
@@ -117,16 +132,19 @@ describe('Assessment', () => {
     expect(none().getAttribute('aria-checked')).toBe('false')
   })
 
-  it('reveals crypto questions for holders and finishes without them otherwise', () => {
+  it('reveals crypto questions for holders and finishes without them otherwise', async () => {
     store.saveDraft(BEFORE_CRYPTO)
     renderAssessment()
     fireEvent.click(screen.getByRole('radio', { name: /under \$1,000/ }))
+    settle()
     expect(heading()).toBe('Do you use a hardware wallet?')
     expect(screen.getByText(/question 15 of ~19/)).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /Back/ }))
     expect(heading()).toBe('Do you hold cryptocurrency?')
     fireEvent.click(screen.getByRole('radio', { name: /No crypto/ }))
+    settle()
+    await finishBuild()
 
     const answers = JSON.parse(screen.getByTestId('plan').textContent!) as Answers
     expect(answers.crypto_holdings).toEqual(['none'])
@@ -147,6 +165,26 @@ describe('Assessment', () => {
     renderAssessment()
     expect(screen.getByText('Crypto', { selector: '[aria-current="step"]' })).toBeTruthy()
     expect(screen.getByText(/Crypto · 1 of 1/)).toBeTruthy()
+  })
+
+  it('shows the build screen after the last answer, then opens the plan', async () => {
+    store.saveDraft({ ...BEFORE_CRYPTO, crypto_holdings: ['none'] })
+    renderAssessment()
+    fireEvent.click(screen.getByRole('button', { name: /Show my plan/ }))
+    expect(screen.getByText('We’re building your plan')).toBeTruthy()
+    expect(screen.queryByTestId('plan')).toBeNull()
+    expect(store.loadDraft()).toEqual({})
+    await finishBuild()
+    const answers = JSON.parse(screen.getByTestId('plan').textContent!) as Answers
+    expect(answers.crypto_holdings).toEqual(['none'])
+  })
+
+  it('lets you skip the build screen', () => {
+    store.saveDraft({ ...BEFORE_CRYPTO, crypto_holdings: ['none'] })
+    renderAssessment()
+    fireEvent.click(screen.getByRole('button', { name: /Show my plan/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(screen.getByTestId('plan')).toBeTruthy()
   })
 
   it('names the page in the document title', () => {

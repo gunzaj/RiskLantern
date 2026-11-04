@@ -191,9 +191,10 @@ h3 {
 
 .check-path {
   stroke-dasharray: 18;
-  stroke-dashoffset: 18;
+  stroke-dashoffset: 0;
 }
-.task-done .check-path {
+.task-just-done .check-path {
+  stroke-dashoffset: 18;
   animation: draw 0.4s cubic-bezier(0.22, 0.68, 0.24, 1) forwards;
 }
 @keyframes draw {

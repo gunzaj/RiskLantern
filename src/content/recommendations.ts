@@ -14,6 +14,20 @@ export const RECS: Rec[] = [
     reduction: 0.8,
     time: 'an hour or two',
     minutes: 90,
+    need: 'A pen and paper, your phone and computer, and an hour or two. Don\'t try to move everything at once.',
+    warning: 'Write your master password on paper before you type it anywhere. Most managers can\'t reset it for you, and that is by design.',
+    toolsTitle: 'Pick a password manager',
+    learn: [
+      { q: 'What is a password manager?', a: 'An encrypted vault that creates and remembers a different long password for every site. You remember one strong "master" password; the app does the rest and fills logins in for you.' },
+      { q: 'Isn\'t putting everything in one place risky?', a: 'The vault is encrypted, so a stolen copy is unreadable without your master password. Reusing one password across many sites is the far bigger risk.' },
+      { q: 'What if I forget the master password?', a: 'Most managers cannot recover it, which is what keeps the vault safe. That\'s why you write it on paper and keep it somewhere safe at home.' },
+    ],
+    lookFor: [
+      'Open source, or independent security audits with published results.',
+      '"Zero-knowledge": the company itself can\'t read what\'s in your vault.',
+      'Works on both your phone and your computer, with browser autofill.',
+      'Installed from the official website or your phone\'s app store, never from an ad or a search result.',
+    ],
     why: 'Reused passwords are how one leaked database becomes ten broken accounts. A manager creates and remembers a unique password for every site, and its autofill refuses to fill on lookalike phishing domains, which makes it an anti-phishing tool too. Fair warning: the switch itself is real work. Plan on an hour or two to install it, change your key passwords, and get comfortable with autofill.',
     steps: [
       'Pick one: Bitwarden, Proton Pass, 1Password, or Heylogin.',
@@ -23,7 +37,7 @@ export const RECS: Rec[] = [
       'Over the next week, add accounts as you touch them instead of all at once.',
     ],
     subtasks: [
-      'Open the website of the manager you picked (tools below).',
+      'Open the website of the manager you picked (tools above).',
       'Create an account. Write the master password on paper before you type it anywhere.',
       'Install the browser extension and sign in once.',
       'Install the phone app and sign in.',
@@ -33,10 +47,10 @@ export const RECS: Rec[] = [
       'For the next week: whenever you log into anything else, save it into the manager instead of the browser.',
     ],
     tools: [
-      { name: 'Bitwarden', url: 'https://bitwarden.com' },
-      { name: 'Proton Pass', url: 'https://proton.me/pass' },
-      { name: '1Password', url: 'https://1password.com' },
-      { name: 'Heylogin', url: 'https://heylogin.com' },
+      { name: 'Bitwarden', url: 'https://bitwarden.com', pick: true, tags: ['Free plan', 'Open source', 'All devices'], note: 'Open source, and the free plan covers most people. A good first choice.' },
+      { name: 'Proton Pass', url: 'https://proton.me/pass', tags: ['Free plan', 'Open source', 'All devices'], note: 'From the privacy company behind Proton Mail. Includes email aliases, so it doubles as a privacy tool.' },
+      { name: '1Password', url: 'https://1password.com', tags: ['Paid', 'Polished', 'All devices'], note: 'Often the easiest to get started with. Paid, and not open source.' },
+      { name: 'Heylogin', url: 'https://heylogin.com', tags: ['Different approach', 'Newer'], note: 'Takes a different approach: you approve logins from your phone instead of typing a master password.' },
     ],
     foundation: true,
     hide: (f) => f.has('pm.all'),
@@ -50,6 +64,19 @@ export const RECS: Rec[] = [
     reduction: 0.8,
     time: '~10 minutes',
     minutes: 10,
+    need: 'Your phone, the email login you use every day, and a pen and paper for backup codes.',
+    warning: 'Write the backup codes on paper before you finish. If you lose your phone and have no codes, you can be locked out of your own email.',
+    toolsTitle: 'Pick an authenticator app',
+    learn: [
+      { q: 'What is an authenticator app?', a: 'A free app on your phone that shows a fresh 6-digit code every 30 seconds. After your password, you type the current code in. A stolen password on its own is no longer enough to get in.' },
+      { q: 'Why not just use text messages?', a: 'Text codes can be redirected to an attacker\'s phone (a "SIM swap") or talked out of you in real time. Codes from an app never travel over the phone network.' },
+    ],
+    lookFor: [
+      'Open source, or from a company with a long security track record.',
+      'A way to back up or move your codes, so a lost phone isn\'t a disaster.',
+      'No ads and no "free trial" pressure.',
+      'Installed from your phone\'s official app store or the maker\'s own website, never from an ad or a search result.',
+    ],
     why: 'Your inbox is the master key to your life: whoever controls it can reset your bank, exchange, and password manager. An authenticator app adds a code that lives on your phone, not in messages an attacker can intercept.',
     steps: [
       "Open your email provider's security settings.",
@@ -60,16 +87,16 @@ export const RECS: Rec[] = [
       'Open your email provider and log in (Gmail, Outlook, Proton, whatever you use).',
       'Go to the security settings and find "2-step verification" or "two-factor authentication".',
       'Choose "authenticator app" as the method, not text message.',
-      'Install one of the authenticator apps below on your phone.',
+      'Install one of the authenticator apps above on your phone.',
       'Scan the QR code your provider shows with the authenticator app.',
       'Type the 6-digit code from the app back into the provider\'s page to confirm.',
       'Download or write down the backup codes and store them on paper, not as a screenshot.',
       'Test it: sign out of your email, sign back in, and enter a code from the app.',
     ],
     tools: [
-      { name: 'Proton Authenticator', url: 'https://proton.me/authenticator' },
-      { name: 'Aegis (Android)', url: 'https://getaegis.app' },
-      { name: '2FAS', url: 'https://2fas.com' },
+      { name: 'Proton Authenticator', url: 'https://proton.me/authenticator', pick: true, tags: ['Free', 'iPhone & Android'], note: 'Free, from the makers of Proton Mail. A good default if you have no preference.' },
+      { name: 'Aegis (Android)', url: 'https://getaegis.app', tags: ['Free', 'Open source', 'Android only'], note: 'A favourite with Android users, with encrypted backups. Not available on iPhone.' },
+      { name: '2FAS', url: 'https://2fas.com', tags: ['Free', 'Open source', 'iPhone & Android'], note: 'Simple to use, with optional encrypted backup. Works on both phone types.' },
       { name: 'NCSC: top tips for staying secure online', url: 'https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online' },
     ],
     foundation: true,
@@ -84,6 +111,11 @@ export const RECS: Rec[] = [
     reduction: 0.7,
     time: '~30 minutes',
     minutes: 30,
+    need: 'Your phone or computer with a fingerprint, face, or PIN unlock, and your email and bank logins.',
+    learn: [
+      { q: 'What\'s a passkey?', a: 'A login stored on your device and unlocked with your fingerprint, face, or PIN. It only works on the real website, so a fake site can\'t steal it. Use one wherever a site offers it.' },
+      { q: 'What if I lose the device?', a: 'That is why you keep the old password as a fallback for now. Many password managers and phone accounts can also keep passkeys available on a new device.' },
+    ],
     why: 'Passkeys are cryptographically bound to the real website, so a fake site literally cannot complete the login. They are the strongest widely-available defense against phishing, stronger than any code you can type.',
     steps: [
       'Check security settings on your top accounts for "passkey" or "Face ID / fingerprint sign-in".',
@@ -111,6 +143,20 @@ export const RECS: Rec[] = [
     reduction: 0.85,
     time: '~15 minutes',
     minutes: 15,
+    need: 'Your phone with an authenticator app installed, plus paper and a pen.',
+    warning: 'Add the new method first, then turn SMS off. Never switch SMS off before the replacement works, or you can lock yourself out.',
+    toolsTitle: 'Pick an authenticator app',
+    learn: [
+      { q: 'What is an authenticator app?', a: 'A free app on your phone that shows a fresh 6-digit code every 30 seconds. After your password, you type the current code in. A stolen password on its own is no longer enough to get in.' },
+      { q: 'Why not just use text messages?', a: 'Text codes can be redirected to an attacker\'s phone (a "SIM swap") or talked out of you in real time. Codes from an app never travel over the phone network.' },
+      { q: 'What\'s a passkey?', a: 'A login stored on your device and unlocked with your fingerprint, face, or PIN. It only works on the real website, so a fake site can\'t steal it. Use one wherever a site offers it.' },
+    ],
+    lookFor: [
+      'Open source, or from a company with a long security track record.',
+      'A way to back up or move your codes, so a lost phone isn\'t a disaster.',
+      'No ads and no "free trial" pressure.',
+      'Installed from your phone\'s official app store or the maker\'s own website, never from an ad or a search result.',
+    ],
     why: 'SMS codes die in two ways: SIM-swaps (attacker takes over your number) and real-time phishing relays. Any authenticator app or passkey beats every SMS setup. This is the single highest-leverage SIM-swap fix.',
     steps: [
       'List where SMS is your second factor or recovery method: bank, exchange, email.',
@@ -126,9 +172,9 @@ export const RECS: Rec[] = [
       'Cross the account off your list and repeat with the next one.',
     ],
     tools: [
-      { name: 'Proton Authenticator', url: 'https://proton.me/authenticator' },
-      { name: 'Aegis (Android)', url: 'https://getaegis.app' },
-      { name: '2FAS', url: 'https://2fas.com' },
+      { name: 'Proton Authenticator', url: 'https://proton.me/authenticator', pick: true, tags: ['Free', 'iPhone & Android'], note: 'Free, from the makers of Proton Mail. A good default if you have no preference.' },
+      { name: 'Aegis (Android)', url: 'https://getaegis.app', tags: ['Free', 'Open source', 'Android only'], note: 'A favourite with Android users, with encrypted backups. Not available on iPhone.' },
+      { name: '2FAS', url: 'https://2fas.com', tags: ['Free', 'Open source', 'iPhone & Android'], note: 'Simple to use, with optional encrypted backup. Works on both phone types.' },
     ],
     show: (f) => f.has('sms.money') || f.has('sms.unsure') || f.has('mfa.sms') || f.has('moneymfa.sms') || f.has('incident.simswap') || f.has('worry.simswap'),
   },
@@ -141,6 +187,11 @@ export const RECS: Rec[] = [
     reduction: 0.5,
     time: '~10 minutes',
     minutes: 10,
+    need: 'Your carrier\'s app or customer-service number, and your account login or ID.',
+    learn: [
+      { q: 'What is a SIM swap?', a: 'A scammer convinces your phone company to move your number onto a SIM card they hold. They then receive your calls and texts, including login codes. A port-out PIN makes the carrier ask for a secret only you know first.' },
+      { q: 'Who is my "carrier"?', a: 'The company that bills you for your phone line (for example Verizon, Vodafone, Telekom). Check your latest bill or your phone\'s settings if you\'re not sure.' },
+    ],
     why: "A carrier PIN (or port freeze) makes it much harder for a scammer to move your number to their SIM, the mechanism behind SIM-swap attacks. It's a five-minute call or app setting.",
     steps: [
       'Search "[your carrier] port out PIN" or "number lock".',
@@ -174,6 +225,11 @@ export const RECS: Rec[] = [
     reduction: 0.3,
     time: '~10 minutes',
     minutes: 10,
+    need: 'Your email addresses, and a few minutes to read the results.',
+    learn: [
+      { q: 'What does "breached" mean?', a: 'A website you used was hacked and a list of its users\' details leaked. It doesn\'t mean your account was broken into, only that the old password may be known to criminals.' },
+      { q: 'Is it safe to type my email into that site?', a: 'The check only needs your email address, never a password. Don\'t type a real password into any breach checker.' },
+    ],
     why: 'Billions of credentials from past breaches circulate freely. Knowing which of your emails and passwords are exposed tells you exactly which accounts to fix first.',
     steps: [
       'Visit haveibeenpwned.com and check your main email addresses.',
@@ -205,7 +261,7 @@ export const RECS: Rec[] = [
       'Never use it for sign-ups, newsletters, or social media.',
     ],
     subtasks: [
-      'Choose a provider (Proton Mail or Tuta from the tools below).',
+      'Choose a provider (Proton Mail or Tuta from the tools above).',
       'Create the new account. Pick an address you have never used anywhere else.',
       'Write down the new address and its password (in your password manager if you have one).',
       'Log into your bank and change the account email to the new address.',
@@ -235,7 +291,7 @@ export const RECS: Rec[] = [
       'Keep your boring, well-defended primary address for banking and family.',
     ],
     subtasks: [
-      'Pick a service from the tools below (or use Settings → [your name] → iCloud → Hide My Email on iPhone).',
+      'Pick a service from the tools above (or use Settings → [your name] → iCloud → Hide My Email on iPhone).',
       'Create the account and allow forwarding to your normal inbox.',
       'Install the browser extension if the service offers one.',
       'Next time a website asks for an email address: generate a new alias instead of typing your real one.',
@@ -260,6 +316,11 @@ export const RECS: Rec[] = [
     reduction: 0.5,
     time: '~10 minutes',
     minutes: 10,
+    need: 'Your phone and your computer. Some updates take a few minutes, so keep a charger handy.',
+    learn: [
+      { q: 'Why do updates matter so much?', a: 'Software makers fix security holes in updates, and criminals read those fixes to learn what to attack. The longer you wait, the more known holes you leave open.' },
+      { q: 'Which devices count?', a: 'Anything you log in to or bank from: phone, computer, and browser. If a device no longer gets updates at all, stop using it for money.' },
+    ],
     why: 'Most successful attacks use known holes that were patched months ago. Automatic updates are one of the highest-leverage security habits there is. Set once, protects forever.',
     steps: [
       'Phone: Settings → Software Update → Automatic.',
@@ -339,7 +400,7 @@ export const RECS: Rec[] = [
       'Android users: keep up with security updates and avoid non-Play app sources; consider a separate clean device for sensitive work.',
     ],
     subtasks: [
-      'Read the Apple support page (tool below) so you know what will stop working: some messages, attachments, and websites get blocked.',
+      'Read the Apple support page (tool above) so you know what will stop working: some messages, attachments, and websites get blocked.',
       'On iPhone: Settings → Privacy & Security → Lockdown Mode.',
       'Scroll down, tap "Turn On Lockdown Mode", and confirm. The phone restarts.',
       'Try your daily apps once and note what breaks; most people can live with it.',
@@ -359,6 +420,20 @@ export const RECS: Rec[] = [
     reduction: 0.8,
     time: '~15 minutes per account',
     minutes: 15,
+    need: 'Your phone with an authenticator app, your bank and broker logins, and paper for backup codes.',
+    toolsTitle: 'Pick an authenticator app',
+    learn: [
+      { q: 'MFA, 2FA, 2-step: are these the same thing?', a: 'Close enough. They all mean "a second proof on top of your password". Different sites use different names for the same idea.' },
+      { q: 'What is an authenticator app?', a: 'A free app on your phone that shows a fresh 6-digit code every 30 seconds. After your password, you type the current code in. A stolen password on its own is no longer enough to get in.' },
+      { q: 'Why not just use text messages?', a: 'Text codes can be redirected to an attacker\'s phone (a "SIM swap") or talked out of you in real time. Codes from an app never travel over the phone network.' },
+      { q: 'What\'s a passkey?', a: 'A login stored on your device and unlocked with your fingerprint, face, or PIN. It only works on the real website, so a fake site can\'t steal it.' },
+    ],
+    lookFor: [
+      'Open source, or from a company with a long security track record.',
+      'A way to back up or move your codes, so a lost phone isn\'t a disaster.',
+      'No ads and no "free trial" pressure.',
+      'Installed from your phone\'s official app store or the maker\'s own website, never from an ad or a search result.',
+    ],
     why: 'Bank, broker, and retirement logins are worth more than your email, but most people protect them with less: a reused password plus SMS codes an attacker can intercept. An authenticator app or passkey on these accounts is the highest-leverage money defense there is.',
     steps: [
       'List your money accounts: bank, broker, retirement.',
@@ -375,9 +450,9 @@ export const RECS: Rec[] = [
       'Sign out and sign back into one account to confirm the new method works.',
     ],
     tools: [
-      { name: 'Proton Authenticator', url: 'https://proton.me/authenticator' },
-      { name: 'Aegis (Android)', url: 'https://getaegis.app' },
-      { name: '2FAS', url: 'https://2fas.com' },
+      { name: 'Proton Authenticator', url: 'https://proton.me/authenticator', pick: true, tags: ['Free', 'iPhone & Android'], note: 'Free, from the makers of Proton Mail. A good default if you have no preference.' },
+      { name: 'Aegis (Android)', url: 'https://getaegis.app', tags: ['Free', 'Open source', 'Android only'], note: 'A favourite with Android users, with encrypted backups. Not available on iPhone.' },
+      { name: '2FAS', url: 'https://2fas.com', tags: ['Free', 'Open source', 'iPhone & Android'], note: 'Simple to use, with optional encrypted backup. Works on both phone types.' },
     ],
     foundation: true,
     show: (f) =>
@@ -394,6 +469,10 @@ export const RECS: Rec[] = [
     reduction: 0.5,
     time: '~15 minutes',
     minutes: 15,
+    need: 'Your bank, broker and retirement apps, logged in on your phone.',
+    learn: [
+      { q: 'Why turn on alerts?', a: 'Most takeovers are found weeks later on a statement. An instant alert lets you freeze the account while the damage can still be undone.' },
+    ],
     why: 'Most account takeovers are discovered weeks later from a statement. Instant push alerts for logins, transfers, and withdrawals turn you into your own fraud department: you see the attack while it is still reversible.',
     steps: [
       'In each bank, broker, and retirement app, open notifications or alerts.',
@@ -421,6 +500,11 @@ export const RECS: Rec[] = [
     reduction: 0.6,
     time: '~20 minutes',
     minutes: 20,
+    need: 'A few personal details (name, address, ID number) and your password manager open, to save each PIN.',
+    learn: [
+      { q: 'What is a credit freeze?', a: 'It stops anyone, including you, from opening new credit in your name until you lift it. Lifting it takes minutes and is how you apply for a loan later.' },
+      { q: 'Does a freeze hurt my credit score?', a: 'No. A freeze doesn\'t change your score or your existing accounts. It only blocks new lenders from looking at your file.' },
+    ],
     why: 'A freeze locks the door identity thieves walk through: nobody can open credit in your name while it is frozen, including you — until you temporarily lift it, which takes minutes. It is free, reversible, and the single best defense against new-account fraud.',
     steps: [
       'Freeze with each major bureau (Equifax, Experian, TransUnion, plus your national equivalents).',
@@ -486,6 +570,18 @@ export const RECS: Rec[] = [
     reduction: 0.7,
     time: '~45 minutes',
     minutes: 45,
+    need: 'Your phone and computer. An external drive helps if you back up the computer at home.',
+    toolsTitle: 'Built-in backup options',
+    learn: [
+      { q: 'Isn\'t cloud sync the same as a backup?', a: 'No. Sync mirrors every change, including deletions and ransomware damage. A backup keeps older copies you can go back to.' },
+      { q: 'How much storage do I need?', a: 'Check how much your phone and computer use (Settings → Storage). Free cloud plans are small, so many people need a cheap paid plan or an external drive.' },
+    ],
+    builtIn: [
+      { name: 'iCloud Backup (iPhone)', note: 'Settings → [your name] → iCloud → iCloud Backup. The free storage is small, so you may need a cheap paid plan.', tags: ['Built in'] },
+      { name: 'Google backup (Android)', note: 'Settings → Google → Backup. Covers apps and settings; photos need Google Photos backup turned on.', tags: ['Built in'] },
+      { name: 'Time Machine (Mac)', note: 'Plug in an external drive, then follow the prompt in System Settings → General → Time Machine.', tags: ['Built in'] },
+      { name: 'File History / OneDrive (Windows)', note: 'Search "File History" or "OneDrive backup" in Settings and switch it on.', tags: ['Built in'] },
+    ],
     why: 'Phones get lost, stolen, and bricked; ransomware locks family computers every day. An automatic backup turns a disaster into an afternoon of restoring. This is the non-crypto twin of a seed backup: boring, cheap, and the thing people most regret skipping.',
     steps: [
       'Turn on automatic cloud backup for your phone (iCloud or Google One).',
@@ -512,6 +608,12 @@ export const RECS: Rec[] = [
     reduction: 0.5,
     time: 'about an hour',
     minutes: 60,
+    need: 'A blank document or sheet of paper, and a trusted person in mind.',
+    warning: 'Never put passwords, PINs, or full account numbers in this letter. It only says what exists and who to call.',
+    learn: [
+      { q: 'Is it safe to write this down?', a: 'Yes, because the letter holds no secrets: only the names of institutions, where statements live, and who should act. Someone who finds it can\'t get into anything.' },
+      { q: 'Where should the letter live?', a: 'Somewhere your person can reach after something happens to you: with a lawyer, in a home safe, or sealed with a trusted executor. Tell them it exists.' },
+    ],
     why: 'Without a map, your heirs inherit a scavenger hunt: unknown accounts, unknown logins, unknown advisors. A plain-language letter listing what exists and who to call — with no passwords in it — is what turns accounts into an inheritance.',
     steps: [
       'List every bank, broker, and retirement account by institution name only.',
@@ -541,6 +643,11 @@ export const RECS: Rec[] = [
     reduction: 0.85,
     time: 'an evening, plus delivery',
     minutes: 120,
+    need: 'An evening, a pen and paper for the recovery words, and a safe place to keep them.',
+    learn: [
+      { q: 'What is a hardware wallet?', a: 'A small dedicated device that holds your crypto keys and signs transactions itself, so the keys never touch your computer or phone.' },
+      { q: 'Why buy only from the maker?', a: 'A device that was opened or tampered with on the way to you can\'t be trusted. Buying direct from the manufacturer avoids that.' },
+    ],
     why: 'A hardware wallet keeps your keys inside a dedicated device that never exposes them to your computer, even if the computer is infected. It is the single biggest upgrade in self-custody security.',
     steps: [
       'Buy directly from the manufacturer\'s official site. Never marketplaces or resellers.',
@@ -549,7 +656,7 @@ export const RECS: Rec[] = [
       'Keep only spending money in hot wallets/apps.',
     ],
     subtasks: [
-      'Pick a device from the tools below and order it from the manufacturer\'s own website. Not Amazon, not eBay, not a reseller.',
+      'Pick a device from the tools above and order it from the manufacturer\'s own website. Not Amazon, not eBay, not a reseller.',
       'When the box arrives: check the packaging looks untampered with.',
       'Connect it to your computer and follow its setup wizard. Initialize it as a NEW device.',
       'If you find a recovery sheet already filled in inside the box: stop, the device is compromised. Return it.',
@@ -666,7 +773,7 @@ export const RECS: Rec[] = [
       'Store it where paper would not have survived the fire.',
     ],
     subtasks: [
-      'Order a steel backup product (tools below) or a letter-stamping kit from a hardware store.',
+      'Order a steel backup product (tools above) or a letter-stamping kit from a hardware store.',
       'When it arrives: set up a clean workspace with good light and your handwritten backup in front of you.',
       'Punch/stamp or engrave the words one by one onto the metal. Work slowly; metal is unforgiving.',
       'Verify character by character against your handwritten copy.',
@@ -754,7 +861,7 @@ export const RECS: Rec[] = [
       'Do NOT invent exotic 7-of-12 schemes. Complexity is how recoveries fail.',
     ],
     subtasks: [
-      'Check the SLIP-39 spec link (below) or your device manual to confirm your model supports Shamir backup.',
+      'Check the SLIP-39 spec link (above) or your device manual to confirm your model supports Shamir backup.',
       'In the device settings, choose "Shamir backup" or "SLIP-39" and set a 2-of-3 threshold.',
       'Write out all three share sets by hand, each on its own separate paper or plate.',
       'Label each share only with a number (1, 2, 3), never with locations.',

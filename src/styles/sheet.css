@@ -1,0 +1,99 @@
+/* Task sheet + task detail. Colors use the app's role tokens so dark mode follows. */
+
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sheet-swap {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.task-sec {
+  opacity: 0;
+  animation: sheet-in 0.55s var(--ease) forwards;
+  animation-delay: calc(var(--s, 0) * 70ms + 150ms);
+}
+.task-in {
+  opacity: 0;
+  animation: sheet-in 0.5s var(--ease) forwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 250ms);
+}
+.task-gloss[open] .task-arr { transform: rotate(180deg); }
+.task-gloss[open] > :not(summary) { animation: sheet-swap 0.35s var(--ease); }
+.task-gloss summary::-webkit-details-marker { display: none; }
+a.task-tool:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px var(--color-lantern-400), 0 10px 28px -14px rgba(255, 182, 39, 0.6);
+}
+
+/* Bottom sheet */
+.task-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(12, 9, 6, 0.55);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+.task-backdrop.is-open { pointer-events: auto; }
+
+.task-sheet {
+  position: fixed;
+  z-index: 55;
+  left: 50%;
+  bottom: 0;
+  width: min(640px, 100%);
+  height: 95dvh;
+  max-height: 95dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-paper);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, var(--sy, 110%));
+  transition: transform 0.55s var(--spring), visibility 0s linear 0.56s;
+  visibility: hidden;
+  outline: none;
+}
+.task-sheet.is-open {
+  visibility: visible;
+  transition: transform 0.55s var(--spring), visibility 0s;
+}
+.task-sheet.is-dragging { transition: none; }
+.task-sheet-head {
+  flex: none;
+  padding: 10px 24px 8px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.task-sheet.is-dragging .task-sheet-head { cursor: grabbing; }
+.task-grabber {
+  display: block;
+  width: 44px;
+  height: 5px;
+  margin: 0 auto 14px;
+  border-radius: 3px;
+  background: var(--color-stone-300);
+  transition: background 0.2s, width 0.2s;
+}
+.task-sheet-head:hover .task-grabber,
+.task-sheet.is-dragging .task-grabber {
+  background: var(--color-lantern-400);
+  width: 56px;
+}
+.task-sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 24px 40px;
+}
+.task-progress-bar { transition: width 0.5s var(--ease), background-color 0.3s; }
+
+@media print {
+  .task-sheet, .task-backdrop { display: none !important; }
+}

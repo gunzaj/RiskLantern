@@ -1,0 +1,88 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { TaskSheet } from './TaskSheet'
+import { subtaskKey } from '../lib/progress'
+import type { PlannedAction } from '../lib/types'
+
+const action: PlannedAction = {
+  id: 'demo',
+  title: 'Start using a password manager',
+  category: 'accounts',
+  threats: ['phishing'],
+  effort: 2,
+  reduction: 0.8,
+  time: '~10 minutes',
+  minutes: 10,
+  why: 'Reused passwords break everything.',
+  steps: ['Pick one: Bitwarden.', 'Install it.'],
+  subtasks: ['Open Bitwarden.', 'Create an account.'],
+  tools: [{ name: 'Bitwarden', url: 'https://bitwarden.com', note: 'Open source.', tags: ['Free'], pick: true }],
+  need: 'A pen and your phone.',
+  learn: [{ q: 'What is a password manager?', a: 'A locked vault.' }],
+  lookFor: ['Open source'],
+  warning: 'Write the master password on paper.',
+  milestone: 'today',
+  points: 100,
+  badges: [],
+}
+
+afterEach(cleanup)
+
+function setup(overrides: Partial<Parameters<typeof TaskSheet>[0]> = {}) {
+  const props = {
+    action,
+    actions: [action],
+    done: {},
+    onClose: vi.fn(),
+    onSetSubtask: vi.fn(),
+    onSetDone: vi.fn(),
+    onOpenOther: vi.fn(),
+    ...overrides,
+  }
+  render(<TaskSheet {...props} />)
+  return props
+}
+
+describe('TaskSheet', () => {
+  it('renders the guidance sections', () => {
+    setup()
+    expect(screen.getByRole('dialog', { name: action.title })).toBeTruthy()
+    for (const t of ['Why this matters', 'New to this?', 'Tools', 'Step by step', 'Defends against']) {
+      expect(screen.getByText(t)).toBeTruthy()
+    }
+    expect(screen.getByText('Good first pick')).toBeTruthy()
+    expect(screen.getByText('How to spot a trustworthy one')).toBeTruthy()
+    expect(screen.getByText(/A pen and your phone/)).toBeTruthy()
+  })
+
+  it('toggles a step', () => {
+    const p = setup()
+    fireEvent.click(screen.getAllByRole('checkbox')[1])
+    expect(p.onSetSubtask).toHaveBeenCalledWith(action, 1, true)
+  })
+
+  it('unchecks a ticked step', () => {
+    const p = setup({ done: { [subtaskKey('demo', 0)]: true } })
+    fireEvent.click(screen.getAllByRole('checkbox')[0])
+    expect(p.onSetSubtask).toHaveBeenCalledWith(action, 0, false)
+  })
+
+  it('closes on Escape', () => {
+    const p = setup()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(p.onClose).toHaveBeenCalled()
+  })
+
+  it('marks done from the header', () => {
+    const p = setup()
+    fireEvent.click(screen.getByRole('button', { name: 'Mark done' }))
+    expect(p.onSetDone).toHaveBeenCalledWith(action, true)
+  })
+
+  it('offers undo once every step is done', () => {
+    const p = setup({ done: { [subtaskKey('demo', 0)]: true, [subtaskKey('demo', 1)]: true, demo: true } })
+    fireEvent.click(screen.getByRole('button', { name: '✓ Done · undo' }))
+    expect(p.onSetDone).toHaveBeenCalledWith(action, false)
+  })
+})
