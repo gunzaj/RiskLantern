@@ -528,8 +528,7 @@ export const RECS: Rec[] = [
     ],
     show: (f) =>
       f.has('family.yes') &&
-      (f.has('money.bank') || f.has('money.broker') || f.has('money.retirement')) &&
-      !isCrypto(f),
+      (f.has('money.bank') || f.has('money.broker') || f.has('money.retirement')),
   },
 
   // ── Crypto ─────────────────────────────────────────────────
@@ -764,7 +763,10 @@ export const RECS: Rec[] = [
     ],
     tools: [{ name: 'SLIP-39 specification', url: 'https://github.com/satoshilabs/slips/blob/master/slip-0039.md' }],
     minTier: 1,
-    show: (f) => isCrypto(f) && (f.has('crypto.large') || f.has('family.yes')),
+    requires: ['get-hww'],
+    show: (f) =>
+      isCrypto(f) &&
+      (f.has('crypto.large') || (f.has('family.yes') && f.has('hww.yes'))),
   },
   {
     id: 'multisig',

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { Answers } from '../lib/types'
-import { visibleGroups, visibleQuestions } from '../lib/questions'
+import { normalizeSelection, visibleGroups, visibleQuestions } from '../lib/questions'
 import { clearDraft, loadDraft, saveDraft } from '../lib/storage'
 import { usePageTitle } from '../lib/usePageTitle'
 import { Button, Logo } from '../components/ui'
@@ -17,13 +17,15 @@ function firstUnansweredStep(answers: Answers): number {
 export default function Assessment() {
   const navigate = useNavigate()
   const location = useLocation()
+  const navState = location.state as { answers?: Answers; edit?: boolean } | null
   const [answers, setAnswers] = useState<Answers>(() => {
-    const fromNav = (location.state as { answers?: Answers } | null)?.answers
-    return fromNav ?? loadDraft()
+    return navState?.answers ?? loadDraft()
   })
   const [step, setStep] = useState(() => {
-    const fromNav = (location.state as { answers?: Answers } | null)?.answers
-    return firstUnansweredStep(fromNav ?? loadDraft())
+    // Editing from the plan starts at the beginning so the user can review and
+    // change any answer, rather than landing on the last question.
+    if (navState?.edit) return 0
+    return firstUnansweredStep(navState?.answers ?? loadDraft())
   })
 
   useEffect(() => {
@@ -60,9 +62,10 @@ export default function Assessment() {
     if (mode === 'single') {
       next = [value]
     } else {
-      next = currentValues.includes(value)
+      const candidate = currentValues.includes(value)
         ? currentValues.filter((v) => v !== value)
         : [...currentValues, value]
+      next = normalizeSelection(question, candidate)
     }
     const nextAnswers: Answers = { ...answers, [question.id]: next }
     setAnswers(nextAnswers)

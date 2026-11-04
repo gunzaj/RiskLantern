@@ -45,6 +45,12 @@ describe('buildLearnPrompt', () => {
     const prompt = buildLearnPrompt(rec)
     expect(prompt).not.toMatch(/choosing between/i)
   })
+
+  it('does not ask for the walkthrough twice when no tools are listed', () => {
+    const rec = RECS.find((r) => !r.tools || r.tools.length === 0)!
+    const prompt = buildLearnPrompt(rec)
+    expect(prompt.match(/walk me through/gi)).toHaveLength(1)
+  })
 })
 
 describe('export includes AI prompts', () => {

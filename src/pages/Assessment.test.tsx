@@ -23,14 +23,28 @@ const BEFORE_CRYPTO: Answers = {
   worries: ['scams'],
 }
 
+// Answers to every question before the money accounts question.
+const BEFORE_MONEY: Answers = {
+  pm: ['all'],
+  email_mfa: ['app'],
+  sms_money: ['no'],
+  updates: ['yes'],
+  device_backup: ['yes'],
+  past_incidents: ['nothing'],
+  family: ['no'],
+  travel: ['no'],
+  public_profile: ['no'],
+  at_risk: ['no'],
+}
+
 function PlanStub() {
   const state = useLocation().state as { answers: Answers }
   return <pre data-testid="plan">{JSON.stringify(state.answers)}</pre>
 }
 
-function renderAssessment() {
+function renderAssessment(state?: { answers: Answers; edit?: boolean }) {
   render(
-    <MemoryRouter initialEntries={['/assessment']}>
+    <MemoryRouter initialEntries={[{ pathname: '/assessment', state }]}>
       <Routes>
         <Route path="/" element={<p>landing</p>} />
         <Route path="/assessment" element={<Assessment />} />
@@ -78,6 +92,29 @@ describe('Assessment', () => {
     store.saveDraft(BEFORE_CRYPTO)
     renderAssessment()
     expect(heading()).toBe('Do you hold cryptocurrency?')
+  })
+
+  it('starts at the first question when editing from the plan', () => {
+    renderAssessment({ answers: BEFORE_CRYPTO, edit: true })
+    expect(heading()).toBe('How do you manage passwords?')
+  })
+
+  it('clears a “none” answer when another option is picked, and vice versa', () => {
+    store.saveDraft(BEFORE_MONEY)
+    renderAssessment()
+    expect(heading()).toBe('Do you have any of these money accounts?')
+
+    const bank = () => screen.getByRole('checkbox', { name: /Bank/ })
+    const none = () => screen.getByRole('checkbox', { name: /None of these/ })
+
+    fireEvent.click(bank())
+    fireEvent.click(none())
+    expect(bank().getAttribute('aria-checked')).toBe('false')
+    expect(none().getAttribute('aria-checked')).toBe('true')
+
+    fireEvent.click(bank())
+    expect(bank().getAttribute('aria-checked')).toBe('true')
+    expect(none().getAttribute('aria-checked')).toBe('false')
   })
 
   it('reveals crypto questions for holders and finishes without them otherwise', () => {

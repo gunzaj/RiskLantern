@@ -136,7 +136,7 @@ ${plan.worries
     <span class="wlabel">${esc(w.label)}</span>
     <p>${
       w.verdict === 'high'
-        ? `Yes, this is #${w.rank} of ${w.total} for you. Worth the worry, and it is in your plan.`
+        ? `Yes, this is #${w.rank} of ${w.total} for you. Worth the worry.`
         : w.verdict === 'mid'
           ? `Real, but only #${w.rank} of ${w.total} for you — behind more likely things.`
           : `Lower than most people assume — #${w.rank} of ${w.total}. Your plan focuses elsewhere first.`

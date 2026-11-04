@@ -14,9 +14,9 @@ async function copyText(text: string): Promise<boolean> {
       ta.style.opacity = '0'
       document.body.appendChild(ta)
       ta.select()
-      document.execCommand('copy')
+      const ok = document.execCommand('copy')
       ta.remove()
-      return true
+      return ok
     } catch {
       return false
     }

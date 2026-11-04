@@ -94,7 +94,7 @@ export const QUESTIONS: Question[] = [
       { value: 'hacked', label: 'An account of mine was taken over', flags: ['incident.hack'] },
       { value: 'breach', label: 'My email or other personal data was part of a data breach', flags: ['incident.breach'] },
       { value: 'stolen', label: 'A device or wallet was stolen', flags: ['incident.theft'] },
-      { value: 'nothing', label: 'No, nothing like that', flags: ['incident.none'] },
+      { value: 'nothing', label: 'No, nothing like that', flags: ['incident.none'], exclusive: true },
     ],
   },
   {
@@ -155,7 +155,7 @@ export const QUESTIONS: Question[] = [
       { value: 'broker', label: 'Brokerage / stocks / ETFs', hint: 'Trading app, broker, fund platform', emoji: '📈', flags: ['money.broker'] },
       { value: 'retirement', label: 'Retirement / pension', hint: '401(k), IRA, workplace pension', emoji: '🏖️', flags: ['money.retirement'] },
       { value: 'crypto', label: 'Crypto (self-custody or exchange)', emoji: '🪙', flags: ['money.crypto'] },
-      { value: 'none', label: 'None of these', emoji: '➖', flags: ['money.none'] },
+      { value: 'none', label: 'None of these', emoji: '➖', flags: ['money.none'], exclusive: true },
     ],
   },
   {
@@ -278,7 +278,7 @@ export const QUESTIONS: Question[] = [
       { value: 'metal', label: 'Metal backup', emoji: '🔩', flags: ['backup.metal'] },
       { value: 'multi', label: 'Multiple copies, separate places', emoji: '🗺️', flags: ['backup.multi'] },
       { value: 'digital', label: 'Photo, note, or cloud file', emoji: '☁️', flags: ['backup.digital'] },
-      { value: 'none', label: 'No backup', emoji: '🕳️', flags: ['backup.none'] },
+      { value: 'none', label: 'No backup', emoji: '🕳️', flags: ['backup.none'], exclusive: true },
     ],
   },
   {

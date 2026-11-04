@@ -6,6 +6,9 @@ export interface Option {
   hint?: string
   emoji?: string
   flags?: string[]
+  /** A "none of these" style answer. It clears every other pick, and picking
+   *  anything else clears it, so the answers cannot contradict each other. */
+  exclusive?: boolean
 }
 
 export interface Question {

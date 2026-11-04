@@ -12,6 +12,7 @@ import { pickStarter } from '../lib/starter'
 import { usePageTitle } from '../lib/usePageTitle'
 import { ProgressRail } from '../components/ProgressRail'
 import {
+  coveredThreats,
   earnedPoints,
   isActionDone,
   scoreUnlockThreshold,
@@ -163,15 +164,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
   const heroRef = useRef<HTMLElement>(null)
   const [railVisible, setRailVisible] = useState(false)
 
-  const coveredThreats = useMemo(() => {
-    const map: Record<string, boolean> = {}
-    for (const t of plan.threats.slice(0, 3)) {
-      const defenders = plan.actions.filter((a) => a.threats.includes(t.threat.id))
-      map[t.threat.id] =
-        defenders.length > 0 && defenders.every((a) => !!done[a.id])
-    }
-    return map
-  }, [plan, done])
+  const coverage = useMemo(() => coveredThreats(plan, done, 3), [plan, done])
 
   useEffect(() => {
     if (isDemo) return
@@ -226,7 +219,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
             onClick={() =>
               isDemo
                 ? navigate('/assessment')
-                : navigate('/assessment', { state: { answers } })
+                : navigate('/assessment', { state: { answers, edit: true } })
             }
             className="inline-flex min-h-11 items-center font-medium text-muted hover:text-ink"
           >
@@ -297,7 +290,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
 
           <ol className="mt-8 border-t border-stone-200/70">
             {plan.threats.slice(0, 3).map(({ threat }, i) => {
-              const covered = coveredThreats[threat.id]
+              const covered = coverage[threat.id]
               const defenders = plan.actions.filter((a) => a.threats.includes(threat.id))
               return (
                 <li key={threat.id} className="border-b border-stone-200/70">
@@ -455,7 +448,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
             ) : (
               <Button
                 variant="secondary"
-                onClick={() => navigate('/assessment', { state: { answers } })}
+                onClick={() => navigate('/assessment', { state: { answers, edit: true } })}
               >
                 Tweak answers
               </Button>

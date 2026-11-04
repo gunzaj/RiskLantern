@@ -38,6 +38,7 @@ function StepText({ text, tools }: { text: string; tools?: ToolLink[] }) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
             className="font-medium text-lantern-700 underline decoration-lantern-300 underline-offset-2 hover:decoration-lantern-700"
           >
             {seg.text}

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { QUESTIONS } from '../content/questions'
-import { QUESTION_GROUPS, questionGroup, relevantAnswers, visibleGroups, visibleQuestions } from './questions'
+import {
+  QUESTION_GROUPS,
+  normalizeSelection,
+  questionGroup,
+  relevantAnswers,
+  visibleGroups,
+  visibleQuestions,
+} from './questions'
 
 describe('visibleQuestions', () => {
   const cryptoIds = ['hww', 'seed_handling', 'backup', 'verify', 'passphrase']
@@ -23,6 +30,38 @@ describe('visibleQuestions', () => {
     const qs = visibleQuestions({ crypto_holdings: ['none'] })
     const ids = qs.map((q) => q.id)
     cryptoIds.forEach((id) => expect(ids).not.toContain(id))
+  })
+
+  it('does not let a hidden gate answer keep follow-up questions visible', () => {
+    const qs = visibleQuestions({
+      money_accounts: ['none'],
+      crypto_holdings: ['medium'],
+      hww: ['no'],
+    })
+    const ids = qs.map((q) => q.id)
+    expect(ids).toContain('money_accounts')
+    cryptoIds.forEach((id) => expect(ids).not.toContain(id))
+  })
+})
+
+describe('normalizeSelection', () => {
+  const money = QUESTIONS.find((q) => q.id === 'money_accounts')!
+  const pm = QUESTIONS.find((q) => q.id === 'pm')!
+
+  it('makes an exclusive answer clear the others', () => {
+    expect(normalizeSelection(money, ['bank', 'broker', 'none'])).toEqual(['none'])
+  })
+
+  it('clears an exclusive answer when a real answer follows', () => {
+    expect(normalizeSelection(money, ['none', 'bank'])).toEqual(['bank'])
+  })
+
+  it('drops duplicate and unknown values', () => {
+    expect(normalizeSelection(money, ['bank', 'bank', 'nope'])).toEqual(['bank'])
+  })
+
+  it('keeps a single-choice question to its last value', () => {
+    expect(normalizeSelection(pm, ['all', 'some'])).toEqual(['some'])
   })
 })
 

@@ -1,11 +1,15 @@
 import { QUESTIONS } from '../content/questions'
 import type { Answers, Question } from './types'
 
-// The questions a user sees, given their answers so far. Questions with a
-// showIf predicate are hidden until the condition is met (e.g. crypto-only
-// questions appear once the user says they hold crypto).
-export function visibleQuestions(answers: Answers): Question[] {
+function rawVisibleQuestions(answers: Answers): Question[] {
   return QUESTIONS.filter((q) => !q.showIf || q.showIf(answers))
+}
+
+// The questions a user sees. Gates are resolved against the answers that are
+// still relevant, not the raw state: when "None of these" hides the crypto
+// question, its old answer must not keep the follow-up crypto questions visible.
+export function visibleQuestions(answers: Answers): Question[] {
+  return rawVisibleQuestions(relevantAnswers(answers))
 }
 
 // Answers to questions the user can currently see. Answers to hidden
@@ -15,11 +19,36 @@ export function visibleQuestions(answers: Answers): Question[] {
 export function relevantAnswers(answers: Answers): Answers {
   let current = answers
   for (;;) {
-    const visible = new Set(visibleQuestions(current).map((q) => q.id))
+    const visible = new Set(rawVisibleQuestions(current).map((q) => q.id))
     const next = Object.fromEntries(Object.entries(current).filter(([id]) => visible.has(id)))
     if (Object.keys(next).length === Object.keys(current).length) return next
     current = next
   }
+}
+
+// Keep one answer per single-choice question and stop multi-choice answers from
+// contradicting each other (e.g. "None of these" plus "Bank account"). The last
+// pick wins, which is how the assessment behaves when the user clicks.
+export function normalizeSelection(question: Question, values: string[]): string[] {
+  const valid = values.filter((v) => question.options.some((o) => o.value === v))
+  if (question.type === 'single') return valid.slice(-1)
+
+  const exclusive = new Set(
+    question.options.filter((o) => o.exclusive).map((o) => o.value),
+  )
+  const result: string[] = []
+  for (const value of valid) {
+    if (exclusive.has(value)) {
+      result.length = 0
+      result.push(value)
+      continue
+    }
+    for (let i = result.length - 1; i >= 0; i--) {
+      if (exclusive.has(result[i])) result.splice(i, 1)
+    }
+    if (!result.includes(value)) result.push(value)
+  }
+  return result
 }
 
 // Sections shown to the user while answering. Kept separate from the content's

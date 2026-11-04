@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { QUESTIONS } from './questions'
 import { RECS } from './recommendations'
 import { THREATS } from './threats'
+import { computeFlags } from '../lib/engine'
 import questionsSrc from './questions.ts?raw'
 import recsSrc from './recommendations.ts?raw'
 import threatsSrc from './threats.ts?raw'
@@ -47,5 +48,28 @@ describe('content integrity', () => {
       expect(r.threats.length, r.id).toBeGreaterThan(0)
       expect(r.steps.length, r.id).toBeGreaterThan(0)
     }
+  })
+
+  it('keeps money inheritance advice when the user also holds crypto', () => {
+    const rec = RECS.find((r) => r.id === 'money-inheritance')!
+    const flags = computeFlags({
+      family: ['yes'],
+      money_accounts: ['bank', 'crypto'],
+      crypto_holdings: ['medium'],
+    })
+    expect(rec.show!(flags)).toBe(true)
+  })
+
+  it('only offers SLIP-39 to someone who can use a hardware wallet', () => {
+    const rec = RECS.find((r) => r.id === 'slip39')!
+    const flags = (hww: string) =>
+      computeFlags({
+        family: ['yes'],
+        money_accounts: ['crypto'],
+        crypto_holdings: ['small'],
+        hww: [hww],
+      })
+    expect(rec.show!(flags('no'))).toBe(false)
+    expect(rec.show!(flags('yes'))).toBe(true)
   })
 })
