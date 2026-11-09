@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Logo } from './ui'
+import { MiniLantern } from './Lantern'
 
 function useAnimatedNumber(target: number) {
   const [value, setValue] = useState(target)
@@ -64,7 +65,8 @@ export function ProgressRail({
     >
       <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-2.5 sm:gap-4 md:px-6">
         <span key={completed} className="flare relative shrink-0">
-          <Logo className="h-6 w-6" />
+          <MiniLantern earned={earned} max={maxPoints} />
+          <Logo className="h-6 w-6 max-[1139px]:hidden" />
         </span>
         <span
           key={`count-${completed}`}

@@ -13,7 +13,9 @@ import { usePageTitle } from '../lib/usePageTitle'
 import { burstFrom } from '../lib/motion'
 import { ProgressRail } from '../components/ProgressRail'
 import { RiskDial } from '../components/RiskDial'
-import { Lantern } from '../components/Lantern'
+import { HangingLantern, Lantern } from '../components/Lantern'
+import { litShare, visualLit } from '../lib/lantern'
+import { useLanternEffects } from '../lib/useLanternEffects'
 import { TaskSheet } from '../components/TaskSheet'
 import { Celebration } from '../components/Celebration'
 import { HoldToErase } from '../components/HoldToErase'
@@ -173,6 +175,8 @@ export default function Plan({ demo }: { demo?: Answers }) {
   const completed = plan.actions.filter((r) => isActionDone(r, done)).length
 
   const unlockThreshold = scoreUnlockThreshold(plan.actions)
+  const scoreShown = completed >= unlockThreshold || earned >= 1000
+  useLanternEffects(earned, 1000)
 
   const startWith = useMemo(() => pickStarter(plan.actions, done), [plan, done])
 
@@ -218,7 +222,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
   // (e.g. the landing hero) keep their default glow.
   useEffect(() => {
     const root = document.documentElement
-    root.style.setProperty('--lit', String(Math.min(1, earned / 1000)))
+    root.style.setProperty('--lit', String(visualLit(litShare(earned, 1000))))
     return () => {
       root.style.removeProperty('--lit')
     }
@@ -238,6 +242,16 @@ export default function Plan({ demo }: { demo?: Answers }) {
 
   return (
     <div className="min-h-screen">
+      <HangingLantern
+        earned={earned}
+        max={1000}
+        showPoints={scoreShown}
+        threats={plan.threats.slice(0, 3).map(({ threat }) => ({
+          id: threat.id,
+          name: threat.name,
+          covered: !!coverage[threat.id],
+        }))}
+      />
       <ProgressRail
         visible={railVisible || completed > 0}
         completed={completed}
@@ -395,8 +409,8 @@ export default function Plan({ demo }: { demo?: Answers }) {
 
         {/* Plan */}
         <section className="pt-12">
-          <div className="mb-8">
-            <Lantern earned={earned} max={1000} />
+          <div className="mb-8 min-[1140px]:hidden">
+            <Lantern earned={earned} max={1000} showPoints={scoreShown} />
           </div>
           <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
             <h2 className="whitespace-nowrap text-xl font-extrabold tracking-tight">Your plan</h2>
