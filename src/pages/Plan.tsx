@@ -13,6 +13,7 @@ import { usePageTitle } from '../lib/usePageTitle'
 import { burstFrom } from '../lib/motion'
 import { ProgressRail } from '../components/ProgressRail'
 import { RiskDial } from '../components/RiskDial'
+import { Lantern } from '../components/Lantern'
 import { TaskSheet } from '../components/TaskSheet'
 import { Celebration } from '../components/Celebration'
 import { HoldToErase } from '../components/HoldToErase'
@@ -213,15 +214,15 @@ export default function Plan({ demo }: { demo?: Answers }) {
     store.save({ answers, done })
   }, [answers, done, navigate, isDemo])
 
-  // Lantern glow follows plan progress; reset it when leaving so other pages
+  // Lantern glow follows points earned; reset it when leaving so other pages
   // (e.g. the landing hero) keep their default glow.
   useEffect(() => {
     const root = document.documentElement
-    root.style.setProperty('--lit', plan.actions.length ? String(completed / plan.actions.length) : '0')
+    root.style.setProperty('--lit', String(Math.min(1, earned / 1000)))
     return () => {
       root.style.removeProperty('--lit')
     }
-  }, [completed, plan.actions.length])
+  }, [earned])
 
   useEffect(() => {
     const el = heroRef.current
@@ -394,6 +395,9 @@ export default function Plan({ demo }: { demo?: Answers }) {
 
         {/* Plan */}
         <section className="pt-12">
+          <div className="mb-8">
+            <Lantern earned={earned} max={1000} />
+          </div>
           <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
             <h2 className="whitespace-nowrap text-xl font-extrabold tracking-tight">Your plan</h2>
             <p className="text-[13px] text-muted">
