@@ -13,9 +13,9 @@ export const ui: Record<UiKey, string> = {
   // ── Landing ────────────────────────────────────────────────
   'landing.start': 'Los geht’s →',
   'landing.eyebrow': 'Kostenlos · Privat · Etwa 3 Minuten',
-  'landing.title': 'Finde heraus, welche Risiken wirklich deine sind.',
+  'landing.title': 'Dein persönlicher Sicherheitsplan.',
   'landing.lead':
-    'Eine kurze Einschätzung, die deine Situation in ein Risikobild mit Rangfolge und einen Plan verwandelt, den du auch abschließen kannst.',
+    'Beantworte ein paar Fragen zu deinen Konten, Ersparnissen und Krypto. RiskLantern zeigt dir, welche Bedrohungen dich wirklich betreffen, was du zuerst angehen solltest und was du getrost weglassen kannst.',
   'landing.ctaResume': 'Einschätzung fortsetzen',
   'landing.ctaStart': 'Einschätzung starten',
   'landing.ctaPlan': 'Zurück zu deinem Plan',
@@ -25,14 +25,17 @@ export const ui: Record<UiKey, string> = {
   'landing.how': 'So funktioniert’s',
   'landing.stepsLabel': 'So funktioniert’s',
   'landing.step1.title': 'Beantworte ein paar Fragen',
-  'landing.step1.text': 'Erst die Grundlagen, danach nur das, was auf dich zutrifft: Bank, Geldanlage, Krypto.',
-  'landing.step2.title': 'Sieh deine echten Risiken',
-  'landing.step2.text': 'Sortiert für jemanden in deiner Lage, nicht nach Schlagzeilen-Angst.',
-  'landing.step3.title': 'Arbeite einen kurzen Plan ab',
-  'landing.step3.text': 'Höchstens ein Dutzend Aufgaben, mit Zeitangaben. Hake sie ab und sammle bis zu 1000 Punkte.',
-  'landing.why.title': 'Erst die Bedrohungen, dann die Produkte.',
+  'landing.step1.text':
+    'Zu deinen Konten, Bank, Geldanlagen und Krypto. Du bekommst nur die Fragen, die auf dich zutreffen.',
+  'landing.step2.title': 'Sieh, was dich wirklich bedroht',
+  'landing.step2.text':
+    'Betrug, Hacks, verlorener Zugang: sortiert danach, wie wahrscheinlich sie für dich sind, nicht nach Schlagzeilen.',
+  'landing.step3.title': 'Folge einer kurzen To-do-Liste',
+  'landing.step3.text':
+    'Höchstens ein Dutzend Schritte, jeder mit Zeitangabe. Hake sie ab und sammle bis zu 1000 Punkte.',
+  'landing.why.title': 'Du musst nicht alles machen.',
   'landing.why.text':
-    'Sicherheitsfunktionen sind Antworten auf konkrete Bedrohungen. Profis beginnen damit, zu benennen, was wichtig ist, wer es haben wollen könnte und wie wahrscheinlich ein Angriff ist – und wählen dann passende Schutzmaßnahmen. Dieses Tool führt dich durch dieselbe Logik.',
+    'Die meisten Sicherheitstipps raten dir, alles zu tun. Aber jede Schutzmaßnahme ist die Antwort auf eine bestimmte Bedrohung, und nicht jede Bedrohung betrifft dich. RiskLantern stellt die Fragen, die auch Profis stellen: Was hast du, wer könnte es haben wollen und wie wahrscheinlich ist ein Angriff? Dann wählt es nur die Schritte aus, die zu dir passen.',
   'landing.why.quote':
     '„Wenn eine Schutzmaßnahme lästig ist und der Angriff, den sie verhindert, seltener vorkommt als die Fehler, die sie selbst verursacht, ist es die falsche Maßnahme.“',
   'landing.why.cite': 'Die Goldene Regel der Bedrohungsmodellierung, nach Shostack, OWASP & EFF',
@@ -51,6 +54,9 @@ export const ui: Record<UiKey, string> = {
   'assessment.questionOf': 'Frage {n} von ca. {total}',
   'assessment.hintSingle': 'Wähle eine Antwort oder überspringe die Frage, wenn sie nicht passt',
   'assessment.hintMulti': 'Wähle alles aus, was zutrifft',
+  'assessment.examples.show': 'Mehr Beispiele',
+  'assessment.examples.hide': 'Beispiele ausblenden',
+  'assessment.examples.label': 'Beispiele für {label}',
   'assessment.skipShow': 'Überspringen & meinen Plan zeigen',
   'assessment.show': 'Meinen Plan zeigen',
   'assessment.skip': 'Überspringen →',

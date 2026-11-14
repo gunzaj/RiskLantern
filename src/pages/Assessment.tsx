@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { Answers } from '../lib/types'
 import { normalizeSelection, visibleGroups, visibleQuestions } from '../lib/questions'
@@ -24,6 +24,47 @@ function ripple(btn: HTMLElement, e: React.MouseEvent) {
   s.style.top = `${keyboard ? r.height / 2 : e.clientY - r.top}px`
   btn.appendChild(s)
   s.addEventListener('animationend', () => s.remove())
+}
+
+// Category words like "authenticator app" mean nothing to many people, but they
+// know the name of the app on their phone. The hint shows two or three names;
+// this opens the longer list without crowding the card for everyone else.
+function OptionExamples({ label, examples }: { label: string; examples: string[] }) {
+  const { t } = useT()
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  return (
+    <div className="px-4 pb-3">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls={id}
+        className="-ml-1 flex min-h-8 items-center gap-1 rounded-md px-1 text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-lantern-500"
+      >
+        <span className="underline decoration-dotted underline-offset-4">
+          {open ? t('assessment.examples.hide') : t('assessment.examples.show')}
+        </span>
+        <span aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
+      </button>
+      {open && (
+        <ul
+          id={id}
+          aria-label={t('assessment.examples.label', { label })}
+          className="mt-1 flex flex-wrap gap-1.5"
+        >
+          {examples.map((name) => (
+            <li
+              key={name}
+              className="rounded-full border border-ink/10 bg-surface px-2 py-0.5 text-xs text-ink"
+            >
+              {name}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
 }
 
 // Resume where the user left off: first visible question with no answer yet.
@@ -239,20 +280,25 @@ export default function Assessment() {
               const selected = currentValues.includes(opt.value)
               const role = question.type === 'multi' ? 'checkbox' : 'radio'
               return (
-                <button
+                // The card is a wrapper, not the button itself, so the examples
+                // toggle can sit inside it without nesting one button in another.
+                <div
                   key={opt.value}
-                  onClick={(e) => {
-                    ripple(e.currentTarget, e)
-                    select(opt.value, question.type)
-                  }}
                   style={{ '--i': oi } as React.CSSProperties}
-                  role={role}
-                  aria-checked={selected}
-                  className={`opt flex items-center gap-4 rounded-2xl border p-4 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500 ${
+                  className={`opt flex flex-col rounded-2xl border ${
                     selected
                       ? 'border-lantern-400 bg-lantern-50/60 ring-1 ring-lantern-200'
                       : 'border-ink/10 bg-surface hover:border-ink/25'
                   }`}
+                >
+                <button
+                  onClick={(e) => {
+                    ripple(e.currentTarget, e)
+                    select(opt.value, question.type)
+                  }}
+                  role={role}
+                  aria-checked={selected}
+                  className="opt-btn relative flex w-full flex-1 items-center gap-4 overflow-hidden rounded-2xl p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500"
                 >
                   {opt.emoji && <span className="opt-emoji text-2xl" aria-hidden="true">{opt.emoji}</span>}
                   <span className="flex-1">
@@ -293,6 +339,10 @@ export default function Assessment() {
                     </span>
                   )}
                 </button>
+                {opt.examples && opt.examples.length > 0 && (
+                  <OptionExamples label={opt.label} examples={opt.examples} />
+                )}
+                </div>
               )
             })}
           </div>

@@ -13,9 +13,9 @@ export const ui: Record<UiKey, string> = {
   // ── Landing ────────────────────────────────────────────────
   'landing.start': 'Inizia →',
   'landing.eyebrow': 'Gratuito · Privato · Circa 3 minuti',
-  'landing.title': 'Scopri quali rischi sono davvero tuoi.',
+  'landing.title': 'Il tuo piano di sicurezza personale.',
   'landing.lead':
-    'Una breve valutazione che trasforma la tua situazione in un quadro dei rischi in ordine di importanza e in un piano che puoi portare a termine.',
+    'Rispondi a poche domande sui tuoi conti, i tuoi risparmi e le tue crypto. RiskLantern ti mostra quali minacce ti riguardano davvero, cosa sistemare per primo e cosa puoi tranquillamente saltare.',
   'landing.ctaResume': 'Riprendi la valutazione',
   'landing.ctaStart': 'Inizia la valutazione',
   'landing.ctaPlan': 'Torna al tuo piano',
@@ -25,14 +25,17 @@ export const ui: Record<UiKey, string> = {
   'landing.how': 'Scopri come funziona',
   'landing.stepsLabel': 'Come funziona',
   'landing.step1.title': 'Rispondi a poche domande',
-  'landing.step1.text': 'Prima le basi, poi solo ciò che ti riguarda: banca, investimenti, crypto.',
-  'landing.step2.title': 'Scopri i tuoi rischi reali',
-  'landing.step2.text': 'In ordine per una persona nella tua situazione, non in base ai titoli allarmistici.',
-  'landing.step3.title': 'Segui un piano breve',
-  'landing.step3.text': 'Al massimo una dozzina di azioni, con i tempi stimati. Spuntale fino a 1000 punti.',
-  'landing.why.title': 'Prima le minacce, poi i prodotti.',
+  'landing.step1.text':
+    'Sui tuoi conti, la banca, gli investimenti e le crypto. Ricevi solo le domande che ti riguardano.',
+  'landing.step2.title': 'Scopri cosa ti minaccia davvero',
+  'landing.step2.text':
+    'Truffe, attacchi informatici, perdita di accesso: in ordine di probabilità per te, non in base ai titoli allarmistici.',
+  'landing.step3.title': 'Segui una breve lista di cose da fare',
+  'landing.step3.text':
+    'Al massimo una dozzina di passaggi, ciascuno con il tempo stimato. Spuntali fino a 1000 punti.',
+  'landing.why.title': 'Non devi fare tutto.',
   'landing.why.text':
-    'Le funzioni di sicurezza rispondono a minacce precise. I professionisti partono dal capire cosa conta, chi lo vorrebbe e quanto è probabile un attacco, e solo dopo scelgono le difese adatte. Questo strumento ti guida con la stessa logica.',
+    'La maggior parte dei consigli di sicurezza ti dice di fare tutto. Ma ogni protezione risponde a una minaccia precisa, e non tutte le minacce ti riguardano. RiskLantern fa le domande che fanno i professionisti: cosa possiedi, chi lo vorrebbe e quanto è probabile un attacco? Poi sceglie solo i passaggi adatti a te.',
   'landing.why.quote':
     '«Se una protezione è fastidiosa e l’attacco che blocca è più raro degli errori che la protezione stessa provoca, è la protezione sbagliata.»',
   'landing.why.cite': 'La regola d’oro del threat modeling, secondo Shostack, OWASP ed EFF',
@@ -51,6 +54,9 @@ export const ui: Record<UiKey, string> = {
   'assessment.questionOf': 'domanda {n} di ~{total}',
   'assessment.hintSingle': 'Scegline una, oppure salta se non ti riguarda',
   'assessment.hintMulti': 'Scegli tutte quelle che ti riguardano',
+  'assessment.examples.show': 'Altri esempi',
+  'assessment.examples.hide': 'Nascondi esempi',
+  'assessment.examples.label': 'Esempi: {label}',
   'assessment.skipShow': 'Salta e mostra il mio piano',
   'assessment.show': 'Mostra il mio piano',
   'assessment.skip': 'Salta →',

@@ -18,9 +18,9 @@ export const en = {
   // ── Landing ────────────────────────────────────────────────
   'landing.start': 'Start →',
   'landing.eyebrow': 'Free · Private · About 3 minutes',
-  'landing.title': 'Know which risks are actually yours.',
+  'landing.title': 'Your personal security plan.',
   'landing.lead':
-    'A short assessment that turns your situation into a ranked risk picture and a plan you can finish.',
+    'Answer a few questions about your accounts, savings and crypto. RiskLantern shows which threats really apply to you, what to fix first, and what you can safely skip.',
   'landing.ctaResume': 'Resume the assessment',
   'landing.ctaStart': 'Start the assessment',
   'landing.ctaPlan': 'Back to your plan',
@@ -30,16 +30,19 @@ export const en = {
   'landing.how': 'See how it works',
   'landing.stepsLabel': 'How it works',
   'landing.step1.title': 'Answer a few questions',
-  'landing.step1.text': 'Basics first, then only what applies to you — bank, investments, crypto.',
-  'landing.step2.title': 'See your real risks',
-  'landing.step2.text': 'Ranked for someone in your position, not by headline fear.',
-  'landing.step3.title': 'Work a short plan',
-  'landing.step3.text': 'A dozen actions at most, with time estimates. Tick them off toward 1000 points.',
-  'landing.why.title': 'Threats first, products second.',
+  'landing.step1.text':
+    'About your accounts, bank, investments and crypto. You only get the questions that apply to you.',
+  'landing.step2.title': 'See what really threatens you',
+  'landing.step2.text':
+    'Scams, hacks, lost access: ranked by how likely they are for you, not by scary headlines.',
+  'landing.step3.title': 'Follow a short to-do list',
+  'landing.step3.text':
+    'A dozen steps at most, each with a time estimate. Tick them off toward 1000 points.',
+  'landing.why.title': 'You don’t need to do everything.',
   'landing.why.text':
-    'Security features answer specific threats. Professionals start by naming what matters, who would want it, and how likely an attack is — then pick controls that match. This tool walks you through the same logic.',
+    'Most security advice tells you to do it all. But every protection answers a specific threat, and not every threat is yours. RiskLantern asks what security professionals ask: what do you have, who would want it, and how likely is an attack? Then it picks only the steps that fit you.',
   'landing.why.quote':
-    '“If a control is painful and the attack it stops is rarer than the mistakes the control introduces, it is the wrong control.”',
+    '“If a protection is painful and the attack it stops is rarer than the mistakes it causes, it is the wrong protection.”',
   'landing.why.cite': 'The threat-modeling golden rule, after Shostack, OWASP & EFF',
   'landing.privacy.title': 'Private by design',
   'landing.privacy.text':
@@ -56,6 +59,9 @@ export const en = {
   'assessment.questionOf': 'question {n} of ~{total}',
   'assessment.hintSingle': 'Pick one, or skip if it doesn’t apply',
   'assessment.hintMulti': 'Pick all that apply',
+  'assessment.examples.show': 'More examples',
+  'assessment.examples.hide': 'Hide examples',
+  'assessment.examples.label': 'Examples of {label}',
   'assessment.skipShow': 'Skip & show my plan',
   'assessment.show': 'Show my plan',
   'assessment.skip': 'Skip →',

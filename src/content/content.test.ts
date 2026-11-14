@@ -62,15 +62,15 @@ describe('content integrity', () => {
 
   it('only offers SLIP-39 to someone who can use a hardware wallet', () => {
     const rec = RECS.find((r) => r.id === 'slip39')!
-    const flags = (hww: string) =>
+    const flags = (where: string) =>
       computeFlags({
         family: ['yes'],
         money_accounts: ['crypto'],
         crypto_holdings: ['small'],
-        hww: [hww],
+        crypto_where: [where],
       })
-    expect(rec.show!(flags('no'))).toBe(false)
-    expect(rec.show!(flags('yes'))).toBe(true)
+    expect(rec.show!(flags('hot'))).toBe(false)
+    expect(rec.show!(flags('cold'))).toBe(true)
   })
 })
 
@@ -108,6 +108,27 @@ describe('beginner guidance', () => {
     for (const r of RECS) {
       for (const b of r.builtIn ?? []) expect(nonEmpty(b.name), r.id).toBe(true)
       for (const l of r.lookFor ?? []) expect(nonEmpty(l), r.id).toBe(true)
+    }
+  })
+
+  it('lists example names that are real, unique additions', () => {
+    for (const q of QUESTIONS) {
+      for (const o of q.options) {
+        if (!o.examples) continue
+        expect(o.examples.length, `${q.id}/${o.value}`).toBeGreaterThan(2)
+        expect(dupes(o.examples), `${q.id}/${o.value}`).toEqual([])
+        expect(o.examples.every((e) => e.trim() === e && e.length > 0), `${q.id}/${o.value}`).toBe(true)
+      }
+    }
+  })
+
+  it('never lets "nothing" or "not sure" sit beside a real answer', () => {
+    for (const id of ['email_mfa', 'money_mfa']) {
+      const q = QUESTIONS.find((x) => x.id === id)!
+      expect(q.type, id).toBe('multi')
+      for (const o of q.options.filter((x) => ['none', 'unsure'].includes(x.value))) {
+        expect(o.exclusive, `${id}/${o.value}`).toBe(true)
+      }
     }
   })
 })

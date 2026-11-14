@@ -5,6 +5,10 @@ export interface Option {
   label: string
   hint?: string
   emoji?: string
+  /** Product names a newcomer may know this answer by ("Aegis", "YubiKey").
+   *  Shown behind a "More examples" toggle. Proper names only, so they are
+   *  the same in every language and need no translation. */
+  examples?: string[]
   flags?: string[]
   /** A "none of these" style answer. It clears every other pick, and picking
    *  anything else clears it, so the answers cannot contradict each other. */

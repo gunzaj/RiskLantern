@@ -63,7 +63,7 @@ export const QUESTION_GROUPS: { id: GroupId; ids: string[] }[] = [
   { id: 'about', ids: ['past_incidents', 'family', 'travel', 'public_profile', 'at_risk'] },
   { id: 'money', ids: ['money_accounts', 'invest_size', 'money_mfa', 'money_alerts'] },
   { id: 'worries', ids: ['worries'] },
-  { id: 'crypto', ids: ['crypto_holdings', 'hww', 'seed_handling', 'backup', 'verify', 'passphrase'] },
+  { id: 'crypto', ids: ['crypto_holdings', 'crypto_where', 'backup', 'seed_handling', 'verify', 'passphrase'] },
 ]
 
 export function questionGroup(questionId: string, locale: Locale = getLocale()): string | undefined {

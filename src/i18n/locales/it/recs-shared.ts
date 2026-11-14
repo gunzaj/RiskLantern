@@ -17,6 +17,18 @@ export const authAppLearn = {
   },
 }
 
+// The same two explainers open several crypto tasks.
+export const cryptoLearn = {
+  hardwareWallet: {
+    q: 'Cos’è un hardware wallet?',
+    a: 'Un piccolo dispositivo a parte, grande più o meno come una chiavetta USB, che custodisce le chiavi segrete delle tue crypto. Non essendo né un telefono né un computer, un virus non può raggiungerle. È detto anche cold wallet.',
+  },
+  recoveryWords: {
+    q: 'Cosa sono le parole di recupero?',
+    a: 'Le 12-24 parole che il wallet ti ha mostrato quando l’hai configurato, dette anche frase di recupero o seed phrase. Sono la chiave principale: chi le ha può ricostruire il tuo wallet su un altro dispositivo e prendersi tutto. Senza di loro, se il dispositivo si perde o si rompe, le crypto sono perse.',
+  },
+}
+
 export const authAppLookFor: string[] = [
   'Open source, oppure di un’azienda con una lunga storia di sicurezza.',
   'Un modo per fare il backup o spostare i tuoi codici, così un telefono perso non è un disastro.',

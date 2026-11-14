@@ -102,10 +102,10 @@
 .opt:hover {
   transform: translateY(-2px);
 }
-.opt:active {
+.opt:has(> .opt-btn:active) {
   transform: scale(0.985);
 }
-.opt[aria-checked="true"] {
+.opt:has(> [aria-checked="true"]) {
   box-shadow:
     0 0 0 1px var(--color-lantern-200),
     0 10px 30px -14px rgba(255, 182, 39, 0.6);
@@ -114,7 +114,7 @@
   display: inline-block;
   transition: transform 0.4s var(--spring);
 }
-.opt[aria-checked="true"] .opt-emoji {
+.opt [aria-checked="true"] .opt-emoji {
   transform: scale(1.18) rotate(-6deg);
 }
 .ripple {

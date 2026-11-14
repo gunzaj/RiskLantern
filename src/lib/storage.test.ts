@@ -144,4 +144,12 @@ describe('assessment draft', () => {
     clear()
     expect(loadDraft()).toEqual({})
   })
+
+  it('carries an old hardware wallet answer over to "where is your crypto?"', () => {
+    saveDraft({ crypto_holdings: ['small'], hww: ['yes'] })
+    expect(loadDraft()).toEqual({ crypto_holdings: ['small'], crypto_where: ['cold'] })
+    // "No" never said whether it was an exchange or an app, so it is asked again.
+    saveDraft({ crypto_holdings: ['small'], hww: ['no'] })
+    expect(loadDraft()).toEqual({ crypto_holdings: ['small'] })
+  })
 })
