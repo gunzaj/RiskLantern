@@ -13,9 +13,9 @@ export const ui: Record<UiKey, string> = {
   // ── Landing ────────────────────────────────────────────────
   'landing.start': 'Commencer →',
   'landing.eyebrow': 'Gratuit · Privé · Environ 3 minutes',
-  'landing.title': 'Sache quels risques sont vraiment les tiens.',
+  'landing.title': 'Ton plan de sécurité personnel.',
   'landing.lead':
-    'Un court questionnaire qui transforme ta situation en un classement de tes risques et en un plan que tu peux terminer.',
+    'Réponds à quelques questions sur tes comptes, ton épargne et tes cryptos. RiskLantern te montre quelles menaces te concernent vraiment, quoi régler en premier et ce que tu peux laisser de côté sans risque.',
   'landing.ctaResume': 'Reprendre le questionnaire',
   'landing.ctaStart': 'Commencer le questionnaire',
   'landing.ctaPlan': 'Retour à ton plan',
@@ -25,14 +25,17 @@ export const ui: Record<UiKey, string> = {
   'landing.how': 'Voir comment ça marche',
   'landing.stepsLabel': 'Comment ça marche',
   'landing.step1.title': 'Réponds à quelques questions',
-  'landing.step1.text': 'Les bases d’abord, puis seulement ce qui te concerne : banque, placements, crypto.',
-  'landing.step2.title': 'Découvre tes vrais risques',
-  'landing.step2.text': 'Classés pour quelqu’un dans ta situation, pas selon les titres alarmistes.',
-  'landing.step3.title': 'Suis un plan court',
-  'landing.step3.text': 'Une douzaine d’actions au maximum, avec le temps à prévoir. Coche-les pour atteindre 1 000 points.',
-  'landing.why.title': 'Les menaces d’abord, les produits ensuite.',
+  'landing.step1.text':
+    'Sur tes comptes, ta banque, tes placements et tes cryptos. Tu ne reçois que les questions qui te concernent.',
+  'landing.step2.title': 'Découvre ce qui te menace vraiment',
+  'landing.step2.text':
+    'Arnaques, piratages, perte d’accès : classés selon leur probabilité pour toi, pas selon les titres alarmistes.',
+  'landing.step3.title': 'Suis une courte liste de tâches',
+  'landing.step3.text':
+    'Une douzaine d’étapes au maximum, chacune avec le temps à prévoir. Coche-les pour atteindre 1 000 points.',
+  'landing.why.title': 'Tu n’as pas besoin de tout faire.',
   'landing.why.text':
-    'Les fonctions de sécurité répondent à des menaces précises. Les professionnels commencent par nommer ce qui compte, qui pourrait le convoiter et quelle est la probabilité d’une attaque, puis choisissent des protections adaptées. Cet outil te guide selon la même logique.',
+    'La plupart des conseils de sécurité te disent de tout faire. Mais chaque protection répond à une menace précise, et toutes les menaces ne te concernent pas. RiskLantern pose les questions que posent les professionnels : qu’as-tu, qui pourrait le convoiter et quelle est la probabilité d’une attaque ? Puis il ne retient que les étapes qui te correspondent.',
   'landing.why.quote':
     '« Si une protection est pénible et que l’attaque qu’elle bloque est plus rare que les erreurs qu’elle provoque, c’est la mauvaise protection. »',
   'landing.why.cite': 'La règle d’or de la modélisation des menaces, d’après Shostack, l’OWASP et l’EFF',

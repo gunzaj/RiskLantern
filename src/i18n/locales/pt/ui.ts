@@ -14,9 +14,9 @@ export const ui: Record<UiKey, string> = {
   // ── Landing ────────────────────────────────────────────────
   'landing.start': 'Começar →',
   'landing.eyebrow': 'Grátis · Privado · Cerca de 3 minutos',
-  'landing.title': 'Saiba quais riscos são realmente seus.',
+  'landing.title': 'Seu plano de segurança pessoal.',
   'landing.lead':
-    'Uma avaliação curta que transforma a sua situação em um panorama de riscos em ordem de prioridade e em um plano que você consegue concluir.',
+    'Responda a algumas perguntas sobre suas contas, economias e criptomoedas. O RiskLantern mostra quais ameaças realmente se aplicam a você, o que resolver primeiro e o que você pode deixar de lado sem medo.',
   'landing.ctaResume': 'Retomar a avaliação',
   'landing.ctaStart': 'Começar a avaliação',
   'landing.ctaPlan': 'Voltar ao seu plano',
@@ -27,17 +27,18 @@ export const ui: Record<UiKey, string> = {
   'landing.stepsLabel': 'Como funciona',
   'landing.step1.title': 'Responda a algumas perguntas',
   'landing.step1.text':
-    'Primeiro o básico, depois só o que se aplica a você: banco, investimentos, criptomoedas.',
-  'landing.step2.title': 'Veja seus riscos reais',
-  'landing.step2.text': 'Em ordem para alguém na sua situação, não pelo medo das manchetes.',
-  'landing.step3.title': 'Siga um plano curto',
+    'Sobre suas contas, banco, investimentos e criptomoedas. Você só recebe as perguntas que se aplicam a você.',
+  'landing.step2.title': 'Veja o que realmente ameaça você',
+  'landing.step2.text':
+    'Golpes, invasões, perda de acesso: em ordem de probabilidade para você, não pelo medo das manchetes.',
+  'landing.step3.title': 'Siga uma lista curta de tarefas',
   'landing.step3.text':
-    'No máximo uma dúzia de ações, com estimativa de tempo. Marque cada uma até chegar a 1000 pontos.',
-  'landing.why.title': 'Primeiro as ameaças, depois os produtos.',
+    'No máximo uma dúzia de passos, cada um com estimativa de tempo. Marque cada um até chegar a 1000 pontos.',
+  'landing.why.title': 'Você não precisa fazer tudo.',
   'landing.why.text':
-    'Os recursos de segurança respondem a ameaças específicas. Os profissionais começam definindo o que importa, quem iria querer isso e qual a chance de um ataque, e só então escolhem os controles certos. Esta ferramenta guia você pela mesma lógica.',
+    'A maioria dos conselhos de segurança manda fazer tudo. Mas cada proteção responde a uma ameaça específica, e nem toda ameaça é sua. O RiskLantern faz as perguntas que os profissionais fazem: o que você tem, quem iria querer isso e qual a chance de um ataque? Depois escolhe só os passos que servem para você.',
   'landing.why.quote':
-    '“Se um controle é incômodo e o ataque que ele impede é mais raro do que os erros que ele provoca, é o controle errado.”',
+    '“Se uma proteção é incômoda e o ataque que ela impede é mais raro do que os erros que ela provoca, é a proteção errada.”',
   'landing.why.cite': 'A regra de ouro da modelagem de ameaças, segundo Shostack, OWASP e EFF',
   'landing.privacy.title': 'Privado desde a concepção',
   'landing.privacy.text':
