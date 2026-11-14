@@ -1,0 +1,101 @@
+import type { RecText } from '../../content'
+
+export const recs3: Record<string, RecText> = {
+  slip39: {
+    title: 'Divide tu copia de seguridad en partes (SLIP-39)',
+    time: 'una tarde',
+    why: 'En lugar de una única copia que tenga que sobrevivir a todo, divide la semilla en partes, por ejemplo 2 de 3 necesarias para recuperarla, guardadas en sitios distintos. Perder o quemar una parte ya no es un desastre, y ningún lugar guarda el secreto completo.',
+    steps: [
+      'Comprueba que tu cartera de hardware admite partes SLIP-39 (muchos Trezor sí).',
+      'Configura un esquema 2 de 3 (se crean 3 partes y bastan 2 para recuperar); guarda cada parte en un lugar seguro y separado.',
+      'Documenta el esquema con claridad para quien algún día necesite recuperarlo.',
+      'NO inventes esquemas exóticos de 7 de 12. La complejidad es lo que hace fracasar las recuperaciones.',
+    ],
+    subtasks: [
+      'Consulta el enlace de la especificación SLIP-39 (arriba) o el manual de tu dispositivo para confirmar que tu modelo admite la copia Shamir.',
+      'En los ajustes del dispositivo, elige «copia Shamir» o «SLIP-39» y fija un umbral de 2 de 3.',
+      'Escribe a mano los tres juegos de partes, cada uno en su propio papel o placa.',
+      'Etiqueta cada parte solo con un número (1, 2, 3), nunca con ubicaciones.',
+      'Coloca las tres partes en tres lugares seguros distintos en los que confíes.',
+      'Actualiza tus instrucciones de recuperación para que quien herede esto sepa que se crearon 3 partes y que hacen falta 2 CUALESQUIERA de ellas para recuperar los fondos.',
+    ],
+    tools: [{}],
+  },
+  multisig: {
+    title: 'Pasa las cantidades grandes a multifirma (multisig)',
+    time: 'medio día',
+    why: 'La multifirma exige que firmen varias claves independientes, idealmente de distintos fabricantes y guardadas en lugares distintos. Un dispositivo con un fallo, una clave robada o un lugar bajo coacción ya no bastan. Es la protección estructural contra el fallo de un fabricante.',
+    steps: [
+      'Usa un quórum de 2 de 3 con dispositivos de al menos dos fabricantes distintos.',
+      'Guarda las claves en lugares realmente separados. Nunca juntes el dispositivo y su copia.',
+      'Escribe y ensaya el procedimiento de recuperación; documéntalo para tus herederos.',
+      'Hazlo solo si vas a mantenerlo. Una multifirma mal gestionada es peor que una buena firma única.',
+    ],
+    subtasks: [
+      'Instala una aplicación coordinadora de multifirma (Sparrow o Nunchuk, herramientas de abajo).',
+      'Reúne tres carteras de hardware en total, de al menos dos fabricantes distintos.',
+      'En la aplicación coordinadora, crea una bóveda multifirma de 2 de 3, registrando cada dispositivo uno por uno.',
+      'Decide y anota qué dispositivo vive dónde. Nunca dos dispositivos en el mismo lugar.',
+      'Envía una pequeña cantidad de prueba a la dirección de la bóveda.',
+      'Practica gastarla: firma con dos de los tres dispositivos hasta que la transacción se complete.',
+      'Escribe en papel el procedimiento de recuperación completo: qué aplicación, qué dispositivos, en qué orden.',
+      'Mueve cantidades grandes solo cuando hayas hecho el ensayo completo sin errores.',
+    ],
+    tools: [{}, {}],
+  },
+  'inheritance-letter': {
+    title: 'Escribe instrucciones de recuperación en lenguaje sencillo',
+    time: 'cerca de una hora',
+    why: 'Sin instrucciones, tu heredero recibe confusión, no monedas. La carta explica qué existe y cómo empezar. Nunca debe contener los secretos en sí.',
+    steps: [
+      'Enumera qué carteras existen, más o menos dónde están las copias de seguridad y los primeros pasos a dar.',
+      'Designa a una persona y define un proceso (abogado, carta con fecha de apertura, albacea de confianza).',
+      'No pongas nunca palabras de recuperación ni frases de contraseña en la carta, ni en un testamento. Los testamentos pasan a ser documentos públicos.',
+    ],
+    subtasks: [
+      'Abre un documento en blanco. Enumera por su nombre cada cartera que tengas.',
+      'Junto a cada una, anota más o menos dónde se guarda su copia de seguridad (por ejemplo, «caja fuerte de casa») sin escribir el secreto en sí.',
+      'Escribe los tres primeros pasos que debería dar alguien que heredara mañana.',
+      'Decide quién es tu persona de confianza: pareja, familiar, amigo o abogado.',
+      'Decide el mecanismo: decírselo en persona, una carta sellada con un notario/abogado, o un servicio de correo programado «de hombre muerto».',
+      'Guarda la carta donde se vaya a encontrar cuando haga falta, y dile a esa persona que existe.',
+      'Pon en tu calendario un recordatorio recurrente para actualizar la carta una vez al año.',
+    ],
+  },
+  'travel-protocol': {
+    title: 'Adopta un protocolo de viaje para tus dispositivos',
+    time: '~30 minutos',
+    why: 'Las fronteras y los trayectos añaden riesgo de confiscación y de robo. La regla básica: nunca lleves la cartera de hardware y su copia de seguridad en la misma bolsa. Idealmente, ni en el mismo viaje.',
+    steps: [
+      'Viaja con el dispositivo vacío o déjalo en casa; cruza las fronteras sin claves cuando sea posible.',
+      'No lleves nunca el dispositivo y la copia juntos.',
+      'Asume que cualquier dispositivo que haya salido de tu vista podría haber sido manipulado; verifícalo al volver.',
+    ],
+    subtasks: [
+      'Antes de un viaje, decide con honestidad si la cartera de hardware tiene que venir contigo. Normalmente no.',
+      'Si se queda en casa: comprueba que su copia de seguridad está en un lugar seguro y que no llevas ninguna clave encima.',
+      'Si tiene que viajar: saca los fondos del dispositivo para cruzar la frontera con una cartera vacía.',
+      'Lleva el dispositivo y su copia en bolsas distintas. Nunca en la misma bolsa.',
+      'Lleva el dispositivo en el equipaje de mano, nunca en el facturado.',
+      'Al volver: envía una pequeña transacción de prueba antes de volver a confiar en el dispositivo.',
+    ],
+  },
+  'low-profile': {
+    title: 'Mantén la discreción sobre lo que tienes',
+    time: '~30 minutos',
+    why: 'La defensa nº 1 contra los ataques con coacción física y las estafas dirigidas no cuesta nada: no seas localizable. Los atacantes eligen objetivos que pueden identificar. Cada publicación, alarde o filtración que une tu nombre con lo que tienes aumenta a la vez todos los riesgos físicos.',
+    steps: [
+      'Borra las publicaciones antiguas que muestren lo que tienes, tus ganancias o fotos de tu patrimonio.',
+      'No hables de cantidades de criptomonedas en chats públicos, transmisiones en vivo ni con conocidos.',
+      'Revisa qué aparece en una búsqueda de tu nombre en los corredores de datos; solicita la eliminación donde sea posible.',
+    ],
+    subtasks: [
+      'Recorre tu propio historial de publicaciones en cada plataforma que uses y borra todo lo que muestre lo que tienes, ganancias o fotos de tu patrimonio.',
+      'Revisa las biografías de tus perfiles en busca de pistas (la palabra «bitcoin», un avatar con ojos láser, emojis de carteras) y límpialas.',
+      'Busca tu propio nombre más «bitcoin» y «cripto» en una ventana de navegación privada. Anota lo que pueden ver los desconocidos.',
+      'Deja de seguir o silencia las comunidades en las que antes publicabas sobre cantidades.',
+      'Busca tu nombre en los principales sitios de corredores de datos y envía sus formularios de baja/eliminación donde se ofrezcan.',
+      'De ahora en adelante: habla en público de precios y de tecnología, nunca de lo que tú personalmente tienes.',
+    ],
+  },
+}

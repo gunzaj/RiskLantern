@@ -37,12 +37,18 @@ const BEFORE_MONEY: Answers = {
   at_risk: ['no'],
 }
 
+// The plan page reads answers from storage, never from router state.
 function PlanStub() {
-  const state = useLocation().state as { answers: Answers }
-  return <pre data-testid="plan">{JSON.stringify(state.answers)}</pre>
+  const state = useLocation().state
+  return (
+    <>
+      <pre data-testid="plan">{JSON.stringify(store.load().answers)}</pre>
+      <pre data-testid="plan-state">{JSON.stringify(state)}</pre>
+    </>
+  )
 }
 
-function renderAssessment(state?: { answers: Answers; edit?: boolean }) {
+function renderAssessment(state?: { edit?: boolean }) {
   render(
     <MemoryRouter initialEntries={[{ pathname: '/assessment', state }]}>
       <Routes>
@@ -110,8 +116,20 @@ describe('Assessment', () => {
   })
 
   it('starts at the first question when editing from the plan', () => {
-    renderAssessment({ answers: BEFORE_CRYPTO, edit: true })
+    store.save({ answers: BEFORE_CRYPTO, done: {} })
+    renderAssessment({ edit: true })
     expect(heading()).toBe('How do you manage passwords?')
+    expect(screen.getByRole('radio', { name: /Password manager everywhere/ }).getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('keeps answers out of router history and keeps progress when re-finishing', async () => {
+    store.save({ answers: BEFORE_CRYPTO, done: { 'password-manager': true } })
+    store.saveDraft({ ...BEFORE_CRYPTO, crypto_holdings: ['none'] })
+    renderAssessment()
+    fireEvent.click(screen.getByRole('button', { name: /Show my plan/ }))
+    await finishBuild()
+    expect(screen.getByTestId('plan-state').textContent).toBe('null')
+    expect(store.load().answers.crypto_holdings).toEqual(['none'])
   })
 
   it('clears a “none” answer when another option is picked, and vice versa', () => {

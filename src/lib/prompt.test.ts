@@ -11,7 +11,7 @@ describe('buildLearnPrompt', () => {
     expect(prompt).toContain(rec.title)
     expect(prompt).toContain(rec.why.slice(0, 40))
     expect(prompt).toContain(rec.steps[0].slice(0, 20))
-    expect(prompt).toContain('money takeover')
+    expect(prompt).toContain('Bank & brokerage account takeover')
   })
 
   it('is beginner-oriented and self-contained', () => {

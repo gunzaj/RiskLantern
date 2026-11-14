@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { clamp, prefersReducedMotion } from '../lib/motion'
+import { useT } from '../i18n'
 import '../styles/dial.css'
 
 const ARC = Math.PI * 90
@@ -26,6 +27,7 @@ export function RiskDial({
   levels: readonly string[]
   summaries: readonly [string, string, string]
 }) {
+  const { t: tr } = useT()
   const gid = useId().replace(/:/g, '')
   const svgRef = useRef<SVGSVGElement>(null)
   const [t, setT] = useState(tier / 2)
@@ -95,7 +97,7 @@ export function RiskDial({
   return (
     <div className="night-panel dial-panel">
       <p className="dial-eyebrow font-data text-[11px] font-semibold uppercase tracking-[0.18em]">
-        Risk level · drag the dial
+        {tr('dial.eyebrow')}
       </p>
       <div className="dial-wrap">
         <svg
@@ -104,11 +106,11 @@ export function RiskDial({
           className={`dial-svg${dragging ? ' drag' : ''}`}
           role="slider"
           tabIndex={0}
-          aria-label="Risk level"
+          aria-label={tr('dial.label')}
           aria-valuemin={0}
           aria-valuemax={2}
           aria-valuenow={level}
-          aria-valuetext={`${name}, ${level + 1} of 3`}
+          aria-valuetext={tr('dial.valueText', { name, n: level + 1 })}
           onPointerDown={(e) => {
             setDragging(true)
             try {
@@ -198,12 +200,12 @@ export function RiskDial({
       </div>
       <p className="tier-hint">
         {mine ? (
-          'This is your result.'
+          tr('dial.mine')
         ) : (
           <>
-            Exploring “{name}”. Your result stays {levels[tier]}.
+            {tr('dial.exploring', { name, mine: levels[tier] })}
             <button type="button" onClick={() => dialTo(tier / 2)}>
-              Back to mine
+              {tr('dial.backToMine')}
             </button>
           </>
         )}

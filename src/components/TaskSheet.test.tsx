@@ -68,6 +68,15 @@ describe('TaskSheet', () => {
     expect(p.onSetSubtask).toHaveBeenCalledWith(action, 0, false)
   })
 
+  it('keeps focus where it is when the parent re-renders with a new onClose', () => {
+    const base = { action, actions: [action], done: {}, onSetSubtask: vi.fn(), onSetDone: vi.fn(), onOpenOther: vi.fn() }
+    const { rerender } = render(<TaskSheet {...base} onClose={() => {}} />)
+    const close = screen.getByRole('button', { name: 'Close' })
+    close.focus()
+    rerender(<TaskSheet {...base} done={{ [subtaskKey('demo', 0)]: true }} onClose={() => {}} />)
+    expect(document.activeElement).toBe(close)
+  })
+
   it('closes on Escape', () => {
     const p = setup()
     fireEvent.keyDown(document, { key: 'Escape' })

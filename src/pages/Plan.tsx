@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { BADGE_META } from '../lib/badges'
-import { buildPlan, TIER_BASIS, TIER_LEVELS, TIER_SUMMARIES, unmetRequires } from '../lib/engine'
+import { Link, useNavigate } from 'react-router-dom'
+import { badgeMeta } from '../lib/badges'
+import { buildPlan, tierBasis, tierLevels, tierSummaries, unmetRequires } from '../lib/engine'
 import { MILESTONES } from '../lib/milestones'
 import { exportReport } from '../lib/export'
 import * as store from '../lib/storage'
 import type { Answers, PlannedAction } from '../lib/types'
 import { Button, Logo } from '../components/ui'
+import { LanguagePicker } from '../components/LanguagePicker'
+import { useT } from '../i18n'
 import { PromptBox } from '../components/PromptBox'
 import { pickStarter } from '../lib/starter'
 import { usePageTitle } from '../lib/usePageTitle'
@@ -49,9 +51,11 @@ function RecommendationCard({
   onOpen: () => void
   onJump: (id: string) => void
 }) {
+  const { t } = useT()
   const [open, setOpen] = useState(false)
   const checkRef = useRef<HTMLSpanElement>(null)
   const primaryBadge = rec.badges[0]
+  const badge = primaryBadge ? badgeMeta(primaryBadge) : null
 
   useEffect(() => {
     if (justDone) burstFrom(checkRef.current, 14, 70)
@@ -70,7 +74,7 @@ function RecommendationCard({
           onClick={onToggle}
           role="checkbox"
           aria-checked={done}
-          aria-label={`Done: ${rec.title}`}
+          aria-label={t('card.doneLabel', { title: rec.title })}
           className="group/check -my-2.5 -ml-2.5 grid h-11 w-11 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-lantern-500"
         >
           <span
@@ -112,17 +116,17 @@ function RecommendationCard({
             </span>
           </button>
           <p className={`mt-1 text-[13px] text-muted ${done ? 'opacity-60' : ''}`}>
-            {rec.time} · +{rec.points} pts
-            {primaryBadge && (
+            {t('card.meta', { time: rec.time, points: rec.points })}
+            {badge && (
               <>
                 {' · '}
-                <span className="font-semibold text-lantern-700" title={BADGE_META[primaryBadge].hint}>
-                  {BADGE_META[primaryBadge].label}
+                <span className="font-semibold text-lantern-700" title={badge.hint}>
+                  {badge.label}
                 </span>
               </>
             )}
             {subProgress.total > 0 && (
-              <span> · {subProgress.completed}/{subProgress.total} steps</span>
+              <span> · {t('card.steps', { done: subProgress.completed, total: subProgress.total })}</span>
             )}
           </p>
 
@@ -131,7 +135,7 @@ function RecommendationCard({
               onClick={() => onJump(blockedBy[0].id)}
               className="mt-1.5 block text-left text-[13px] font-medium text-lantern-700 hover:underline"
             >
-              Do “{blockedBy[0].title}” first →
+              {t('card.doFirst', { title: blockedBy[0].title })}
             </button>
           )}
 
@@ -145,7 +149,7 @@ function RecommendationCard({
               className="inline-flex min-h-11 items-center text-[13px] font-medium text-muted hover:text-ink"
               aria-expanded={open}
             >
-              {open ? 'Show less' : 'Why this matters'}
+              {open ? t('card.showLess') : t('card.why')}
             </button>
             <PromptBox rec={rec} compact />
           </div>
@@ -156,20 +160,18 @@ function RecommendationCard({
 }
 
 export default function Plan({ demo }: { demo?: Answers }) {
-  const location = useLocation()
+  const { t, tp, locale } = useT()
   const navigate = useNavigate()
   const isDemo = !!demo
-  const [answers] = useState<Answers>(() => {
-    if (demo) return demo
-    const fromNav = (location.state as { answers?: Answers } | null)?.answers
-    return fromNav ?? store.load().answers
-  })
+  // Answers come from storage only, never from router state: history entries
+  // outlive an erase, so anything carried there would come back with Back.
+  const [answers] = useState<Answers>(() => demo ?? store.load().answers)
   // The sample starts blank and is never saved, so it can't show (or touch)
   // the visitor's own progress.
   const [done, setDone] = useState<Record<string, boolean>>(() => (demo ? {} : store.load().done))
 
-  const plan = useMemo(() => buildPlan(answers), [answers])
-  usePageTitle(isDemo ? 'Sample plan' : 'Your plan')
+  const plan = useMemo(() => buildPlan(answers, locale), [answers, locale])
+  usePageTitle(isDemo ? t('plan.samplePageTitle') : t('plan.pageTitle'))
 
   const earned = earnedPoints(plan.actions, done)
   const completed = plan.actions.filter((r) => isActionDone(r, done)).length
@@ -267,54 +269,55 @@ export default function Plan({ demo }: { demo?: Answers }) {
             risk<span className="not-italic text-lantern-600">lantern</span>
           </span>
         </Link>
-        <div className="flex items-center gap-4 text-sm">
+        <div className="flex items-center gap-3 text-sm sm:gap-4">
           <button
             onClick={() =>
               isDemo
                 ? navigate('/assessment')
-                : navigate('/assessment', { state: { answers, edit: true } })
+                : navigate('/assessment', { state: { edit: true } })
             }
             className="inline-flex min-h-11 items-center font-medium text-muted hover:text-ink"
           >
-            {isDemo ? 'Start your own' : 'Edit answers'}
+            {isDemo ? t('plan.startOwn') : t('plan.editAnswers')}
           </button>
           <button
             onClick={() => window.print()}
             className="inline-flex min-h-11 items-center font-medium text-muted hover:text-ink"
-            aria-label="Print or save as PDF"
+            aria-label={t('plan.pdfLabel')}
           >
-            PDF
+            {t('plan.pdf')}
           </button>
+          <LanguagePicker />
         </div>
       </header>
 
       <main className="mx-auto max-w-2xl px-6 pb-24 max-md:pb-36">
         {isDemo && (
           <div className="no-print mb-6 rounded-2xl border border-lantern-200 bg-lantern-50/60 px-5 py-4 text-center">
-            <p className="text-sm font-semibold">This is a sample plan — explore freely, nothing is saved.</p>
+            <p className="text-sm font-semibold">{t('plan.sampleBanner')}</p>
             <div className="mt-1 flex flex-col items-center justify-center text-sm sm:flex-row sm:gap-4">
               <Link
                 to="/"
                 className="inline-flex min-h-11 items-center font-medium text-muted hover:text-ink"
               >
-                ← Back to home
+                {t('plan.backHome')}
               </Link>
               <Link
                 to="/assessment"
                 className="inline-flex min-h-11 items-center font-medium text-lantern-700 hover:underline"
               >
-                Start your own assessment →
+                {t('plan.startOwnAssessmentLink')}
               </Link>
             </div>
           </div>
         )}
         {/* Summary */}
         <section ref={heroRef} className="scroll-mt-24 pt-2">
-          <RiskDial tier={plan.tier} levels={TIER_LEVELS} summaries={TIER_SUMMARIES()} />
+          <RiskDial tier={plan.tier} levels={tierLevels(locale)} summaries={tierSummaries(locale)} />
           <h1 className="mt-8 text-3xl font-extrabold leading-[1.1] tracking-tight text-balance sm:text-4xl">
-            Your risks, ranked.
+            {t('plan.heading')}
           </h1>
-          <p className="mt-2 max-w-[52ch] text-[13px] text-muted">{TIER_BASIS}</p>
+          <p className="mt-2 max-w-[52ch] text-[13px] text-muted">{tierBasis(locale)}</p>
           {plan.personas.length > 0 && (
             <p className="mt-3 text-[13px] text-muted">
               {plan.personas.join(' · ')}
@@ -338,7 +341,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
                         {threat.name}
                       </span>
                       <span className="ml-auto flex shrink-0 items-baseline gap-3">
-                        {covered && <span className="text-xs font-medium text-sage-600">Covered</span>}
+                        {covered && <span className="text-xs font-medium text-sage-600">{t('plan.covered')}</span>}
                         <span
                           aria-hidden="true"
                           className="text-muted transition-transform group-open:rotate-180"
@@ -351,25 +354,25 @@ export default function Plan({ demo }: { demo?: Answers }) {
                       <p className="max-w-[60ch] text-sm leading-relaxed text-muted">{threat.blurb}</p>
                       {defenders.length > 0 ? (
                         <div className="no-print mt-3 flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-medium text-muted">Addressed by</span>
+                          <span className="text-xs font-medium text-muted">{t('plan.addressedBy')}</span>
                           {defenders.map((a) => (
                             <button
                               key={a.id}
                               onClick={() => scrollToAction(a.id)}
                               className={`min-h-8 rounded-full px-3 py-1 text-left text-xs font-medium ring-1 ring-inset transition-colors ${
-                                done[a.id]
+                                isActionDone(a, done)
                                   ? 'bg-sage-50 text-sage-700 ring-sage-100'
                                   : 'bg-surface text-ink ring-stone-200 hover:ring-ink/40'
                               }`}
                             >
-                              {done[a.id] ? '✓ ' : ''}
+                              {isActionDone(a, done) ? '✓ ' : ''}
                               {a.title}
                             </button>
                           ))}
                         </div>
                       ) : (
                         <p className="mt-3 text-xs text-muted">
-                          No task on your list targets this directly yet.
+                          {t('plan.noTask')}
                         </p>
                       )}
                     </div>
@@ -382,9 +385,9 @@ export default function Plan({ demo }: { demo?: Answers }) {
           {plan.worries.length > 0 && (
             <details className="group mt-6 rounded-2xl bg-surface px-5 py-4 ring-1 ring-stone-200/70">
               <summary className="flex min-h-6 cursor-pointer list-none items-baseline text-sm font-semibold [&::-webkit-details-marker]:hidden">
-                What about your worries?
+                {t('plan.worries.title')}
                 <span className="ml-2 font-normal text-muted">
-                  {plan.worries.length} checked
+                  {tp('plan.worries.count', plan.worries.length)}
                 </span>
                 <span aria-hidden="true" className="ml-auto text-muted transition-transform group-open:rotate-180">↓</span>
               </summary>
@@ -394,11 +397,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
                     <span className="font-semibold text-ink">{w.label}</span>
                     <span className="text-muted">
                       {' — '}
-                      {w.verdict === 'high'
-                        ? `#${w.rank} for you. Worth the worry.`
-                        : w.verdict === 'mid'
-                          ? `#${w.rank} for you. Real, but behind bigger things.`
-                          : `#${w.rank} for you. Lower than most expect.`}
+                      {t(`plan.worries.${w.verdict}`, { rank: w.rank })}
                     </span>
                   </p>
                 ))}
@@ -413,9 +412,9 @@ export default function Plan({ demo }: { demo?: Answers }) {
             <Lantern earned={earned} max={1000} showPoints={scoreShown} />
           </div>
           <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-            <h2 className="whitespace-nowrap text-xl font-extrabold tracking-tight">Your plan</h2>
+            <h2 className="whitespace-nowrap text-xl font-extrabold tracking-tight">{t('plan.yourPlan')}</h2>
             <p className="text-[13px] text-muted">
-              {completed} of {plan.actions.length} tasks done · only finished tasks score
+              {t('plan.tasksDone', { done: completed, total: plan.actions.length })}
             </p>
           </div>
 
@@ -425,7 +424,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
               className="no-print mt-4 w-full rounded-2xl bg-ink px-5 py-3.5 text-left text-paper transition-opacity hover:opacity-90"
             >
               <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-paper/70">
-                Start with this
+                {t('plan.startWith')}
               </span>
               <span className="mt-0.5 block text-[15px] font-semibold">
                 {startWith.title} →
@@ -436,15 +435,15 @@ export default function Plan({ demo }: { demo?: Answers }) {
           {MILESTONES.map((m) => {
             const actions = plan.actions.filter((a) => a.milestone === m.id)
             if (actions.length === 0) return null
-            const bucketDone = actions.filter((a) => !!done[a.id]).length
+            const bucketDone = actions.filter((a) => isActionDone(a, done)).length
             return (
               <div key={m.id}>
                 <div className="mb-3 mt-10 flex items-baseline justify-between gap-3">
                   <h3 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">
-                    {m.label}
+                    {t(`milestone.${m.id}`)}
                   </h3>
                   <span className="text-xs text-muted">
-                    {bucketDone} of {actions.length} tasks
+                    {t('plan.bucketCount', { done: bucketDone, total: actions.length })}
                   </span>
                 </div>
                 <div className="space-y-2">
@@ -452,11 +451,11 @@ export default function Plan({ demo }: { demo?: Answers }) {
                     <RecommendationCard
                       key={rec.id}
                       rec={rec}
-                      done={!!done[rec.id]}
+                      done={isActionDone(rec, done)}
                       justDone={justDone === rec.id}
                       subProgress={subtaskProgress(rec, done)}
                       blockedBy={unmetRequires(rec, plan.actions, done)}
-                      onToggle={() => applyDone(rec, setActionDone(rec, done, !done[rec.id]))}
+                      onToggle={() => applyDone(rec, setActionDone(rec, done, !isActionDone(rec, done)))}
                       onOpen={() => setSheetId(rec.id)}
                       onJump={scrollToAction}
                     />
@@ -470,29 +469,29 @@ export default function Plan({ demo }: { demo?: Answers }) {
         {/* Footer */}
         <section className="no-print mt-14 border-t border-stone-200/70 pt-8 text-center">
           <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted">
-            Finish beats perfect. Save your plan, and re-run when life changes.
+            {t('plan.footer')}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-            <Button onClick={() => exportReport(plan, done)}>Save plan as file</Button>
+            <Button onClick={() => exportReport(plan, done, locale)}>{t('plan.save')}</Button>
             {isDemo ? (
               <Button variant="secondary" onClick={() => navigate('/assessment')}>
-                Start your own assessment
+                {t('plan.startOwnAssessment')}
               </Button>
             ) : (
               <Button
                 variant="secondary"
-                onClick={() => navigate('/assessment', { state: { answers, edit: true } })}
+                onClick={() => navigate('/assessment', { state: { edit: true } })}
               >
-                Tweak answers
+                {t('plan.tweak')}
               </Button>
             )}
           </div>
           {!isDemo && (
             <HoldToErase
-              label="Start over & erase everything"
+              label={t('plan.erase')}
               onConfirm={() => {
                 store.clear()
-                navigate('/')
+                navigate('/', { replace: true })
               }}
             />
           )}
@@ -515,7 +514,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
         open={celebrating}
         score={earned}
         onClose={() => setCelebrating(false)}
-        onSave={() => exportReport(plan, done)}
+        onSave={() => exportReport(plan, done, locale)}
       />
     </div>
   )

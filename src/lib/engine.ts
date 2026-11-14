@@ -2,6 +2,9 @@ import { THREATS } from '../content/threats'
 import { RECS } from '../content/recommendations'
 import { QUESTIONS } from '../content/questions'
 import { relevantAnswers } from './questions'
+import { isActionDone } from './progress'
+import { localizeRec, localizeThreat } from '../i18n/content'
+import { getLocale, t, type Locale } from '../i18n'
 import type { ActionBadge, Answers, Flags, MilestoneId, PlanResult, PlannedAction, Rec, ScoredThreat, WorryCheck } from './types'
 
 export function computeFlags(answers: Answers): Flags {
@@ -38,51 +41,45 @@ export function computeTier(f: Flags): 0 | 1 | 2 {
 }
 
 // Short names for the three levels, in order, for UI scales.
-export const TIER_LEVELS = ['Default', 'Elevated', 'Targeted'] as const
+export const tierLevels = (locale: Locale = getLocale()): readonly [string, string, string] => [
+  t('tier.level.0', undefined, locale),
+  t('tier.level.1', undefined, locale),
+  t('tier.level.2', undefined, locale),
+]
 
 // What computeTier looks at, in plain words for the plan page.
-export const TIER_BASIS =
-  'Set by how much money is at stake, how visible you are, your work and travel, and any past SIM swap or account takeover.'
+export const tierBasis = (locale: Locale = getLocale()): string => t('tier.basis', undefined, locale)
 
-export const TIER_SUMMARIES = (): [string, string, string] => [TIER_META[0].summary, TIER_META[1].summary, TIER_META[2].summary]
+export const tierSummaries = (locale: Locale = getLocale()): [string, string, string] => [
+  t('tier.0.summary', undefined, locale),
+  t('tier.1.summary', undefined, locale),
+  t('tier.2.summary', undefined, locale),
+]
 
-const TIER_META: Record<0 | 1 | 2, { name: string; summary: string }> = {
-  0: {
-    name: 'Tier 0: Default',
-    summary:
-      'You face the everyday threats everyone faces: scams, reused passwords, lost devices. The good news: a short list of boring habits blocks nearly all of it. You can safely ignore the exotic stuff.',
-  },
-  1: {
-    name: 'Tier 1: Elevated',
-    summary:
-      'Something links you to real money or public visibility, so a few adversaries get more capable and more persistent. Your plan adds redundancy and privacy on top of the fundamentals.',
-  },
-  2: {
-    name: 'Tier 2: Targeted',
-    summary:
-      'Your profile means some adversaries are capable, motivated, and specifically interested in you. Your plan is structural: independent layers, geographic separation, and hardening, not just better habits.',
-  },
-}
+const tierName = (tier: 0 | 1 | 2, locale: Locale): string =>
+  t('tier.name', { n: tier, level: tierLevels(locale)[tier] }, locale)
 
-export function computePersonas(f: Flags): string[] {
+export function computePersonas(f: Flags, locale: Locale = getLocale()): string[] {
   const p: string[] = []
-  if (f.has('crypto.small')) p.push('Casual holder')
-  if (f.has('crypto.medium')) p.push('Serious holder')
-  if (f.has('crypto.large')) p.push('High-value holder')
-  if (f.has('money.broker') || f.has('invest.medium') || f.has('invest.large')) p.push('Investor')
-  else if (f.has('money.bank')) p.push('Saver')
-  if (f.has('money.retirement')) p.push('Retirement planner')
-  if (f.has('public.yes')) p.push('Public figure')
-  else if (f.has('public.somewhat')) p.push('Semi-public')
-  if (f.has('risk.profession')) p.push('At-risk profession')
-  if (f.has('travel.often')) p.push('Frequent traveler')
-  if (f.has('family.yes')) p.push('Family planner')
-  if (p.length === 0) p.push('Everyday user')
+  const add = (key: Parameters<typeof t>[0]) => p.push(t(key, undefined, locale))
+  if (f.has('crypto.small')) add('persona.casual')
+  if (f.has('crypto.medium')) add('persona.serious')
+  if (f.has('crypto.large')) add('persona.high')
+  if (f.has('money.broker') || f.has('invest.medium') || f.has('invest.large')) add('persona.investor')
+  else if (f.has('money.bank')) add('persona.saver')
+  if (f.has('money.retirement')) add('persona.retirement')
+  if (f.has('public.yes')) add('persona.public')
+  else if (f.has('public.somewhat')) add('persona.semi')
+  if (f.has('risk.profession')) add('persona.risk')
+  if (f.has('travel.often')) add('persona.traveler')
+  if (f.has('family.yes')) add('persona.family')
+  if (p.length === 0) add('persona.everyday')
   return p
 }
 
-export function scoreThreats(f: Flags): ScoredThreat[] {
-  return THREATS.map((threat) => {
+export function scoreThreats(f: Flags, locale: Locale = getLocale()): ScoredThreat[] {
+  return THREATS.map((raw) => {
+    const threat = localizeThreat(raw, locale)
     const likelihood = threat.likelihood(f)
     const impact = threat.impact(f)
     return { threat, likelihood, impact, score: likelihood * impact }
@@ -169,26 +166,30 @@ function assignBadges(selected: Rec[], scores: number[]): Map<string, ActionBadg
 
 // Each worry maps to the threat it is really about. A worry is answered, not
 // swallowed: the user is told where that threat actually ranks for them.
-const WORRY_TO_THREAT: Record<string, { threatId: string; label: string }> = {
-  'worry.phishing': { threatId: 'phishing', label: 'Scams & fake support' },
-  'worry.hacking': { threatId: 'password-reuse', label: 'Hackers breaking into accounts' },
-  'worry.banktakeover': { threatId: 'money-takeover', label: 'Someone draining my bank / broker' },
-  'worry.investscam': { threatId: 'investment-scams', label: 'Investment scams & fake advisors' },
-  'worry.identity': { threatId: 'identity-theft', label: 'Identity theft' },
-  'worry.simswap': { threatId: 'sim-swap', label: 'SIM swap' },
-  'worry.malware': { threatId: 'malware', label: 'Malware & viruses' },
-  'worry.theft': { threatId: 'physical-theft', label: 'Devices or backups stolen' },
-  'worry.coercion': { threatId: 'coercion', label: 'Physical confrontation' },
-  'worry.loss': { threatId: 'loss', label: 'Losing access myself' },
-  'worry.dataloss': { threatId: 'data-loss', label: 'Losing photos & files' },
-  'worry.vendor': { threatId: 'supply-chain', label: 'My wallet company failing me' },
-  'worry.privacy': { threatId: 'targeting', label: 'People finding out what I hold' },
+const WORRY_TO_THREAT: Record<string, { threatId: string; label: Parameters<typeof t>[0] }> = {
+  'worry.phishing': { threatId: 'phishing', label: 'worry.phishing' },
+  'worry.hacking': { threatId: 'password-reuse', label: 'worry.hacking' },
+  'worry.banktakeover': { threatId: 'money-takeover', label: 'worry.banktakeover' },
+  'worry.investscam': { threatId: 'investment-scams', label: 'worry.investscam' },
+  'worry.identity': { threatId: 'identity-theft', label: 'worry.identity' },
+  'worry.simswap': { threatId: 'sim-swap', label: 'worry.simswap' },
+  'worry.malware': { threatId: 'malware', label: 'worry.malware' },
+  'worry.theft': { threatId: 'physical-theft', label: 'worry.theft' },
+  'worry.coercion': { threatId: 'coercion', label: 'worry.coercion' },
+  'worry.loss': { threatId: 'loss', label: 'worry.loss' },
+  'worry.dataloss': { threatId: 'data-loss', label: 'worry.dataloss' },
+  'worry.vendor': { threatId: 'supply-chain', label: 'worry.vendor' },
+  'worry.privacy': { threatId: 'targeting', label: 'worry.privacy' },
 }
 
 /** Answer the user's worries with the real ranking. "Not sure" is not a worry to
  *  check — it is a request to be shown what matters, which the ranked list already
  *  does. */
-export function checkWorries(f: Flags, threats: ScoredThreat[]): WorryCheck[] {
+export function checkWorries(
+  f: Flags,
+  threats: ScoredThreat[],
+  locale: Locale = getLocale(),
+): WorryCheck[] {
   const checks: WorryCheck[] = []
   for (const [flag, meta] of Object.entries(WORRY_TO_THREAT)) {
     if (!f.has(flag)) continue
@@ -200,7 +201,7 @@ export function checkWorries(f: Flags, threats: ScoredThreat[]): WorryCheck[] {
       rank < 3 ? 'high' : rank < Math.ceil(total / 2) ? 'mid' : 'low'
     checks.push({
       worryId: flag,
-      label: meta.label,
+      label: t(meta.label, undefined, locale),
       threatId: meta.threatId,
       threatName: threats[rank].threat.name,
       rank: rank + 1,
@@ -212,10 +213,10 @@ export function checkWorries(f: Flags, threats: ScoredThreat[]): WorryCheck[] {
   return checks.sort((a, b) => a.rank - b.rank)
 }
 
-export function buildPlan(answers: Answers): PlanResult {
+export function buildPlan(answers: Answers, locale: Locale = getLocale()): PlanResult {
   const f = computeFlags(answers)
   const tier = computeTier(f)
-  const threats = scoreThreats(f)
+  const threats = scoreThreats(f, locale)
 
   const ranked = RECS.filter((rec) => {
     if (rec.minTier !== undefined && tier < rec.minTier) return false
@@ -243,7 +244,7 @@ export function buildPlan(answers: Answers): PlanResult {
   const nextMilestone = milestoneFor()
   const badgeMap = assignBadges(selected, ranked.slice(0, MAX_ACTIONS).map(({ s }) => s))
   const actions: PlannedAction[] = selected.map((rec, i) => ({
-    ...rec,
+    ...localizeRec(rec, locale),
     milestone: nextMilestone(rec),
     points: points[i],
     badges: badgeMap.get(rec.id) ?? [],
@@ -264,12 +265,12 @@ export function buildPlan(answers: Answers): PlanResult {
 
   return {
     tier,
-    tierName: TIER_META[tier].name,
-    tierSummary: TIER_META[tier].summary,
-    personas: computePersonas(f),
+    tierName: tierName(tier, locale),
+    tierSummary: tierSummaries(locale)[tier],
+    personas: computePersonas(f, locale),
     threats,
     actions: ordered,
-    worries: checkWorries(f, threats),
+    worries: checkWorries(f, threats, locale),
   }
 }
 
@@ -303,6 +304,8 @@ export function unmetRequires(
 ): PlannedAction[] {
   const byId = new Map(actions.map((a) => [a.id, a]))
   return (action.requires ?? [])
-    .filter((r) => byId.has(r) && !done[r])
-    .map((r) => byId.get(r)!)
+    .flatMap((r) => {
+      const required = byId.get(r)
+      return required && !isActionDone(required, done) ? [required] : []
+    })
 }

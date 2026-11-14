@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { TIER_LEVELS, buildPlan, computeFlags, computeTier, unmetRequires } from './engine'
+import { tierLevels, buildPlan, computeFlags, computeTier, unmetRequires } from './engine'
 import type { Answers } from '../lib/types'
+import { setActionDone } from './progress'
 
 const answersWith = (q: string, values: string[]): Answers => ({ [q]: values })
 
@@ -254,9 +255,14 @@ describe('buildPlan — task dependencies', () => {
     const plan = buildPlan(cryptoBase)
     const recovery = plan.actions.find((a) => a.id === 'test-recovery')!
     expect(unmetRequires(recovery, plan.actions, {}).map((a) => a.id)).toEqual(['backup-fix'])
+    const backup = plan.actions.find((a) => a.id === 'backup-fix')!
+    expect(
+      unmetRequires(recovery, plan.actions, setActionDone(backup, {}, true)).map((a) => a.id),
+    ).toEqual([])
+    // The action id alone is not "done" while its subtasks are still open.
     expect(
       unmetRequires(recovery, plan.actions, { 'backup-fix': true }).map((a) => a.id),
-    ).toEqual([])
+    ).toEqual(['backup-fix'])
   })
 
   it('ignores requirements that are not in the plan', () => {
@@ -264,7 +270,8 @@ describe('buildPlan — task dependencies', () => {
     const recovery = plan.actions.find((a) => a.id === 'test-recovery')!
     // backup-fix done plus a bogus requirement id
     const withBogus = { ...recovery, requires: [...(recovery.requires ?? []), 'nope'] }
-    expect(unmetRequires(withBogus, plan.actions, { 'backup-fix': true })).toEqual([])
+    const backup = plan.actions.find((a) => a.id === 'backup-fix')!
+    expect(unmetRequires(withBogus, plan.actions, setActionDone(backup, {}, true))).toEqual([])
   })
 })
 
@@ -342,12 +349,12 @@ describe('buildPlan — general audience branches', () => {
   })
 })
 
-describe('TIER_LEVELS', () => {
+describe('tierLevels', () => {
   it('matches the tier names the plan reports', () => {
     const cases: Answers[] = [{}, { money_accounts: ['broker'] }, { at_risk: ['yes'] }]
     for (const answers of cases) {
       const plan = buildPlan(answers)
-      expect(plan.tierName).toContain(TIER_LEVELS[plan.tier])
+      expect(plan.tierName).toContain(tierLevels()[plan.tier])
     }
   })
 })

@@ -1,8 +1,9 @@
-import { BADGE_META } from '../lib/badges'
+import { badgeMeta } from '../lib/badges'
+import { threatNames } from '../lib/prompt'
+import { useT } from '../i18n'
 import { linkify } from '../lib/linkify'
 import { subtaskKey, subtaskProgress, isActionDone } from '../lib/progress'
 import type { PlannedAction, ToolLink } from '../lib/types'
-import { THREATS } from '../content/threats'
 import { PromptBox } from './PromptBox'
 import '../styles/sheet.css'
 
@@ -101,13 +102,14 @@ const CARD =
   'task-tool grid gap-1.5 rounded-[14px] bg-surface px-4 py-3.5 ring-1 ring-inset ring-stone-200/70 transition-[transform,box-shadow] duration-200'
 
 function ToolCard({ tool, index }: { tool: ToolLink; index: number }) {
+  const { t } = useT()
   const body = (
     <>
       <span className="flex items-center gap-2">
         <b className="text-[15px] font-bold">{tool.name}</b>
         {tool.pick && (
           <span className="rounded-full bg-lantern-400 px-2 py-0.5 font-data text-[10px] font-semibold uppercase tracking-[0.06em] text-on-accent">
-            Good first pick
+            {t('task.goodPick')}
           </span>
         )}
         <span aria-hidden="true" className="ml-auto font-bold text-lantern-700">↗</span>
@@ -115,8 +117,8 @@ function ToolCard({ tool, index }: { tool: ToolLink; index: number }) {
       {tool.note && <span className="text-sm leading-relaxed text-muted">{tool.note}</span>}
       {tool.tags && tool.tags.length > 0 && (
         <span className="flex flex-wrap gap-1.5">
-          {tool.tags.map((t) => (
-            <i key={t} className={`${CHIP} not-italic`}>{t}</i>
+          {tool.tags.map((tag, i) => (
+            <i key={i} className={`${CHIP} not-italic`}>{tag}</i>
           ))}
         </span>
       )}
@@ -144,13 +146,11 @@ export function TaskDetail({
   headingId,
   headingLevel = 2,
 }: TaskDetailProps) {
+  const { t, locale } = useT()
   const complete = isActionDone(action, done)
   const { completed, total } = subtaskProgress(action, done)
-  const badge = action.badges[0]
-  const threatNames = action.threats
-    .map((tid) => THREATS.find((t) => t.id === tid)?.name)
-    .filter(Boolean)
-    .join(' · ')
+  const badge = action.badges[0] ? badgeMeta(action.badges[0], locale) : null
+  const defendsAgainst = threatNames(action.threats, locale).join(' · ')
   const Heading = `h${headingLevel}` as 'h1' | 'h2'
   const hasTools = (action.tools?.length ?? 0) > 0
   const hasBuiltIn = (action.builtIn?.length ?? 0) > 0
@@ -160,14 +160,14 @@ export function TaskDetail({
     <div>
       {blockers.length > 0 && !complete && (
         <p className="mb-4 rounded-[14px] bg-lantern-50/60 px-4 py-3.5 text-sm leading-relaxed text-stone-600 ring-1 ring-inset ring-lantern-200">
-          This builds on{' '}
+          {t('task.buildsOn')}{' '}
           <button
             onClick={() => onOpenOther(blockers[0].id)}
             className="font-semibold text-lantern-700 hover:underline"
           >
             {blockers[0].title} →
           </button>{' '}
-          Do that first, then come back here.
+          {t('task.buildsOnAfter')}
         </p>
       )}
 
@@ -179,19 +179,19 @@ export function TaskDetail({
       </Heading>
       <div className="mt-2.5 flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
         <span>
-          {action.time} · +{action.points} pts
+          {t('card.meta', { time: action.time, points: action.points })}
           {badge && (
             <>
               {' · '}
-              <span className="font-semibold text-lantern-700" title={BADGE_META[badge].hint}>
-                {BADGE_META[badge].label}
+              <span className="font-semibold text-lantern-700" title={badge.hint}>
+                {badge.label}
               </span>
             </>
           )}
           {complete && (
             <>
               {' · '}
-              <span className="font-semibold text-sage-600">Done</span>
+              <span className="font-semibold text-sage-600">{t('task.done')}</span>
             </>
           )}
           {' · '}
@@ -203,24 +203,24 @@ export function TaskDetail({
 
       {action.need && (
         <p className="mt-3.5 text-sm leading-relaxed text-muted">
-          <b className="font-semibold text-ink">You’ll need:</b> {action.need}
+          <b className="font-semibold text-ink">{t('task.need')}</b> {action.need}
         </p>
       )}
 
-      <Section title="Why this matters" index={s++}>
+      <Section title={t('task.why')} index={s++}>
         <p className="max-w-[60ch] text-[15px] leading-relaxed text-stone-600">{action.why}</p>
         {action.warning && (
           <p className="mt-3.5 rounded-xl bg-lantern-50 px-3.5 py-3 text-sm leading-relaxed text-lantern-700 ring-1 ring-inset ring-lantern-200">
-            <b>Heads up.</b> {action.warning}
+            <b>{t('task.warning')}</b> {action.warning}
           </p>
         )}
       </Section>
 
       {action.learn && action.learn.length > 0 && (
-        <Section title="New to this?" index={s++}>
-          {action.learn.map((l) => (
+        <Section title={t('task.new')} index={s++}>
+          {action.learn.map((l, i) => (
             <details
-              key={l.q}
+              key={i}
               className="task-gloss mb-2 rounded-[14px] bg-surface ring-1 ring-inset ring-stone-200/70"
             >
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-[15px] font-semibold">
@@ -235,7 +235,7 @@ export function TaskDetail({
 
       {(hasTools || hasBuiltIn) && (
         <Section
-          title={action.toolsTitle ?? (hasTools ? 'Tools' : 'Built-in options')}
+          title={action.toolsTitle ?? (hasTools ? t('task.tools') : t('task.builtIn'))}
           index={s++}
         >
           <div className="grid gap-2.5">
@@ -252,8 +252,8 @@ export function TaskDetail({
                 {b.note && <span className="text-sm leading-relaxed text-muted">{b.note}</span>}
                 {b.tags && b.tags.length > 0 && (
                   <span className="flex flex-wrap gap-1.5">
-                    {b.tags.map((t) => (
-                      <i key={t} className={`${CHIP} not-italic`}>{t}</i>
+                    {b.tags.map((tag, i) => (
+                      <i key={i} className={`${CHIP} not-italic`}>{tag}</i>
                     ))}
                   </span>
                 )}
@@ -262,9 +262,9 @@ export function TaskDetail({
           </div>
           {action.lookFor && action.lookFor.length > 0 && (
             <div className="mt-3.5 rounded-[14px] bg-sage-50 px-4 py-3.5 ring-1 ring-inset ring-sage-100">
-              <b className="mb-1.5 block text-[13px] text-sage-700">How to spot a trustworthy one</b>
+              <b className="mb-1.5 block text-[13px] text-sage-700">{t('task.lookFor')}</b>
               <ul className="list-disc space-y-1 pl-[18px] text-sm leading-relaxed text-stone-600">
-                {action.lookFor.map((x) => <li key={x}>{x}</li>)}
+                {action.lookFor.map((x, i) => <li key={i}>{x}</li>)}
               </ul>
             </div>
           )}
@@ -272,8 +272,12 @@ export function TaskDetail({
       )}
 
       <Section
-        title={total > 0 ? 'Step by step' : 'How to do it'}
-        right={total > 0 ? `${completed} of ${total}${complete ? ' · task complete' : ''}` : undefined}
+        title={total > 0 ? t('task.stepByStep') : t('task.howTo')}
+        right={
+          total > 0
+            ? t(complete ? 'task.progressDone' : 'task.progress', { done: completed, total })
+            : undefined
+        }
         index={s++}
       >
         {total > 0 ? (
@@ -311,7 +315,7 @@ export function TaskDetail({
             })}
             <details className="task-gloss mt-3 rounded-[14px] bg-surface ring-1 ring-inset ring-stone-200/70">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-[15px] font-semibold">
-                The short version
+                {t('task.shortVersion')}
                 <span aria-hidden="true" className="task-arr text-muted transition-transform duration-300">↓</span>
               </summary>
               <ol className="list-decimal space-y-1.5 pb-3.5 pl-9 pr-4 text-sm leading-relaxed text-muted">
@@ -330,8 +334,8 @@ export function TaskDetail({
         )}
       </Section>
 
-      <Section title="Defends against" index={s++}>
-        <p className="text-[15px] leading-relaxed text-stone-600">{threatNames}</p>
+      <Section title={t('task.defends')} index={s++}>
+        <p className="text-[15px] leading-relaxed text-stone-600">{defendsAgainst}</p>
       </Section>
 
       <section className="no-print task-sec mt-7" style={{ '--s': s++ } as React.CSSProperties}>

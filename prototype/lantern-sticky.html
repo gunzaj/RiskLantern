@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiskLantern – sticky lantern prototype</title>
+<style>
+  :root { --lit: 0; --paper: #f5f4f0; --ink: #191714; --muted: #6d6761; --night: #16120e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif; }
+  h1, h2, h3, p { margin: 0; }
+
+  /* ---------- lantern svg (shared) ---------- */
+  .lamp { width: 100%; height: 100%; overflow: visible; transform-origin: 50% 8%; animation: sway 7s ease-in-out infinite;
+    filter: drop-shadow(0 0 calc(2px + 20px * var(--lit)) rgba(255,182,39,calc(.05 + .6 * var(--lit)))); }
+  @keyframes sway { 0%,100% { transform: rotate(-1.1deg);} 50% { transform: rotate(1.1deg);} }
+  .l-metal { fill: color-mix(in srgb, #f59e0b calc(var(--lit) * 100%), #5c564e); transition: fill .9s; }
+  .l-handle { stroke: color-mix(in srgb, #d97706 calc(var(--lit) * 100%), #4a453e); transition: stroke .9s; }
+  .l-glass { fill: color-mix(in srgb, #fef3c7 calc(var(--lit) * 100%), #231f1a); transition: fill .9s; }
+  .l-edge { stroke: color-mix(in srgb, #f59e0b calc(var(--lit) * 100%), #4a453e); transition: stroke .9s; }
+  .l-inner { opacity: min(1, calc(var(--lit) * 1.6)); transition: opacity .9s; }
+  .l-flame { transform-origin: 32px 46px; transform: scale(calc(.1 + .9 * var(--lit))); opacity: min(1, calc(var(--lit) * 6));
+    transition: transform .9s cubic-bezier(.34,1.56,.64,1), opacity .5s; }
+  .l-flick { transform-origin: 32px 46px; animation: flick 1.7s ease-in-out infinite; }
+  .l-flick.i { animation-duration: 1.3s; animation-delay: -.4s; }
+  @keyframes flick { 0%,100% { transform: scale(1,1) skewX(0);} 30% { transform: scale(.96,1.05) skewX(1.5deg);} 60% { transform: scale(1.03,.97) skewX(-1.5deg);} }
+  .l-ember { transform-origin: 32px 45.5px; animation: ember 2.6s ease-in-out infinite; opacity: calc(1 - min(1, var(--lit) * 9)); }
+  @keyframes ember { 50% { opacity: .35; transform: scale(.7);} }
+  .wrap { position: relative; }
+  .halo { position: absolute; left: 50%; top: 56%; width: 150%; aspect-ratio: 1; transform: translate(-50%,-50%) scale(calc(.45 + .75 * var(--lit)));
+    background: radial-gradient(circle, rgba(255,182,39,calc(.05 + .5 * var(--lit))) 0%, rgba(255,182,39,0) 62%);
+    transition: transform .9s cubic-bezier(.22,.68,.24,1), background .9s; pointer-events: none; }
+
+  .night { background: var(--night); color: #efe9e1; border-radius: 22px; position: relative; overflow: hidden; isolation: isolate; text-align: center; }
+  .night::before { content: ""; position: absolute; inset: 0; z-index: -1;
+    background: radial-gradient(70% 55% at 50% 30%, rgba(255,170,40,calc(.05 + .26 * var(--lit))), rgba(255,170,40,0) 70%); transition: background .9s; }
+  .eyebrow { font: 600 10px/1 ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; color: #ffb627; opacity: .85; }
+  .stage-name { font: 800 22px/1.1 'Bricolage Grotesque', Inter, sans-serif; letter-spacing: -.01em; }
+  .full .stage-name { color: #ffd978; }
+  .sub { font-size: 13px; color: #a39d95; }
+  .pts { font: 500 12px ui-monospace, monospace; color: #a39d95; }
+  .pts b { color: #efe9e1; font-weight: 600; }
+  .next { font: 500 11px ui-monospace, monospace; color: #ffb627; margin-top: 10px; }
+
+  /* ---------- page layout ---------- */
+  .page { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,672px) minmax(0,1fr); padding: 0 24px; }
+  .col { grid-column: 2; padding: 40px 0 160px; }
+  .side { grid-column: 3; display: none; padding-left: 32px; }
+  .side-card { position: sticky; top: 88px; width: 200px; padding: 18px 16px 18px; z-index: 5; }
+  .side-card .wrap { width: 128px; height: 128px; margin: 10px auto 16px; }
+  .side-card .stage-name { margin-bottom: 2px; }
+
+  .hero-panel { padding: 20px 20px 22px; margin-bottom: 28px; }
+  .hero-panel .wrap { width: 170px; height: 170px; margin: 12px auto 30px; }
+  .hero-panel .stage-name { font-size: 26px; margin-bottom: 2px; }
+
+  h1.title { font: 800 34px/1.1 'Bricolage Grotesque', Inter, sans-serif; letter-spacing: -.02em; margin-bottom: 6px; }
+  .lede { color: var(--muted); margin-bottom: 28px; }
+  .group { font: 600 11px ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 26px 0 10px; }
+  .task { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 10px;
+    box-shadow: inset 0 0 0 1px #e7e3dc; transition: box-shadow .4s, background .4s; }
+  .task.done { background: #fff8eb; box-shadow: inset 0 0 0 1px #ffc954; }
+  .task h3 { font-size: 15px; font-weight: 600; }
+  .task small { color: var(--muted); font: 500 12px ui-monospace, monospace; }
+  .task .grow { flex: 1; }
+  .task.done h3 { text-decoration: line-through; text-decoration-color: #c9c2b8; color: var(--muted); }
+  .chk { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #8a8580; background: transparent; cursor: pointer; flex: none; display: grid; place-items: center; padding: 0; }
+  .chk svg { width: 14px; height: 14px; stroke: var(--ink); stroke-width: 3; fill: none; opacity: 0; }
+  .done .chk { background: #ffb627; border-color: #ffb627; }
+  .done .chk svg { opacity: 1; }
+  .chk:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .pt { font: 600 12px ui-monospace, monospace; color: #96620f; background: #fff1cf; padding: 3px 8px; border-radius: 99px; }
+
+  /* ---------- rail (narrow screens): sticky, holds the mini lantern ---------- */
+  .rail { position: sticky; top: 0; z-index: 40; background: rgba(245,244,240,.92); backdrop-filter: blur(8px); border-bottom: 1px solid #e7e3dc; }
+  .rail-in { max-width: 672px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 8px 16px; }
+  .rail .mini { position: relative; width: 44px; height: 44px; flex: none; }
+  .rail .mini .halo { width: 220%; }
+  .rail .count { font: 600 13px ui-monospace, monospace; }
+  .rail .count span { color: var(--muted); }
+  .rail .bar { flex: 1; display: flex; gap: 3px; }
+  .rail .bar i { height: 6px; border-radius: 99px; background: #e0dcd4; transition: background .4s, box-shadow .4s; }
+  .rail .bar i.on { background: #ffb627; box-shadow: 0 0 8px rgba(255,182,39,.5); }
+  .rail .rstage { font: 600 12px ui-monospace, monospace; color: #96620f; min-width: 74px; text-align: right; }
+
+  /* threats list (side) */
+  .threats { list-style: none; margin: 14px 0 0; padding: 0; text-align: left; display: grid; gap: 6px; }
+  .threats li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #6e675f; transition: color .6s; }
+  .threats li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none; background: #3a352e; transition: all .6s; }
+  .threats li.seen { color: #efe9e1; }
+  .threats li.seen::before { background: #ffb627; box-shadow: 0 0 10px 2px rgba(255,182,39,.7); }
+  .threats em { margin-left: auto; font: normal 500 10px ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+  .side-card .pts { margin-top: 12px; font-size: 11px; }
+
+  /* stage-change moment */
+  @keyframes swap { 0% { opacity: 0; transform: translateY(8px) scale(.96); } 60% { opacity: 1; transform: translateY(-1px) scale(1.04); } 100% { transform: none; } }
+  .swap { animation: swap .6s cubic-bezier(.22,.68,.24,1); }
+  @keyframes pulse { 0% { transform: translate(-50%,-50%) scale(calc(.45 + .75 * var(--lit))); } 40% { transform: translate(-50%,-50%) scale(calc(.8 + .75 * var(--lit))); } 100% { transform: translate(-50%,-50%) scale(calc(.45 + .75 * var(--lit))); } }
+  .halo.pulse { animation: pulse .9s ease-out; }
+  .particle { position: fixed; z-index: 98; pointer-events: none; border-radius: 50%; }
+
+  /* hanging variant: no card, lantern on a chain, warm wash in the margin */
+  .hang-chain { display: none; }
+  body.hang .side-card { background: transparent; color: var(--ink); overflow: visible; padding-top: 0; top: 0; }
+  body.hang .side-card::before { display: none; }
+  body.hang .hang-chain { display: block; width: 2px; height: 56px; margin: 0 auto -2px; background: linear-gradient(#b8b1a6, color-mix(in srgb, #d97706 calc(var(--lit)*100%), #8a8580)); }
+  body.hang .side-card .eyebrow { display: none; }
+  body.hang .side-card .wrap { width: 150px; height: 150px; margin: 0 auto 8px; }
+  body.hang .stage-name { color: var(--ink); }
+  body.hang .full .stage-name { color: #96620f; }
+  body.hang .threats li { color: #9a938a; }
+  body.hang .threats li.seen { color: var(--ink); }
+  body.hang .threats li::before { background: #cfc9bf; }
+  body.hang .pts, body.hang .sub { color: var(--muted); }
+  body.hang .pts b { color: var(--ink); }
+  body.hang .next { color: #96620f; }
+  body.hang::after { content: ""; position: fixed; top: 0; right: 0; bottom: 0; width: 45vw; pointer-events: none; z-index: 1;
+    background: radial-gradient(60% 55% at 85% 18%, rgba(255,170,40,calc(.04 + .26 * var(--lit))), rgba(255,170,40,0) 70%); transition: background .9s; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 20px; }
+  .ctl button { font: 600 12px Inter, sans-serif; padding: 7px 12px; border-radius: 99px; border: 1px solid #cfc9bf; background: #fff; color: var(--ink); cursor: pointer; }
+  .ctl button[aria-pressed=true] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  @media (max-width: 1139px) { body.hang::after { display: none; } }
+  @media (max-width: 767px) {
+    .note { bottom: auto; top: 8px; }
+    .rail { position: fixed; left: 0; right: 0; top: auto; bottom: 0; border-bottom: 0; border-top: 1px solid #e7e3dc; }
+    .rail-in { padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
+  }
+  @media (min-width: 1140px) {
+    .side { display: block; }
+    .hero-panel { display: none; }
+    .rail .mini, .rail .rstage { display: none; }
+  }
+
+  .spark { position: fixed; left: 0; top: 0; z-index: 99; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; pointer-events: none;
+    background: #fff3c4; box-shadow: 0 0 14px 5px rgba(255,182,39,.9); }
+  .note { position: fixed; left: 12px; bottom: 12px; z-index: 90; font: 11px ui-monospace, monospace; background: #191714; color: #efe9e1; padding: 6px 10px; border-radius: 8px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="rail">
+  <div class="rail-in">
+    <div class="mini" data-lamp="mini"></div>
+    <span class="count" id="count"></span>
+    <span class="bar" id="bar" aria-hidden="true"></span>
+    <span class="rstage" id="rstage"></span>
+  </div>
+</div>
+
+<div class="page">
+  <main class="col">
+    <section class="night hero-panel" id="hero">
+      <p class="eyebrow">Your lantern</p>
+      <div class="wrap" data-lamp="big"></div>
+      <h2 class="stage-name" data-stage></h2>
+      <p class="sub" data-sub></p>
+      <p class="pts" style="margin-top:12px"><b data-earned></b> / 1000 points</p>
+    </section>
+
+    <h1 class="title">Your plan</h1>
+    <p class="lede">Tick tasks off and watch the lantern. Resize the window: wide screens get the side lantern, narrow ones the bar on top.</p>
+    <div class="ctl">
+      <button id="v-card" aria-pressed="true">Side: card</button>
+      <button id="v-hang" aria-pressed="false">Side: hanging</button>
+      <button id="fill">Finish next task</button>
+      <button id="reset">Reset</button>
+    </div>
+    <div id="tasks"></div>
+  </main>
+
+  <aside class="side">
+    <div class="night side-card" id="side">
+      <div class="hang-chain"></div>
+      <p class="eyebrow">Your lantern</p>
+      <div class="wrap" data-lamp="side"></div>
+      <h2 class="stage-name" data-stage></h2>
+      <ul class="threats" id="threats"></ul>
+      <p class="next" id="next"></p>
+      <p class="pts"><b data-earned></b> / 1000 points</p>
+    </div>
+  </aside>
+</div>
+<div class="note" id="note"></div>
+
+<script>
+  const TASKS = [
+    ['Lock your money accounts with app-based MFA', '10 min', 'Do today', 90],
+    ['Install a password manager', '15 min', 'Do today', 100],
+    ['Turn on automatic updates', '5 min', 'Do today', 40],
+    ['Check what is public about you', '15 min', 'Do today', 70],
+    ['Set up a SIM lock with your carrier', '30 min', 'This week', 80],
+    ['Back up your recovery phrase offline', '45 min', 'This week', 120],
+    ['Move savings to a hardware wallet', '60 min', 'This week', 130],
+    ['Create a recovery plan for your family', '60 min', 'This week', 110],
+    ['Split backups across two locations', '2 h', 'Later', 120],
+    ['Set up a passkey for every key account', '90 min', 'Later', 60],
+    ['Run a recovery drill', '2 h', 'Later', 50],
+    ['Review and trim your attack surface', '90 min', 'Later', 30],
+  ];
+  const STAGES = [
+    [0, 'Unlit', 'Every risk is still in the dark.'], [0.01, 'Ember', 'A first spark. Keep going.'],
+    [0.25, 'Flickering', 'The flame has caught.'], [0.5, 'Glowing', 'You can see the biggest risks now.'],
+    [0.8, 'Radiant', 'Almost nothing hides from you.'], [1, 'Fully lit', 'Every task done. Nothing left in the dark.'],
+  ];
+  const THREATS = [['Phishing', [0, 1, 2]], ['SIM swap', [4, 3]], ['Lost recovery phrase', [5, 8]]];
+  const done = new Set();
+  let lastStage = 0;
+  let uid = 0;
+  const lampSvg = () => { const g = 'g' + uid++; const body = 'M20 25h24l-2.6 21.5a5 5 0 0 1-4.97 4.5h-8.86a5 5 0 0 1-4.97-4.5L20 25z'; return `
+    <div class="halo"></div>
+    <svg class="lamp" viewBox="0 0 64 64" aria-hidden="true"><defs>
+      <radialGradient id="${g}a" cx="50%" cy="70%" r="75%"><stop offset="0" stop-color="#fff6cf"/><stop offset=".35" stop-color="#ffd978"/><stop offset=".75" stop-color="#f7a21b"/><stop offset="1" stop-color="#d97706"/></radialGradient>
+      <linearGradient id="${g}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c3a05" stop-opacity=".55"/><stop offset=".45" stop-color="#7c3a05" stop-opacity="0"/></linearGradient>
+      <linearGradient id="${g}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <path class="l-handle" d="M23 17c0-6.6 4-10.5 9-10.5S41 10.4 41 17" fill="none" stroke-width="4" stroke-linecap="round"/>
+      <rect class="l-metal" x="16" y="15" width="32" height="7" rx="3.5"/>
+      <path class="l-glass" d="${body}"/><path class="l-inner" fill="url(#${g}a)" d="${body}"/><path class="l-inner" fill="url(#${g}b)" d="${body}"/>
+      <path class="l-inner" fill="url(#${g}c)" d="M23 28.5l-1.6 15c-.1 1 .3 1.8 1 2l.6-16.6z"/>
+      <path class="l-edge" fill="none" stroke-width="2.5" d="${body}"/>
+      <circle class="l-ember" cx="32" cy="45.5" r="1.6" fill="#ff7a2f"/>
+      <g class="l-flame"><g class="l-flick"><path d="M32 30.5c3.4 4 5.5 7 5.5 10.1a5.5 5.5 0 1 1-11 0c0-3.1 2.1-6.1 5.5-10.1z" fill="#fb923c"/></g>
+      <g class="l-flick i"><path d="M32 36.5c1.8 2.2 2.9 3.8 2.9 5.5a2.9 2.9 0 1 1-5.8 0c0-1.7 1.1-3.3 2.9-5.5z" fill="#fde047"/></g></g>
+      <rect class="l-metal" x="18" y="52.5" width="28" height="6" rx="3"/></svg>`; };
+  document.querySelectorAll('[data-lamp]').forEach((el) => (el.innerHTML = lampSvg()));
+
+  const $ = (s) => document.querySelector(s);
+  let group = '';
+  $('#tasks').innerHTML = TASKS.map(([t, m, g, p], i) => {
+    const head = g !== group ? `<p class="group">${(group = g)}</p>` : '';
+    return `${head}<div class="task" data-i="${i}"><button class="chk" aria-label="Mark done: ${t}"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="grow"><h3>${t}</h3><small>${m}</small></div><span class="pt">+${p}</span></div>`;
+  }).join('');
+  $('#bar').innerHTML = TASKS.map(([, , , p]) => `<i style="flex:${p}"></i>`).join('');
+
+  const earned = () => [...done].reduce((s, i) => s + TASKS[i][3], 0);
+  function render() {
+    const e = earned(), lit = e / 1000, st = [...STAGES].reverse().find((s) => lit >= s[0]);
+    document.documentElement.style.setProperty('--lit', Math.pow(lit, 0.6).toFixed(4));
+    document.querySelectorAll('.night').forEach((n) => n.classList.toggle('full', e >= 1000));
+    const si = STAGES.indexOf(st);
+    document.querySelectorAll('[data-stage]').forEach((n) => { if (n.textContent !== st[1]) { n.textContent = st[1]; if (si !== lastStage) { n.classList.remove('swap'); void n.offsetWidth; n.classList.add('swap'); } } });
+    if (si > lastStage) stageUp();
+    lastStage = si;
+    $('#threats').innerHTML = THREATS.map(([n, ids]) => { const ok = ids.every((i) => done.has(i)); return `<li class="${ok ? 'seen' : ''}">${n}<em>${ok ? 'lit' : 'dark'}</em></li>`; }).join('');
+    document.querySelectorAll('[data-sub]').forEach((n) => (n.textContent = st[2]));
+    document.querySelectorAll('[data-earned]').forEach((n) => (n.textContent = e));
+    $('#count').innerHTML = `${done.size}<span>/${TASKS.length}</span>`;
+    $('#rstage').textContent = st[1];
+    [...$('#bar').children].forEach((b, i) => b.classList.toggle('on', done.has(i)));
+    const nx = STAGES.find((s) => s[0] > lit && s[0] > 0.01);
+    $('#next').textContent = nx ? `${Math.ceil(nx[0] * 1000 - e)} pts to ${nx[1]}` : 'Nothing left in the dark';
+    document.querySelectorAll('.task').forEach((t) => t.classList.toggle('done', done.has(+t.dataset.i)));
+  }
+  function stageUp() {
+    const t = [...document.querySelectorAll('[data-lamp]')].find((l) => l.offsetParent !== null); if (!t) return;
+    const h = t.querySelector('.halo'); h.classList.remove('pulse'); void h.offsetWidth; h.classList.add('pulse');
+    const r = t.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .55;
+    for (let i = 0; i < 22; i++) {
+      const d = document.createElement('i'), sz = 3 + Math.random() * 5, a = Math.random() * 6.283, dist = 50 + Math.random() * 70;
+      d.className = 'particle'; d.style.cssText = `left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;background:${['#ffb627','#ffd978','#fff3c4','#fb923c'][i % 4]}`;
+      document.body.appendChild(d);
+      d.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * dist}px), calc(-50% + ${Math.sin(a) * dist - 20}px))`, opacity: 0 }], { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.15,.7,.3,1)' }).onfinish = () => d.remove();
+    }
+  }
+  function spark(from) {
+    const target = [...document.querySelectorAll('[data-lamp]')].find((l) => l.offsetParent !== null);
+    if (!target) return;
+    const a = from.getBoundingClientRect(), b = target.getBoundingClientRect();
+    const sx = a.left + a.width / 2, sy = a.top + a.height / 2, tx = b.left + b.width / 2, ty = b.top + b.height * .58;
+    const el = document.createElement('i'); el.className = 'spark'; document.body.appendChild(el);
+    el.animate([{ transform: `translate(${sx}px,${sy}px)`, opacity: 1 },
+      { transform: `translate(${(sx + tx) / 2}px,${Math.min(sy, ty) - 50}px) scale(1.2)`, opacity: 1, offset: .5 },
+      { transform: `translate(${tx}px,${ty}px) scale(.2)`, opacity: 0 }], { duration: 750, easing: 'cubic-bezier(.4,.1,.3,1)' }).onfinish = () => el.remove();
+  }
+  $('#tasks').addEventListener('click', (e) => {
+    const btn = e.target.closest('.chk'); if (!btn) return;
+    const i = +btn.closest('.task').dataset.i;
+    if (done.has(i)) { done.delete(i); render(); return; }
+    spark(btn); setTimeout(() => { done.add(i); render(); }, 600);
+  });
+  const setView = (h) => { document.body.classList.toggle('hang', h); $('#v-card').setAttribute('aria-pressed', !h); $('#v-hang').setAttribute('aria-pressed', h); };
+  $('#v-card').onclick = () => setView(false); $('#v-hang').onclick = () => setView(true);
+  $('#fill').onclick = () => { const i = TASKS.findIndex((_, k) => !done.has(k)); if (i >= 0) $('#tasks').querySelector(`[data-i="${i}"] .chk`).click(); };
+  $('#reset').onclick = () => { done.clear(); lastStage = 0; render(); };
+  const note = () => ($('#note').textContent = innerWidth >= 1140 ? `${innerWidth}px: side lantern` : `${innerWidth}px: lantern in the top bar`);
+  addEventListener('resize', note); note(); render();
+</script>
+</body>
+</html>

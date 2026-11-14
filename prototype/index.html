@@ -1,0 +1,1564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>RiskLantern — motion prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+/* ── Tokens (same roles as src/index.css) ───────────────── */
+:root {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bricolage Grotesque", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --paper: #f5f4f0;
+  --ink: #191714;
+  --surface: #ffffff;
+  --on-accent: #191714;
+  --night: #16120e;
+  --muted: #6d6761;
+  --control: #8a8580;
+
+  --l50: #fff8eb; --l100: #ffefc9; --l200: #ffdd92; --l300: #ffc954;
+  --l400: #ffb627; --l500: #f09d12; --l600: #c07e14; --l700: #96620f;
+  --s50: #f2f6f2; --s100: #dfebe1; --s500: #3f6f4f; --s600: #355f43; --s700: #2c4f38;
+  --st50: #fafaf9; --st100: #f5f5f4; --st200: #e7e5e4; --st300: #d6d3d1;
+  --st500: #78716c; --st600: #57534e;
+
+  --line: color-mix(in srgb, var(--st200) 70%, transparent);
+  --ease: cubic-bezier(0.22, 0.68, 0.24, 1);
+  --spring: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  --lit: 0;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #14120f; --ink: #f2efe9; --surface: #1e1b17; --muted: #a39d95; --control: #7a746d;
+    --st50: #1a1814; --st100: #26231e; --st200: #34302a; --st300: #4a453e; --st500: #8a8580; --st600: #cfc9c1;
+    --l50: #2a2114; --l200: #5a4316; --l300: #7a5a1c; --l700: #f2b84b;
+    --s50: #17221b; --s100: #1f3326; --s600: #8cc49c; --s700: #a9d6b6;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #14120f; --ink: #f2efe9; --surface: #1e1b17; --muted: #a39d95; --control: #7a746d;
+  --st50: #1a1814; --st100: #26231e; --st200: #34302a; --st300: #4a453e; --st500: #8a8580; --st600: #cfc9c1;
+  --l50: #2a2114; --l200: #5a4316; --l300: #7a5a1c; --l700: #f2b84b;
+  --s50: #17221b; --s100: #1f3326; --s600: #8cc49c; --s700: #a9d6b6;
+}
+
+/* ── Base ───────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--font-sans); font-size: 16px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; min-height: 100vh;
+}
+body.locked { overflow: hidden; }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; margin: 0; line-height: 1.1; }
+p { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+button:focus-visible, [tabindex]:focus-visible, a:focus-visible { outline: 2px solid var(--l500); outline-offset: 2px; }
+.wrap { max-width: 42rem; margin: 0 auto; padding: 0 24px; }
+.data { font-family: var(--font-data); }
+.eyebrow { font: 600 11px var(--font-data); text-transform: uppercase; letter-spacing: 0.18em; color: var(--l700); }
+.muted { color: var(--muted); }
+.tap { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Logo / lantern */
+.lantern-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.flame-o, .flame-i { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 2.8s ease-in-out infinite; }
+.flame-i { animation-delay: -1.1s; animation-duration: 2.1s; }
+@keyframes flicker {
+  0%, 100% { transform: scale(1, 1) skewX(0); }
+  25% { transform: scale(0.96, 1.07) skewX(-2deg); }
+  55% { transform: scale(1.03, 0.97) skewX(1.5deg); }
+  80% { transform: scale(0.98, 1.05) skewX(-1deg); }
+}
+.brand { display: inline-flex; align-items: center; gap: 8px; font: 800 17px var(--font-display); letter-spacing: -0.02em; }
+.brand .logo { width: 24px; height: 24px; }
+.brand b { font-weight: 800; color: var(--l600); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 999px; padding: 10px 20px; font-size: 14px; font-weight: 600;
+  border: 1px solid transparent; transition: transform 0.15s var(--ease), background-color 0.2s, border-color 0.2s, opacity 0.2s;
+  position: relative; overflow: hidden;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 90%, transparent); }
+.btn.secondary { background: var(--surface); color: var(--ink); border-color: color-mix(in srgb, var(--st300) 70%, transparent); }
+.btn.secondary:hover { border-color: var(--st500); }
+.btn.lg { padding: 13px 32px; font-size: 15px; }
+/* Shine sweeps across the primary CTA on hover */
+.btn.shine::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 182, 39, 0.45) 50%, transparent 70%);
+  transition: transform 0.7s var(--ease);
+}
+.btn.shine:hover::after { transform: translateX(120%); }
+
+/* Screens */
+.screen { min-height: 100vh; }
+.screen.enter { animation: screenIn 0.55s var(--ease) both; }
+@keyframes screenIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ── Night panel + glow (from the app) ───────────────────── */
+.night-panel { position: relative; background: var(--night); color: #efe9e1; border-radius: 26px; overflow: hidden; isolation: isolate; }
+.night-panel::before {
+  content: ""; position: absolute; inset: -30% -10% auto -10%; height: 150%;
+  background: radial-gradient(52% 60% at 50% 22%,
+    rgba(255, 182, 39, calc(0.5 * (0.32 + var(--lit, 0)))) 0%,
+    rgba(255, 182, 39, calc(0.16 * (0.32 + var(--lit, 0)))) 34%,
+    rgba(255, 182, 39, 0) 70%);
+  z-index: -1; transition: background 1.2s var(--ease); animation: breathe 9s ease-in-out infinite;
+}
+@keyframes breathe { 0%, 100% { opacity: 0.92; } 50% { opacity: 1; } }
+
+/* ── 1. LANDING ─────────────────────────────────────────── */
+.room-glow {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0; transition: opacity 0.6s;
+  background: radial-gradient(60% 50% at 50% 14%,
+    rgba(255, 182, 39, calc(0.05 + 0.2 * var(--lit))) 0%, rgba(255, 182, 39, 0) 70%);
+}
+body[data-screen="landing"] .room-glow { opacity: 1; }
+#s-landing { position: relative; z-index: 1; }
+.l-header { display: flex; align-items: center; justify-content: space-between; padding-top: 24px; padding-bottom: 24px; }
+.l-header a { font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+.l-header a:hover { color: var(--ink); }
+.hero { text-align: center; padding-top: 24px; }
+.hero-lantern { position: relative; width: 112px; height: 112px; margin: 0 auto 8px; }
+.hero-lantern .halo {
+  position: absolute; left: 50%; top: 58%; width: 420px; height: 420px; transform: translate(-50%, -50%) scale(calc(0.7 + 0.5 * var(--lit)));
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 182, 39, calc(0.18 + 0.4 * var(--lit))) 0%, rgba(255, 182, 39, 0) 62%);
+  animation: breathe 6s ease-in-out infinite;
+}
+.hero-lantern .lantern-svg { position: relative; filter: drop-shadow(0 0 calc(4px + 16px * var(--lit)) rgba(255, 182, 39, calc(0.15 + 0.6 * var(--lit)))); }
+.hero-lantern .lamp-glow { opacity: calc(0.25 + 0.6 * var(--lit)); }
+.hero h1 { font-size: clamp(36px, 7vw, 44px); font-weight: 800; line-height: 1.08; max-width: 20ch; margin: 16px auto 0; text-wrap: balance; }
+.hero .lead { margin: 20px auto 0; max-width: 28rem; font-size: 16px; line-height: 1.6; color: var(--muted); }
+.hero .cta { margin-top: 32px; }
+.hero .fine { margin-top: 16px; font-size: 12px; color: var(--muted); }
+.hero .sample { margin-top: 8px; font-size: 13px; }
+.hero .sample a { color: var(--muted); font-weight: 500; text-decoration: none; }
+.hero .sample a:hover { color: var(--ink); }
+.scroll-cue { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; margin: 32px auto 0; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); transition: color 0.2s; }
+.scroll-cue:hover { color: var(--ink); }
+.scroll-cue svg { width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--l400); color: var(--on-accent); animation: cue 1.6s var(--ease) infinite; box-sizing: content-box; }
+@keyframes cue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+
+.steps { margin-top: 56px; display: grid; gap: 14px; perspective: 1000px; }
+.step { opacity: 0; transform: translateY(34px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+.step.in { opacity: 1; transform: none; }
+.step-card {
+  --rx: 0deg; --ry: 0deg; --sr: 0deg; --mx: 50%; --my: 50%;
+  position: relative; display: flex; gap: 20px; padding: 22px 22px; border-radius: 20px;
+  background: var(--surface); border: 1px solid var(--line); overflow: hidden;
+  transform: perspective(900px) rotateX(calc(var(--rx) + var(--sr))) rotateY(var(--ry));
+  transition: transform 0.7s var(--ease), box-shadow 0.4s, border-color 0.4s;
+  will-change: transform;
+}
+.step-card.hovering { transition: transform 0.12s linear, box-shadow 0.4s, border-color 0.4s; }
+.step-card::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(260px circle at var(--mx) var(--my), rgba(255, 182, 39, 0.2), transparent 65%);
+}
+.step-card.hovering::before { opacity: 1; }
+.step-card.lit { border-color: var(--l300); box-shadow: 0 10px 40px -14px rgba(255, 182, 39, 0.45); }
+.step-n {
+  flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  font: 600 12px var(--font-data); color: var(--muted); border: 1.5px solid var(--st300);
+  transition: all 0.5s var(--ease);
+}
+.step-card.lit .step-n { background: var(--l400); border-color: var(--l400); color: var(--on-accent); box-shadow: 0 0 0 6px rgba(255, 182, 39, 0.18), 0 0 22px rgba(255, 182, 39, 0.6); }
+.step-card h2 { font-size: 16px; font-weight: 700; margin-top: 6px; }
+.step-card p { margin-top: 4px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+
+.why-band { margin-top: 64px; padding: 36px 28px; }
+.why-band h2 { font-size: 22px; font-weight: 800; }
+.why-band p.body { margin-top: 12px; font-size: 15px; line-height: 1.65; color: #cfc6ba; }
+.why-band blockquote { margin: 24px 0 0; border-left: 2px solid var(--l400); padding-left: 16px; font-size: 15px; font-style: italic; line-height: 1.65; color: #efe9e1; }
+.why-band .cite { margin-top: 8px; padding-left: 16px; font-size: 12px; color: #a39d95; }
+.privacy { margin-top: 24px; background: var(--surface); border-radius: 20px; padding: 20px 24px; text-align: center; box-shadow: inset 0 0 0 1px var(--line); }
+.privacy b { font-size: 14px; display: block; }
+.privacy span { display: block; margin: 4px auto 0; max-width: 28rem; font-size: 14px; line-height: 1.6; color: var(--muted); text-wrap: balance; }
+.l-footer { margin-top: 48px; border-top: 1px solid var(--line); padding: 24px; text-align: center; font-size: 12px; color: var(--muted); }
+
+/* ── 2. ASSESSMENT ──────────────────────────────────────── */
+#s-assess { display: flex; flex-direction: column; }
+#s-assess[hidden] { display: none; }
+.a-top { max-width: 48rem; width: 100%; margin: 0 auto; padding: 24px 24px 0; }
+.a-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.a-bar .back { margin-left: -12px; padding: 0 12px; border-radius: 999px; font-size: 14px; color: var(--muted); transition: all 0.2s; }
+.a-bar .back:hover { background: var(--st100); color: var(--ink); }
+.sections { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); }
+.sections li.cur { color: var(--ink); font-weight: 600; }
+.sections li .tick { display: inline-block; color: var(--s600); animation: tickIn 0.4s var(--spring); }
+@keyframes tickIn { from { transform: scale(0); } to { transform: none; } }
+.track { position: relative; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--st200) 70%, transparent); }
+.track .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--l300), var(--l400)); transition: width 0.6s var(--ease); }
+.ember {
+  position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  background: radial-gradient(circle, #fff3c4 0 28%, var(--l400) 60%); box-shadow: 0 0 12px 3px rgba(255, 182, 39, 0.7);
+  transition: left 0.6s var(--ease);
+}
+.ember.pulse { animation: emberPulse 0.6s var(--ease); }
+@keyframes emberPulse { 40% { transform: scale(1.7); box-shadow: 0 0 22px 8px rgba(255, 182, 39, 0.85); } }
+.a-meta { margin-top: 8px; display: flex; justify-content: space-between; font: 11px var(--font-data); text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+.a-main { max-width: 42rem; width: 100%; margin: 0 auto; padding: 0 24px 64px; flex: 1; overflow-x: clip; }
+.q { padding-top: 32px; }
+.q.next { animation: qNext 0.45s var(--ease) both; }
+.q.prev { animation: qPrev 0.45s var(--ease) both; }
+@keyframes qNext { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes qPrev { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+.q h2 { font-size: clamp(24px, 4.4vw, 30px); font-weight: 700; line-height: 1.2; }
+.q .help { margin-top: 8px; color: var(--muted); line-height: 1.6; }
+.opts { margin-top: 32px; display: grid; gap: 12px; }
+.opts.multi { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.opt {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 16px; padding: 16px;
+  border-radius: 16px; border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); background: var(--surface);
+  transition: transform 0.25s var(--spring), border-color 0.2s, background-color 0.2s, box-shadow 0.3s;
+  opacity: 0; animation: optIn 0.5s var(--ease) forwards; animation-delay: calc(var(--i) * 55ms + 120ms);
+}
+@keyframes optIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.opt:hover { border-color: color-mix(in srgb, var(--ink) 25%, transparent); transform: translateY(-2px); }
+.opt:active { transform: scale(0.985); }
+.opt.sel { border-color: var(--l400); background: color-mix(in srgb, var(--l50) 60%, transparent); box-shadow: 0 0 0 1px var(--l200), 0 10px 30px -14px rgba(255, 182, 39, 0.6); }
+.opt .emoji { font-size: 24px; transition: transform 0.4s var(--spring); }
+.opt.sel .emoji { transform: scale(1.18) rotate(-6deg); }
+.opt .txt { flex: 1; }
+.opt .txt b { display: block; font-weight: 500; }
+.opt .txt small { display: block; font-size: 12px; color: var(--muted); }
+.ripple { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 182, 39, 0.55), transparent 70%); animation: rip 0.7s var(--ease) forwards; }
+@keyframes rip { from { transform: scale(1); opacity: 1; } to { transform: scale(24); opacity: 0; } }
+.ctl { flex: none; width: 21px; height: 21px; display: grid; place-items: center; border: 1.5px solid var(--control); background: var(--surface); transition: all 0.25s var(--ease); }
+.ctl.radio { border-radius: 50%; }
+.ctl.box { border-radius: 6px; }
+.opt.sel .ctl { border-color: var(--l500); }
+.opt.sel .ctl.box { background: var(--l400); }
+.ctl .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--l500); transform: scale(0); transition: transform 0.35s var(--spring); }
+.opt.sel .ctl .dot { transform: scale(1); }
+.ctl svg { width: 12px; height: 12px; overflow: visible; }
+.check-path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.4; stroke-dasharray: 18; stroke-dashoffset: 18; }
+.ctl .check-path { stroke: var(--on-accent); }
+.opt.sel .check-path { animation: draw 0.4s var(--ease) 0.05s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.a-foot { margin-top: 40px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.a-foot p { font-size: 12px; color: var(--muted); }
+
+/* ── 3. BUILDING ────────────────────────────────────────── */
+#s-build { padding: 16px; display: block; }
+.build { min-height: calc(100vh - 32px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; text-align: center; }
+.stage { position: relative; width: 220px; height: 220px; perspective: 700px; margin-bottom: 8px; }
+.stage .lamp { position: absolute; inset: 22px 46px; }
+.stage .lamp .lantern-svg { filter: drop-shadow(0 0 calc(6px + 26px * var(--lit)) rgba(255, 182, 39, calc(0.2 + 0.7 * var(--lit)))); }
+.stage .lamp .lamp-glow { opacity: calc(0.2 + 0.7 * var(--lit)); }
+.stage .lamp .lantern-svg .flame-o, .stage .lamp .lantern-svg .flame-i { transition: filter 0.6s; filter: brightness(calc(0.7 + 0.6 * var(--lit))); }
+.dome { position: absolute; inset: 0; display: flex; justify-content: center; transform-origin: 50% 60%; }
+.shutter {
+  width: 50%; height: 100%; position: relative; background: linear-gradient(160deg, rgba(255, 238, 200, 0.22), rgba(255, 182, 39, 0.06));
+  border: 1.5px solid rgba(255, 201, 84, 0.55); backdrop-filter: blur(3px);
+  transition: transform 0.9s var(--spring);
+}
+.shutter.l { border-radius: 110px 0 0 14px; border-right-width: 0; transform-origin: 0 50%; transform: rotateY(-78deg); }
+.shutter.r { border-radius: 0 110px 14px 0; border-left-width: 0; transform-origin: 100% 50%; transform: rotateY(78deg); }
+.shutter::after { content: ""; position: absolute; top: 14%; bottom: 14%; width: 3px; border-radius: 3px; background: linear-gradient(rgba(255,255,255,.6), transparent); }
+.shutter.l::after { left: 16%; } .shutter.r::after { right: 16%; }
+.dome.closed .shutter { transform: none; }
+.dome.merge { animation: seam 0.75s var(--ease) forwards; }
+.dome.merge .shutter { box-shadow: 0 0 30px 4px rgba(255, 182, 39, 0.7); }
+@keyframes seam {
+  0% { transform: scale(1, 1); opacity: 1; filter: brightness(1); }
+  55% { transform: scale(0.04, 1); opacity: 1; filter: brightness(2); }
+  100% { transform: scale(0.04, 0); opacity: 0; filter: brightness(2.4); }
+}
+.stage .ring { position: absolute; left: 50%; top: 56%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 2px solid rgba(255, 201, 84, 0.8); opacity: 0; }
+.stage.done .ring { animation: ringOut 1.1s var(--ease) forwards; }
+@keyframes ringOut { from { transform: scale(0.4); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+.done-check { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--s500); margin: 4px auto 0; transform: scale(0); opacity: 0; }
+.done-check svg { width: 22px; height: 22px; }
+.done-check .check-path { stroke: #fff; stroke-width: 2.8; stroke-dashoffset: 18; }
+.build.done .done-check { animation: checkRise 0.7s var(--spring) forwards; }
+.build.done .done-check .check-path { animation: draw 0.45s var(--ease) 0.35s forwards; }
+@keyframes checkRise { from { transform: translateY(18px) scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
+.build h2 { font-size: clamp(24px, 5vw, 32px); font-weight: 800; margin-top: 4px; min-height: 1.2em; }
+.build .sub { margin-top: 8px; color: #a39d95; font-size: 14px; }
+.b-bar { width: min(340px, 100%); height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); margin: 28px auto 18px; overflow: hidden; }
+.b-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--l300), var(--l400)); box-shadow: 0 0 14px rgba(255, 182, 39, 0.8); }
+.b-steps { list-style: none; padding: 0; margin: 0 auto; width: min(340px, 100%); text-align: left; display: grid; gap: 10px; font-size: 14px; }
+.b-steps li { display: flex; align-items: center; gap: 12px; color: #7d766d; transition: color 0.4s; }
+.b-steps li.act { color: #efe9e1; }
+.b-steps li.ok { color: #cfc6ba; }
+.b-steps .bullet { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1.5px solid #5a544c; display: grid; place-items: center; transition: all 0.35s var(--ease); }
+.b-steps li.act .bullet { border-color: var(--l400); box-shadow: 0 0 10px rgba(255, 182, 39, 0.6); animation: spin 1s linear infinite; border-top-color: transparent; }
+.b-steps li.ok .bullet { background: var(--s500); border-color: var(--s500); animation: none; }
+.b-steps .bullet svg { width: 10px; height: 10px; opacity: 0; }
+.b-steps li.ok .bullet svg { opacity: 1; }
+.b-steps .bullet .check-path { stroke: #fff; stroke-dashoffset: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.b-actions { margin-top: 28px; min-height: 48px; opacity: 0; transform: translateY(10px); transition: all 0.5s var(--ease); }
+.build.done .b-actions { opacity: 1; transform: none; }
+.build.done .b-bar, .build.done .b-steps { opacity: 0.45; transition: opacity 0.5s; }
+.skip { position: absolute; top: 20px; right: 24px; font-size: 13px; color: #a39d95; padding: 8px 12px; border-radius: 999px; }
+.skip:hover { color: #fff; }
+.night-panel:has(.build.done) .skip { display: none; }
+
+/* ── 4. PLAN ────────────────────────────────────────────── */
+.p-header { display: flex; align-items: center; justify-content: space-between; padding-top: 56px; padding-bottom: 24px; }
+.p-header .links { display: flex; gap: 16px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.p-header .links button:hover { color: var(--ink); }
+.p-main { padding-bottom: 96px; }
+
+.dial-panel { padding: 24px 20px 28px; text-align: center; }
+.dial-panel .eyebrow { color: var(--l300); }
+.dial-wrap { position: relative; width: min(320px, 100%); margin: 8px auto 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+#dial { width: 100%; display: block; overflow: visible; cursor: grab; }
+#dial:focus-visible { outline: none; }
+#dial:focus-visible #knob { stroke: #fff; stroke-width: 5; }
+#dial.drag { cursor: grabbing; }
+.dial-track { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 10; stroke-linecap: round; }
+.dial-fill { fill: none; stroke: url(#arcg); stroke-width: 10; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(255, 182, 39, 0.55)); }
+.tick-dot { fill: rgba(255, 255, 255, 0.22); transition: fill 0.3s; }
+.tick-dot.on { fill: #ffe9b0; }
+.tick-lbl { font: 600 9px var(--font-data); letter-spacing: 0.12em; fill: #8f877d; text-transform: uppercase; transition: fill 0.3s; cursor: pointer; }
+.tick-lbl.on { fill: #ffc954; }
+#knob { fill: #ffb627; stroke: #fff3d1; stroke-width: 3; transition: r 0.2s var(--spring); }
+#dial.drag #knob { r: 15; }
+.knob-bump { animation: knobBump 0.35s var(--spring); transform-box: fill-box; transform-origin: center; }
+@keyframes knobBump { 40% { transform: scale(1.35); } }
+.dial-read { position: absolute; left: 50%; top: 53%; transform: translate(-50%, -50%); pointer-events: none; text-align: center; width: 70%; }
+.dial-level { display: block; font: 800 30px var(--font-display); letter-spacing: -0.02em; color: #fff7e6; }
+.swap { animation: swap 0.4s var(--ease); }
+@keyframes swap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.tier-text { margin: 16px auto 0; max-width: 40ch; font-size: 14px; line-height: 1.6; color: #cfc6ba; min-height: 4.8em; }
+.tier-hint { margin-top: 10px; font: 11px var(--font-data); letter-spacing: 0.08em; color: #a39d95; }
+.tier-hint button { color: var(--l300); text-decoration: underline; text-underline-offset: 3px; margin-left: 6px; }
+
+.p-h1 { margin-top: 32px; font-size: clamp(30px, 6vw, 36px); font-weight: 800; text-wrap: balance; }
+.p-lead { margin-top: 12px; max-width: 52ch; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.threats { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.threats li { border-bottom: 1px solid var(--line); }
+.threats summary { display: flex; align-items: baseline; gap: 16px; padding: 14px 0; min-height: 44px; cursor: pointer; list-style: none; }
+.threats summary::-webkit-details-marker { display: none; }
+.threats .n { font: 12px var(--font-data); color: var(--muted); }
+.threats .name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; position: relative; transition: color 0.4s; }
+.threats .name::after { content: ""; position: absolute; left: 0; right: 0; top: 55%; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease); }
+.threats li.covered .name { color: var(--muted); }
+.threats li.covered .name::after { transform: scaleX(1); }
+.threats .cov { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--s600); opacity: 0; transform: translateX(8px); transition: all 0.5s var(--ease) 0.3s; }
+.threats li.covered .cov { opacity: 1; transform: none; }
+.threats .arr { color: var(--muted); transition: transform 0.3s var(--ease); }
+.threats details[open] .arr { transform: rotate(180deg); }
+.threats .cov + .arr { margin-left: 12px; }
+.threats .panel { padding: 0 0 16px 32px; animation: swap 0.35s var(--ease); }
+.threats .panel p { max-width: 60ch; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.chips { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; }
+.chips > span { font-weight: 500; color: var(--muted); }
+.chip { border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 500; background: var(--surface); box-shadow: inset 0 0 0 1px var(--st200); transition: all 0.2s; }
+.chip:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 40%, transparent); }
+.chip.ok { background: var(--s50); color: var(--s700); box-shadow: inset 0 0 0 1px var(--s100); }
+
+.p-section { padding-top: 48px; }
+.p-section .hd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.p-section h2 { font-size: 20px; font-weight: 800; white-space: nowrap; }
+.p-section .hd p { font-size: 13px; color: var(--muted); }
+.starter { display: block; width: 100%; margin-top: 16px; border-radius: 16px; padding: 14px 20px; background: var(--ink); color: var(--paper); position: relative; overflow: hidden; transition: transform 0.2s var(--ease), opacity 0.3s; }
+.starter:hover { transform: translateY(-2px); }
+.starter small { display: block; font: 600 11px var(--font-sans); text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.7; }
+.starter b { display: block; margin-top: 2px; font-size: 15px; font-weight: 600; }
+.starter::after { content: ""; position: absolute; inset: 0; transform: translateX(-120%); background: linear-gradient(110deg, transparent 35%, rgba(255, 182, 39, 0.35) 50%, transparent 65%); animation: sweep 4.5s var(--ease) 1.2s infinite; }
+@keyframes sweep { 0% { transform: translateX(-120%); } 30%, 100% { transform: translateX(120%); } }
+.starter.swapin { animation: swap 0.45s var(--ease); }
+.ms-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 40px 0 12px; }
+.ms-hd h3 { font: 600 13px var(--font-sans); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.ms-hd span { font-size: 12px; color: var(--muted); }
+.cards { display: grid; gap: 8px; }
+
+.card { scroll-margin-top: 96px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--st200) 70%, transparent); background: var(--surface); transition: background-color 0.4s, border-color 0.4s, transform 0.3s var(--ease); }
+.card:hover { transform: translateY(-1px); }
+.card.task-done { border-color: transparent; background: var(--st50); }
+.card-row { display: flex; align-items: flex-start; gap: 4px; padding: 16px 20px; }
+.chk { position: relative; flex: none; width: 44px; height: 44px; margin: -10px 0 -10px -10px; display: grid; place-items: center; border-radius: 50%; }
+.chk-box { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--control); background: var(--surface); display: grid; place-items: center; transition: all 0.3s var(--ease); }
+.chk:hover .chk-box { border-color: var(--ink); }
+.chk-box svg { width: 12px; height: 12px; overflow: visible; }
+.chk-box .check-path { stroke: #fff; }
+.task-done .chk-box, .step-row.on .chk-box { background: var(--s500); border-color: var(--s500); }
+.task-done .check-path, .step-row.on .check-path { animation: draw 0.4s var(--ease) forwards; }
+.chk-box::after { content: ""; position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--s500); opacity: 0; pointer-events: none; }
+.just-done .chk-box::after { animation: ringOut 0.8s var(--ease); }
+.spark { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); font: 600 12px var(--font-data); color: var(--l700); opacity: 0; pointer-events: none; white-space: nowrap; }
+.just-done .spark { animation: float 1.5s var(--ease) forwards; }
+@keyframes float { 0% { opacity: 0; transform: translate(-50%, 7px); } 18% { opacity: 1; transform: translate(-50%, 0); } 70% { opacity: 1; transform: translate(-50%, -14px); } 100% { opacity: 0; transform: translate(-50%, -26px); } }
+.card-main { min-width: 0; flex: 1; }
+.card-title { display: block; min-height: 24px; width: 100%; }
+.card-title span { font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color 0.2s, color 0.3s; }
+.card-title:hover span { text-decoration-color: var(--st300); }
+.task-done .card-title span { color: var(--muted); text-decoration: line-through; text-decoration-color: currentColor; }
+.card-meta { margin-top: 4px; font-size: 13px; color: var(--muted); transition: opacity 0.3s; }
+.task-done .card-meta { opacity: 0.6; }
+.card-meta .badge { font-weight: 600; color: var(--l700); }
+.blocked { margin-top: 6px; display: block; font-size: 13px; font-weight: 500; color: var(--l700); text-align: left; }
+.blocked:hover { text-decoration: underline; }
+.why { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s var(--ease); }
+.why > div { overflow: hidden; }
+.why p { margin-top: 10px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.why.open { grid-template-rows: 1fr; }
+.card-actions { margin: 2px 0 -8px; display: flex; align-items: center; gap: 16px; }
+.card-actions button { min-height: 44px; font-size: 13px; font-weight: 500; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; transition: color 0.2s; }
+.card-actions button:hover { color: var(--ink); }
+.card-actions .open { color: var(--l700); }
+.jump-flash { animation: jumpFlash 1.8s ease-out; }
+@keyframes jumpFlash { 0%, 55% { box-shadow: 0 0 0 2px #f59e0b, 0 0 24px rgba(245, 158, 11, 0.35); border-color: transparent; } 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } }
+
+.p-foot { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 32px; text-align: center; }
+.p-foot > p { margin: 0 auto; max-width: 24rem; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.p-foot .row { margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.hold {
+  --p: 0; position: relative; overflow: hidden; margin-top: 18px; padding: 12px 26px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  color: var(--muted); background: var(--surface); box-shadow: inset 0 0 0 1px var(--st300); user-select: none; -webkit-user-select: none; touch-action: none;
+  transform: scale(calc(1 - 0.03 * var(--p))); transition: color 0.2s;
+}
+.hold::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #f0a64a, #e5533d); transform-origin: left; transform: scaleX(var(--p)); }
+.hold span { position: relative; }
+.hold.hot { color: #fff; }
+.hold.shake { animation: shake 0.3s linear infinite; }
+@keyframes shake { 25% { translate: -1.5px 0; } 75% { translate: 1.5px 0; } }
+
+/* ── Progress rail ──────────────────────────────────────── */
+.rail { position: fixed; left: 0; right: 0; z-index: 40; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 1px 12px rgba(0, 0, 0, 0.06); border-color: var(--line); transition: transform 0.4s var(--ease); }
+.rail { top: 0; border-bottom: 1px solid var(--line); transform: translateY(-110%); }
+.rail { visibility: hidden; transition: transform 0.4s var(--ease), visibility 0s 0.4s; }
+.rail.vis { transform: none; visibility: visible; transition-delay: 0s; }
+@media (max-width: 767px) { .rail { top: auto; bottom: 0; border-bottom: 0; border-top: 1px solid var(--line); transform: translateY(110%); padding-bottom: env(safe-area-inset-bottom); } .rail.vis { transform: none; } }
+.rail-row { max-width: 42rem; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+@media (min-width: 768px) { .rail-row { padding: 10px 24px; gap: 16px; } }
+.flare { position: relative; flex: none; width: 24px; height: 24px; }
+.flare::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 182, 39, calc(0.55 * var(--lit, 0))) 0%, transparent 68%); transition: background 0.8s var(--ease); }
+.flare.go::after { animation: flare 0.75s var(--ease); }
+@keyframes flare { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
+.count { flex: none; font: 600 14px var(--font-data); }
+.count small { font-size: inherit; color: var(--muted); font-weight: 600; }
+.bump b { display: inline-block; animation: bump 0.45s var(--ease); }
+@keyframes bump { 40% { transform: scale(1.45) translateY(-2px); } 100% { transform: none; } }
+.pips { flex: 1; min-width: 56px; display: flex; gap: 4px; }
+.pips i { flex: 1; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--st200) 70%, transparent); transition: background-color 0.3s; }
+.pips i.on { background: var(--l500); }
+.pips i.just { animation: pipPop 0.6s var(--ease); }
+@keyframes pipPop { 0% { transform: scaleY(1); } 35% { transform: scaleY(2.4); box-shadow: 0 0 18px rgba(255, 182, 39, 0.9); } 100% { transform: scaleY(1); } }
+.score { flex: none; display: flex; align-items: center; gap: 10px; padding-left: 12px; border-left: 1px solid var(--line); }
+@media (min-width: 768px) { .score { padding-left: 16px; min-width: 144px; } }
+.score .num { font: 600 20px/1 var(--font-data); }
+.score .num small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.score .num.bump { display: inline-block; animation: bump 0.45s var(--ease); }
+.lockdots { display: flex; gap: 4px; }
+.lockdots i { width: 6px; height: 6px; border-radius: 50%; background: var(--st200); transition: background 0.3s; }
+.lockdots i.on { background: var(--l500); }
+.lockhint { font: 10px/1.3 var(--font-data); letter-spacing: 0.04em; color: var(--muted); }
+@media (max-width: 639px) { .lockhint { display: none; } }
+.banner { overflow: hidden; max-height: 0; border-top: 0 solid var(--line); transition: max-height 0.5s var(--ease), border-width 0.5s; }
+.banner.open { max-height: 96px; border-top-width: 1px; }
+.banner-in { max-width: 42rem; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.banner b { font-size: 14px; display: block; }
+.banner span { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+.banner button { flex: none; min-height: 44px; padding: 0 12px; margin-right: -12px; font-size: 12px; font-weight: 500; color: var(--muted); }
+
+/* ── Bottom sheet (action detail) ───────────────────────── */
+.backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(12, 9, 6, 0.55); backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: opacity 0.35s; }
+.backdrop.show { pointer-events: auto; }
+.sheet {
+  --sy: 110%; position: fixed; z-index: 55; left: 50%; bottom: 0; width: min(640px, 100%); height: 95dvh; max-height: 95dvh;
+  background: var(--paper); border-radius: 28px 28px 0 0; box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, var(--sy)); transition: transform 0.55s var(--spring); display: flex; flex-direction: column; outline: none; visibility: hidden;
+}
+.sheet.open { visibility: visible; }
+.sheet.dragging { transition: none; }
+.sheet-head { flex: none; padding: 10px 24px 8px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sheet.dragging .sheet-head { cursor: grabbing; }
+.grabber { display: block; width: 44px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: var(--st300); transition: background 0.2s, width 0.2s; }
+.sheet-head:hover .grabber, .sheet.dragging .grabber { background: var(--l400); width: 56px; }
+.sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-top .crumb { font: 600 11px var(--font-data); letter-spacing: 0.14em; text-transform: uppercase; color: var(--l700); }
+.head-act { display: inline-flex; align-items: center; gap: 4px; }
+.btn.sm { padding: 7px 14px; font-size: 13px; min-height: 36px; }
+.sheet-top .x { width: 44px; height: 44px; margin: -8px -12px -8px 0; display: grid; place-items: center; border-radius: 50%; color: var(--muted); font-size: 20px; transition: background 0.2s; }
+.sheet-top .x:hover { background: var(--st100); color: var(--ink); }
+.sheet-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 4px 24px 40px; }
+.sheet-body h2 { font-size: 26px; font-weight: 800; line-height: 1.15; text-wrap: balance; }
+.sheet-body .meta { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.sheet-body .why-t { margin-top: 18px; font-size: 15px; line-height: 1.65; color: var(--muted); }
+.sheet-body .sub { margin: 28px 0 10px; display: flex; justify-content: space-between; font: 600 12px var(--font-sans); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.step-row { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 14px 16px; margin-bottom: 8px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); transition: background-color 0.3s, transform 0.2s var(--ease); opacity: 0; animation: optIn 0.5s var(--ease) forwards; animation-delay: calc(var(--i) * 70ms + 250ms); }
+.step-row:active { transform: scale(0.985); }
+.step-row .chk-box { margin-top: 1px; flex: none; }
+.step-row span.t { font-size: 15px; line-height: 1.45; transition: color 0.3s; }
+.step-row.on span.t { color: var(--muted); text-decoration: line-through; }
+.card-actions .ai { margin-left: auto; }
+.ai-box { margin-top: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.ai-box pre { margin: 0; min-width: 0; overflow-wrap: anywhere; max-height: 180px; overflow: auto; white-space: pre-wrap; font: 12.5px/1.55 var(--font-data); color: var(--muted); background: var(--paper); border-radius: 10px; padding: 12px; }
+.ai-box .btn { align-self: flex-start; }
+.sheet-cta { margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+
+/* Sheet content: guidance for people new to security */
+.sp { height: 3px; border-radius: 3px; margin-top: 10px; background: var(--st200); overflow: hidden; }
+.sp i { display: block; height: 100%; width: 0; background: var(--l400); border-radius: 3px; transition: width 0.5s var(--ease), background-color 0.3s; }
+.sp.done i { background: var(--s500); }
+.sec { margin-top: 28px; opacity: 0; animation: optIn 0.55s var(--ease) forwards; animation-delay: calc(var(--s, 0) * 70ms + 150ms); }
+.sec h3 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; font: 600 12px var(--font-sans); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.sec h3 span { font: 500 12px var(--font-data); letter-spacing: 0; text-transform: none; }
+.notice { margin: 0 0 18px; padding: 14px 16px; border-radius: 14px; font-size: 14px; line-height: 1.6; background: color-mix(in srgb, var(--l50) 60%, transparent); box-shadow: inset 0 0 0 1px var(--l200); color: var(--st600); }
+.lnk { font-weight: 600; color: var(--l700); }
+.lnk:hover { text-decoration: underline; }
+.need { margin-top: 14px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.need b { color: var(--ink); font-weight: 600; }
+.callout { margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.6; background: var(--l50); color: var(--l700); box-shadow: inset 0 0 0 1px var(--l200); }
+.gloss { border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 8px; }
+.gloss summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 10px 16px; font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; }
+.gloss summary::-webkit-details-marker { display: none; }
+.gloss .arr { color: var(--muted); transition: transform 0.3s var(--ease); }
+.gloss[open] .arr { transform: rotate(180deg); }
+.gloss p, .gloss ol { margin: 0; padding: 0 16px 14px; font-size: 14px; line-height: 1.65; color: var(--muted); animation: swap 0.35s var(--ease); }
+.gloss ol { padding-left: 36px; }
+.gloss.short { margin-top: 12px; }
+.tools { display: grid; gap: 10px; }
+.tool { display: grid; gap: 6px; padding: 14px 16px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; color: inherit; transition: transform 0.25s var(--spring), box-shadow 0.25s; opacity: 0; animation: optIn 0.5s var(--ease) forwards; animation-delay: calc(var(--i) * 70ms + 350ms); }
+a.tool:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--l400), 0 10px 28px -14px rgba(255, 182, 39, 0.6); }
+.tool-top { display: flex; align-items: center; gap: 8px; }
+.tool-top b { font-size: 15px; font-weight: 700; }
+.pick { font: 600 10px var(--font-data); letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--l400); color: var(--on-accent); }
+.go { margin-left: auto; color: var(--l700); font-weight: 700; }
+.tool-note { font-size: 14px; line-height: 1.55; color: var(--muted); }
+.tool-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tool-tags i { font: 500 11px var(--font-sans); font-style: normal; padding: 2px 9px; border-radius: 999px; background: var(--st100); color: var(--st600); }
+.look { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--s50); box-shadow: inset 0 0 0 1px var(--s100); }
+.look b { display: block; margin-bottom: 6px; font-size: 13px; color: var(--s700); }
+.look ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; color: var(--st600); }
+.look li { margin-top: 3px; }
+.inl { font-weight: 600; color: var(--l700); text-decoration: underline; text-decoration-color: var(--l300); text-underline-offset: 2px; }
+.step-row { cursor: pointer; text-align: left; }
+.toolsline { font-size: 13px; }
+.toolsline b { color: var(--ink); font-weight: 600; }
+
+/* ── Celebration ────────────────────────────────────────── */
+.celebrate { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; text-align: center; background: rgba(12, 9, 6, 0.0); opacity: 0; pointer-events: none; transition: opacity 0.6s, background-color 0.6s; }
+.celebrate.show { opacity: 1; pointer-events: auto; background: rgba(12, 9, 6, 0.9); backdrop-filter: blur(6px); }
+.celebrate .bloom { position: absolute; left: 50%; top: 40%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; pointer-events: none; transform: scale(0.2); opacity: 0; background: radial-gradient(circle, rgba(255, 182, 39, 0.55) 0%, rgba(255, 182, 39, 0.14) 35%, transparent 65%); }
+.celebrate.show .bloom { animation: bloom 2.4s var(--ease) 0.15s forwards; }
+@keyframes bloom { 0% { transform: scale(0.2); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1); opacity: 0.85; } }
+.celebrate .in { position: relative; color: #fff7e6; max-width: 26rem; }
+.celebrate .big { width: 148px; height: 148px; margin: 0 auto; transform: scale(0.6); opacity: 0; filter: drop-shadow(0 0 40px rgba(255, 182, 39, 0.9)); }
+.celebrate.show .big { animation: bigIn 1s var(--spring) 0.2s forwards; }
+@keyframes bigIn { to { transform: none; opacity: 1; } }
+.celebrate .big .lamp-glow { opacity: 0.95; }
+.celebrate .big .flame-o, .celebrate .big .flame-i { filter: brightness(1.25); animation-duration: 1.4s; }
+.celebrate h2 { margin-top: 18px; font-size: clamp(34px, 8vw, 48px); font-weight: 800; opacity: 0; transform: translateY(14px); }
+.celebrate.show h2 { animation: bigIn 0.7s var(--ease) 0.7s forwards; }
+.celebrate .scoreline { margin-top: 10px; font: 600 34px var(--font-data); opacity: 0; }
+.celebrate .scoreline small { font-size: 16px; color: #cfc6ba; font-weight: 400; }
+.celebrate.show .scoreline { animation: bigIn 0.7s var(--ease) 0.9s forwards; }
+.celebrate p.msg { margin-top: 10px; color: #cfc6ba; line-height: 1.6; opacity: 0; }
+.celebrate.show p.msg { animation: bigIn 0.7s var(--ease) 1.1s forwards; }
+.celebrate .row { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; opacity: 0; }
+.celebrate.show .row { animation: bigIn 0.7s var(--ease) 1.5s forwards; }
+.celebrate .btn.primary { background: var(--l400); color: #191714; }
+.celebrate .btn.secondary { background: transparent; color: #fff7e6; border-color: rgba(255, 255, 255, 0.25); }
+
+.fx { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+.particle { position: absolute; border-radius: 50%; will-change: transform, opacity; }
+.toast { position: fixed; z-index: 95; left: 50%; bottom: 24px; transform: translate(-50%, 24px); opacity: 0; background: var(--ink); color: var(--paper); border-radius: 999px; padding: 10px 18px; font-size: 13px; font-weight: 500; transition: all 0.4s var(--spring); pointer-events: none; }
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+/* ── Prototype controls ─────────────────────────────────── */
+.proto { position: fixed; z-index: 80; right: 12px; bottom: 12px; font-size: 13px; transition: bottom 0.4s var(--ease); }
+body.has-rail .proto { bottom: 12px; }
+@media (max-width: 767px) { body.has-rail .proto { bottom: calc(var(--rail-h, 0px) + 12px); } }
+.proto-btn { background: var(--ink); color: var(--paper); border-radius: 999px; padding: 9px 14px; font-weight: 600; font-size: 12px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
+.proto-menu { position: absolute; right: 0; bottom: 46px; width: 230px; padding: 10px; border-radius: 16px; background: var(--surface); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25), inset 0 0 0 1px var(--line); transform-origin: bottom right; transform: scale(0.9); opacity: 0; pointer-events: none; transition: all 0.25s var(--spring); }
+.proto-menu.open { transform: none; opacity: 1; pointer-events: auto; }
+.proto-menu h4 { margin: 8px 8px 4px; font: 600 10px var(--font-data); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.proto-menu button { display: block; width: 100%; padding: 8px 10px; border-radius: 10px; font-size: 13px; }
+.proto-menu button:hover { background: var(--st100); }
+.proto-menu button[aria-pressed="true"] { background: var(--l50); color: var(--l700); font-weight: 600; }
+
+/* ── Motion preferences ─────────────────────────────────── */
+.reduce *, .reduce *::before, .reduce *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .step { opacity: 1; transform: none; }
+  .opt, .step-row { opacity: 1; }
+}
+</style>
+</head>
+<body data-screen="landing">
+<div class="room-glow" aria-hidden="true"></div>
+
+<!-- ═════════ 1. LANDING ═════════ -->
+<section class="screen" id="s-landing">
+  <header class="wrap l-header">
+    <span class="brand"><span class="logo" data-lantern></span><span>risk<b>lantern</b></span></span>
+    <a href="#" data-go="assess">Start →</a>
+  </header>
+  <main class="wrap" style="padding-bottom:80px">
+    <section class="hero">
+      <div class="hero-lantern" aria-hidden="true"><span class="halo"></span><span data-lantern style="display:block;width:100%;height:100%"></span></div>
+      <p class="eyebrow" style="margin-top:20px">Free · Private · About 3 minutes</p>
+      <h1>Know which risks are actually yours.</h1>
+      <p class="lead">A short assessment that turns your situation into a ranked risk picture and a plan you can finish.</p>
+      <div class="cta"><button class="btn primary lg shine" data-go="assess">Start the assessment</button></div>
+      <p class="fine">No account · No tracking · Answers stay in your browser</p>
+      <p class="sample"><a href="#" data-go="plan-sample" class="tap">Just looking? See a sample plan →</a></p>
+      <button class="scroll-cue" id="cue">See how it works<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+    </section>
+
+    <section class="steps" aria-label="How it works">
+      <div class="step"><div class="step-card"><span class="step-n">01</span><div><h2>Answer a few questions</h2><p>Basics first, then only what applies to you — bank, investments, crypto.</p></div></div></div>
+      <div class="step"><div class="step-card"><span class="step-n">02</span><div><h2>See your real risks</h2><p>Ranked for someone in your position, not by headline fear.</p></div></div></div>
+      <div class="step"><div class="step-card"><span class="step-n">03</span><div><h2>Work a short plan</h2><p>A dozen actions at most, with time estimates. Tick them off toward 1000 points.</p></div></div></div>
+    </section>
+
+    <section class="night-panel why-band">
+      <h2>Threats first, products second.</h2>
+      <p class="body">Security features answer specific threats. Professionals start by naming what matters, who would want it, and how likely an attack is — then pick controls that match. This tool walks you through the same logic.</p>
+      <blockquote>“If a control is painful and the attack it stops is rarer than the mistakes the control introduces, it is the wrong control.”</blockquote>
+      <p class="cite">The threat-modeling golden rule, after Shostack, OWASP &amp; EFF</p>
+    </section>
+
+    <section class="privacy"><b>Private by design</b><span>No server, no account, no analytics. Your answers are saved only in this browser, until you erase them from your plan.</span></section>
+  </main>
+  <footer class="l-footer">Educational guidance only. Draws on public guidance from NCSC, CISA, EFF and NIST.</footer>
+</section>
+
+<!-- ═════════ 2. ASSESSMENT ═════════ -->
+<section class="screen" id="s-assess" hidden>
+  <header class="a-top">
+    <div class="a-bar">
+      <button class="back tap" id="aBack">← Back</button>
+      <button class="brand tap" data-go="landing" aria-label="RiskLantern home" style="color:var(--muted)"><span class="logo" data-lantern style="width:20px;height:20px"></span><span>risk<b>lantern</b></span></button>
+    </div>
+    <ol class="sections" id="aSections" aria-label="Sections"></ol>
+    <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Assessment progress" id="aTrack"><div class="fill" id="aFill"></div><span class="ember" id="aEmber"></span></div>
+    <p class="a-meta"><span id="aGroup"></span><span id="aCount"></span></p>
+  </header>
+  <main class="a-main"><div class="q" id="aQ"></div></main>
+</section>
+
+<!-- ═════════ 3. BUILDING ═════════ -->
+<section class="screen" id="s-build" hidden>
+  <div class="night-panel" style="position:relative">
+    <button class="skip" id="bSkip">Skip</button>
+    <div class="build" id="build">
+      <div class="stage" id="stage" aria-hidden="true">
+        <div class="lamp" data-lantern></div>
+        <div class="dome" id="dome"><div class="shutter l"></div><div class="shutter r"></div></div>
+        <span class="ring"></span>
+      </div>
+      <div class="done-check" aria-hidden="true"><svg viewBox="0 0 14 14"><path class="check-path" d="M2 7.4 5.6 11 12 3.4"/></svg></div>
+      <h2 id="bTitle" aria-live="polite">We’re building your plan</h2>
+      <p class="sub" id="bSub">Everything stays on this device.</p>
+      <div class="b-bar" aria-hidden="true"><i id="bFill"></i></div>
+      <ol class="b-steps" id="bSteps">
+        <li><span class="bullet"><svg viewBox="0 0 14 14"><path class="check-path" d="M2 7.4 5.6 11 12 3.4" stroke="#fff"/></svg></span>Sorting your answers</li>
+        <li><span class="bullet"><svg viewBox="0 0 14 14"><path class="check-path" d="M2 7.4 5.6 11 12 3.4" stroke="#fff"/></svg></span>Weighing threats for someone like you</li>
+        <li><span class="bullet"><svg viewBox="0 0 14 14"><path class="check-path" d="M2 7.4 5.6 11 12 3.4" stroke="#fff"/></svg></span>Drafting a short plan you can finish</li>
+      </ol>
+      <div class="b-actions"><button class="btn primary lg" id="bGo" style="background:var(--l400);color:#191714">Show my plan →</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 4. PLAN ═════════ -->
+<section class="screen" id="s-plan" hidden>
+  <header class="wrap p-header">
+    <button class="brand" data-go="landing"><span class="logo" data-lantern></span><span>risk<b>lantern</b></span></button>
+    <div class="links"><button class="tap" id="pEdit">Edit answers</button></div>
+  </header>
+  <main class="wrap p-main">
+    <section id="planHero">
+      <div class="night-panel dial-panel">
+        <p class="eyebrow">Risk level · drag the dial</p>
+        <div class="dial-wrap">
+          <svg id="dial" viewBox="0 0 240 160" role="slider" tabindex="0" aria-label="Risk level" aria-valuemin="0" aria-valuemax="2" aria-valuenow="1" aria-valuetext="Elevated, 2 of 3">
+            <defs>
+              <linearGradient id="arcg" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="210" y2="0"><stop offset="0" stop-color="#ffd978"/><stop offset="0.5" stop-color="#ffb627"/><stop offset="1" stop-color="#ff6b3d"/></linearGradient>
+              <radialGradient id="kglow"><stop offset="0" stop-color="#ffb627" stop-opacity="0.9"/><stop offset="1" stop-color="#ffb627" stop-opacity="0"/></radialGradient>
+            </defs>
+            <path class="dial-track" d="M30 124A90 90 0 0 1 210 124"/>
+            <path class="dial-fill" id="dFill" d="M30 124A90 90 0 0 1 210 124"/>
+            <circle class="tick-dot" id="tk0" cx="30" cy="124" r="3.5"/><circle class="tick-dot" id="tk1" cx="120" cy="34" r="3.5"/><circle class="tick-dot" id="tk2" cx="210" cy="124" r="3.5"/>
+            <text class="tick-lbl" id="tl0" x="30" y="148" text-anchor="middle">Default</text>
+            <text class="tick-lbl" id="tl1" x="120" y="16" text-anchor="middle">Elevated</text>
+            <text class="tick-lbl" id="tl2" x="210" y="148" text-anchor="middle">Targeted</text>
+            <circle id="kGlow" r="46" fill="url(#kglow)" style="pointer-events:none"/>
+            <circle id="knob" r="13"/>
+            <circle id="kCore" r="4.5" fill="#fff7e0" style="pointer-events:none"/>
+          </svg>
+          <div class="dial-read" aria-hidden="true"><span class="dial-level" id="dLevel">Elevated</span></div>
+        </div>
+        <p class="tier-text" id="tText"></p>
+        <p class="tier-hint" id="tHint"></p>
+      </div>
+
+      <h1 class="p-h1">Your risks, ranked.</h1>
+      <p class="p-lead" id="pLead">Your answers point to money you hold and accounts that would be worth a targeted try. A few foundations cover most of it.</p>
+      <ol class="threats" id="threats"></ol>
+    </section>
+
+    <section class="p-section">
+      <div class="hd"><h2>Your plan</h2><p id="pCount">0 of 8 tasks done · only finished tasks score</p></div>
+      <button class="starter" id="starter"><small>Start with this</small><b id="starterT"></b></button>
+      <div id="milestones"></div>
+    </section>
+
+    <section class="p-foot">
+      <p>Finish beats perfect. Save your plan, and re-run when life changes.</p>
+      <div class="row"><button class="btn primary" id="saveBtn">Save plan as file</button><button class="btn secondary" id="tweakBtn">Tweak answers</button></div>
+      <button class="hold" id="hold" aria-label="Hold to erase everything from this browser"><span id="holdT">Hold to erase everything</span></button>
+    </section>
+  </main>
+</section>
+
+<!-- Progress rail -->
+<div class="rail" id="rail" aria-label="Progress">
+  <div class="rail-row">
+    <span class="flare" id="railLogo" data-lantern></span>
+    <span class="count bump" id="railCount"><b>0</b><small>/8</small></span>
+    <span class="pips" id="pips" aria-hidden="true"></span>
+    <span class="score" id="railScore"></span>
+  </div>
+  <div class="banner" id="banner"><div class="banner-in"><div><b>Security score unlocked</b><span>Only finished tasks count — single steps add nothing until the whole task is done.</span></div><button id="bannerX">Got it</button></div></div>
+</div>
+
+<!-- Action detail sheet -->
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" tabindex="-1">
+  <div class="sheet-head" id="sheetHead">
+    <span class="grabber" aria-hidden="true"></span>
+    <div class="sheet-top"><span class="crumb" id="shCrumb"></span><span class="head-act"><button class="btn sm" id="shDone"></button><button class="x" id="shClose" aria-label="Close">✕</button></span></div>
+    <div class="sp" aria-hidden="true"><i id="spBar"></i></div>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+
+<!-- Celebration -->
+<div class="celebrate" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="bloom"></div>
+  <div class="in">
+    <div class="big" data-lantern></div>
+    <h2 id="cTitle">Lantern lit.</h2>
+    <div class="scoreline"><span id="cScore">0</span><small> /1000</small></div>
+    <p class="msg">All 8 tasks done. Every risk we ranked for you is covered.</p>
+    <div class="row"><button class="btn primary" id="cPlan">Back to your plan</button><button class="btn secondary" id="cSave">Save plan</button></div>
+  </div>
+</div>
+
+<div class="fx" id="fx" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Prototype controls (not part of the app) -->
+<div class="proto">
+  <div class="proto-menu" id="protoMenu">
+    <h4>Jump to</h4>
+    <button data-go="landing">1 · Landing</button>
+    <button data-go="assess">2 · Assessment</button>
+    <button data-go="build">3 · Building sequence</button>
+    <button data-go="plan-sample">4 · Plan</button>
+    <h4>Plan</h4>
+    <button id="pmAll">Complete all tasks (staggered)</button>
+    <button id="pmCel">Replay celebration</button>
+    <button id="pmReset">Reset progress</button>
+    <h4>View</h4>
+    <button id="pmTheme">Theme: auto</button>
+    <button id="pmMotion" aria-pressed="false">Reduce motion</button>
+  </div>
+  <button class="proto-btn" id="protoBtn" aria-expanded="false" aria-controls="protoMenu">Prototype ⚙</button>
+</div>
+
+<script>
+/* ═══ helpers ═══ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = document.documentElement;
+const reduce = () => root.classList.contains('reduce') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const setLit = (v) => root.style.setProperty('--lit', String(clamp(v)));
+const wait = (ms) => new Promise((r) => setTimeout(r, reduce() ? Math.min(ms, 60) : ms));
+function retrigger(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
+function animateNumber(el, from, to, ms, done) {
+  if (reduce()) { el.firstChild ? (el.firstChild.nodeValue = to) : (el.textContent = to); return; }
+  const t0 = performance.now();
+  const step = (now) => {
+    const p = clamp((now - t0) / ms), v = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+    el.firstChild ? (el.firstChild.nodeValue = v) : (el.textContent = v);
+    if (p < 1) requestAnimationFrame(step); else done && done();
+  };
+  requestAnimationFrame(step);
+}
+function burst(x, y, n = 16, spread = 90) {
+  if (reduce()) return;
+  const fx = $('#fx'), cols = ['#ffb627', '#ffc954', '#fde047', '#fb923c', '#8cc49c', '#fff3d1'];
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('i'), s = 4 + Math.random() * 5;
+    d.className = 'particle';
+    d.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s * (Math.random() > 0.6 ? 2 : 1)}px;background:${cols[i % cols.length]}`;
+    fx.appendChild(d);
+    const a = Math.random() * Math.PI * 2, dist = spread * (0.4 + Math.random() * 0.8);
+    const dx = Math.cos(a) * dist, dy = Math.sin(a) * dist + spread * 0.5;
+    d.animate([
+      { transform: 'translate(-50%,-50%) scale(1) rotate(0)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.3) rotate(${Math.random() * 360}deg)`, opacity: 0 },
+    ], { duration: 800 + Math.random() * 700, easing: 'cubic-bezier(.15,.7,.3,1)' }).onfinish = () => d.remove();
+  }
+}
+const centerOf = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+const LANTERN = `<svg class="lantern-svg" viewBox="0 0 64 64" aria-hidden="true">
+<path d="M23 17c0-6.6 4-10.5 9-10.5S41 10.4 41 17" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+<rect x="16" y="15" width="32" height="7" rx="3.5" fill="#f59e0b"/>
+<circle class="lamp-glow" cx="32" cy="39" r="14" fill="#fbbf24" opacity=".4"/>
+<path d="M20 25h24l-2.6 21.5a5 5 0 0 1-4.97 4.5h-8.86a5 5 0 0 1-4.97-4.5L20 25z" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+<path class="flame-o" d="M32 30.5c3.4 4 5.5 7 5.5 10.1a5.5 5.5 0 1 1-11 0c0-3.1 2.1-6.1 5.5-10.1z" fill="#fb923c"/>
+<path class="flame-i" d="M32 36.5c1.8 2.2 2.9 3.8 2.9 5.5a2.9 2.9 0 1 1-5.8 0c0-1.7 1.1-3.3 2.9-5.5z" fill="#fde047"/>
+<rect x="18" y="52.5" width="28" height="6" rx="3" fill="#f59e0b"/></svg>`;
+$$('[data-lantern]').forEach((el) => (el.innerHTML = LANTERN));
+const CHECK = '<svg viewBox="0 0 14 14" aria-hidden="true"><path class="check-path" d="M2 7.4 5.6 11 12 3.4"/></svg>';
+
+/* ═══ content ═══ */
+const QUESTIONS = [
+  { id: 'pw', group: 'Accounts', type: 'single', title: 'How do you manage passwords?', options: [
+    { v: 'all', label: 'Password manager everywhere', hint: 'Bitwarden, 1Password, iCloud Keychain…', emoji: '🔐' },
+    { v: 'some', label: 'Password manager for some accounts', emoji: '🌗' },
+    { v: 'none', label: 'In my head / browser / notes', emoji: '🧠' }] },
+  { id: 'mfa', group: 'Accounts', type: 'single', title: 'What protects your main email account besides the password?', options: [
+    { v: 'none', label: 'Nothing, password only', emoji: '🚪' },
+    { v: 'sms', label: 'Text message codes (SMS)', emoji: '💬' },
+    { v: 'app', label: 'Authenticator app', hint: 'Google Authenticator, Authy…', emoji: '📲' },
+    { v: 'key', label: 'Passkey or security key', hint: 'Face ID, YubiKey…', emoji: '🔑' }] },
+  { id: 'sms', group: 'Money', type: 'single', title: 'Do any money accounts rely on SMS codes?', options: [
+    { v: 'yes', label: 'Yes', emoji: '💬' }, { v: 'no', label: 'No', emoji: '🙅' }, { v: 'unsure', label: 'Not sure', emoji: '🤷' }] },
+  { id: 'upd', group: 'Devices', type: 'single', title: 'Do your phone and computer install updates automatically?', options: [
+    { v: 'yes', label: 'Yes, automatic', emoji: '✅' }, { v: 'no', label: 'No, I delay them', emoji: '⏸️' }, { v: 'unsure', label: 'Not sure', emoji: '🤷' }] },
+  { id: 'inc', group: 'About you', type: 'multi', title: 'Has any of this ever happened to you?', help: 'Pick all that apply.', options: [
+    { v: 'phished', label: 'I was phished or scammed' },
+    { v: 'simswap', label: 'My phone number was SIM-swapped' },
+    { v: 'hacked', label: 'An account of mine was taken over' },
+    { v: 'breach', label: 'My email was part of a data breach' },
+    { v: 'stolen', label: 'A device or wallet was stolen' },
+    { v: 'nothing', label: 'No, nothing like that', exclusive: true }] },
+  { id: 'pub', group: 'About you', type: 'single', title: 'Are you publicly connected to crypto or wealth?', options: [
+    { v: 'no', label: 'No, I keep it private', emoji: '🤫' },
+    { v: 'somewhat', label: 'Somewhat', hint: 'Occasional posts, small circles know', emoji: '🙂' },
+    { v: 'yes', label: 'Yes, openly', hint: 'Public figure, known account, doxxed', emoji: '📣' }] },
+];
+const MILESTONES = [{ id: 'hour', label: 'First hour' }, { id: 'week', label: 'This week' }, { id: 'month', label: 'This month' }];
+const AUTH_TOOLS = [
+  { name: `Proton Authenticator`, url: `https://proton.me/authenticator`, pick: true, tags: [`Free`, `Open source`, `iPhone & Android`],
+    note: `Free and open source, from the makers of Proton Mail. A good default if you have no preference.` },
+  { name: `2FAS`, url: `https://2fas.com`, tags: [`Free`, `Open source`, `iPhone & Android`],
+    note: `Simple to use, with optional encrypted backup. Works on both phone types.` },
+  { name: `Aegis (Android)`, url: `https://getaegis.app`, tags: [`Free`, `Open source`, `Android only`],
+    note: `A favourite with Android users, with encrypted backups. Not available on iPhone.` },
+];
+const AUTH_LOOK_FOR = [
+  `Open source, or from a company with a long security track record.`,
+  `A way to back up or move your codes, so a lost phone isn't a disaster.`,
+  `No ads and no "free trial" pressure.`,
+  `Installed from your phone's official app store or the maker's own website, never from an ad or a search result.`,
+];
+const AUTH_LEARN = [
+  { q: `What is an authenticator app?`, a: `A free app on your phone that shows a fresh 6-digit code every 30 seconds. After your password, you type the current code in. A stolen password on its own is no longer enough to get in.` },
+  { q: `Why not just use text messages?`, a: `Text codes can be redirected to an attacker's phone (a "SIM swap") or talked out of you in real time. Codes from an app never travel over the phone network.` },
+];
+
+const TASKS = [
+  { id: 'email-lock', ms: 'hour', title: `Put a second lock on your email inbox`, time: `~10 minutes`, pts: 150, badge: `Foundation`,
+    need: `Your phone, the email login you use every day, and a pen and paper for backup codes.`,
+    threats: `Phishing · Password reuse · SIM swap`,
+    why: `Your inbox is the master key to your life: whoever controls it can reset your bank, exchange, and password manager. An authenticator app adds a code that lives on your phone, not in messages an attacker can intercept.`,
+    warning: `Write the backup codes on paper before you finish. If you lose your phone and have no codes, you can be locked out of your own email.`,
+    learn: AUTH_LEARN, toolsTitle: `Pick an authenticator app`, tools: AUTH_TOOLS, lookFor: AUTH_LOOK_FOR,
+    steps: [
+      `Open your email provider and log in (Gmail, Outlook, Proton, whatever you use).`,
+      `Go to the security settings and find "2-step verification" or "two-factor authentication".`,
+      `Choose "authenticator app" as the method, not text message.`,
+      `Install one of the authenticator apps above on your phone.`,
+      `Scan the QR code your provider shows with the authenticator app.`,
+      `Type the 6-digit code from the app back into the provider's page to confirm.`,
+      `Download or write down the backup codes and store them on paper, not as a screenshot.`,
+      `Test it: sign out of your email, sign back in, and enter a code from the app.`,
+    ],
+    short: [`Open your email provider's security settings.`, `Enable 2-step verification with an authenticator app (not SMS).`, `Store backup codes somewhere safe. Paper, not screenshots.`] },
+
+  { id: 'port-pin', ms: 'hour', title: `Add a port-freeze PIN with your carrier`, time: `~10 minutes`, pts: 90, badge: `Easiest`,
+    need: `Your carrier's app or customer-service number, and your account login or ID.`,
+    threats: `SIM swap`,
+    why: `A carrier PIN (or port freeze) makes it much harder for a scammer to move your number to their SIM, the mechanism behind SIM-swap attacks. It's a five-minute call or app setting.`,
+    learn: [
+      { q: `What is a SIM swap?`, a: `A scammer convinces your phone company to move your number onto a SIM card they hold. They then receive your calls and texts, including login codes. A port-out PIN makes the carrier ask for a secret only you know first.` },
+      { q: `Who is my "carrier"?`, a: `The company that bills you for your phone line (for example Verizon, Vodafone, Telekom). Check your latest bill or your phone's settings if you're not sure.` },
+    ],
+    steps: [
+      `Find out which phone carrier you use (check your bill or phone settings).`,
+      `Search the web for "[carrier name] port out PIN" or "[carrier name] number lock".`,
+      `Set the PIN in the carrier's app, or call their support line and ask for it.`,
+      `Pick a random number, not a birthday, and save it in your password manager.`,
+      `While you have them on the line (or in chat): ask them to add a note that account changes require ID.`,
+    ],
+    short: [`Search "[your carrier] port out PIN" or "number lock".`, `Set a strong PIN via the app or support line.`, `Ask them to note the account against social-engineering attempts.`] },
+
+  { id: 'updates', ms: 'hour', title: `Turn on automatic updates everywhere`, time: `~10 minutes`, pts: 100, badge: `Easiest`,
+    need: `Your phone and your computer. Some updates take a few minutes, so keep a charger handy.`,
+    threats: `Malware`,
+    why: `Most successful attacks use known holes that were patched months ago. Automatic updates are one of the highest-leverage security habits there is. Set once, protects forever.`,
+    learn: [
+      { q: `Why do updates matter so much?`, a: `Software makers fix security holes in updates, and criminals read those fixes to learn what to attack. The longer you wait, the more known holes you leave open.` },
+      { q: `Which devices count?`, a: `Anything you log in to or bank from: phone, computer, and browser. If a device no longer gets updates at all, stop using it for money.` },
+    ],
+    steps: [
+      `On your phone: open Settings and search for "software update".`,
+      `Turn on automatic updates for the operating system.`,
+      `Same screen (or the app store settings): turn on automatic app updates.`,
+      `On your computer (Mac): System Settings → General → Software Update → enable automatic updates.`,
+      `On your computer (Windows): Settings → Windows Update → turn on "Get the latest updates as soon as they're available".`,
+      `From now on: restart when your device asks instead of clicking "remind me later".`,
+    ],
+    short: [`Phone: Settings → Software Update → Automatic.`, `Computer: enable automatic OS and browser updates.`, `Retire devices that no longer receive updates, especially anything you bank or trade from.`] },
+
+  { id: 'pm', ms: 'week', title: `Start using a password manager`, time: `an hour or two`, pts: 140, badge: `Foundation`,
+    need: `A pen and paper, your phone and computer, and an hour or two. Don't try to move everything at once.`,
+    threats: `Password reuse · Phishing`,
+    why: `Reused passwords are how one leaked database becomes ten broken accounts. A manager creates and remembers a unique password for every site, and its autofill refuses to fill on lookalike phishing domains, which makes it an anti-phishing tool too. Fair warning: the switch itself is real work. Plan on an hour or two to install it, change your key passwords, and get comfortable with autofill.`,
+    warning: `Write your master password on paper before you type it anywhere. Most managers can't reset it for you, and that is by design.`,
+    learn: [
+      { q: `What is a password manager?`, a: `An encrypted vault that creates and remembers a different long password for every site. You remember one strong "master" password; the app does the rest and fills logins in for you.` },
+      { q: `Isn't putting everything in one place risky?`, a: `The vault is encrypted, so a stolen copy is unreadable without your master password. Reusing one password across many sites is the far bigger risk.` },
+      { q: `What if I forget the master password?`, a: `Most managers cannot recover it, which is what keeps the vault safe. That's why you write it on paper and keep it somewhere safe at home.` },
+    ],
+    toolsTitle: `Pick a password manager`,
+    tools: [
+      { name: `Bitwarden`, url: `https://bitwarden.com`, pick: true, tags: [`Free plan`, `Open source`, `All devices`],
+        note: `Open source and regularly security-audited. The free plan covers most people. A good first choice.` },
+      { name: `Proton Pass`, url: `https://proton.me/pass`, tags: [`Free plan`, `Open source`, `All devices`],
+        note: `From the privacy company behind Proton Mail. Includes email aliases, so it doubles as a privacy tool.` },
+      { name: `1Password`, url: `https://1password.com`, tags: [`Paid`, `Very polished`, `All devices`],
+        note: `The most beginner-friendly of the bunch. Not open source, but publishes independent security audits.` },
+      { name: `Heylogin`, url: `https://heylogin.com`, tags: [`Different approach`, `Newer`],
+        note: `Skips the master password: you approve logins from your phone. Consider it if a master password sounds daunting.` },
+    ],
+    lookFor: [
+      `Open source, or independent security audits with published results.`,
+      `"Zero-knowledge": the company itself can't read what's in your vault.`,
+      `Works on both your phone and your computer, with browser autofill.`,
+      `Installed from the official website or your phone's app store, never from an ad or a search result.`,
+    ],
+    steps: [
+      `Open the website of the manager you picked (see the tools above).`,
+      `Create an account. Write the master password on paper before you type it anywhere.`,
+      `Install the browser extension and sign in once.`,
+      `Install the phone app and sign in.`,
+      `Use the built-in generator to create a new password for your email account, then change it on the email site.`,
+      `Do the same for your bank.`,
+      `Do the same for any exchange or brokerage accounts.`,
+      `For the next week: whenever you log into anything else, save it into the manager instead of the browser.`,
+    ],
+    short: [`Pick one: Bitwarden, Proton Pass, 1Password, or Heylogin.`, `Install the browser extension and phone app, and create your vault.`, `Change your email password first, then banks and exchanges.`, `Let the manager generate long random passwords from now on.`, `Over the next week, add accounts as you touch them instead of all at once.`] },
+
+  { id: 'no-sms', ms: 'week', title: `Stop using text messages as a security factor`, time: `~15 minutes`, pts: 120, badge: `Best value`,
+    need: `Your phone with an authenticator app installed, plus paper and a pen.`,
+    threats: `SIM swap`,
+    why: `SMS codes die in two ways: SIM-swaps (attacker takes over your number) and real-time phishing relays. Any authenticator app or passkey beats every SMS setup. This is the single highest-leverage SIM-swap fix.`,
+    warning: `Add the new method first, then turn SMS off. Never switch SMS off before the replacement works, or you can lock yourself out.`,
+    learn: [
+      ...AUTH_LEARN,
+      { q: `What's a passkey?`, a: `A login stored on your device and unlocked with your fingerprint, face, or PIN. It only works on the real website, so a fake site can't steal it. Use one wherever a site offers it.` },
+    ],
+    toolsTitle: `Pick an authenticator app`, tools: AUTH_TOOLS, lookFor: AUTH_LOOK_FOR,
+    steps: [
+      `Grab a piece of paper and list every account where you get codes by text message.`,
+      `Open the first account on the list and go to its security settings.`,
+      `Add an authenticator app or passkey as the second factor.`,
+      `Turn OFF the text-message (SMS) option for that account.`,
+      `If the site lists your phone number as a recovery method, remove it.`,
+      `Cross the account off your list and repeat with the next one.`,
+    ],
+    short: [`List where SMS is your second factor or recovery method: bank, exchange, email.`, `Replace it with an authenticator app or a passkey wherever offered.`, `Where nothing better exists, remove the phone number as a recovery option if possible.`] },
+
+  { id: 'money-mfa', ms: 'week', requires: 'pm', title: `Lock your money accounts with app-based MFA`, time: `~15 minutes per account`, pts: 150, badge: `Foundation`,
+    need: `Your phone with an authenticator app, your bank and broker logins, and paper for backup codes.`,
+    threats: `Money account takeover · SIM swap`,
+    why: `Bank, broker, and retirement logins are worth more than your email, but most people protect them with less: a reused password plus SMS codes an attacker can intercept. An authenticator app or passkey on these accounts is the highest-leverage money defense there is.`,
+    learn: [
+      { q: `MFA, 2FA, 2-step: are these the same thing?`, a: `Close enough. They all mean "a second proof on top of your password". Different sites use different names for the same idea.` },
+      ...AUTH_LEARN,
+      { q: `What's a passkey?`, a: `A login stored on your device and unlocked with your fingerprint, face, or PIN. It only works on the real website, so a fake site can't steal it.` },
+    ],
+    toolsTitle: `Pick an authenticator app`, tools: AUTH_TOOLS, lookFor: AUTH_LOOK_FOR,
+    steps: [
+      `Write down every money account you log into (bank, broker, retirement, pension portal).`,
+      `Open the first one and go to its security / login settings.`,
+      `Add an authenticator app or passkey as the second factor.`,
+      `Turn OFF text-message (SMS) codes for that account.`,
+      `Save the backup codes on paper and store them safely.`,
+      `Repeat for each remaining money account.`,
+      `Sign out and sign back into one account to confirm the new method works.`,
+    ],
+    short: [`List your money accounts: bank, broker, retirement.`, `For each one, switch the second factor from SMS to an authenticator app or passkey.`, `Store the backup/recovery codes on paper, not as screenshots.`] },
+
+  { id: 'backup', ms: 'month', title: `Back up your phone and computer`, time: `~45 minutes`, pts: 130, badge: `Foundation`,
+    need: `Your phone and computer. An external drive helps if you back up the computer at home.`,
+    threats: `Data loss`,
+    why: `Phones get lost, stolen, and bricked; ransomware locks family computers every day. An automatic backup turns a disaster into an afternoon of restoring. This is the non-crypto twin of a seed backup: boring, cheap, and the thing people most regret skipping.`,
+    learn: [
+      { q: `Isn't cloud sync the same as a backup?`, a: `No. Sync mirrors every change, including deletions and ransomware damage. A backup keeps older copies you can go back to.` },
+      { q: `How much storage do I need?`, a: `Check how much your phone and computer use (Settings → Storage). Free cloud plans are small, so many people need a cheap paid plan or an external drive.` },
+    ],
+    toolsTitle: `Built-in backup options`,
+    tools: [
+      { name: `iCloud Backup (iPhone)`, tags: [`Built in`], note: `Settings → [your name] → iCloud → iCloud Backup. The free storage is small, so you may need a cheap paid plan.` },
+      { name: `Google backup (Android)`, tags: [`Built in`], note: `Settings → Google → Backup. Covers apps, settings and (with Google Photos) pictures.` },
+      { name: `Time Machine (Mac)`, tags: [`Built in`], note: `Plug in an external drive, then follow the prompt in System Settings → General → Time Machine.` },
+      { name: `File History / OneDrive (Windows)`, tags: [`Built in`], note: `Search "File History" or "OneDrive backup" in Settings and switch it on.` },
+    ],
+    steps: [
+      `On your phone: open backup settings and confirm automatic backup is ON.`,
+      `Check the last successful backup date — if it is old or missing, run one now.`,
+      `On your computer: turn on the built-in backup (Time Machine on Mac, File History or OneDrive on Windows).`,
+      `Confirm your most important folder (photos, documents) is inside the backup, not outside it.`,
+      `Write down where the backup lives and how you would restore it.`,
+    ],
+    short: [`Turn on automatic cloud backup for your phone (iCloud or Google One).`, `Turn on automatic backup for your computer (Time Machine, File History, or a cloud drive).`, `Check that photos, documents, and password-manager exports are included.`] },
+
+  { id: 'inventory', ms: 'month', title: `Write down how your money is found`, time: `about an hour`, pts: 120, badge: null,
+    need: `A blank document or sheet of paper, and a trusted person in mind.`,
+    threats: `Data loss · Loss`,
+    why: `Without a map, your heirs inherit a scavenger hunt: unknown accounts, unknown logins, unknown advisors. A plain-language letter listing what exists and who to call — with no passwords in it — is what turns accounts into an inheritance.`,
+    warning: `Never put passwords, PINs, or full account numbers in this letter. It only says what exists and who to call.`,
+    learn: [
+      { q: `Is it safe to write this down?`, a: `Yes, because the letter holds no secrets: only the names of institutions, where statements live, and who should act. Someone who finds it can't get into anything.` },
+      { q: `Where should the letter live?`, a: `Somewhere your person can reach after something happens to you: with a lawyer, in a home safe, or sealed with a trusted executor. Tell them it exists.` },
+    ],
+    steps: [
+      `Open a blank document and list each money institution by name (no logins, no numbers).`,
+      `Note roughly where statements or login recovery would be found.`,
+      `Name the person who should act, and one backup person.`,
+      `Decide the mechanism: sealed letter with a lawyer, home safe, or trusted executor.`,
+      `Store the letter where it will be found and tell that person it exists.`,
+      `Put a yearly reminder in your calendar to update it.`,
+    ],
+    short: [`List every bank, broker, and retirement account by institution name only.`, `Name your person and where the letter lives (lawyer, safe, sealed envelope).`, `Never put passwords, PINs, or full account numbers in the letter.`] },
+];
+const TASK = Object.fromEntries(TASKS.map((t) => [t.id, t]));
+const THREATS = [
+  { id: 'ato', name: 'Account takeover', blurb: 'Someone gets into your email or a money account using a reused or leaked password — then resets everything else from there.', by: ['email-lock', 'pm'] },
+  { id: 'sim', name: 'SIM swap', blurb: 'An attacker convinces your carrier to move your number, then collects the text codes that guard your accounts.', by: ['port-pin', 'no-sms'] },
+  { id: 'phish', name: 'Phishing and fake support', blurb: 'A convincing message, call or site tricks you into handing over a code or approving a login yourself.', by: ['pm', 'money-mfa'] },
+];
+const TIERS = [
+  { name: 'Default', text: 'Most people. Common scams and account takeovers are the realistic threats, and a few solid habits cover them.' },
+  { name: 'Elevated', text: 'You hold something worth a deliberate try — money accounts, some public exposure, or past incidents raise the odds.' },
+  { name: 'Targeted', text: 'Someone may plausibly come after you specifically. Plan for SIM swaps, social engineering and physical risk.' },
+];
+const COMPUTED_TIER = 1, UNLOCK = 2;
+
+/* ═══ state ═══ */
+const state = { answers: {}, qi: 0, done: {}, subs: {} };
+TASKS.forEach((t) => (state.subs[t.id] = t.steps.map(() => false)));
+let current = 'landing';
+
+/* ═══ router ═══ */
+function go(name) {
+  if (name === 'plan-sample') name = 'plan';
+  const prev = current; current = name;
+  $$('.screen').forEach((s) => (s.hidden = s.id !== 's-' + name));
+  const el = $('#s-' + name); retrigger(el, 'enter');
+  document.body.dataset.screen = name;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  closeSheet(true); $('#celebrate').classList.remove('show');
+  buildToken++;
+  if (name === 'landing') onScroll();
+  if (name === 'assess') { setLit(0.2); renderQ(1, true); }
+  if (name === 'build') runBuild();
+  if (name === 'plan') { setLit(completedCount() / TASKS.length); renderPlanOnce(); initDial(); refresh(); }
+  if (name !== 'plan') updateRailVisibility();
+  $('#protoMenu').classList.remove('open'); $('#protoBtn').setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-go]'); if (!g) return;
+  e.preventDefault(); if (g.dataset.go === 'assess') state.qi = 0; go(g.dataset.go);
+});
+
+/* ═══ 1 · landing: scroll-lit lantern, tilting cards ═══ */
+let scrollQueued = false;
+function onScroll() {
+  if (current !== 'landing') return;
+  const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  setLit(0.1 + 0.9 * clamp(scrollY / (max * 0.85)));
+  const vh = innerHeight;
+  $$('.step-card').forEach((c) => {
+    const r = c.getBoundingClientRect(), d = clamp(((r.top + r.height / 2) - vh / 2) / vh, -1, 1);
+    c.style.setProperty('--sr', reduce() ? '0deg' : (d * 9).toFixed(2) + 'deg');
+    c.classList.toggle('lit', Math.abs(d) < 0.26);
+  });
+}
+addEventListener('scroll', () => { if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(() => { scrollQueued = false; onScroll(); }); } }, { passive: true });
+addEventListener('resize', onScroll);
+const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { threshold: 0.15 });
+$('#cue').addEventListener('click', () => $('.steps').scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'center' }));
+$$('.step').forEach((s, i) => { s.style.transitionDelay = i * 90 + 'ms'; io.observe(s); });
+$$('.step-card').forEach((c) => {
+  c.addEventListener('pointermove', (e) => {
+    if (reduce() || e.pointerType === 'touch') return;
+    const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    c.classList.add('hovering');
+    c.style.setProperty('--ry', ((px - 0.5) * 14).toFixed(2) + 'deg');
+    c.style.setProperty('--rx', ((0.5 - py) * 10).toFixed(2) + 'deg');
+    c.style.setProperty('--mx', px * 100 + '%'); c.style.setProperty('--my', py * 100 + '%');
+  });
+  c.addEventListener('pointerleave', () => { c.classList.remove('hovering'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+});
+
+/* ═══ 2 · assessment ═══ */
+function ripple(btn, e) {
+  if (reduce()) return;
+  const r = btn.getBoundingClientRect(), s = document.createElement('span'); s.className = 'ripple';
+  const kb = !e.detail && !e.clientX;
+  s.style.left = (kb ? r.width / 2 : e.clientX - r.left) + 'px'; s.style.top = (kb ? r.height / 2 : e.clientY - r.top) + 'px';
+  btn.appendChild(s); s.addEventListener('animationend', () => s.remove());
+}
+function renderQ(dir, first) {
+  const q = QUESTIONS[state.qi], N = QUESTIONS.length;
+  const groups = [...new Set(QUESTIONS.map((x) => x.group))], gi = groups.indexOf(q.group);
+  $('#aSections').innerHTML = groups.map((g, i) => `<li ${i === gi ? 'aria-current="step" class="cur"' : ''}>${i < gi ? '<span class="tick" aria-hidden="true">✓ </span>' : ''}${g}</li>`).join('');
+  const inGroup = QUESTIONS.filter((x) => x.group === q.group);
+  $('#aGroup').textContent = `${q.group} · ${inGroup.indexOf(q) + 1} of ${inGroup.length}`;
+  $('#aCount').textContent = `question ${state.qi + 1} of ${N}`;
+  const pct = Math.max(Math.round((state.qi / N) * 100), 4);
+  $('#aFill').style.width = pct + '%'; $('#aEmber').style.left = pct + '%'; $('#aTrack').setAttribute('aria-valuenow', pct);
+  if (!first) retrigger($('#aEmber'), 'pulse');
+  const multi = q.type === 'multi', last = state.qi === N - 1;
+  const box = $('#aQ');
+  box.className = 'q ' + (dir >= 0 ? 'next' : 'prev'); void box.offsetWidth;
+  box.innerHTML = `<h2>${q.title}</h2>${q.help ? `<p class="help">${q.help}</p>` : ''}
+    <div class="opts ${multi ? 'multi' : ''}" role="${multi ? 'group' : 'radiogroup'}" aria-label="${q.title}">
+      ${q.options.map((o, i) => `<button class="opt" style="--i:${i}" role="${multi ? 'checkbox' : 'radio'}" aria-checked="false" data-v="${o.v}">
+        ${o.emoji ? `<span class="emoji" aria-hidden="true">${o.emoji}</span>` : ''}
+        <span class="txt"><b>${o.label}</b>${o.hint ? `<small>${o.hint}</small>` : ''}</span>
+        <span class="ctl ${multi ? 'box' : 'radio'}" aria-hidden="true">${multi ? CHECK : '<span class="dot"></span>'}</span></button>`).join('')}
+    </div>
+    <div class="a-foot"><p>${multi ? 'Pick all that apply' : 'Pick one, or skip if it doesn’t apply'}</p><button class="btn" id="aNext"></button></div>`;
+  $$('.opt', box).forEach((b) => b.addEventListener('click', (e) => pick(b, e)));
+  $('#aNext').addEventListener('click', advance);
+  syncQ();
+}
+function syncQ() {
+  const q = QUESTIONS[state.qi], vals = state.answers[q.id] || [], multi = q.type === 'multi', last = state.qi === QUESTIONS.length - 1;
+  $$('.opt').forEach((b) => { const on = vals.includes(b.dataset.v); b.classList.toggle('sel', on); b.setAttribute('aria-checked', on); });
+  const skipping = !multi && vals.length === 0, n = $('#aNext');
+  n.textContent = last ? (skipping ? 'Skip & show my plan' : 'Show my plan') : skipping ? 'Skip →' : 'Continue →';
+  n.className = 'btn ' + (skipping ? 'secondary' : 'primary') + (last ? ' lg' : '');
+  n.disabled = multi && vals.length === 0;
+}
+function pick(btn, e) {
+  const q = QUESTIONS[state.qi], v = btn.dataset.v, cur = state.answers[q.id] || [];
+  ripple(btn, e);
+  if (q.type === 'single') { state.answers[q.id] = [v]; syncQ(); setTimeout(advance, reduce() ? 0 : 380); return; }
+  const opt = q.options.find((o) => o.v === v); let next;
+  if (opt.exclusive) next = cur.includes(v) ? [] : [v];
+  else { next = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur.filter((x) => !q.options.find((o) => o.v === x).exclusive), v]; }
+  state.answers[q.id] = next; syncQ();
+}
+let advancing = false;
+function advance() {
+  if (advancing) return; advancing = true; setTimeout(() => (advancing = false), 250);
+  if (state.qi + 1 < QUESTIONS.length) { state.qi++; renderQ(1); } else go('build');
+}
+$('#aBack').addEventListener('click', () => { if (state.qi > 0) { state.qi--; renderQ(-1); } else go('landing'); });
+
+/* ═══ 3 · building sequence ═══ */
+let buildToken = 0;
+async function runBuild() {
+  const my = ++buildToken, alive = () => my === buildToken && current === 'build';
+  const build = $('#build'), stage = $('#stage'), dome = $('#dome'), bar = $('#bFill'), steps = $$('#bSteps li');
+  build.classList.remove('done'); stage.classList.remove('done'); dome.className = 'dome'; bar.style.transition = 'none'; bar.style.width = '0';
+  steps.forEach((s) => s.className = ''); $('#bTitle').textContent = 'We’re building your plan'; $('#bSub').textContent = 'Everything stays on this device.';
+  $('#bGo').disabled = true; setLit(0.05); void bar.offsetWidth;
+  await wait(500); if (!alive()) return;
+  const total = 3600; bar.style.transition = `width ${reduce() ? 80 : total}ms cubic-bezier(.4,.1,.3,1)`; bar.style.width = '100%';
+  const t0 = performance.now();
+  const lit = () => { if (!alive() || build.classList.contains('done')) return; setLit(0.05 + 0.6 * clamp((performance.now() - t0) / total)); requestAnimationFrame(lit); };
+  lit();
+  for (let i = 0; i < 3; i++) {
+    steps[i].classList.add('act'); await wait(1150); if (!alive()) return;
+    steps[i].className = 'ok';
+  }
+  finishBuild(my);
+}
+async function finishBuild(my) {
+  const alive = () => my === buildToken && current === 'build';
+  const build = $('#build'), stage = $('#stage'), dome = $('#dome');
+  $('#bTitle').textContent = 'Sealing it up…'; dome.classList.add('closed'); await wait(1100); if (!alive()) return;
+  dome.classList.add('merge'); await wait(750); if (!alive()) return;
+  setLit(1); stage.classList.add('done'); build.classList.add('done');
+  const [cx, cy] = centerOf($('.lamp', stage)); burst(cx, cy, 22, 120);
+  $('#bTitle').textContent = 'You’re all set'; $('#bSub').textContent = 'Your plan is ready — 8 tasks, ranked for you.';
+  $('#bGo').disabled = false; $('#bGo').focus({ preventScroll: true });
+}
+$('#bGo').addEventListener('click', () => go('plan'));
+$('#bSkip').addEventListener('click', () => { const my = ++buildToken; $$('#bSteps li').forEach((s) => (s.className = 'ok')); $('#bFill').style.width = '100%'; $('#dome').className = 'dome closed merge'; finishBuild(my); });
+
+/* ═══ 4 · plan ═══ */
+const completedCount = () => TASKS.filter((t) => state.done[t.id]).length;
+const earnedPts = () => TASKS.reduce((s, t) => s + (state.done[t.id] ? t.pts : 0), 0);
+const blockedBy = (t) => (t.requires && !state.done[t.requires] ? TASK[t.requires] : null);
+let planBuilt = false;
+function renderPlanOnce() {
+  if (planBuilt) return; planBuilt = true;
+  $('#threats').innerHTML = THREATS.map((t, i) => `<li data-t="${t.id}"><details><summary><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="name">${t.name}</span><span class="cov">Covered</span><span class="arr" aria-hidden="true">↓</span></summary>
+    <div class="panel"><p>${t.blurb}</p><div class="chips"><span>Addressed by</span>${t.by.map((id) => `<button class="chip" data-jump="${id}">${TASK[id].title}</button>`).join('')}</div></div></details></li>`).join('');
+  $('#milestones').innerHTML = MILESTONES.map((m) => {
+    const ts = TASKS.filter((t) => t.ms === m.id);
+    return `<div data-ms="${m.id}"><div class="ms-hd"><h3>${m.label}</h3><span class="mc"></span></div><div class="cards">${ts.map(cardHTML).join('')}</div></div>`;
+  }).join('');
+  $$('.card').forEach((c) => {
+    const id = c.dataset.id;
+    $('.chk', c).addEventListener('click', () => setTask(id, !state.done[id]));
+    $('.card-title', c).addEventListener('click', (e) => openSheet(id, e.currentTarget));
+    $('.open', c).addEventListener('click', (e) => openSheet(id, e.currentTarget));
+    $('.ai', c).addEventListener('click', (e) => { e.stopPropagation(); copyPrompt(e.currentTarget, TASK[id], 'Copy AI prompt'); });
+    $('.why-btn', c).addEventListener('click', (e) => { const w = $('.why', c), o = !w.classList.contains('open'); w.classList.toggle('open', o); e.currentTarget.setAttribute('aria-expanded', o); e.currentTarget.textContent = o ? 'Show less' : 'Why this matters'; });
+    $('.blocked', c).addEventListener('click', () => jump(TASK[id].requires));
+  });
+  $$('[data-jump]').forEach((b) => b.addEventListener('click', () => jump(b.dataset.jump)));
+  $('#starter').addEventListener('click', () => jump(starterTask()?.id));
+}
+/* Learn-with-AI prompt: mirrors buildLearnPrompt() in src/lib/prompt.ts */
+function buildPrompt(t) {
+  const tools = (t.tools || []).map((x) => `- ${x.name}${x.url ? ` (${x.url})` : ' (built in)'}`);
+  const asks = [
+    ...(tools.length ? ['Help me pick the right tool from the list (ask about my devices, budget, and must-have features first).'] : []),
+    'Walk me through the task step by step, assuming I am a complete beginner.',
+    'Warn me about the 2-3 most common mistakes people make with this.',
+    "Tell me how to verify I did it correctly when I'm done.",
+  ];
+  return [
+    'I want to learn how to do this security task properly. Act as a patient, plain-language security coach for a non-technical beginner.', '',
+    `My task: "${t.title}" (about ${t.time}).`, '',
+    `Why it matters: ${t.why}`, '',
+    'The steps I plan to follow:', ...t.steps.map((x, i) => `${i + 1}. ${x}`),
+    ...(t.warning ? ['', `Important warning I was given: ${t.warning}`] : []), '',
+    `It defends against: ${t.threats}`,
+    ...(tools.length ? ['', 'Tools I am choosing between:', ...tools, '', 'Choosing the right tool is where I am most likely to get stuck, so help me decide: ask me what devices and operating systems I use, whether I prefer a free or open-source option or do not mind paying a little for extra features, and which features matter most to me. Then compare the options above on exactly those points, recommend the best fit for me plus one runner-up, and tell me how to get started with your pick.'] : []),
+    '', 'Please:', '1. Explain in simple terms why this task matters and what goes wrong without it.',
+    ...asks.map((a, i) => `${i + 2}. ${a}`), '',
+    'Keep it jargon-free, encouraging, and under ~400 words. Ask me one clarifying question first if my device or situation changes the instructions (e.g. iPhone vs Android, Mac vs Windows).',
+  ].join('\n');
+}
+async function copyPrompt(btn, t, idle) {
+  const text = buildPrompt(t); let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {
+    try { const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch {}
+  }
+  if (ok) { btn.textContent = 'Copied ✓'; clearTimeout(btn._t); btn._t = setTimeout(() => (btn.textContent = idle), 2000); toast('Prompt copied. Paste it into ChatGPT, Claude, Gemini or any AI.'); }
+  else toast('Couldn’t copy here. Select the prompt text and copy it by hand.');
+}
+const cardHTML = (t) => `<article class="card" id="action-${t.id}" data-id="${t.id}"><div class="card-row">
+  <button class="chk" role="checkbox" aria-checked="false" aria-label="Done: ${t.title}"><span class="chk-box">${CHECK}</span><span class="spark">+${t.pts}</span></button>
+  <div class="card-main"><button class="card-title"><span>${t.title}</span></button>
+    <p class="card-meta">${t.time} · +${t.pts} pts${t.badge ? ` · <span class="badge">${t.badge}</span>` : ''}<span class="stp"></span></p>
+    <button class="blocked" hidden></button>
+    <div class="why"><div><p>${t.why}</p>${t.tools ? `<p class="toolsline"><b>${t.tools.some((x) => x.url) ? 'Tools to consider' : 'Built-in options'}:</b> ${t.tools.map((x) => x.name).join(' · ')}</p>` : ''}</div></div>
+    <div class="card-actions"><button class="why-btn" aria-expanded="false">Why this matters</button><button class="open">Open steps →</button><button class="ai" title="Copy a prompt you can paste into any AI assistant to learn more">Copy AI prompt</button></div></div></div></article>`;
+function starterTask() { return TASKS.find((t) => !state.done[t.id] && !blockedBy(t)); }
+function jump(id) {
+  if (!id) return; const el = $('#action-' + id); if (!el) return;
+  el.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'center' });
+  retrigger(el, 'jump-flash'); setTimeout(() => el.classList.remove('jump-flash'), 1800);
+}
+
+/* state changes */
+function setTask(id, val) {
+  const was = !!state.done[id]; if (was === val) return;
+  state.done[id] = val; state.subs[id] = TASK[id].steps.map(() => val);
+  afterChange(id, val);
+}
+function setStep(id, i, val) {
+  const s = state.subs[id]; s[i] = val; const all = s.every(Boolean), was = !!state.done[id];
+  state.done[id] = all; afterChange(id, all && !was);
+}
+function afterChange(id, justDone) { refresh(justDone ? id : null); if (sheetId === id) updateSheetSteps(); }
+
+let prevCompleted = 0, prevEarned = 0, shownScore = 0, wasUnlocked = false, celebrated = false;
+function refresh(justId) {
+  if (current !== 'plan') return;
+  const total = TASKS.length, completed = completedCount(), earned = earnedPts(), unlocked = completed >= UNLOCK || earned >= 1000;
+  TASKS.forEach((t) => {
+    const c = $('#action-' + t.id); if (!c) return;
+    const d = !!state.done[t.id], b = blockedBy(t), sp = state.subs[t.id].filter(Boolean).length;
+    c.classList.toggle('task-done', d); $('.chk', c).setAttribute('aria-checked', d);
+    $('.stp', c).textContent = sp > 0 && !d ? ` · ${sp}/${t.steps.length} steps` : d ? ` · ${t.steps.length}/${t.steps.length} steps` : '';
+    const bl = $('.blocked', c); bl.hidden = !b || d; if (b) bl.textContent = `Do “${b.title}” first →`;
+    if (t.id === justId && d) {
+      retrigger(c, 'just-done'); setTimeout(() => c.classList.remove('just-done'), 1600);
+      const [x, y] = centerOf($('.chk-box', c)); burst(x, y, 12, 56);
+    }
+  });
+  MILESTONES.forEach((m) => { const ts = TASKS.filter((t) => t.ms === m.id); $(`[data-ms="${m.id}"] .mc`).textContent = `${ts.filter((t) => state.done[t.id]).length} of ${ts.length} tasks`; });
+  $('#pCount').textContent = `${completed} of ${total} tasks done · only finished tasks score`;
+  const st = starterTask(), sb = $('#starter');
+  sb.hidden = !st; if (st && sb.dataset.id !== st.id) { sb.dataset.id = st.id; $('#starterT').textContent = st.title + ' →'; retrigger(sb, 'swapin'); }
+  THREATS.forEach((t) => {
+    const cov = t.by.every((id) => state.done[id]), li = $(`[data-t="${t.id}"]`);
+    li.classList.toggle('covered', cov);
+    $$('.chip', li).forEach((c) => c.classList.toggle('ok', !!state.done[c.dataset.jump]));
+  });
+  setLit(completed / total);
+  updateRail(completed, earned, unlocked, justId);
+  if (completed === total && justId && !celebrated) { celebrated = true; setTimeout(celebrate, 900); }
+  if (completed < total) celebrated = false;
+  prevCompleted = completed; prevEarned = earned;
+}
+
+/* progress rail */
+let heroVisible = true, bannerTimer;
+const pips = $('#pips'); pips.innerHTML = TASKS.map(() => '<i></i>').join('');
+function updateRailVisibility() { const v = current === 'plan' && (!heroVisible || completedCount() > 0); $('#rail').classList.toggle('vis', v); document.body.classList.toggle('has-rail', v); syncRailH(); }
+const syncRailH = () => document.body.style.setProperty('--rail-h', $('#rail').classList.contains('vis') ? $('#rail').offsetHeight + 'px' : '0px');
+new ResizeObserver(syncRailH).observe($('#rail'));
+new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; updateRailVisibility(); }, { threshold: 0.12 }).observe($('#planHero'));
+function updateRail(completed, earned, unlocked, justId) {
+  const changed = completed !== prevCompleted;
+  const cnt = $('#railCount'); cnt.innerHTML = `<b>${completed}</b><small>/${TASKS.length}</small>`;
+  if (changed) { retrigger(cnt, 'bump'); retrigger($('#railLogo'), 'go'); }
+  $$('i', pips).forEach((p, i) => { p.classList.toggle('on', i < completed); p.classList.remove('just'); if (changed && completed > prevCompleted && i === completed - 1) retrigger(p, 'just'); });
+  const sc = $('#railScore');
+  if (unlocked) {
+    if (!$('.num', sc)) sc.innerHTML = `<span class="num"><span>0</span><small> /1000</small></span>`;
+    const n = $('.num', sc), target = $('.num > span', sc);
+    animateNumber(target, shownScore, earned, 650); shownScore = earned;
+    if (earned !== prevEarned) retrigger(n, 'bump');
+  } else {
+    shownScore = 0;
+    sc.innerHTML = `<span class="lockdots" aria-hidden="true">${Array.from({ length: UNLOCK }, (_, i) => `<i class="${i < completed ? 'on' : ''}"></i>`).join('')}</span><span class="lockhint">Complete ${Math.max(UNLOCK - completed, 0)} more ${UNLOCK - completed === 1 ? 'task' : 'tasks'}<br>to reveal your score</span>`;
+  }
+  if (unlocked && !wasUnlocked) { $('#banner').classList.add('open'); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => $('#banner').classList.remove('open'), 5200); }
+  if (!unlocked) $('#banner').classList.remove('open');
+  wasUnlocked = unlocked; updateRailVisibility();
+}
+$('#bannerX').addEventListener('click', () => $('#banner').classList.remove('open'));
+
+/* ═══ risk dial ═══ */
+const DIAL = { t: COMPUTED_TIER / 2, level: COMPUTED_TIER, init: false, raf: 0 }, ARC = Math.PI * 90;
+function dPos(t) { const th = Math.PI * (1 - t); return [120 + 90 * Math.cos(th), 124 - 90 * Math.sin(th)]; }
+function drawDial(t) {
+  DIAL.t = t; const [x, y] = dPos(t);
+  ['knob', 'kGlow', 'kCore'].forEach((id) => { const e = $('#' + id); e.setAttribute('cx', x); e.setAttribute('cy', y); });
+  $('#kGlow').setAttribute('r', 34 + 24 * t); $('#kGlow').setAttribute('opacity', 0.55 + 0.45 * t);
+  $('#dFill').setAttribute('stroke-dasharray', `${Math.max(0.01, ARC * t)} ${ARC}`);
+  [0, 1, 2].forEach((i) => { const on = t >= i / 2 - 0.001; $('#tk' + i).classList.toggle('on', on); $('#tl' + i).classList.toggle('on', Math.round(t * 2) === i); });
+  const lvl = Math.round(t * 2); if (lvl !== DIAL.level) { DIAL.level = lvl; onLevel(true); }
+}
+function onLevel(animate) {
+  const L = TIERS[DIAL.level];
+  $('#dLevel').textContent = L.name; $('#tText').textContent = L.text;
+  if (animate) { retrigger($('#dLevel'), 'swap'); retrigger($('#tText'), 'swap'); retrigger($('#knob'), 'knob-bump'); navigator.vibrate?.(8); }
+  const dial = $('#dial'); dial.setAttribute('aria-valuenow', DIAL.level); dial.setAttribute('aria-valuetext', `${L.name}, ${DIAL.level + 1} of 3`);
+  const h = $('#tHint');
+  h.innerHTML = DIAL.level === COMPUTED_TIER ? 'This is your result.' : `Exploring “${L.name}”. Your result stays ${TIERS[COMPUTED_TIER].name}.<button id="dBack">Back to mine</button>`;
+  const b = $('#dBack'); if (b) b.addEventListener('click', () => dialTo(COMPUTED_TIER / 2));
+}
+function dialTo(target) {
+  cancelAnimationFrame(DIAL.raf);
+  if (reduce()) return drawDial(target);
+  const from = DIAL.t, t0 = performance.now(), dur = 520, c1 = 1.9, c3 = c1 + 1;
+  const step = (now) => { const p = clamp((now - t0) / dur), e = 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); drawDial(from + (target - from) * e); if (p < 1) DIAL.raf = requestAnimationFrame(step); else drawDial(target); };
+  DIAL.raf = requestAnimationFrame(step);
+}
+function initDial() {
+  if (DIAL.init) return; DIAL.init = true;
+  const svg = $('#dial');
+  const tFrom = (e) => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * 240 / r.width, y = (e.clientY - r.top) * 160 / r.height; const dx = x - 120, dy = 124 - y; const th = dy < 0 ? (dx < 0 ? Math.PI : 0) : Math.atan2(dy, dx); return clamp(1 - th / Math.PI); };
+  let dragging = false;
+  svg.addEventListener('pointerdown', (e) => { dragging = true; try { svg.setPointerCapture(e.pointerId); } catch {} svg.classList.add('drag'); cancelAnimationFrame(DIAL.raf); drawDial(tFrom(e)); });
+  svg.addEventListener('pointermove', (e) => { if (dragging) drawDial(tFrom(e)); });
+  const end = () => { if (!dragging) return; dragging = false; svg.classList.remove('drag'); dialTo(Math.round(DIAL.t * 2) / 2); };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  svg.addEventListener('keydown', (e) => {
+    const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!k) return; e.preventDefault();
+    dialTo(clamp(DIAL.level + k, 0, 2) / 2);
+  });
+  [0, 1, 2].forEach((i) => $('#tl' + i).addEventListener('click', () => dialTo(i / 2)));
+  drawDial(DIAL.t); onLevel(false);
+}
+
+/* ═══ bottom sheet ═══ */
+let sheetId = null, sheetOpener = null, shY = 0, snaps = [0, 0, 0];
+const sheet = $('#sheet'), backdrop = $('#backdrop');
+function setSheetY(y, instant) {
+  shY = y; sheet.style.setProperty('--sy', y + 'px');
+  const H = sheet.offsetHeight || 1; backdrop.style.opacity = clamp(1 - Math.max(0, y) / H * 1.1);
+}
+function openSheet(id, opener) {
+  sheetId = id; sheetOpener = opener; renderSheetBody();
+  sheet.classList.add('open'); backdrop.classList.add('show'); document.body.classList.add('locked');
+  const H = sheet.offsetHeight, mid = Math.max(0, H - Math.min(H, 600));
+  snaps = [0, mid, H + 24];
+  sheet.classList.add('dragging'); setSheetY(H + 24); void sheet.offsetWidth; sheet.classList.remove('dragging');
+  requestAnimationFrame(() => setSheetY(0)); sheet.focus({ preventScroll: true });
+}
+function closeSheet(silent) {
+  if (!sheetId && !sheet.classList.contains('open')) return;
+  sheetId = null; backdrop.classList.remove('show'); backdrop.style.opacity = 0; document.body.classList.remove('locked');
+  setSheetY(sheet.offsetHeight + 24);
+  setTimeout(() => { if (!sheetId) sheet.classList.remove('open'); }, silent ? 0 : 560);
+  if (!silent && sheetOpener) sheetOpener.focus({ preventScroll: true });
+}
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Links the first mention of each tool inside step text (same idea as src/lib/linkify.ts).
+function linkify(text, tools) {
+  const pairs = (tools || []).filter((t) => t.url).flatMap((t) => {
+    const host = new URL(t.url).hostname.replace(/^www\./, ''), name = t.name.replace(/\s*\(.*\)\s*$/, '').trim();
+    return [host, name].filter((a) => a.length >= 3).map((alias) => ({ alias, url: t.url }));
+  }).sort((a, b) => b.alias.length - a.alias.length);
+  if (!pairs.length) return text;
+  const re = new RegExp('(?<![\\w.])(' + pairs.map((p) => escRe(p.alias)).join('|') + ')(?![\\w])', 'g');
+  const linked = new Set(); let out = '', last = 0;
+  for (const m of text.matchAll(re)) {
+    const url = pairs.find((p) => p.alias === m[1]).url; if (linked.has(url)) continue; linked.add(url);
+    out += text.slice(last, m.index) + `<a class="inl" href="${url}" target="_blank" rel="noopener noreferrer">${m[1]}</a>`; last = m.index + m[1].length;
+  }
+  return out + text.slice(last);
+}
+function toolHTML(x, i) {
+  const inner = `<span class="tool-top"><b>${x.name}</b>${x.pick ? '<span class="pick">Good first pick</span>' : ''}${x.url ? '<span class="go" aria-hidden="true">↗</span>' : ''}</span><span class="tool-note">${x.note}</span><span class="tool-tags">${(x.tags || []).map((g) => `<i>${g}</i>`).join('')}</span>`;
+  return x.url ? `<a class="tool" style="--i:${i}" href="${x.url}" target="_blank" rel="noopener noreferrer">${inner}</a>` : `<div class="tool" style="--i:${i}">${inner}</div>`;
+}
+function renderSheetBody() {
+  const t = TASK[sheetId]; if (!t) return;
+  const body = $('#sheetBody'), b = blockedBy(t); let si = 0;
+  const sec = (title, inner, right = '') => `<section class="sec" style="--s:${si++}"><h3>${title}${right}</h3>${inner}</section>`;
+  $('#shCrumb').textContent = MILESTONES.find((m) => m.id === t.ms).label;
+  body.innerHTML = `
+    ${b && !state.done[t.id] ? `<p class="notice">This builds on <button class="lnk" id="shBlock">${b.title} →</button> Do that first, then come back here.</p>` : ''}
+    <h2 id="shTitle">${t.title}</h2>
+    <p class="meta">${t.time} · +${t.pts} pts${t.badge ? ` · <b style="color:var(--l700)">${t.badge}</b>` : ''} · <button class="lnk" id="shAiTop">Copy AI prompt</button></p>
+    ${t.need ? `<p class="need"><b>You’ll need:</b> ${t.need}</p>` : ''}
+    ${sec('Why this matters', `<p class="why-t">${t.why}</p>${t.warning ? `<p class="callout"><b>Heads up.</b> ${t.warning}</p>` : ''}`)}
+    ${t.learn && t.learn.length ? sec('New to this?', t.learn.map((l) => `<details class="gloss"><summary>${l.q}<span class="arr" aria-hidden="true">↓</span></summary><p>${l.a}</p></details>`).join('')) : ''}
+    ${t.tools ? sec(t.toolsTitle || 'Tools', `<div class="tools">${t.tools.map(toolHTML).join('')}</div>${t.lookFor ? `<div class="look"><b>How to spot a trustworthy one</b><ul>${t.lookFor.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : ''}`) : ''}
+    ${sec('Step by step', `<div class="steps-list">${t.steps.map((x, i) => `<div class="step-row" style="--i:${i}" role="checkbox" tabindex="0" aria-checked="false" data-i="${i}"><span class="chk-box">${CHECK}</span><span class="t">${linkify(x, t.tools)}</span></div>`).join('')}</div>
+      <details class="gloss short"><summary>The short version<span class="arr" aria-hidden="true">↓</span></summary><ol>${t.short.map((x) => `<li>${linkify(x, t.tools)}</li>`).join('')}</ol></details>`, '<span id="stCount"></span>')}
+    ${sec('Defends against', `<p class="why-t">${t.threats}</p>`)}
+    ${sec('Learn more with AI', `<p class="why-t">Paste this into ChatGPT, Claude, Gemini or any AI you like for a beginner-friendly walkthrough of this exact task.</p><div class="ai-box"><pre id="aiPre"></pre><button class="btn primary" id="shPrompt">Copy prompt</button></div>`)}`;
+  $$('.step-row', body).forEach((r) => {
+    const toggle = () => setStep(t.id, +r.dataset.i, !state.subs[t.id][+r.dataset.i]);
+    r.addEventListener('click', (e) => { if (!e.target.closest('a')) toggle(); });
+    r.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+  });
+  $('#shDone').addEventListener('click', () => setTask(t.id, !state.done[t.id]));
+  $('#aiPre').textContent = buildPrompt(t);
+  $('#shPrompt').addEventListener('click', (e) => copyPrompt(e.currentTarget, t, 'Copy prompt'));
+  $('#shAiTop').addEventListener('click', (e) => copyPrompt(e.currentTarget, t, 'Copy AI prompt'));
+  const blk = $('#shBlock'); if (blk) blk.addEventListener('click', () => { const id = t.requires; closeSheet(); setTimeout(() => jump(id), 350); });
+  body.scrollTop = 0; updateSheetSteps();
+}
+// Incremental update so open explainers and scroll position survive a tick.
+function updateSheetSteps() {
+  const t = TASK[sheetId]; if (!t) return;
+  const s = state.subs[t.id], n = s.filter(Boolean).length, d = !!state.done[t.id];
+  $$('#sheetBody .step-row').forEach((r, i) => { r.classList.toggle('on', s[i]); r.setAttribute('aria-checked', s[i]); });
+  $('#stCount').textContent = `${n} of ${s.length}${d ? ' · task complete' : ''}`;
+  $('#spBar').style.width = (n / s.length) * 100 + '%'; $('.sp').classList.toggle('done', d);
+  const b = $('#shDone'); b.textContent = d ? '✓ Done · undo' : 'Mark done'; b.className = 'btn sm ' + (d ? 'secondary' : 'primary');
+}
+$('#shClose').addEventListener('click', () => closeSheet()); backdrop.addEventListener('click', () => closeSheet());
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (sheetId) closeSheet(); $('#celebrate').classList.remove('show'); } });
+(function sheetDrag() {
+  const head = $('#sheetHead'); let d = null;
+  head.addEventListener('pointerdown', (e) => { if (e.target.closest('.x, .btn')) return; head.setPointerCapture(e.pointerId); sheet.classList.add('dragging'); d = { y0: e.clientY, s0: shY, last: e.clientY, lt: performance.now(), v: 0 }; });
+  head.addEventListener('pointermove', (e) => {
+    if (!d) return; const now = performance.now(), dt = Math.max(1, now - d.lt);
+    d.v = 0.8 * d.v + 0.2 * ((e.clientY - d.last) / dt); d.last = e.clientY; d.lt = now;
+    let y = d.s0 + (e.clientY - d.y0); if (y < 0) y = y * 0.22; setSheetY(y);
+  });
+  const end = () => {
+    if (!d) return; sheet.classList.remove('dragging');
+    const proj = shY + d.v * 220; d = null;
+    const best = snaps.reduce((a, s) => (Math.abs(s - proj) < Math.abs(a - proj) ? s : a), snaps[0]);
+    if (best === snaps[2]) closeSheet(); else setSheetY(best);
+  };
+  head.addEventListener('pointerup', end); head.addEventListener('pointercancel', end);
+})();
+
+/* ═══ celebration ═══ */
+function celebrate() {
+  if (current !== 'plan') return;
+  closeSheet(true); const c = $('#celebrate'); $('#cScore').textContent = '0'; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show');
+  setTimeout(() => animateNumber($('#cScore'), 0, 1000, 1700), 900);
+  const big = $('.big', c); const waves = [200, 900, 1600];
+  waves.forEach((ms, i) => setTimeout(() => { if (!c.classList.contains('show')) return; const [x, y] = centerOf(big); burst(x, y, 26 - i * 4, 190 + i * 40); }, ms));
+  $('#cPlan').focus({ preventScroll: true });
+}
+$('#cPlan').addEventListener('click', () => $('#celebrate').classList.remove('show'));
+$('#cSave').addEventListener('click', () => toast('Saved (prototype — no file written)'));
+$('#saveBtn').addEventListener('click', () => toast('Saved (prototype — no file written)'));
+$('#tweakBtn').addEventListener('click', () => { state.qi = 0; go('assess'); });
+$('#pEdit').addEventListener('click', () => { state.qi = 0; go('assess'); });
+
+/* ═══ hold to erase ═══ */
+(function holdErase() {
+  const b = $('#hold'), lab = $('#holdT'), DUR = 1400; let p = 0, holding = false, raf = 0, t0 = 0, erased = false;
+  const set = (v) => { p = v; b.style.setProperty('--p', v); b.classList.toggle('hot', v > 0.45); b.classList.toggle('shake', holding && v > 0.6); if (!erased) lab.textContent = v > 0.02 ? (v > 0.7 ? 'Almost gone…' : 'Keep holding…') : 'Hold to erase everything'; };
+  const tick = (now) => {
+    if (holding) { set(clamp((now - t0) / DUR)); if (p >= 1) { holding = false; return done(); } }
+    else { set(Math.max(0, p - 0.05)); if (p <= 0) return; }
+    raf = requestAnimationFrame(tick);
+  };
+  const start = () => { if (erased) return; holding = true; t0 = performance.now() - p * DUR; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); };
+  const stop = () => { if (!holding) return; holding = false; b.classList.remove('shake'); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); };
+  function done() {
+    erased = true; lab.textContent = 'Erased'; b.classList.remove('shake'); const [x, y] = centerOf(b); burst(x, y, 30, 140); toast('Erased from this browser');
+    setTimeout(() => { resetProgress(true); state.answers = {}; state.qi = 0; erased = false; set(0); go('landing'); }, reduce() ? 100 : 1100);
+  }
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} start(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => b.addEventListener(ev, stop));
+  b.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } });
+  b.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') stop(); });
+  b.addEventListener('contextmenu', (e) => e.preventDefault());
+})();
+
+/* ═══ prototype controls ═══ */
+function resetProgress(silent) {
+  TASKS.forEach((t) => { state.done[t.id] = false; state.subs[t.id] = t.steps.map(() => false); });
+  prevCompleted = 0; prevEarned = 0; shownScore = 0; wasUnlocked = false; celebrated = false; $('#banner').classList.remove('open');
+  if (!silent) { refresh(); toast('Progress reset'); }
+}
+$('#protoBtn').addEventListener('click', () => { const m = $('#protoMenu'), o = !m.classList.contains('open'); m.classList.toggle('open', o); $('#protoBtn').setAttribute('aria-expanded', o); });
+$('#pmReset').addEventListener('click', () => { if (current !== 'plan') go('plan'); resetProgress(); });
+$('#pmCel').addEventListener('click', () => { if (current !== 'plan') go('plan'); $('#protoMenu').classList.remove('open'); setTimeout(celebrate, 150); });
+$('#pmAll').addEventListener('click', async () => {
+  if (current !== 'plan') go('plan'); $('#protoMenu').classList.remove('open'); window.scrollTo({ top: 0 });
+  for (const t of TASKS) { if (!state.done[t.id]) { jump(t.id); await wait(650); setTask(t.id, true); await wait(550); } }
+});
+const themes = ['auto', 'light', 'dark']; let ti = 0;
+$('#pmTheme').addEventListener('click', (e) => { ti = (ti + 1) % 3; themes[ti] === 'auto' ? root.removeAttribute('data-theme') : root.setAttribute('data-theme', themes[ti]); e.target.textContent = 'Theme: ' + themes[ti]; });
+$('#pmMotion').addEventListener('click', (e) => { const on = root.classList.toggle('reduce'); e.target.setAttribute('aria-pressed', on); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.proto')) $('#protoMenu').classList.remove('open'); });
+
+/* boot: ?screen=plan etc. for quick linking */
+const q = new URLSearchParams(location.search).get('screen');
+go(['landing', 'assess', 'build', 'plan'].includes(q) ? q : 'landing');
+</script>
+</body>
+</html>

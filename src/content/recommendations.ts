@@ -743,7 +743,7 @@ export const RECS: Rec[] = [
     steps: [
       'Get a second cheap hardware wallet (or wipe a spare one).',
       'Restore from your written backup only. No copying from the original device.',
-      'Confirm the receiving addresses match your main wallet, then wipe it again.',
+      'Confirm the receiving addresses match your main wallet, then wipe the second device again.',
     ],
     subtasks: [
       'Get a second hardware wallet: borrow one, buy a cheap model, or plan to wipe and later restore your main one.',

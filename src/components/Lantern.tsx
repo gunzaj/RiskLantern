@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { LANTERN_STAGES, litShare, nextStageHint, stageIndex, visualLit } from '../lib/lantern'
+import { useT } from '../i18n'
 import '../styles/lantern.css'
 
 const BODY = 'M20 25h24l-2.6 21.5a5 5 0 0 1-4.97 4.5h-8.86a5 5 0 0 1-4.97-4.5L20 25z'
@@ -66,6 +67,7 @@ export function Lantern({
   showPoints: boolean
   className?: string
 }) {
+  const { t } = useT()
   const share = litShare(earned, max)
   const stage = LANTERN_STAGES[stageIndex(share)]
   return (
@@ -74,21 +76,21 @@ export function Lantern({
       style={litStyle(earned, max)}
     >
       <p className="lantern-eyebrow font-data text-[11px] font-semibold uppercase tracking-[0.18em]">
-        Your lantern
+        {t('lantern.eyebrow')}
       </p>
       <div className="lantern-wrap">
         <LanternMark />
         <div className="lantern-pool" aria-hidden="true" />
       </div>
-      <h2 key={stage.name} className="lantern-stage swap">
-        {stage.name}
+      <h2 key={stage.id} className="lantern-stage swap">
+        {t(`lantern.stage.${stage.id}.name`)}
       </h2>
       <p className="lantern-sub" aria-live="polite">
-        {stage.sub}
+        {t(`lantern.stage.${stage.id}.sub`)}
       </p>
       {showPoints && (
         <p className="lantern-score font-data">
-          <b>{earned}</b> / {max} points
+          <b>{earned}</b> {t('lantern.pointsSuffix', { max })}
         </p>
       )}
     </div>
@@ -108,6 +110,7 @@ export function HangingLantern({
   showPoints: boolean
   threats: { id: string; name: string; covered: boolean }[]
 }) {
+  const { t } = useT()
   const share = litShare(earned, max)
   const stage = LANTERN_STAGES[stageIndex(share)]
   const hint = showPoints ? nextStageHint(earned, max) : null
@@ -117,31 +120,31 @@ export function HangingLantern({
       <aside
         className={`hang no-print${share >= 1 ? ' full' : ''}`}
         style={litStyle(earned, max)}
-        aria-label="Your lantern"
+        aria-label={t('lantern.eyebrow')}
       >
         <div className="hang-chain" aria-hidden="true" />
         <div className="hang-lamp">
           <LanternMark />
         </div>
-        <h2 key={stage.name} className="hang-stage swap" aria-live="polite">
-          {stage.name}
+        <h2 key={stage.id} className="hang-stage swap" aria-live="polite">
+          {t(`lantern.stage.${stage.id}.name`)}
         </h2>
         <ul className="hang-threats">
-          {threats.map((t) => (
-            <li key={t.id} className={t.covered ? 'seen' : undefined}>
-              <span>{t.name}</span>
-              <em>{t.covered ? 'lit' : 'dark'}</em>
+          {threats.map((th) => (
+            <li key={th.id} className={th.covered ? 'seen' : undefined}>
+              <span>{th.name}</span>
+              <em>{th.covered ? t('lantern.lit') : t('lantern.dark')}</em>
             </li>
           ))}
         </ul>
         {hint && (
           <p className="hang-next font-data">
-            {hint.points} pts to {hint.name}
+            {t('lantern.next', { points: hint.points, name: t(`lantern.stage.${hint.id}.name`) })}
           </p>
         )}
         {showPoints && (
           <p className="hang-pts font-data">
-            <b>{earned}</b> / {max} points
+            <b>{earned}</b> {t('lantern.pointsSuffix', { max })}
           </p>
         )}
       </aside>

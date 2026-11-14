@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { Answers } from '../lib/types'
 import { normalizeSelection, visibleGroups, visibleQuestions } from '../lib/questions'
-import { clearDraft, loadDraft, saveDraft } from '../lib/storage'
+import { clearDraft, load, loadDraft, save, saveDraft } from '../lib/storage'
 import { usePageTitle } from '../lib/usePageTitle'
 import { Button, Logo } from '../components/ui'
+import { LanguagePicker } from '../components/LanguagePicker'
+import { useT } from '../i18n'
 import { BuildScreen } from '../components/BuildScreen'
 import { prefersReducedMotion } from '../lib/motion'
 import '../styles/assessment.css'
@@ -33,18 +35,20 @@ function firstUnansweredStep(answers: Answers): number {
 }
 
 export default function Assessment() {
+  const { t, locale } = useT()
   const navigate = useNavigate()
   const location = useLocation()
-  const navState = location.state as { answers?: Answers; edit?: boolean } | null
-  const [answers, setAnswers] = useState<Answers>(() => {
-    return navState?.answers ?? loadDraft()
+  // Router state only carries the edit flag. The answers themselves are read
+  // from storage, so nothing personal lingers in browser history after an erase.
+  const [initial] = useState(() => {
+    const saved = (location.state as { edit?: boolean } | null)?.edit ? load().answers : {}
+    const editing = Object.keys(saved).length > 0
+    return { editing, answers: editing ? saved : loadDraft() }
   })
-  const [step, setStep] = useState(() => {
-    // Editing from the plan starts at the beginning so the user can review and
-    // change any answer, rather than landing on the last question.
-    if (navState?.edit) return 0
-    return firstUnansweredStep(navState?.answers ?? loadDraft())
-  })
+  const [answers, setAnswers] = useState<Answers>(initial.answers)
+  // Editing from the plan starts at the beginning so the user can review and
+  // change any answer, rather than landing on the last question.
+  const [step, setStep] = useState(() => (initial.editing ? 0 : firstUnansweredStep(initial.answers)))
 
   const [dir, setDir] = useState<1 | -1>(1)
   const [building, setBuilding] = useState(false)
@@ -65,8 +69,8 @@ export default function Assessment() {
     e.classList.add('pulse')
   }, [step])
 
-  usePageTitle('Assessment')
-  const questions = useMemo(() => visibleQuestions(answers), [answers])
+  usePageTitle(t('assessment.title'))
+  const questions = useMemo(() => visibleQuestions(answers, locale), [answers, locale])
   // Step can drift if a showIf question disappears (e.g. going back and
   // changing a gating answer), so clamp it to the current visible list.
   const safeStep = Math.min(step, Math.max(0, questions.length - 1))
@@ -87,9 +91,8 @@ export default function Assessment() {
       setDir(1)
       setStep(idx + 1)
     } else {
-      clearDraft()
       setAnswers(from)
-      setBuilding(true)
+      startBuild(from)
     }
   }
 
@@ -130,20 +133,27 @@ export default function Assessment() {
     } else navigate('/')
   }
 
-  function finish() {
-    clearTimeout(advanceTimer.current)
+  // The finished answers go straight into the plan store (keeping any progress
+  // already made), so the plan page never depends on what the router carries.
+  function startBuild(final: Answers) {
     clearDraft()
+    save({ answers: final, done: load().done })
     setBuilding(true)
   }
 
+  function finish() {
+    clearTimeout(advanceTimer.current)
+    startBuild(answers)
+  }
+
   if (building) {
-    return <BuildScreen onDone={() => navigate('/plan', { state: { answers } })} />
+    return <BuildScreen onDone={() => navigate('/plan', { replace: true })} />
   }
 
   if (!question) return null
 
   const isLast = safeStep === total - 1
-  const groups = visibleGroups(answers)
+  const groups = visibleGroups(answers, locale)
   const groupIndex = groups.findIndex((g) => g.questions.some((q) => q.id === question.id))
   const group = groups[groupIndex]
   const groupPosition = (group?.questions.findIndex((q) => q.id === question.id) ?? 0) + 1
@@ -160,23 +170,26 @@ export default function Assessment() {
             onClick={back}
             className="-ml-3 min-h-11 rounded-full px-3 text-sm text-muted transition-colors hover:bg-stone-100 hover:text-ink"
           >
-            ← Back
+            {t('assessment.back')}
           </button>
-          <button
-            onClick={() => navigate('/')}
-            className="flex min-h-11 items-center gap-1.5 font-display text-sm font-extrabold tracking-tight text-muted transition-colors hover:text-ink"
-            aria-label="RiskLantern home"
-          >
-            <Logo className="h-5 w-5" />
-            <span>
-              risk<span className="not-italic text-lantern-600">lantern</span>
-            </span>
-          </button>
+          <div className="flex items-center gap-4">
+            <LanguagePicker />
+            <button
+              onClick={() => navigate('/')}
+              className="flex min-h-11 items-center gap-1.5 font-display text-sm font-extrabold tracking-tight text-muted transition-colors hover:text-ink"
+              aria-label={t('brand.home')}
+            >
+              <Logo className="h-5 w-5" />
+              <span>
+                risk<span className="not-italic text-lantern-600">lantern</span>
+              </span>
+            </button>
+          </div>
         </div>
-        <ol className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-label="Sections">
+        <ol className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-label={t('assessment.sections')}>
           {groups.map((g, i) => (
             <li
-              key={g.label}
+              key={g.id}
               aria-current={i === groupIndex ? 'step' : undefined}
               className={i === groupIndex ? 'font-semibold text-ink' : 'text-muted'}
             >
@@ -191,18 +204,20 @@ export default function Assessment() {
           aria-valuenow={progress}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label="Assessment progress"
+          aria-label={t('assessment.progress')}
         >
           <div className="a-fill" style={{ width: `${Math.max(progress, 4)}%` }} />
           <span ref={emberRef} className="a-ember" style={{ left: `${Math.max(progress, 4)}%` }} />
         </div>
         <p className="mt-2 flex justify-between font-data text-[11px] uppercase tracking-[0.14em] text-muted">
           <span>
-            {group?.label} · {groupPosition} of {group?.questions.length}
+            {t('assessment.groupPos', {
+              group: group?.label ?? '',
+              n: groupPosition,
+              total: group?.questions.length ?? 0,
+            })}
           </span>
-          <span>
-            question {Math.min(safeStep + 1, total)} of ~{total}
-          </span>
+          <span>{t('assessment.questionOf', { n: Math.min(safeStep + 1, total), total })}</span>
         </p>
       </header>
 
@@ -284,11 +299,11 @@ export default function Assessment() {
 
           <div className="mt-10 flex items-center justify-between gap-4">
             <p className="text-xs text-muted">
-              {isSingle ? 'Pick one, or skip if it doesn’t apply' : 'Pick all that apply'}
+              {isSingle ? t('assessment.hintSingle') : t('assessment.hintMulti')}
             </p>
             {isLast ? (
               <Button onClick={finish} disabled={!canContinue} className="px-8 py-3 text-base">
-                {skipping ? 'Skip & show my plan' : 'Show my plan'}
+                {skipping ? t('assessment.skipShow') : t('assessment.show')}
               </Button>
             ) : (
               <Button
@@ -296,7 +311,7 @@ export default function Assessment() {
                 disabled={!canContinue}
                 variant={skipping ? 'secondary' : 'primary'}
               >
-                {skipping ? 'Skip →' : 'Continue →'}
+                {skipping ? t('assessment.skip') : t('assessment.continue')}
               </Button>
             )}
           </div>

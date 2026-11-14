@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiskLantern – lantern progress prototype</title>
+<style>
+  :root { --lit: 0; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #0e0c0a; color: #f2efe9;
+    font: 15px/1.5 Inter, system-ui, sans-serif;
+  }
+  .stage {
+    --lit: 0;
+    position: relative; width: min(560px, 100vw); padding: 28px 24px 24px;
+    border-radius: 28px; overflow: hidden; isolation: isolate;
+    background: #16120e;
+    box-shadow: inset 0 0 0 1px rgba(255,182,39,.14);
+  }
+  /* room light: the whole card warms as the lantern fills */
+  .stage::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(70% 60% at 50% 34%,
+      rgba(255,170,40, calc(.04 + .30 * var(--lit))) 0%, rgba(255,170,40,0) 70%);
+    transition: background .9s ease;
+  }
+  .eyebrow { font: 600 11px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .18em;
+    text-transform: uppercase; color: #ffb627; opacity: .85; margin: 0; text-align: center; }
+
+  .lamp-wrap { position: relative; width: 240px; height: 240px; margin: 18px auto 0; }
+  .halo {
+    position: absolute; left: 50%; top: 56%; width: 520px; height: 520px;
+    transform: translate(-50%,-50%) scale(calc(.45 + .75 * var(--lit)));
+    background: radial-gradient(circle, rgba(255,182,39,calc(.05 + .50 * var(--lit))) 0%, rgba(255,182,39,0) 62%);
+    transition: transform .9s cubic-bezier(.22,.68,.24,1), background .9s;
+    animation: breathe 5s ease-in-out infinite; pointer-events: none;
+  }
+  @keyframes breathe { 50% { opacity: .82; } }
+  svg.lamp { position: relative; width: 100%; height: 100%; overflow: visible;
+    transform-origin: 50% 8%; animation: sway 7s ease-in-out infinite;
+    filter: drop-shadow(0 0 calc(2px + 22px * var(--lit)) rgba(255,182,39,calc(.05 + .65 * var(--lit)))); }
+  @keyframes sway { 0%,100% { transform: rotate(-1.1deg);} 50% { transform: rotate(1.1deg);} }
+
+  .metal { fill: color-mix(in srgb, #f59e0b calc(var(--lit) * 100%), #5c564e); transition: fill .9s; }
+  .handle { stroke: color-mix(in srgb, #d97706 calc(var(--lit) * 100%), #4a453e); transition: stroke .9s; }
+  .glass { fill: color-mix(in srgb, #fef3c7 calc(var(--lit) * 100%), #231f1a); transition: fill .9s; }
+  .glass-edge { stroke: color-mix(in srgb, #f59e0b calc(var(--lit) * 100%), #4a453e); transition: stroke .9s; }
+  .inner { opacity: min(1, calc(var(--lit) * 1.6)); transition: opacity .9s; }
+  .flame-lit { transform-origin: 32px 46px; transform: scale(calc(.1 + .9 * var(--lit))); opacity: calc(min(1, var(--lit) * 6));
+    transition: transform .9s cubic-bezier(.34,1.56,.64,1), opacity .5s; }
+  .flick { transform-origin: 32px 46px; animation: flick 1.7s ease-in-out infinite; }
+  .flick.i { animation-duration: 1.3s; animation-delay: -.4s; }
+  @keyframes flick { 0%,100% { transform: scale(1,1) skewX(0);} 30% { transform: scale(.96,1.05) skewX(1.5deg);} 60% { transform: scale(1.03,.97) skewX(-1.5deg);} }
+  .ember { transform-origin: 32px 45.5px; animation: ember 2.6s ease-in-out infinite; opacity: calc(1 - min(1, var(--lit) * 9)); }
+  @keyframes ember { 50% { opacity: .35; transform: scale(.7);} }
+
+  .pool { position: absolute; left: 50%; bottom: -26px; width: 300px; height: 40px; transform: translateX(-50%) scale(calc(.4 + .6 * var(--lit)));
+    background: radial-gradient(closest-side, rgba(255,182,39,calc(.05 + .38 * var(--lit))), rgba(255,182,39,0));
+    transition: all .9s; pointer-events: none; }
+
+  .stagename { text-align: center; margin: 42px 0 2px; font: 700 26px/1.1 'Bricolage Grotesque', Inter, sans-serif; letter-spacing: -.01em; }
+  .stagesub { text-align: center; margin: 0; color: #a39d95; font-size: 14px; min-height: 21px; }
+
+  .pips { display: flex; gap: 5px; margin: 20px 4px 6px; }
+  .pip { height: 6px; flex: 1; border-radius: 99px; background: #34302a; transition: background .4s, box-shadow .4s; }
+  .pip.on { background: #ffb627; box-shadow: 0 0 10px rgba(255,182,39,.45); }
+  .count { display: flex; justify-content: space-between; font: 500 12px 'JetBrains Mono', ui-monospace, monospace; color: #a39d95; margin: 0 4px; }
+
+  .threats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 20px; }
+  .threat { position: relative; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.3;
+    background: #1c1813; box-shadow: inset 0 0 0 1px #2c2822; color: #6e675f; transition: all .8s; }
+  .threat small { display: block; font: 500 10px 'JetBrains Mono', monospace; letter-spacing: .1em; text-transform: uppercase; margin-top: 4px; }
+  .threat.seen { color: #e7dfd2; background: #2a2114; box-shadow: inset 0 0 0 1px rgba(255,182,39,.45), 0 0 22px -6px rgba(255,182,39,.5); }
+  .threat.seen small { color: #ffb627; }
+
+  .controls { display: flex; gap: 10px; align-items: center; margin-top: 20px; }
+  button { font: 600 14px Inter, sans-serif; padding: 11px 18px; border-radius: 99px; border: 1px solid #3a352e; background: transparent; color: #f2efe9; cursor: pointer; }
+  button.primary { background: #ffb627; color: #191714; border-color: transparent; }
+  button:hover { filter: brightness(1.1); }
+  input[type=range] { flex: 1; accent-color: #ffb627; }
+
+  .spark { position: absolute; width: 10px; height: 10px; border-radius: 50%; z-index: 5; pointer-events: none;
+    background: #fff3c4; box-shadow: 0 0 14px 5px rgba(255,182,39,.9); }
+  .stage.full .stagename { color: #ffd978; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <p class="eyebrow">Your lantern</p>
+  <div class="lamp-wrap" id="wrap">
+    <div class="halo"></div>
+    <svg class="lamp" viewBox="0 0 64 64" role="img" aria-label="Lantern that lights up as you finish tasks">
+      <path class="handle" d="M23 17c0-6.6 4-10.5 9-10.5S41 10.4 41 17" fill="none" stroke-width="4" stroke-linecap="round"/>
+      <rect class="metal" x="16" y="15" width="32" height="7" rx="3.5"/>
+      <path class="glass" d="M20 25h24l-2.6 21.5a5 5 0 0 1-4.97 4.5h-8.86a5 5 0 0 1-4.97-4.5L20 25z"/>
+      <defs>
+        <radialGradient id="ig" cx="50%" cy="70%" r="75%"><stop offset="0" stop-color="#fff6cf"/><stop offset=".35" stop-color="#ffd978"/><stop offset=".75" stop-color="#f7a21b"/><stop offset="1" stop-color="#d97706"/></radialGradient>
+        <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c3a05" stop-opacity=".55"/><stop offset=".45" stop-color="#7c3a05" stop-opacity="0"/></linearGradient>
+        <linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      </defs>
+      <path class="inner" fill="url(#ig)" d="M20 25h24l-2.6 21.5a5 5 0 0 1-4.97 4.5h-8.86a5 5 0 0 1-4.97-4.5L20 25z"/>
+      <path class="inner" fill="url(#top)" d="M20 25h24l-2.6 21.5a5 5 0 0 1-4.97 4.5h-8.86a5 5 0 0 1-4.97-4.5L20 25z"/>
+      <path class="inner" fill="url(#hl)" d="M23 28.5l-1.6 15c-.1 1 .3 1.8 1 2l.6-16.6z"/>
+      <path class="glass-edge" fill="none" stroke-width="2.5" d="M20 25h24l-2.6 21.5a5 5 0 0 1-4.97 4.5h-8.86a5 5 0 0 1-4.97-4.5L20 25z"/>
+      <circle class="ember" cx="32" cy="45.5" r="1.6" fill="#ff7a2f"/>
+      <g class="flame-lit">
+        <g class="flick"><path d="M32 30.5c3.4 4 5.5 7 5.5 10.1a5.5 5.5 0 1 1-11 0c0-3.1 2.1-6.1 5.5-10.1z" fill="#fb923c"/></g>
+        <g class="flick i"><path d="M32 36.5c1.8 2.2 2.9 3.8 2.9 5.5a2.9 2.9 0 1 1-5.8 0c0-1.7 1.1-3.3 2.9-5.5z" fill="#fde047"/></g>
+      </g>
+      <rect class="metal" x="18" y="52.5" width="28" height="6" rx="3"/>
+    </svg>
+    <div class="pool"></div>
+  </div>
+
+  <h1 class="stagename" id="name">Unlit</h1>
+  <p class="stagesub" id="sub"></p>
+  <div class="pips" id="pips" aria-hidden="true"></div>
+  <div class="count"><span id="count"></span><span id="pts"></span></div>
+
+  <div class="threats" id="threats"></div>
+
+  <div class="controls">
+    <button class="primary" id="done">Finish a task</button>
+    <button id="undo" aria-label="Undo last task">Undo</button>
+    <input id="range" type="range" min="0" value="0" aria-label="Scrub progress">
+  </div>
+</main>
+
+<script>
+  const PTS = [30,40,50,60,70,80,90,100,110,120,120,130];
+  const TOTAL = PTS.length;
+  const earned = () => PTS.slice(0, n).reduce((a, b) => a + b, 0);
+  const STAGES = [
+    [0,    'Unlit',      'Every risk is still in the dark.'],
+    [0.01, 'Ember',      'A first spark. Keep going.'],
+    [0.25, 'Flickering', 'The flame has caught.'],
+    [0.5,  'Glowing',    'You can see the biggest risks now.'],
+    [0.8,  'Radiant',    'Almost nothing hides from you.'],
+    [1,    'Fully lit',  'Every task done. Nothing left in the dark.'],
+  ];
+  const THREATS = [['Phishing', 0.25], ['Lost recovery phrase', 0.55], ['SIM swap', 0.85]];
+  let n = 0;
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage'), range = $('range');
+  range.max = TOTAL;
+  $('pips').innerHTML = PTS.map((p) => `<span class="pip" style="flex:${p}"></span>`).join('');
+  $('threats').innerHTML = THREATS.map(([t]) => `<div class="threat">${t}<small></small></div>`).join('');
+
+  function render() {
+    const lit = earned() / 1000;
+    stage.style.setProperty('--lit', lit);
+    stage.classList.toggle('full', earned() === 1000);
+    const s = [...STAGES].reverse().find(([min]) => lit >= min);
+    $('name').textContent = s[1]; $('sub').textContent = s[2];
+    [...$('pips').children].forEach((p, i) => p.classList.toggle('on', i < n));
+    $('count').textContent = `${n}/${TOTAL} tasks`;
+    $('pts').textContent = `${earned()} / 1000`;
+    [...$('threats').children].forEach((el, i) => {
+      const seen = lit >= THREATS[i][1];
+      el.classList.toggle('seen', seen);
+      el.querySelector('small').textContent = seen ? 'In the light' : 'In the dark';
+    });
+    range.value = n;
+  }
+
+  function spark() {
+    const from = $('done').getBoundingClientRect(), to = $('wrap').getBoundingClientRect(), st = stage.getBoundingClientRect();
+    const el = document.createElement('i'); el.className = 'spark'; stage.appendChild(el);
+    const x0 = from.left + from.width / 2 - st.left, y0 = from.top - st.top;
+    const x1 = to.left + to.width / 2 - st.left, y1 = to.top + to.height * .58 - st.top;
+    el.animate([
+      { transform: `translate(${x0}px,${y0}px) scale(1)`, opacity: 1 },
+      { transform: `translate(${(x0 + x1) / 2 + 40}px,${(y0 + y1) / 2 - 30}px) scale(1.2)`, opacity: 1, offset: .55 },
+      { transform: `translate(${x1}px,${y1}px) scale(.2)`, opacity: 0 },
+    ], { duration: 700, easing: 'cubic-bezier(.4,.1,.3,1)' }).onfinish = () => el.remove();
+  }
+
+  $('done').onclick = () => { if (n < TOTAL) { spark(); setTimeout(() => { n++; render(); }, 560); } };
+  $('undo').onclick = () => { if (n > 0) { n--; render(); } };
+  range.oninput = () => { n = +range.value; render(); };
+  render();
+</script>
+</body>
+</html>

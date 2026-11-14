@@ -63,13 +63,12 @@ export function useLanternEffects(earned: number, max: number): void {
       ],
       { duration: 750, easing: 'cubic-bezier(.4,.1,.3,1)' },
     )
+    // No cleanup on purpose: a spark already in flight should still land and
+    // burst when the next points arrive, and it removes itself either way.
     anim.onfinish = () => {
       el.remove()
       finish()
     }
-    return () => {
-      anim.cancel()
-      el.remove()
-    }
+    anim.oncancel = () => el.remove()
   }, [earned, max])
 }
