@@ -132,7 +132,13 @@ export const THREATS: Threat[] = [
       'If your keys or recovery words ever touch an internet-connected computer, malware can copy them. This is what hardware wallets exist to prevent.',
     likelihood: (f) => {
       if (!has(f, 'crypto.small', 'crypto.medium', 'crypto.large')) return 0.5
-      let base = f.has('hww.yes') ? 1 : 2.5
+      // Where the keys live decides this one. A wallet app keeps them on a
+      // device that browses the web; a hardware wallet keeps them off it; on
+      // an exchange you hold no keys at all (the account is the risk there).
+      let base = 2.5
+      if (f.has('custody.hot')) base = f.has('hww.yes') ? 2 : 2.5
+      else if (f.has('hww.yes')) base = 1
+      else if (f.has('custody.exchange')) base = 1.2
       if (has(f, 'seed.typed')) base += 0.5
       return Math.min(3, base)
     },
@@ -193,7 +199,7 @@ export const THREATS: Threat[] = [
       'A bug or backdoor in a wallet, app or update you trusted. Rare, but it can affect many users at once.',
     likelihood: (f) =>
       has(f, 'crypto.small', 'crypto.medium', 'crypto.large')
-        ? f.has('hww.yes')
+        ? has(f, 'hww.yes', 'custody.exchange')
           ? 1.2
           : 0.6
         : 0.3,

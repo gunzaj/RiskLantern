@@ -16,9 +16,9 @@ describe('computeFlags', () => {
 
 describe('computeFlags with hidden answers', () => {
   it('ignores answers to questions the user can no longer see', () => {
-    const f = computeFlags({ crypto_holdings: ['none'], hww: ['no'], seed_handling: ['typed'] })
+    const f = computeFlags({ crypto_holdings: ['none'], crypto_where: ['hot'], seed_handling: ['typed'] })
     expect(f.has('crypto.none')).toBe(true)
-    expect(f.has('hww.no')).toBe(false)
+    expect(f.has('custody.hot')).toBe(false)
     expect(f.has('seed.typed')).toBe(false)
   })
 })
@@ -109,7 +109,7 @@ describe('buildPlan — milestone buckets mean what they say', () => {
     at_risk: ['no'],
     worries: ['unsure'],
     crypto_holdings: ['medium'],
-    hww: ['no'],
+    crypto_where: ['hot'],
     seed_handling: ['typed'],
     backup: ['digital'],
     verify: ['computer'],
@@ -153,7 +153,7 @@ describe('buildPlan — worries are answered, not swallowed', () => {
     public_profile: ['somewhat'],
     at_risk: ['no'],
     crypto_holdings: ['medium'],
-    hww: ['no'],
+    crypto_where: ['hot'],
     seed_handling: ['typed'],
     backup: ['digital'],
     verify: ['computer'],
@@ -205,7 +205,7 @@ describe('buildPlan — the passphrase question is not inert', () => {  const bi
     at_risk: ['no'],
     worries: ['unsure'],
     crypto_holdings: ['large'],
-    hww: ['yes'],
+    crypto_where: ['cold'],
     seed_handling: ['never'],
     backup: ['multi'],
     verify: ['device'],
@@ -236,7 +236,7 @@ describe('buildPlan — task dependencies', () => {
     worries: ['unsure'],
     money_accounts: ['crypto'],
     crypto_holdings: ['medium'],
-    hww: ['no'],
+    crypto_where: ['hot'],
     seed_handling: ['typed'],
     backup: ['digital'],
     verify: ['computer'],
@@ -356,5 +356,84 @@ describe('tierLevels', () => {
       const plan = buildPlan(answers)
       expect(plan.tierName).toContain(tierLevels()[plan.tier])
     }
+  })
+})
+
+describe('buildPlan — several sign-in protections at once', () => {
+  const base: Answers = {
+    pm: ['all'],
+    sms_money: ['no'],
+    updates: ['yes'],
+    device_backup: ['yes'],
+    past_incidents: ['nothing'],
+    money_accounts: ['bank'],
+    invest_size: ['small'],
+    money_alerts: ['yes'],
+    worries: ['unsure'],
+  }
+  const ids = (a: Answers) => buildPlan(a).actions.map((x) => x.id)
+  const simSwap = (a: Answers) => buildPlan(a).threats.find((s) => s.threat.id === 'sim-swap')!.score
+
+  // The weakest method that is switched on is the one an attacker uses, so a
+  // text-message fallback still counts even next to an authenticator app.
+  it('still asks to drop SMS when it sits beside a stronger method', () => {
+    const mixed = { ...base, email_mfa: ['app', 'sms'], money_mfa: ['app', 'sms'] }
+    const strong = { ...base, email_mfa: ['app'], money_mfa: ['app'] }
+    expect(ids(mixed)).toContain('kill-sms-2fa')
+    expect(ids(strong)).not.toContain('kill-sms-2fa')
+    expect(simSwap(mixed)).toBeGreaterThan(simSwap(strong))
+  })
+
+  it('does not ask to set up what is already there', () => {
+    const plan = ids({ ...base, email_mfa: ['sms', 'app', 'key'], money_mfa: ['sms', 'key'] })
+    expect(plan).not.toContain('mfa-email')
+    expect(plan).not.toContain('passkeys')
+    expect(plan).not.toContain('money-mfa')
+  })
+})
+
+describe('buildPlan — exchange, wallet app and hardware wallet are different risks', () => {
+  const holder = (where: string[], extra: Answers = {}): Answers => ({
+    pm: ['all'],
+    email_mfa: ['key'],
+    money_accounts: ['crypto'],
+    crypto_holdings: ['medium'],
+    crypto_where: where,
+    ...extra,
+  })
+  const keyTheft = (a: Answers) =>
+    buildPlan(a).threats.find((s) => s.threat.id === 'remote-key-theft')!.likelihood
+  const ids = (a: Answers) => buildPlan(a).actions.map((x) => x.id)
+
+  it('rates key theft highest for a wallet app and lowest for a hardware wallet', () => {
+    expect(keyTheft(holder(['hot']))).toBeGreaterThan(keyTheft(holder(['hot', 'cold'])))
+    expect(keyTheft(holder(['hot', 'cold']))).toBeGreaterThan(keyTheft(holder(['exchange'])))
+    expect(keyTheft(holder(['exchange']))).toBeGreaterThan(keyTheft(holder(['cold'])))
+  })
+
+  it('gives an exchange-only holder no recovery-word or passphrase tasks', () => {
+    const plan = ids(holder(['exchange']))
+    for (const id of ['backup-fix', 'test-recovery', 'metal-backup', 'verify-device-screen', 'passphrase']) {
+      expect(plan, id).not.toContain(id)
+    }
+    expect(plan).toContain('get-hww')
+  })
+
+  it('treats a recovery phrase in a password manager or online storage as a digital copy', () => {
+    for (const place of ['pm', 'cloud', 'digital', 'unsure']) {
+      expect(ids(holder(['hot'], { backup: [place] })), place).toContain('backup-fix')
+    }
+    expect(ids(holder(['cold'], { backup: ['metal', 'multi'] }))).not.toContain('backup-fix')
+  })
+
+  it('does not push a hardware wallet on someone who has one', () => {
+    expect(ids(holder(['exchange', 'cold']))).not.toContain('get-hww')
+  })
+
+  it('asks exchange users to lock down the exchange account, and nobody else', () => {
+    expect(ids(holder(['exchange']))).toContain('exchange-security')
+    expect(ids(holder(['exchange', 'cold']))).toContain('exchange-security')
+    expect(ids(holder(['hot']))).not.toContain('exchange-security')
+    expect(ids(holder(['cold']))).not.toContain('exchange-security')
   })
 })

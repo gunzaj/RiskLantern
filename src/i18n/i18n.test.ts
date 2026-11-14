@@ -60,7 +60,7 @@ describe.each(LOCALES.filter((l) => l.code !== 'en').map((l) => l.code))('plan i
     sms_money: ['yes'],
     money_accounts: ['bank', 'crypto'],
     crypto_holdings: ['medium'],
-    hww: ['no'],
+    crypto_where: ['hot'],
     worries: ['phishing', 'simswap'],
   }
 

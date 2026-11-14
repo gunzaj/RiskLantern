@@ -24,7 +24,19 @@ function validDoneKeys(): Set<string> {
   return keys
 }
 
-function sanitizeAnswers(answers: Answers): Answers {
+// "Do you use a hardware wallet?" became "Where is your crypto?". A saved
+// "yes" still tells us one place for certain; "no" does not say whether the
+// coins sit on an exchange or in an app, so that one is simply asked again.
+function migrateAnswers(answers: Answers): Answers {
+  const { hww, ...rest } = answers
+  if (!hww || rest.crypto_where) return rest
+  if (hww.includes('yes')) return { ...rest, crypto_where: ['cold'] }
+  if (hww.includes('unknown')) return { ...rest, crypto_where: ['unsure'] }
+  return rest
+}
+
+function sanitizeAnswers(raw: Answers): Answers {
+  const answers = migrateAnswers(raw)
   const cleanAnswers: Answers = {}
   for (const [qid, values] of Object.entries(answers)) {
     const question = QUESTIONS.find((q) => q.id === qid)

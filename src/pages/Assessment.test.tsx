@@ -82,12 +82,12 @@ afterEach(() => {
 describe('Assessment', () => {
   it('auto-advances after a single-choice answer and saves it', () => {
     renderAssessment()
-    expect(heading()).toBe('How do you manage passwords?')
+    expect(heading()).toBe('Where do you keep your passwords?')
     fireEvent.click(screen.getByRole('radio', { name: /some accounts/ }))
-    expect(heading()).toBe('How do you manage passwords?')
+    expect(heading()).toBe('Where do you keep your passwords?')
     expect(store.loadDraft()).toEqual({ pm: ['some'] })
     settle()
-    expect(heading()).toBe('What protects your main email account besides the password?')
+    expect(heading()).toBe('What do you need to log in to your main email, besides the password?')
     expect(store.loadDraft()).toEqual({ pm: ['some'] })
   })
 
@@ -103,23 +103,23 @@ describe('Assessment', () => {
     expect(heading()).toBe('Has any of this ever happened to you?')
     const next = screen.getByRole('button', { name: /Continue/ })
     expect(next).toHaveProperty('disabled', true)
-    fireEvent.click(screen.getByRole('checkbox', { name: /phished/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /tricked by a scam/ }))
     expect(next).toHaveProperty('disabled', false)
     fireEvent.click(next)
-    expect(heading()).toBe('Would anyone need access to your assets if something happened to you?')
+    expect(heading()).toBe('If something happened to you, would someone else need to get to your money or accounts?')
   })
 
   it('resumes at the first unanswered question', () => {
     store.saveDraft(BEFORE_CRYPTO)
     renderAssessment()
-    expect(heading()).toBe('Do you hold cryptocurrency?')
+    expect(heading()).toBe('Roughly how much crypto do you have?')
   })
 
   it('starts at the first question when editing from the plan', () => {
     store.save({ answers: BEFORE_CRYPTO, done: {} })
     renderAssessment({ edit: true })
-    expect(heading()).toBe('How do you manage passwords?')
-    expect(screen.getByRole('radio', { name: /Password manager everywhere/ }).getAttribute('aria-checked')).toBe('true')
+    expect(heading()).toBe('Where do you keep your passwords?')
+    expect(screen.getByRole('radio', { name: /for all my accounts/ }).getAttribute('aria-checked')).toBe('true')
   })
 
   it('keeps answers out of router history and keeps progress when re-finishing', async () => {
@@ -135,9 +135,9 @@ describe('Assessment', () => {
   it('clears a “none” answer when another option is picked, and vice versa', () => {
     store.saveDraft(BEFORE_MONEY)
     renderAssessment()
-    expect(heading()).toBe('Do you have any of these money accounts?')
+    expect(heading()).toBe('Which of these do you have?')
 
-    const bank = () => screen.getByRole('checkbox', { name: /Bank/ })
+    const bank = () => screen.getByRole('checkbox', { name: /bank or savings/ })
     const none = () => screen.getByRole('checkbox', { name: /None of these/ })
 
     fireEvent.click(bank())
@@ -153,28 +153,29 @@ describe('Assessment', () => {
   it('reveals crypto questions for holders and finishes without them otherwise', async () => {
     store.saveDraft(BEFORE_CRYPTO)
     renderAssessment()
-    fireEvent.click(screen.getByRole('radio', { name: /under \$1,000/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /Under \$1,000/ }))
     settle()
-    expect(heading()).toBe('Do you use a hardware wallet?')
+    expect(heading()).toBe('Where is your crypto?')
     expect(screen.getByText(/question 15 of ~19/)).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /Back/ }))
-    expect(heading()).toBe('Do you hold cryptocurrency?')
-    fireEvent.click(screen.getByRole('radio', { name: /No crypto/ }))
+    expect(heading()).toBe('Roughly how much crypto do you have?')
+    fireEvent.click(screen.getByRole('radio', { name: 'None' }))
     settle()
     await finishBuild()
 
     const answers = JSON.parse(screen.getByTestId('plan').textContent!) as Answers
     expect(answers.crypto_holdings).toEqual(['none'])
-    expect(answers.hww).toBeUndefined()
+    expect(answers.crypto_where).toBeUndefined()
   })
 
   it('labels the button Skip until a single-choice answer is picked', () => {
-    store.saveDraft({ pm: ['all'] })
+    store.saveDraft({ pm: ['all'], email_mfa: ['app'] })
     renderAssessment()
+    expect(heading()).toBe('Does your bank, or any other money account, send you login codes by text message?')
     expect(screen.getByRole('button', { name: /Skip/ })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Back/ }))
-    expect(heading()).toBe('How do you manage passwords?')
+    expect(heading()).toBe('What do you need to log in to your main email, besides the password?')
     expect(screen.getByRole('button', { name: /Continue/ })).toBeTruthy()
   })
 
@@ -208,5 +209,30 @@ describe('Assessment', () => {
   it('names the page in the document title', () => {
     renderAssessment()
     expect(document.title).toBe('Assessment · RiskLantern')
+  })
+
+  it('lets several sign-in protections be ticked for the email account', () => {
+    store.saveDraft({ pm: ['all'] })
+    renderAssessment()
+    expect(heading()).toBe('What do you need to log in to your main email, besides the password?')
+    fireEvent.click(screen.getByRole('checkbox', { name: /code from an app/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /fingerprint/ }))
+    expect(store.loadDraft().email_mfa).toEqual(['app', 'key'])
+    // "Nothing" cannot sit next to a real method.
+    fireEvent.click(screen.getByRole('checkbox', { name: /Nothing/ }))
+    expect(store.loadDraft().email_mfa).toEqual(['none'])
+  })
+
+  it('shows more app names on request without picking the answer', () => {
+    store.saveDraft({ pm: ['all'] })
+    renderAssessment()
+    expect(screen.queryByText('Aegis')).toBeNull()
+    const card = screen.getByRole('checkbox', { name: /code from an app/ }).parentElement!
+    const toggle = card.querySelector('button[aria-expanded]')!
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByText('Aegis')).toBeTruthy()
+    expect(screen.getByText('Microsoft Authenticator')).toBeTruthy()
+    expect(store.loadDraft().email_mfa).toBeUndefined()
   })
 })
