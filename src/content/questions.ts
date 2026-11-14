@@ -100,11 +100,15 @@ export const QUESTIONS: Question[] = [
     id: 'updates',
     section: 'setup',
     type: 'single',
-    title: 'Do your phone and computer update themselves automatically?',
-    help: 'Updates close security holes that criminals already know about.',
+    title: 'Do your phone and your computer install updates on their own?',
+    help: 'Updates close security holes that criminals already know about. Phones usually update by themselves; computers often wait until you click.',
+    // Phone and computer are asked apart because they behave differently: a
+    // phone that updates itself says nothing about the laptop next to it.
     options: [
-      { value: 'yes', label: 'Yes, they update on their own', emoji: '✅', flags: ['updates.on'] },
-      { value: 'no', label: 'No, I do it later or not at all', emoji: '⏸️', flags: ['updates.off'] },
+      { value: 'yes', label: 'Yes, all my devices do', hint: 'Also pick this if a phone is all you have', emoji: '✅', flags: ['updates.on'] },
+      { value: 'phone', label: 'My phone does, my computer does not', emoji: '📱', flags: ['updates.partial'] },
+      { value: 'computer', label: 'My computer does, my phone does not', emoji: '💻', flags: ['updates.partial'] },
+      { value: 'no', label: 'Neither. I do it later or not at all', emoji: '⏸️', flags: ['updates.off'] },
       { value: 'unsure', label: 'Not sure', emoji: '🤷', flags: ['updates.unsure'] },
     ],
   },
@@ -153,11 +157,11 @@ export const QUESTIONS: Question[] = [
     id: 'travel',
     section: 'about',
     type: 'single',
-    title: 'Do you often travel to other countries?',
-    help: 'Border checks and unknown Wi-Fi networks put your devices at more risk.',
+    title: 'How often do you travel to another country?',
+    help: 'Count every trip abroad, for work or holiday. Border checks and unknown Wi-Fi networks put your devices at more risk.',
     options: [
-      { value: 'no', label: 'Rarely or never', emoji: '🏠' },
-      { value: 'often', label: 'Yes, regularly', emoji: '✈️', flags: ['travel.often'] },
+      { value: 'no', label: 'Never, or once or twice a year', emoji: '🏠' },
+      { value: 'often', label: 'Three times a year or more', emoji: '✈️', flags: ['travel.often'] },
     ],
   },
   {

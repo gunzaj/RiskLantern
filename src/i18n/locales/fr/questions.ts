@@ -33,11 +33,13 @@ export const questions: Record<string, QuestionText> = {
     },
   },
   updates: {
-    title: 'Ton téléphone et ton ordinateur se mettent-ils à jour tout seuls ?',
-    help: 'Les mises à jour bouchent des failles de sécurité que les escrocs connaissent déjà.',
+    title: 'Ton téléphone et ton ordinateur installent-ils les mises à jour tout seuls ?',
+    help: 'Les mises à jour bouchent des failles de sécurité que les escrocs connaissent déjà. Les téléphones se mettent souvent à jour tout seuls ; les ordinateurs attendent souvent que tu cliques.',
     options: {
-      yes: { label: 'Oui, ils se mettent à jour tout seuls' },
-      no: { label: 'Non, je le fais plus tard ou pas du tout' },
+      yes: { label: 'Oui, tous mes appareils', hint: 'Choisis aussi cette réponse si tu n’as qu’un téléphone' },
+      phone: { label: 'Mon téléphone oui, mon ordinateur non' },
+      computer: { label: 'Mon ordinateur oui, mon téléphone non' },
+      no: { label: 'Aucun des deux. Je le fais plus tard ou pas du tout' },
       unsure: { label: 'Je ne sais pas' },
     },
   },
@@ -72,11 +74,11 @@ export const questions: Record<string, QuestionText> = {
     },
   },
   travel: {
-    title: 'Voyages-tu souvent à l’étranger ?',
-    help: 'Les contrôles aux frontières et les réseaux Wi-Fi inconnus font courir plus de risques à tes appareils.',
+    title: 'Tu voyages à l’étranger combien de fois par an ?',
+    help: 'Compte chaque voyage à l’étranger, pour le travail ou les vacances. Les contrôles aux frontières et les réseaux Wi-Fi inconnus font courir plus de risques à tes appareils.',
     options: {
-      no: { label: 'Rarement ou jamais' },
-      often: { label: 'Oui, régulièrement' },
+      no: { label: 'Jamais, ou une à deux fois par an' },
+      often: { label: 'Trois fois par an ou plus' },
     },
   },
   public_profile: {

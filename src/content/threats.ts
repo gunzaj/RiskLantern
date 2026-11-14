@@ -121,7 +121,7 @@ export const THREATS: Threat[] = [
         3,
         1.5 +
           (has(f, 'crypto.small', 'crypto.medium', 'crypto.large') ? 0.5 : 0) +
-          (has(f, 'updates.off', 'updates.unsure') ? 0.5 : 0),
+          (has(f, 'updates.off', 'updates.unsure') ? 0.5 : f.has('updates.partial') ? 0.3 : 0),
       ),
     impact: (f) => (has(f, 'crypto.small', 'crypto.medium', 'crypto.large') ? 3 : 2),
   },

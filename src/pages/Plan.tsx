@@ -488,6 +488,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
           </div>
           {!isDemo && (
             <HoldToErase
+              className="mt-6"
               label={t('plan.erase')}
               onConfirm={() => {
                 store.clear()

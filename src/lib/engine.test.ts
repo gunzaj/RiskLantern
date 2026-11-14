@@ -437,3 +437,21 @@ describe('buildPlan — exchange, wallet app and hardware wallet are different r
     expect(ids(holder(['cold']))).not.toContain('exchange-security')
   })
 })
+
+describe('buildPlan — updates on only one device', () => {
+  const malware = (updates: string) =>
+    buildPlan({ pm: ['all'], updates: [updates] }).threats.find((s) => s.threat.id === 'malware')!.likelihood
+  const ids = (updates: string) => buildPlan({ pm: ['all'], updates: [updates] }).actions.map((x) => x.id)
+
+  it('counts one un-updated device as a risk, but a smaller one than two', () => {
+    expect(malware('phone')).toBeGreaterThan(malware('yes'))
+    expect(malware('computer')).toBe(malware('phone'))
+    expect(malware('no')).toBeGreaterThan(malware('phone'))
+  })
+
+  it('keeps the "turn on updates" task until every device is covered', () => {
+    expect(ids('phone')).toContain('updates-on')
+    expect(ids('computer')).toContain('updates-on')
+    expect(ids('yes')).not.toContain('updates-on')
+  })
+})

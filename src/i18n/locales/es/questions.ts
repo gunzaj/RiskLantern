@@ -33,11 +33,13 @@ export const questions: Record<string, QuestionText> = {
     },
   },
   updates: {
-    title: '¿Tu teléfono y tu computadora se actualizan solos?',
-    help: 'Las actualizaciones cierran fallos de seguridad que los delincuentes ya conocen.',
+    title: '¿Tu teléfono y tu computadora instalan las actualizaciones solos?',
+    help: 'Las actualizaciones cierran fallos de seguridad que los delincuentes ya conocen. Los teléfonos suelen actualizarse solos; las computadoras a menudo esperan a que hagas clic.',
     options: {
-      yes: { label: 'Sí, se actualizan solos' },
-      no: { label: 'No, lo dejo para más tarde o no lo hago' },
+      yes: { label: 'Sí, todos mis dispositivos', hint: 'Elige esto también si solo tienes un teléfono' },
+      phone: { label: 'Mi teléfono sí, mi computadora no' },
+      computer: { label: 'Mi computadora sí, mi teléfono no' },
+      no: { label: 'Ninguno. Lo dejo para más tarde o no lo hago' },
       unsure: { label: 'No lo sé' },
     },
   },
@@ -72,11 +74,11 @@ export const questions: Record<string, QuestionText> = {
     },
   },
   travel: {
-    title: '¿Viajas a menudo a otros países?',
-    help: 'Los controles en las fronteras y las redes wifi desconocidas ponen tus dispositivos en más riesgo.',
+    title: '¿Con qué frecuencia viajas a otro país?',
+    help: 'Cuenta cada viaje al extranjero, por trabajo o por vacaciones. Los controles en las fronteras y las redes wifi desconocidas ponen tus dispositivos en más riesgo.',
     options: {
-      no: { label: 'Rara vez o nunca' },
-      often: { label: 'Sí, con regularidad' },
+      no: { label: 'Nunca, o una o dos veces al año' },
+      often: { label: 'Tres veces al año o más' },
     },
   },
   public_profile: {
