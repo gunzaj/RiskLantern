@@ -1,5 +1,6 @@
 import type { ActionBadge, MilestoneId, PlannedAction } from './types'
 import { unmetRequires } from './engine'
+import { isActionDone } from './progress'
 
 // Badge priority when several candidates qualify: things worth doing first
 // come first.
@@ -22,7 +23,7 @@ export function pickStarter(
   actions: PlannedAction[],
   done: Record<string, boolean>,
 ): PlannedAction | undefined {
-  const open = actions.filter((a) => !done[a.id])
+  const open = actions.filter((a) => !isActionDone(a, done))
   if (open.length === 0) return undefined
   // Never suggest a task whose requirements are still unfinished — suggest
   // the requirement instead. Falls back to all open tasks if everything

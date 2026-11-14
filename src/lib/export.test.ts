@@ -53,7 +53,7 @@ describe('buildReportHtml', () => {
 
   it('lists every defended threat, not just the first', () => {
     const html = buildReportHtml(plan, {})
-    expect(html).toContain('phishing, password reuse')
+    expect(html).toContain('Phishing &amp; impersonation scams, Reused &amp; leaked passwords')
   })
 
   it('carries only relevant truthy done keys, dropping stale and falsy entries', () => {

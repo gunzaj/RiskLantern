@@ -47,6 +47,11 @@ answers persist only in your browser's `localStorage` and can be erased with one
 - Vite + React 19 + TypeScript + Tailwind CSS v4
 - HashRouter (works on any static host with zero config)
 - Content lives in typed data modules (`src/content/`), so you can edit copy without touching logic
+- Available in English, German, Spanish, French, Portuguese (Brazil) and Italian. English is the source
+  text in `src/content/` and `src/i18n/locales/en.ts`; each other language is a folder in
+  `src/i18n/locales/<code>/` (UI strings plus translated content keyed by id), loaded on demand and
+  checked by `npm test` for missing keys, mismatched step counts and dropped tool names. To add a
+  language, copy a folder, translate it, and register it in `src/i18n/locales.ts` and `src/i18n/index.ts`.
 
 ## Develop
 

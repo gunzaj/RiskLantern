@@ -1,4 +1,6 @@
 import { QUESTIONS } from '../content/questions'
+import { localizeQuestion } from '../i18n/content'
+import { getLocale, t, type Locale } from '../i18n'
 import type { Answers, Question } from './types'
 
 function rawVisibleQuestions(answers: Answers): Question[] {
@@ -8,8 +10,8 @@ function rawVisibleQuestions(answers: Answers): Question[] {
 // The questions a user sees. Gates are resolved against the answers that are
 // still relevant, not the raw state: when "None of these" hides the crypto
 // question, its old answer must not keep the follow-up crypto questions visible.
-export function visibleQuestions(answers: Answers): Question[] {
-  return rawVisibleQuestions(relevantAnswers(answers))
+export function visibleQuestions(answers: Answers, locale: Locale = getLocale()): Question[] {
+  return rawVisibleQuestions(relevantAnswers(answers)).map((q) => localizeQuestion(q, locale))
 }
 
 // Answers to questions the user can currently see. Answers to hidden
@@ -53,23 +55,31 @@ export function normalizeSelection(question: Question, values: string[]): string
 
 // Sections shown to the user while answering. Kept separate from the content's
 // internal `section` field, which groups by scoring purpose, not reading order.
-export const QUESTION_GROUPS: { label: string; ids: string[] }[] = [
-  { label: 'Basics', ids: ['pm', 'email_mfa', 'sms_money', 'updates', 'device_backup'] },
-  { label: 'About you', ids: ['past_incidents', 'family', 'travel', 'public_profile', 'at_risk'] },
-  { label: 'Money', ids: ['money_accounts', 'invest_size', 'money_mfa', 'money_alerts'] },
-  { label: 'Worries', ids: ['worries'] },
-  { label: 'Crypto', ids: ['crypto_holdings', 'hww', 'seed_handling', 'backup', 'verify', 'passphrase'] },
+// Labels come from the UI dictionary as `group.<id>`.
+export type GroupId = 'basics' | 'about' | 'money' | 'worries' | 'crypto'
+
+export const QUESTION_GROUPS: { id: GroupId; ids: string[] }[] = [
+  { id: 'basics', ids: ['pm', 'email_mfa', 'sms_money', 'updates', 'device_backup'] },
+  { id: 'about', ids: ['past_incidents', 'family', 'travel', 'public_profile', 'at_risk'] },
+  { id: 'money', ids: ['money_accounts', 'invest_size', 'money_mfa', 'money_alerts'] },
+  { id: 'worries', ids: ['worries'] },
+  { id: 'crypto', ids: ['crypto_holdings', 'hww', 'seed_handling', 'backup', 'verify', 'passphrase'] },
 ]
 
-export function questionGroup(questionId: string): string | undefined {
-  return QUESTION_GROUPS.find((g) => g.ids.includes(questionId))?.label
+export function questionGroup(questionId: string, locale: Locale = getLocale()): string | undefined {
+  const group = QUESTION_GROUPS.find((g) => g.ids.includes(questionId))
+  return group && t(`group.${group.id}`, undefined, locale)
 }
 
 // The sections that currently have at least one visible question, in order.
-export function visibleGroups(answers: Answers): { label: string; questions: Question[] }[] {
-  const qs = visibleQuestions(answers)
+export function visibleGroups(
+  answers: Answers,
+  locale: Locale = getLocale(),
+): { id: GroupId; label: string; questions: Question[] }[] {
+  const qs = visibleQuestions(answers, locale)
   return QUESTION_GROUPS.map((g) => ({
-    label: g.label,
+    id: g.id,
+    label: t(`group.${g.id}`, undefined, locale),
     questions: qs.filter((q) => g.ids.includes(q.id)),
   })).filter((g) => g.questions.length > 0)
 }

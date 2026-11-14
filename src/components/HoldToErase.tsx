@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { burstFrom, clamp, prefersReducedMotion, toast } from '../lib/motion'
+import { useT } from '../i18n'
 import '../styles/dial.css'
 
 const HOLD_MS = 1400
@@ -8,7 +9,7 @@ const HOLD_MS = 1400
  *  A quick tap does nothing, so no confirm dialog is needed. */
 export function HoldToErase({
   onConfirm,
-  label = 'Hold to erase everything',
+  label,
   className = '',
   holdMs = HOLD_MS,
 }: {
@@ -17,6 +18,7 @@ export function HoldToErase({
   className?: string
   holdMs?: number
 }) {
+  const { t } = useT()
   const ref = useRef<HTMLButtonElement>(null)
   const hintId = useId()
   const [progress, setProgress] = useState(0)
@@ -41,9 +43,9 @@ export function HoldToErase({
     setIsHolding(false)
     setErased(true)
     burstFrom(ref.current, 30, 140)
-    toast('Erased from this browser')
+    toast(t('erase.toast'))
     timer.current = setTimeout(() => onConfirm(), prefersReducedMotion() ? 100 : 900)
-  }, [onConfirm])
+  }, [onConfirm, t])
 
   useEffect(() => {
     tickRef.current = (now: number) => {
@@ -84,12 +86,12 @@ export function HoldToErase({
   )
 
   const text = erased
-    ? 'Erased'
+    ? t('erase.erased')
     : progress > 0.02
       ? progress > 0.7
-        ? 'Almost gone…'
-        : 'Keep holding…'
-      : label
+        ? t('erase.almost')
+        : t('erase.keep')
+      : (label ?? t('erase.label'))
 
   return (
     <>
@@ -125,8 +127,7 @@ export function HoldToErase({
         <span>{text}</span>
       </button>
       <span id={hintId} className="sr-only">
-        Hold for a moment to erase your answers and progress from this browser. This cannot be
-        undone.
+        {t('erase.hint')}
       </span>
     </>
   )

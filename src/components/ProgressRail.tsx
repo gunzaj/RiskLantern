@@ -1,28 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Logo } from './ui'
 import { MiniLantern } from './Lantern'
-
-function useAnimatedNumber(target: number) {
-  const [value, setValue] = useState(target)
-  const current = useRef(target)
-  useEffect(() => {
-    const from = current.current
-    if (from === target) return
-    let raf = 0
-    const t0 = performance.now()
-    const step = (now: number) => {
-      const p = Math.min(1, (now - t0) / 600)
-      const eased = 1 - Math.pow(1 - p, 3)
-      const v = Math.round(from + (target - from) * eased)
-      current.current = v
-      setValue(v)
-      if (p < 1) raf = requestAnimationFrame(step)
-    }
-    raf = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(raf)
-  }, [target])
-  return value
-}
+import { useT } from '../i18n'
+import { useCountUp } from '../lib/motion'
 
 export function ProgressRail({
   visible,
@@ -39,8 +19,9 @@ export function ProgressRail({
   maxPoints: number
   threshold: number
 }) {
+  const { t, tp } = useT()
   const unlocked = completed >= threshold || earned >= maxPoints
-  const shownScore = useAnimatedNumber(unlocked ? earned : 0)
+  const shownScore = useCountUp(unlocked ? earned : 0)
   const [bannerOpen, setBannerOpen] = useState(false)
   const wasUnlocked = useRef(unlocked)
 
@@ -58,7 +39,7 @@ export function ProgressRail({
 
   return (
     <div
-      aria-label="Progress"
+      aria-label={t('rail.label')}
       className={`no-print fixed inset-x-0 z-40 border-stone-200/70 bg-surface/90 text-ink shadow-[0_1px_12px_rgba(0,0,0,0.06)] backdrop-blur-md transition-transform duration-300 ease-out max-md:bottom-0 max-md:border-t md:top-0 md:border-b ${
         visible ? 'translate-y-0' : 'max-md:translate-y-full md:-translate-y-full'
       }`}
@@ -109,10 +90,7 @@ export function ProgressRail({
                 ))}
               </span>
               <span className="font-data text-[10px] leading-tight tracking-wide text-muted max-sm:hidden">
-                Complete {Math.max(threshold - completed, 0)} more{' '}
-                {threshold - completed === 1 ? 'task' : 'tasks'}
-                <br />
-                to reveal your score
+                {tp('rail.unlock', Math.max(threshold - completed, 0))}
               </span>
             </>
           )}
@@ -126,18 +104,16 @@ export function ProgressRail({
       >
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-6 py-3">
           <div>
-            <p className="text-sm font-semibold">Security score unlocked</p>
+            <p className="text-sm font-semibold">{t('rail.unlocked')}</p>
             <p className="mt-0.5 text-xs text-muted">
-              {remaining > 0
-                ? `Only finished tasks count — single steps add nothing until the whole task is done.`
-                : 'Everything on your list is done.'}
+              {remaining > 0 ? t('rail.bannerPartial') : t('rail.bannerAll')}
             </p>
           </div>
           <button
             onClick={() => setBannerOpen(false)}
             className="-mr-3 min-h-11 shrink-0 px-3 text-xs font-medium text-muted hover:text-ink"
           >
-            Got it
+            {t('rail.gotIt')}
           </button>
         </div>
       </div>

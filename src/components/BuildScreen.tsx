@@ -2,12 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import '../styles/assessment.css'
 import { Logo } from './ui'
 import { burstFrom, clamp, prefersReducedMotion, wait } from '../lib/motion'
+import { useT } from '../i18n'
 
-const STEPS = [
-  'Sorting your answers',
-  'Weighing threats for someone like you',
-  'Drafting a short plan you can finish',
-]
+const STEPS = ['build.step1', 'build.step2', 'build.step3'] as const
 
 type Phase = 'running' | 'sealing' | 'done'
 
@@ -15,6 +12,7 @@ type Phase = 'running' | 'sealing' | 'done'
  *  glow rises, then we hand off. Skippable, and nearly instant under reduced
  *  motion. onDone fires once, whether by timer, button, or Skip. */
 export function BuildScreen({ onDone }: { onDone: () => void }) {
+  const { t } = useT()
   const [phase, setPhase] = useState<Phase>('running')
   const [stepState, setStepState] = useState<number>(0) // steps finished so far
   const [closed, setClosed] = useState(false)
@@ -94,8 +92,12 @@ export function BuildScreen({ onDone }: { onDone: () => void }) {
   }, [])
 
   const done = phase === 'done'
-  const title = done ? 'You’re all set' : phase === 'sealing' ? 'Sealing it up…' : 'We’re building your plan'
-  const sub = done ? 'Your plan is ready.' : 'Everything stays on this device.'
+  const title = done
+    ? t('build.title.done')
+    : phase === 'sealing'
+      ? t('build.title.sealing')
+      : t('build.title.running')
+  const sub = done ? t('build.sub.done') : t('build.sub.running')
 
   return (
     <div className="p-4">
@@ -105,7 +107,7 @@ export function BuildScreen({ onDone }: { onDone: () => void }) {
             onClick={finish}
             className="absolute right-6 top-5 z-10 min-h-11 rounded-full px-3 text-[13px] text-[#a39d95] hover:text-white"
           >
-            Skip
+            {t('build.skip')}
           </button>
         )}
         <div className={`build ${done ? 'done' : ''}`}>
@@ -139,7 +141,7 @@ export function BuildScreen({ onDone }: { onDone: () => void }) {
                     <path d="M2 7.4 5.6 11 12 3.4" />
                   </svg>
                 </span>
-                {s}
+                {t(s)}
               </li>
             ))}
           </ol>
@@ -149,7 +151,7 @@ export function BuildScreen({ onDone }: { onDone: () => void }) {
               disabled={!done}
               className="inline-flex min-h-11 items-center justify-center rounded-full bg-lantern-400 px-8 py-3 text-[15px] font-semibold text-on-accent disabled:pointer-events-none"
             >
-              Show my plan →
+              {t('build.show')}
             </button>
           </div>
         </div>

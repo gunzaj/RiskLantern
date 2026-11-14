@@ -3,7 +3,6 @@ import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
 import Landing from './pages/Landing'
 import Assessment from './pages/Assessment'
 import Plan from './pages/Plan'
-import ActionDetail from './pages/ActionDetail'
 import NotFound from './pages/NotFound'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { DEMO_ANSWERS } from './content/demo'
@@ -29,7 +28,6 @@ export default function App() {
           <Route path="/assessment" element={<Assessment />} />
           <Route path="/plan" element={<Plan />} />
           <Route path="/sample" element={<Plan demo={DEMO_ANSWERS} />} />
-          <Route path="/action/:id" element={<ActionDetail />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </HashRouter>

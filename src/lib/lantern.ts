@@ -1,12 +1,15 @@
 import { clamp } from './motion'
 
-export const LANTERN_STAGES: readonly { min: number; name: string; sub: string }[] = [
-  { min: 0, name: 'Unlit', sub: 'Every risk is still in the dark.' },
-  { min: 0.01, name: 'Ember', sub: 'A first spark. Keep going.' },
-  { min: 0.25, name: 'Flickering', sub: 'The flame has caught.' },
-  { min: 0.5, name: 'Glowing', sub: 'You can see the biggest risks now.' },
-  { min: 0.8, name: 'Radiant', sub: 'Almost nothing hides from you.' },
-  { min: 1, name: 'Fully lit', sub: 'Every task done. Nothing left in the dark.' },
+// Stage names and captions live in the UI dictionary as `lantern.stage.<id>.name` / `.sub`.
+export type LanternStageId = 'unlit' | 'ember' | 'flickering' | 'glowing' | 'radiant' | 'full'
+
+export const LANTERN_STAGES: readonly { min: number; id: LanternStageId }[] = [
+  { min: 0, id: 'unlit' },
+  { min: 0.01, id: 'ember' },
+  { min: 0.25, id: 'flickering' },
+  { min: 0.5, id: 'glowing' },
+  { min: 0.8, id: 'radiant' },
+  { min: 1, id: 'full' },
 ]
 
 /** Share of points earned, 0..1. */
@@ -30,9 +33,9 @@ export function visualLit(share: number): number {
 }
 
 /** Points left until the next stage, or null once fully lit. */
-export function nextStageHint(earned: number, max: number): { name: string; points: number } | null {
+export function nextStageHint(earned: number, max: number): { id: LanternStageId; points: number } | null {
   const share = litShare(earned, max)
   const next = LANTERN_STAGES.find((s) => s.min > share && s.min > 0.01)
   if (!next) return null
-  return { name: next.name, points: Math.max(1, Math.ceil(next.min * max - earned)) }
+  return { id: next.id, points: Math.max(1, Math.ceil(next.min * max - earned)) }
 }

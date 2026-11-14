@@ -4,8 +4,10 @@ import { createRoot } from 'react-dom/client'
 // Fonts are self-hosted so the app makes NO external requests at all. This matters:
 // the whole pitch is "your answers never leave your browser", so fetching a font
 // from Google on every page load would hand a visitor's IP to a third party and
-// contradict the promise. Latin subset only — the app is English-only and this keeps
-// the download small.
+// contradict the promise. Latin subset only: it covers English and the Western
+// European languages the app speaks (German, Spanish, French, Portuguese, Italian,
+// accents and ß included) and keeps the download small. A language outside that
+// range would need its own subset here.
 import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-500.css'
 import '@fontsource/inter/latin-600.css'
@@ -17,9 +19,14 @@ import '@fontsource/jetbrains-mono/latin-600.css'
 
 import './index.css'
 import App from './App.tsx'
+import { initLocale } from './i18n'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// Load the visitor's language first so the page never flashes English before
+// switching. A failed load falls back to English inside initLocale.
+void initLocale().then(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+})

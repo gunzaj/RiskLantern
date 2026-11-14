@@ -3,11 +3,11 @@ import { LANTERN_STAGES, litShare, nextStageHint, stageIndex, visualLit } from '
 
 describe('lantern', () => {
   it('maps share to stages', () => {
-    expect(LANTERN_STAGES[stageIndex(0)].name).toBe('Unlit')
-    expect(LANTERN_STAGES[stageIndex(0.05)].name).toBe('Ember')
-    expect(LANTERN_STAGES[stageIndex(0.25)].name).toBe('Flickering')
-    expect(LANTERN_STAGES[stageIndex(0.99)].name).toBe('Radiant')
-    expect(LANTERN_STAGES[stageIndex(1)].name).toBe('Fully lit')
+    expect(LANTERN_STAGES[stageIndex(0)].id).toBe('unlit')
+    expect(LANTERN_STAGES[stageIndex(0.05)].id).toBe('ember')
+    expect(LANTERN_STAGES[stageIndex(0.25)].id).toBe('flickering')
+    expect(LANTERN_STAGES[stageIndex(0.99)].id).toBe('radiant')
+    expect(LANTERN_STAGES[stageIndex(1)].id).toBe('full')
   })
 
   it('clamps the share and survives a zero max', () => {
@@ -24,8 +24,8 @@ describe('lantern', () => {
   })
 
   it('reports points to the next stage', () => {
-    expect(nextStageHint(0, 1000)).toEqual({ name: 'Flickering', points: 250 })
-    expect(nextStageHint(240, 1000)).toEqual({ name: 'Flickering', points: 10 })
+    expect(nextStageHint(0, 1000)).toEqual({ id: 'flickering', points: 250 })
+    expect(nextStageHint(240, 1000)).toEqual({ id: 'flickering', points: 10 })
     expect(nextStageHint(1000, 1000)).toBeNull()
   })
 })

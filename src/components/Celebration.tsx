@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { burstFrom, useCountUp } from '../lib/motion'
 import { Logo } from './ui'
+import { useT } from '../i18n'
 import '../styles/celebrate.css'
 
 const FOCUSABLE = 'button, [href], [tabindex]:not([tabindex="-1"])'
@@ -11,8 +12,8 @@ export function Celebration({
   score = 1000,
   onClose,
   onSave,
-  closeLabel = 'Back to plan',
-  saveLabel = 'Save plan',
+  closeLabel,
+  saveLabel,
 }: {
   open: boolean
   score?: number
@@ -21,6 +22,7 @@ export function Celebration({
   closeLabel?: string
   saveLabel?: string
 }) {
+  const { t } = useT()
   const ref = useRef<HTMLDivElement>(null)
   const lampRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -75,21 +77,20 @@ export function Celebration({
         <div ref={lampRef} className="cel-big">
           <Logo className="h-full w-full" live />
         </div>
-        <h2 id="celebrate-title">Fully lit.</h2>
-        <p className="cel-score" aria-label={`Score ${score} out of ${score}`}>
+        <h2 id="celebrate-title">{t('cel.title')}</h2>
+        <p className="cel-score" aria-label={t('cel.aria', { score })}>
           {shown} <small>/ {score}</small>
         </p>
         <p className="cel-msg">
-          Every task on your list is done. Revisit your plan when life changes: a new job, a bigger
-          balance, a new phone.
+          {t('cel.msg')}
         </p>
         <div className="cel-row">
           <button ref={closeRef} type="button" className="cel-btn primary" onClick={onClose}>
-            {closeLabel}
+            {closeLabel ?? t('cel.close')}
           </button>
           {onSave && (
             <button type="button" className="cel-btn" onClick={onSave}>
-              {saveLabel}
+              {saveLabel ?? t('cel.save')}
             </button>
           )}
         </div>

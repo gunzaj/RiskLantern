@@ -1,8 +1,9 @@
 import type { PlannedAction, PlanResult } from './types'
-import { BADGE_META } from './badges'
+import { badgeMeta } from './badges'
 import { milestoneLabel } from './milestones'
 import { scoreUnlockThreshold } from './progress'
-import { buildLearnPrompt } from './prompt'
+import { buildLearnPrompt, threatNames } from './prompt'
+import { getLocale, t, tp, type Locale } from '../i18n'
 
 function esc(s: string): string {
   return s
@@ -28,7 +29,8 @@ export function planFingerprint(plan: PlanResult): string {
   return (h >>> 0).toString(36)
 }
 
-function actionHtml(a: PlannedAction): string {
+function actionHtml(a: PlannedAction, locale: Locale): string {
+  const tr = (key: Parameters<typeof t>[0], vars?: Record<string, string | number>) => t(key, vars, locale)
   const warning = a.warning ? `<p class="warning">${esc(a.warning)}</p>` : ''
   const tools = (a.tools ?? [])
     .map(
@@ -54,7 +56,7 @@ function actionHtml(a: PlannedAction): string {
       )
       .join('')
     checklist = `
-      <div class="subs-head"><span class="subs-label">Step by step</span><span class="subs-count" id="count-${esc(a.id)}"></span></div>
+      <div class="subs-head"><span class="subs-label">${esc(tr('task.stepByStep'))}</span><span class="subs-count" id="count-${esc(a.id)}"></span></div>
       <ol class="subs">${subs}</ol>`
   } else {
     const steps = a.steps.map((s) => `<li>${esc(s)}</li>`).join('')
@@ -64,7 +66,7 @@ function actionHtml(a: PlannedAction): string {
   const box = a.subtasks?.length
     ? ''
     : `<label class="main-label">
-        <input type="checkbox" class="main-check" aria-label="Mark &quot;${esc(a.title)}&quot; as done" />
+        <input type="checkbox" class="main-check" aria-label="${esc(tr('export.markDone', { title: a.title }))}" />
         <span class="box main-box" aria-hidden="true"></span>
       </label>`
 
@@ -74,19 +76,19 @@ function actionHtml(a: PlannedAction): string {
       ${box}
       <div class="body">
         <h3><span class="title">${esc(a.title)}</span>
-          ${a.badges.map((b) => `<span class="badge" title="${esc(BADGE_META[b].hint)}">${esc(BADGE_META[b].label)}</span>`).join('')}
-          <span class="pts">+${a.points} pts</span>
+          ${a.badges.map((b) => `<span class="badge" title="${esc(badgeMeta(b, locale).hint)}">${esc(badgeMeta(b, locale).label)}</span>`).join('')}
+          <span class="pts">${esc(tr('export.pts', { points: a.points }))}</span>
           <span class="time">${esc(a.time)}</span>
         </h3>
         <p class="why">${esc(a.why)}</p>
         ${warning}
         ${checklist}
         <details class="aiprompt">
-          <summary>Learn more with AI — copy this prompt</summary>
-          <p class="aiprompt-help">Paste it into ChatGPT, Claude, Gemini, or any AI you like for a beginner-friendly walkthrough of this exact task.</p>
-          <pre>${esc(buildLearnPrompt(a))}</pre>
+          <summary>${esc(tr('export.aiSummary'))}</summary>
+          <p class="aiprompt-help">${esc(tr('promptbox.help'))}</p>
+          <pre>${esc(buildLearnPrompt(a, locale))}</pre>
         </details>
-        <p class="meta">Defends against: ${esc(a.threats.map((t) => t.replace(/-/g, ' ')).join(', '))}${tools ? ' &middot; Tools: ' + tools : ''}</p>
+        <p class="meta">${esc(tr('export.defends', { list: threatNames(a.threats, locale).join(', ') }))}${tools ? ' &middot; ' + esc(tr('export.tools', { list: '' })) + tools : ''}</p>
       </div>
     </div>
   </article>`
@@ -96,8 +98,10 @@ export function buildReportHtml(
   plan: PlanResult,
   done: Record<string, boolean>,
   exportedAt: number = Date.now(),
+  locale: Locale = getLocale(),
 ): string {
-  const date = new Date(exportedAt).toLocaleDateString(undefined, {
+  const tr = (key: Parameters<typeof t>[0], vars?: Record<string, string | number>) => t(key, vars, locale)
+  const date = new Date(exportedAt).toLocaleDateString(locale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -121,26 +125,20 @@ export function buildReportHtml(
     .map((id) => {
       const actions = plan.actions.filter((a) => a.milestone === id)
       if (actions.length === 0) return ''
-      return `<h2>${milestoneLabel(id)}</h2>${actions.map(actionHtml).join('')}`
+      return `<h2>${esc(milestoneLabel(id, locale))}</h2>${actions.map((a) => actionHtml(a, locale)).join('')}`
     })
     .join('')
 
   const worriesHtml = plan.worries.length
     ? `<details class="worries-wrap">
-<summary>What about your worries? <span>${plan.worries.length} checked</span></summary>
+<summary>${esc(tr('plan.worries.title'))} <span>${esc(tp('plan.worries.count', plan.worries.length, undefined, locale))}</span></summary>
 <ul class="worries">
 ${plan.worries
   .map(
     (w) => `  <li>
-    <span class="wtag ${w.verdict}">${w.verdict === 'high' ? 'real risk' : w.verdict === 'mid' ? 'real' : 'lower'}</span>
+    <span class="wtag ${w.verdict}">${esc(tr(`export.wtag.${w.verdict}`))}</span>
     <span class="wlabel">${esc(w.label)}</span>
-    <p>${
-      w.verdict === 'high'
-        ? `Yes, this is #${w.rank} of ${w.total} for you. Worth the worry.`
-        : w.verdict === 'mid'
-          ? `Real, but only #${w.rank} of ${w.total} for you — behind more likely things.`
-          : `Lower than most people assume — #${w.rank} of ${w.total}. Your plan focuses elsewhere first.`
-    }</p>
+    <p>${esc(tr(`export.worry.${w.verdict}`, { rank: w.rank, total: w.total }))}</p>
   </li>`,
   )
   .join('\n')}
@@ -159,12 +157,25 @@ ${plan.worries
 
   const threshold = scoreUnlockThreshold(plan.actions)
 
+  // Everything the script inside the file says, in the file's language. The
+  // lock message has two plural forms; the script picks one by count, using
+  // this locale's plural rules (decided here, since the file runs offline).
+  const lockedForms = (n: number) => tp('export.js.locked', n, { n: '{n}' }, locale)
+  const TEXT = {
+    tasksDone: tr('export.js.tasksDone', { done: '{done}', total: '{total}' }),
+    stepsDone: tr('export.js.stepsDone', { done: '{done}', total: '{total}' }),
+    complete: tr('export.js.complete'),
+    lockedOne: lockedForms(1),
+    lockedOther: lockedForms(2),
+    confirm: tr('export.js.confirm'),
+  }
+
   const html = `<!doctype html>
-<html lang="en">
+<html lang="${locale}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RiskLantern plan</title>
+<title>${esc(tr('export.docTitle'))}</title>
 <style>
   :root { --amber:#f59e0b; --ink:#1c1917; --muted:#6d6761; --line:#e7e5e4; }
   * { box-sizing:border-box; }
@@ -245,9 +256,9 @@ ${plan.worries
   <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 17c0-6.6 4-10.5 9-10.5S41 10.4 41 17" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"/><rect x="16" y="15" width="32" height="7" rx="3.5" fill="#f59e0b"/><circle cx="32" cy="39" r="14" fill="#fbbf24" opacity="0.4"/><path d="M20 25h24l-2.6 21.5a5 5 0 0 1-4.97 4.5h-8.86a5 5 0 0 1-4.97-4.5L20 25z" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><path d="M32 30.5c3.4 4 5.5 7 5.5 10.1a5.5 5.5 0 1 1-11 0c0-3.1 2.1-6.1 5.5-10.1z" fill="#fb923c"/><path d="M32 36.5c1.8 2.2 2.9 3.8 2.9 5.5a2.9 2.9 0 1 1-5.8 0c0-1.7 1.1-3.3 2.9-5.5z" fill="#fde047"/><rect x="18" y="52.5" width="28" height="6" rx="3" fill="#f59e0b"/></svg>
   <strong>RiskLantern</strong>
 </header>
-<p class="date">Saved ${esc(date)} &middot; ${esc(plan.tierName)} &middot; ${plan.actions.length} tasks</p>
+<p class="date">${esc(tr('export.saved', { date, tier: plan.tierName, tasks: tp('export.tasks', plan.actions.length, undefined, locale) }))}</p>
 <p class="eyebrow">${esc(plan.tierName)}</p>
-<h1>Your risks, ranked.</h1>
+<h1>${esc(tr('plan.heading'))}</h1>
 <p class="tier">${esc(plan.tierSummary)}</p>
 ${personas}
 
@@ -256,24 +267,26 @@ ${personas}
 
 ${worriesHtml}
 
-<h2>Your plan</h2>
+<h2>${esc(tr('plan.yourPlan'))}</h2>
 
 <div class="scorecard">
-  <div class="score locked" id="scorewrap"><span id="earned">0</span> <span>/ 1000 points</span></div>
+  <div class="score locked" id="scorewrap"><span id="earned">0</span> <span>${esc(tr('export.scoreSuffix', { max: 1000 }))}</span></div>
   <p class="lockmsg" id="lockmsg"></p>
   <div class="bar" id="bar" style="display:none"><div id="fill"></div></div>
-  <p class="tier"><span id="progress"></span> Only finished tasks count toward the score — ticking single steps does nothing until every step of that task is done. Your progress is saved in this file's browser storage.</p>
-  <p class="tier" style="font-size:12px">The 1000 points measure how much of your own plan you have finished, not how safe you are in absolute terms.</p>
-  <button class="reset" id="reset">Uncheck everything</button>
+  <p class="tier"><span id="progress"></span> ${esc(tr('export.progressNote'))}</p>
+  <p class="tier" style="font-size:12px">${esc(tr('export.scoreNote', { max: 1000 }))}</p>
+  <button class="reset" id="reset">${esc(tr('export.reset'))}</button>
 </div>
 
 ${milestones}
 
-<footer>Educational guidance only, not financial or professional security advice. Generated by RiskLantern.</footer>
+<footer>${esc(tr('export.footer'))}</footer>
 
 <script>
 (function () {
   var THRESHOLD = ${threshold};
+  var TEXT = ${scriptJson(TEXT)};
+  function fmt(s, vars) { return s.replace(/\\{(\\w+)\\}/g, function (m, k) { return k in vars ? vars[k] : m; }); }
   var ACTIONS = ${scriptJson(plan.actions.map((a) => ({ id: a.id, points: a.points, subs: a.subtasks?.length ?? 0 })))};
   var done = ${scriptJson(carried)};
   // One storage slot per plan. Progress saved from this file (or a later
@@ -314,13 +327,13 @@ ${milestones}
         for (var j = 0; j < a.subs; j++) { if (done[id + ':' + j]) n++; }
         var label = document.getElementById('count-' + id);
         if (label) {
-          label.textContent = n + ' of ' + a.subs;
-          if (complete) { label.textContent += ' \\u00b7 done'; }
+          label.textContent = fmt(TEXT.stepsDone, { done: n, total: a.subs });
+          if (complete) { label.textContent += ' \\u00b7 ' + TEXT.complete; }
         }
       }
       if (complete) { earned += parseInt(el.getAttribute('data-points'), 10); count++; }
     });
-    document.getElementById('progress').textContent = count + ' of ' + ACTIONS.length + ' tasks done.';
+    document.getElementById('progress').textContent = fmt(TEXT.tasksDone, { done: count, total: ACTIONS.length });
     if (count >= THRESHOLD) {
       document.getElementById('scorewrap').classList.remove('locked');
       document.getElementById('lockmsg').style.display = 'none';
@@ -335,9 +348,10 @@ ${milestones}
       document.getElementById('fill').style.width = '0%';
       document.getElementById('earned').textContent = '0';
       document.getElementById('lockmsg').style.display = '';
-      document.getElementById('lockmsg').textContent =
-        'Security score locked \\u2014 complete ' + (THRESHOLD - count) +
-        (THRESHOLD - count === 1 ? ' more task' : ' more tasks') + ' to reveal it. Single steps don\\u2019t count until the whole task is done.';
+      document.getElementById('lockmsg').textContent = fmt(
+        THRESHOLD - count === 1 ? TEXT.lockedOne : TEXT.lockedOther,
+        { n: THRESHOLD - count }
+      );
     }
   }
 
@@ -364,7 +378,7 @@ ${milestones}
   });
 
   document.getElementById('reset').addEventListener('click', function () {
-    if (!window.confirm('Uncheck every item in this plan?')) return;
+    if (!window.confirm(TEXT.confirm)) return;
     done = {};
     save();
     render();
@@ -379,8 +393,12 @@ ${milestones}
   return html
 }
 
-export function exportReport(plan: PlanResult, done: Record<string, boolean>): void {
-  const html = buildReportHtml(plan, done)
+export function exportReport(
+  plan: PlanResult,
+  done: Record<string, boolean>,
+  locale: Locale = getLocale(),
+): void {
+  const html = buildReportHtml(plan, done, Date.now(), locale)
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
@@ -389,5 +407,7 @@ export function exportReport(plan: PlanResult, done: Record<string, boolean>): v
   document.body.appendChild(a)
   a.click()
   a.remove()
-  URL.revokeObjectURL(url)
+  // Safari starts the download asynchronously; revoking in the same tick can
+  // cancel it.
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

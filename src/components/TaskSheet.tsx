@@ -4,6 +4,7 @@ import { milestoneLabel } from '../lib/milestones'
 import { isActionDone, subtaskProgress } from '../lib/progress'
 import type { PlannedAction } from '../lib/types'
 import { TaskDetail } from './TaskDetail'
+import { useT } from '../i18n'
 import '../styles/sheet.css'
 
 export interface TaskSheetProps {
@@ -31,6 +32,7 @@ export function TaskSheet({
   onSetDone,
   onOpenOther,
 }: TaskSheetProps) {
+  const { t } = useT()
   const open = action !== null
   // Keep rendering the last task while the sheet slides away.
   const [shown, setShown] = useState<PlannedAction | null>(action)
@@ -58,6 +60,14 @@ export function TaskSheet({
     dragYRef.current = 0
   }, [id])
 
+  // The parent passes a fresh onClose on every render. Reading it through a
+  // ref keeps the effect below tied to open/close only; otherwise each tick of
+  // a subtask re-ran it and pulled focus back to the dialog.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
+
   // Focus in, focus back out, lock page scroll, Esc to close.
   useEffect(() => {
     if (!open) return
@@ -67,7 +77,7 @@ export function TaskSheet({
     sheetRef.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose()
+        onCloseRef.current()
       } else if (e.key === 'Tab' && sheetRef.current) {
         const els = [...sheetRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
           (el) => el.offsetParent !== null,
@@ -91,7 +101,7 @@ export function TaskSheet({
       document.body.style.overflow = prevOverflow
       openerRef.current?.focus?.({ preventScroll: true })
     }
-  }, [open, onClose])
+  }, [open])
 
   const setY = useCallback((y: number) => {
     dragYRef.current = y
@@ -182,12 +192,12 @@ export function TaskSheet({
                       : 'border border-transparent bg-ink text-paper hover:bg-ink/90'
                   }`}
                 >
-                  {complete ? '✓ Done · undo' : 'Mark done'}
+                  {complete ? t('sheet.doneUndo') : t('sheet.markDone')}
                 </button>
               )}
               <button
                 onClick={onClose}
-                aria-label="Close"
+                aria-label={t('sheet.close')}
                 className="-mr-3 grid h-11 w-11 place-items-center rounded-full text-xl text-muted transition-colors hover:bg-stone-100 hover:text-ink focus-visible:outline-2 focus-visible:outline-lantern-500"
               >
                 ✕
@@ -200,7 +210,7 @@ export function TaskSheet({
             aria-valuenow={Math.round(pct)}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Task progress"
+            aria-label={t('sheet.progress')}
           >
             <div
               className={`task-progress-bar h-full rounded-[3px] ${complete ? 'bg-sage-500' : 'bg-lantern-400'}`}
