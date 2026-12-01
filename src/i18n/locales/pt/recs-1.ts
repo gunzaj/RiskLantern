@@ -150,7 +150,7 @@ export const recs1: Record<string, RecText> = {
     tools: [{}],
   },
   'kill-sms-2fa': {
-    title: 'Pare de usar mensagens de texto como fator de segurança',
+    title: "Pare de depender de códigos por SMS",
     time: '~15 minutos',
     need: 'Seu celular com um aplicativo autenticador instalado, além de papel e caneta.',
     warning:
@@ -182,7 +182,7 @@ export const recs1: Record<string, RecText> = {
     tools: [authenticatorTools[0], authenticatorTools[1], authenticatorTools[2]],
   },
   'carrier-pin': {
-    title: 'Adicione um PIN de bloqueio de portabilidade na sua operadora',
+    title: "Proteja o seu número com um PIN na sua operadora",
     time: '~10 minutos',
     need: 'O aplicativo ou o telefone de atendimento da sua operadora, e o login da sua conta ou o seu documento.',
     learn: [
@@ -256,14 +256,21 @@ export const recs1: Record<string, RecText> = {
       'Se o seu gerenciador de senhas tiver um e-mail de recuperação, coloque este endereço também.',
       'Regra para o futuro: nunca dê este endereço a lojas, newsletters ou redes sociais.',
     ],
-    tools: [{}, {}],
+    toolsTitle: "Escolha um provedor de e-mail",
+    tools: [
+      { tags: ["Plano gratuito", "Suíça"], note: "Grátis para começar e fácil de usar, de uma empresa suíça de privacidade. Uma boa primeira escolha." },
+      { tags: ["Plano gratuito", "Alemanha"], note: "Grátis para começar, da Alemanha. Criptografa a sua caixa de entrada, a agenda e os contatos." },
+      { tags: ["Pago", "Países Baixos"], note: "Um provedor pago dos Países Baixos. Permite criar endereços extras para cadastros." },
+      { tags: ["Pago", "Alemanha"], note: "Um provedor pago e barato da Alemanha, que existe há muitos anos." },
+      { tags: ["Pago", "Alemanha"], note: "Cerca de um euro por mês, da Alemanha. Sem anúncios e sem rastreamento." },
+    ],
   },
   'email-alias': {
     title: 'Use aliases de e-mail nos novos cadastros',
     time: '~15 minutos',
-    why: 'Os aliases (Addy.io, AliasVault, SimpleLogin, Ocultar Meu E-mail da Apple) encaminham para a sua caixa de entrada verdadeira, mas mantêm o seu endereço real fora das bases de dados. Quando um alias recebe spam ou vaza, você sabe exatamente quem vazou e pode desligá-lo.',
+    why: 'Os aliases (Addy.io, SimpleLogin, Ocultar Meu E-mail da Apple) encaminham para a sua caixa de entrada verdadeira, mas mantêm o seu endereço real fora das bases de dados. Quando um alias recebe spam ou vaza, você sabe exatamente quem vazou e pode desligá-lo.',
     steps: [
-      'Ative o Ocultar Meu E-mail (Apple) ou instale o Addy.io, o AliasVault ou o SimpleLogin.',
+      'Ative o Ocultar Meu E-mail (Apple) ou instale o Addy.io ou o SimpleLogin.',
       'Use um alias novo em cada cadastro novo.',
       'Mantenha o seu endereço principal, sem graça e bem protegido, para banco e família.',
     ],
@@ -275,7 +282,14 @@ export const recs1: Record<string, RecText> = {
       'Dê um nome como “nomedaloja-data” para lembrar para quem ele era.',
       'Quando um alias começar a receber spam, desligue só esse alias. Todo o resto continua funcionando.',
     ],
-    tools: [{}, {}, {}],
+    toolsTitle: "Escolha um serviço de alias",
+    tools: [
+      { tags: ["Plano gratuito", "Código aberto"], note: "De código aberto, da empresa por trás do Proton Mail. Grátis para começar. Uma boa primeira escolha." },
+      { tags: ["Plano gratuito", "Código aberto"], note: "De código aberto, com um plano gratuito generoso." },
+      { tags: ["Grátis"], note: "Grátis e o mais simples de configurar. Também remove rastreadores dos e-mails que você recebe." },
+      { tags: ["Plano gratuito"], note: "Da Mozilla, criadora do Firefox. O plano gratuito cobre alguns poucos aliases." },
+    ],
+    builtIn: [{ name: "Ocultar Meu E-mail (iPhone, Mac)", note: "Já vem nos aparelhos da Apple para quem paga o iCloud+. Ajustes → [seu nome] → iCloud → Ocultar Meu E-mail.", tags: ["Integrado"] }],
   },
   'updates-on': {
     title: 'Ative as atualizações automáticas em todos os aparelhos',
@@ -309,22 +323,22 @@ export const recs1: Record<string, RecText> = {
   'official-apps': {
     title: 'Instale aplicativos apenas de lojas oficiais',
     time: '~20 minutos',
-    why: 'Aplicativos de carteira falsos e malwares disfarçados de “produtividade” costumam chegar por downloads diretos, anúncios e lojas de terceiros. As lojas oficiais não são perfeitas, mas filtram a maior parte do malware comum.',
+    why: 'Aplicativos falsos de banco e de carteira e malwares disfarçados de “produtividade” costumam chegar por downloads diretos, anúncios e lojas de terceiros. As lojas oficiais não são perfeitas, mas filtram a maior parte do malware comum.',
     steps: [
       'Desinstale tudo o que você instalou por fora da loja ou de que não se lembra de ter instalado.',
-      'Baixe aplicativos de carteira e de corretora de cripto apenas pelo link do site do próprio fabricante.',
+      'Baixe aplicativos de banco, de investimento e de carteira apenas pelo link do site da própria empresa.',
       'Revise as extensões do navegador. Remova todas as que você não usa de verdade.',
     ],
     subtasks: [
       'Abra a lista de aplicativos do seu celular e role por ela com calma.',
       'Apague tudo de que você não se lembra de ter instalado, além de qualquer coisa instalada por fora da loja oficial.',
       'No navegador: abra o menu de extensões e remova todas as que você não usa de verdade.',
-      'Se você removeu um aplicativo de carteira ou de corretora de cripto de que realmente precisa: reinstale-o por um link do site oficial do fabricante.',
+      'Se você removeu um aplicativo de banco, de investimento ou de carteira de que realmente precisa: reinstale-o por um link do site oficial da empresa.',
       'Salve esses sites oficiais nos favoritos. A partir de agora, acesse-os pelos favoritos, nunca por resultados de busca ou anúncios.',
     ],
   },
   'screen-lock': {
-    title: 'Confirme que o bloqueio de tela e o apagamento remoto estão ativados',
+    title: "Confira se os seus aparelhos se bloqueiam e podem ser apagados à distância",
     time: '~10 minutos',
     why: 'Um celular roubado e desbloqueado é um kit de invasão de contas: e-mail, aplicativos autenticadores, sessões salvas. Nos celulares modernos, a proteção já vem pronta e quase não dá trabalho. Só precisa ser ativada.',
     steps: [
@@ -342,7 +356,7 @@ export const recs1: Record<string, RecText> = {
     ],
   },
   'lockdown-mode': {
-    title: 'Considere o Modo de Isolamento (Apple) ou um reforço equivalente',
+    title: "Coloque o seu celular no modo de segurança mais rígido",
     time: '~15 minutos',
     why: 'Se você tem adversários capazes, o Modo de Isolamento da Apple desativa os caminhos de ataque usados por spywares mercenários. Foi feito exatamente para pessoas que são visadas por quem são.',
     steps: [

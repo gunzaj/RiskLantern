@@ -7,7 +7,7 @@ const BODY = 'M20 25h24l-2.6 21.5a5 5 0 0 1-4.97 4.5h-8.86a5 5 0 0 1-4.97-4.5L20
 
 /** The logo lantern, drawn in layers that all follow --lit: the glass fills,
  *  the flame grows, the halo widens. Size comes from the parent. */
-function LanternMark() {
+export function LanternMark() {
   const gid = useId().replace(/:/g, '')
   return (
     <div className="lantern-mark" data-lantern-mark>
@@ -61,11 +61,13 @@ export function Lantern({
   max,
   showPoints,
   className = '',
+  glow,
 }: {
   earned: number
   max: number
   showPoints: boolean
   className?: string
+  glow?: number
 }) {
   const { t } = useT()
   const share = litShare(earned, max)
@@ -73,7 +75,7 @@ export function Lantern({
   return (
     <div
       className={`night-panel lantern-panel no-print${share >= 1 ? ' full' : ''} ${className}`}
-      style={litStyle(earned, max)}
+      style={litStyle(glow ?? earned, max)}
     >
       <p className="lantern-eyebrow font-data text-[11px] font-semibold uppercase tracking-[0.18em]">
         {t('lantern.eyebrow')}
@@ -104,10 +106,14 @@ export function HangingLantern({
   max,
   showPoints,
   threats,
+  glow,
 }: {
   earned: number
   max: number
   showPoints: boolean
+  /** Points-equivalent of work in progress: steps ticked inside unfinished
+   *  tasks light the flame a little, though only finished tasks score. */
+  glow?: number
   threats: { id: string; name: string; covered: boolean }[]
 }) {
   const { t } = useT()
@@ -116,10 +122,10 @@ export function HangingLantern({
   const hint = showPoints ? nextStageHint(earned, max) : null
   return (
     <>
-      <div className="hang-wash no-print" style={litStyle(earned, max)} aria-hidden="true" />
+      <div className="hang-wash no-print" style={litStyle(glow ?? earned, max)} aria-hidden="true" />
       <aside
         className={`hang no-print${share >= 1 ? ' full' : ''}`}
-        style={litStyle(earned, max)}
+        style={litStyle(glow ?? earned, max)}
         aria-label={t('lantern.eyebrow')}
       >
         <div className="hang-chain" aria-hidden="true" />
@@ -153,9 +159,19 @@ export function HangingLantern({
 }
 
 /** Small live lantern for the progress rail. */
-export function MiniLantern({ earned, max, className = '' }: { earned: number; max: number; className?: string }) {
+export function MiniLantern({
+  earned,
+  max,
+  className = '',
+  glow,
+}: {
+  earned: number
+  max: number
+  className?: string
+  glow?: number
+}) {
   return (
-    <span className={`mini-lantern ${className}`} style={litStyle(earned, max)}>
+    <span className={`mini-lantern ${className}`} style={litStyle(glow ?? earned, max)}>
       <LanternMark />
     </span>
   )

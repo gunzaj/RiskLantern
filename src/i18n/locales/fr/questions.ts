@@ -113,9 +113,9 @@ export const questions: Record<string, QuestionText> = {
     title: 'À peu près combien y a-t-il en tout sur tes comptes en banque et tes placements ?',
     help: 'Ne compte pas la crypto, on te pose la question plus tard. Une estimation à la louche suffit. Toi seul peux voir cette réponse.',
     options: {
-      small: { label: 'Moins de 10 000 $' },
-      medium: { label: 'De 10 000 $ à 100 000 $' },
-      large: { label: 'Plus de 100 000 $' },
+      small: { label: 'Moins de 10 000 €' },
+      medium: { label: 'De 10 000 € à 100 000 €' },
+      large: { label: 'Plus de 100 000 €' },
     },
   },
   money_mfa: {
@@ -164,9 +164,9 @@ export const questions: Record<string, QuestionText> = {
     help: 'Une estimation à la louche suffit. Toi seul peux voir cette réponse.',
     options: {
       none: { label: 'Aucune' },
-      small: { label: 'Moins de 1 000 $', hint: 'De l’argent de poche' },
-      medium: { label: 'De 1 000 $ à 50 000 $', hint: 'Une épargne qui compte' },
-      large: { label: 'Plus de 50 000 $', hint: 'Une somme qui change une vie' },
+      small: { label: 'Moins de 1 000 €', hint: 'De l’argent de poche' },
+      medium: { label: 'De 1 000 € à 50 000 €', hint: 'Une épargne qui compte' },
+      large: { label: 'Plus de 50 000 €', hint: 'Une somme qui change une vie' },
     },
   },
   crypto_where: {

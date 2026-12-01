@@ -11,7 +11,9 @@ export function ProgressRail({
   earned,
   maxPoints,
   threshold,
+  glow,
 }: {
+  glow?: number
   visible: boolean
   completed: number
   total: number
@@ -46,7 +48,7 @@ export function ProgressRail({
     >
       <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-2.5 sm:gap-4 md:px-6">
         <span key={completed} className="flare relative shrink-0">
-          <MiniLantern earned={earned} max={maxPoints} />
+          <MiniLantern earned={earned} max={maxPoints} glow={glow} />
           <Logo className="h-6 w-6 max-[1139px]:hidden" />
         </span>
         <span

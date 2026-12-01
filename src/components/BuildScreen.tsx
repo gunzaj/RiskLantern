@@ -4,17 +4,30 @@ import { Logo } from './ui'
 import { burstFrom, clamp, prefersReducedMotion, wait } from '../lib/motion'
 import { useT } from '../i18n'
 
-const STEPS = ['build.step1', 'build.step2', 'build.step3'] as const
-
 type Phase = 'running' | 'sealing' | 'done'
 
-/** The beat between the last answer and the plan: the lantern seals, the
- *  glow rises, then we hand off. Skippable, and nearly instant under reduced
- *  motion. onDone fires once, whether by timer, button, or Skip. */
-export function BuildScreen({ onDone }: { onDone: () => void }) {
-  const { t } = useT()
+/** What the plan holds, shown while it is "built": real numbers from the
+ *  answers just given, not generic progress lines. */
+export interface BuildFacts {
+  risks: number
+  steps: number
+  skips: number
+}
+
+const FACTS = [
+  { key: 'risks', label: 'build.fact.risks' },
+  { key: 'steps', label: 'build.fact.steps' },
+  { key: 'skips', label: 'build.fact.skips' },
+] as const
+
+/** The beat between the last answer and the plan: about three seconds in
+ *  which the numbers land one by one and the lantern lights. Skippable, and
+ *  nearly instant under reduced motion. onDone fires once, whether by timer,
+ *  button, or Skip. */
+export function BuildScreen({ onDone, facts }: { onDone: () => void; facts: BuildFacts }) {
+  const { t, tp } = useT()
   const [phase, setPhase] = useState<Phase>('running')
-  const [stepState, setStepState] = useState<number>(0) // steps finished so far
+  const [shown, setShown] = useState<number>(0) // facts revealed so far
   const [closed, setClosed] = useState(false)
   const [merged, setMerged] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -43,13 +56,12 @@ export function BuildScreen({ onDone }: { onDone: () => void }) {
 
     async function run() {
       setLit(0.05)
-      await wait(500)
+      await wait(300)
       if (!ok()) return
-      const total = 3600
-      const reduced = prefersReducedMotion()
+      const total = 1950
       const bar = barRef.current
       if (bar) {
-        bar.style.transition = `width ${reduced ? 80 : total}ms cubic-bezier(.4,.1,.3,1)`
+        bar.style.transition = `width ${prefersReducedMotion() ? 80 : total}ms cubic-bezier(.4,.1,.3,1)`
         bar.style.width = '100%'
       }
       const t0 = performance.now()
@@ -59,10 +71,10 @@ export function BuildScreen({ onDone }: { onDone: () => void }) {
         if (!skipRef.current) requestAnimationFrame(tick)
       }
       tick()
-      for (let i = 0; i < STEPS.length; i++) {
-        await wait(1150)
+      for (let i = 0; i < FACTS.length; i++) {
+        await wait(650)
         if (!ok()) return
-        setStepState(i + 1)
+        setShown(i + 1)
       }
       await seal()
     }
@@ -71,15 +83,15 @@ export function BuildScreen({ onDone }: { onDone: () => void }) {
       if (!alive) return
       setPhase('sealing')
       setClosed(true)
-      await wait(1100)
+      await wait(450)
       if (!alive) return
       setMerged(true)
-      await wait(750)
+      await wait(350)
       if (!alive) return
       setLit(1)
       setPhase('done')
       burstFrom(lampRef.current, 22, 120)
-      await wait(1700)
+      await wait(1400)
       if (alive) finish()
     }
 
@@ -130,21 +142,17 @@ export function BuildScreen({ onDone }: { onDone: () => void }) {
             {title}
           </h2>
           <p className="mt-2 text-sm text-[#a39d95]">{sub}</p>
+          <ul className="b-facts">
+            {FACTS.map((f, i) => (
+              <li key={f.key} className={i < shown || done ? 'in' : undefined}>
+                <b className="font-data">{facts[f.key]}</b>
+                <span>{tp(f.label, facts[f.key])}</span>
+              </li>
+            ))}
+          </ul>
           <div className="b-bar" aria-hidden="true">
             <i ref={barRef} />
           </div>
-          <ol className="b-steps">
-            {STEPS.map((s, i) => (
-              <li key={s} className={i < stepState ? 'ok' : i === stepState && !done ? 'act' : ''}>
-                <span className="bullet">
-                  <svg viewBox="0 0 14 14" aria-hidden="true">
-                    <path d="M2 7.4 5.6 11 12 3.4" />
-                  </svg>
-                </span>
-                {t(s)}
-              </li>
-            ))}
-          </ol>
           <div className="b-actions">
             <button
               onClick={finish}

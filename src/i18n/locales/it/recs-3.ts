@@ -60,12 +60,12 @@ export const recs3: Record<string, RecText> = {
     ],
     why: 'Tratta le crypto come i contanti: un po’ nell’app wallet sul telefono per tutti i giorni, il resto su un hardware wallet. Così un virus, un telefono rubato o un errore possono arrivare solo alla cifra piccola.',
     steps: [
-      'Nell’app wallet sul telefono tieni meno di 1.000 $ circa, o quanto porteresti in contanti.',
+      'Nell’app wallet sul telefono tieni meno di 1.000 € circa, o quanto porteresti in contanti.',
       'Tutto il resto va sull’hardware wallet.',
       'Ricarica l’app quando sta per finire, invece di tenerci di più.',
     ],
     subtasks: [
-      'Decidi la tua cifra «da contanti»: una somma che potresti perdere senza che ti faccia male (per esempio meno di 1.000 $).',
+      'Decidi la tua cifra «da contanti»: una somma che potresti perdere senza che ti faccia male (per esempio meno di 1.000 €).',
       'Configura, o tieni, una sola app wallet sul telefono, solo per le spese di tutti i giorni.',
       'Fatti mostrare un indirizzo di ricezione dal tuo hardware wallet.',
       'Invia a quell’indirizzo tutto quello che supera la tua cifra da contanti.',
@@ -170,7 +170,7 @@ export const recs3: Record<string, RecText> = {
     tools: [{}, {}],
   },
   'inheritance-letter': {
-    title: 'Scrivi istruzioni di recupero in parole semplici',
+    title: "Scrivi come recuperare le tue crypto",
     time: 'circa un’ora',
     why: 'Senza istruzioni, il tuo erede riceve confusione, non monete. La lettera spiega cosa esiste e come cominciare. Non deve mai contenere i segreti stessi.',
     steps: [
@@ -189,7 +189,7 @@ export const recs3: Record<string, RecText> = {
     ],
   },
   'travel-protocol': {
-    title: 'Adotta un protocollo di viaggio per i dispositivi',
+    title: "Viaggia in sicurezza con il tuo hardware wallet",
     time: '~30 minuti',
     why: 'Frontiere e transiti aggiungono il rischio di sequestro e furto. La regola di base: non portare mai l’hardware wallet e il suo backup nella stessa borsa. Meglio ancora, mai nello stesso viaggio.',
     steps: [
@@ -209,16 +209,16 @@ export const recs3: Record<string, RecText> = {
   'low-profile': {
     title: 'Fai silenzio su ciò che possiedi',
     time: '~30 minuti',
-    why: 'La difesa n. 1 contro gli attacchi con la chiave inglese e le truffe mirate non costa niente: non farti trovare. Gli attaccanti scelgono bersagli che possono identificare. Ogni post, ostentazione o fuga di dati che collega il tuo nome a ciò che possiedi alza tutti i rischi fisici insieme.',
+    why: 'La difesa migliore contro le rapine e le truffe mirate non costa niente: non farti trovare. Gli attaccanti scelgono bersagli che possono identificare. Ogni post, ostentazione o fuga di dati che collega il tuo nome a ciò che possiedi alza tutti i rischi fisici insieme.',
     steps: [
       'Elimina i vecchi post che mostrano ciò che possiedi, guadagni o foto dei tuoi risparmi.',
-      'Non parlare di quante crypto hai in chat pubbliche, in streaming o con conoscenti.',
+      'Non parlare di quanto possiedi in chat pubbliche, in streaming o con conoscenti.',
       'Guarda cosa emerge da una ricerca del tuo nome sui data broker; richiedi la rimozione dove possibile.',
     ],
     subtasks: [
       'Scorri la cronologia dei tuoi post su ogni piattaforma che usi ed elimina tutto ciò che mostra ciò che possiedi, guadagni o foto dei tuoi risparmi.',
-      'Controlla le biografie dei tuoi profili per indizi (la parola «bitcoin», un avatar con gli occhi laser, emoji di wallet) e ripulisci.',
-      'Cerca il tuo nome insieme a «bitcoin» e «crypto» in una finestra del browser privata. Annota cosa possono vedere gli estranei.',
+      'Controlla le biografie dei tuoi profili per indizi (parole come «investitore» o «bitcoin», emoji di soldi o di wallet) e ripulisci.',
+      'Cerca il tuo nome insieme a parole come «investitore», «crypto» o la tua azienda in una finestra del browser privata. Annota cosa possono vedere gli estranei.',
       'Smetti di seguire o silenzia le community in cui hai scritto in passato di importi.',
       'Controlla i principali siti di data broker per il tuo nome e invia i loro moduli di cancellazione/rimozione dove offerti.',
       'D’ora in poi: parla in pubblico di prezzi e tecnologia, mai di ciò che possiedi tu personalmente.',

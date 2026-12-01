@@ -2,12 +2,13 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { Answers } from '../lib/types'
 import { normalizeSelection, visibleGroups, visibleQuestions } from '../lib/questions'
-import { clearDraft, load, loadDraft, save, saveDraft } from '../lib/storage'
+import { clearDraft, load, loadDraft, loadFull, save, saveDraft } from '../lib/storage'
 import { usePageTitle } from '../lib/usePageTitle'
 import { Button, Logo } from '../components/ui'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { useT } from '../i18n'
-import { BuildScreen } from '../components/BuildScreen'
+import { BuildScreen, type BuildFacts } from '../components/BuildScreen'
+import { buildPlan } from '../lib/engine'
 import { prefersReducedMotion } from '../lib/motion'
 import '../styles/assessment.css'
 
@@ -92,7 +93,9 @@ export default function Assessment() {
   const [step, setStep] = useState(() => (initial.editing ? 0 : firstUnansweredStep(initial.answers)))
 
   const [dir, setDir] = useState<1 | -1>(1)
-  const [building, setBuilding] = useState(false)
+  const [building, setBuilding] = useState<BuildFacts | null>(null)
+  // Shown above the first question of a new section: what was just finished.
+  const [sectionNote, setSectionNote] = useState<{ forId: string; group: string; minutes: number } | null>(null)
   const emberRef = useRef<HTMLSpanElement>(null)
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
@@ -117,9 +120,11 @@ export default function Assessment() {
   const safeStep = Math.min(step, Math.max(0, questions.length - 1))
   const question = questions[safeStep]
   const total = questions.length
-  const progress = total > 0 ? Math.round((safeStep / total) * 100) : 0
-
   const currentValues = question ? (answers[question.id] ?? []) : []
+  // An answered question counts, so the bar moves on the pick and the last
+  // question can reach 100%.
+  const progress =
+    total > 0 ? Math.round(((safeStep + (currentValues.length > 0 ? 1 : 0)) / total) * 100) : 0
 
   // Move to the next visible question (or finish) given a possibly-updated
   // answers object, so callers can advance in the same tick they answer.
@@ -129,6 +134,15 @@ export default function Assessment() {
     const idx = qs.findIndex((q) => q.id === question.id)
     clearTimeout(advanceTimer.current)
     if (idx + 1 < qs.length) {
+      const groups = visibleGroups(from, locale)
+      const groupOf = (id: string) => groups.find((g) => g.questions.some((q) => q.id === id))
+      const finished = groupOf(question.id)
+      const next = qs[idx + 1]
+      // About twelve seconds a question, rounded up to whole minutes.
+      const minutes = Math.max(1, Math.ceil(((qs.length - idx - 1) * 12) / 60))
+      setSectionNote(
+        finished && finished !== groupOf(next.id) ? { forId: next.id, group: finished.label, minutes } : null,
+      )
       setDir(1)
       setStep(idx + 1)
     } else {
@@ -169,6 +183,7 @@ export default function Assessment() {
     const idx = qs.findIndex((q) => q.id === question.id)
     clearTimeout(advanceTimer.current)
     if (idx > 0) {
+      setSectionNote(null)
       setDir(-1)
       setStep(idx - 1)
     } else navigate('/')
@@ -179,7 +194,14 @@ export default function Assessment() {
   function startBuild(final: Answers) {
     clearDraft()
     save({ answers: final, done: load().done })
-    setBuilding(true)
+    // The build screen shows what the plan really holds.
+    const plan = buildPlan(final, locale, { full: loadFull() })
+    setBuilding({
+      risks: Math.min(3, plan.threats.length),
+      steps: plan.actions.length,
+      // Three pieces of common advice are always on the skip list.
+      skips: 3 + plan.skipped.length,
+    })
   }
 
   function finish() {
@@ -188,7 +210,7 @@ export default function Assessment() {
   }
 
   if (building) {
-    return <BuildScreen onDone={() => navigate('/plan', { replace: true })} />
+    return <BuildScreen facts={building} onDone={() => navigate('/plan', { replace: true })} />
   }
 
   if (!question) return null
@@ -200,8 +222,23 @@ export default function Assessment() {
   const groupPosition = (group?.questions.findIndex((q) => q.id === question.id) ?? 0) + 1
   const isSingle = question.type === 'single'
   // A single-choice question with no pick yet can be skipped; say so.
-  const skipping = isSingle && currentValues.length === 0
-  const canContinue = question.type === 'multi' ? currentValues.length > 0 : true
+  const mustAnswer = question.type === 'multi' || !!question.required
+  const skipping = isSingle && !question.required && currentValues.length === 0
+  const canContinue = mustAnswer ? currentValues.length > 0 : true
+
+  // Arrow keys move between answers, as in a native radio group. They only
+  // move focus: picking still takes Space or Enter, because a single-choice
+  // pick advances to the next question.
+  function onOptionKeys(e: React.KeyboardEvent<HTMLDivElement>) {
+    const delta =
+      e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0
+    if (delta === 0) return
+    const buttons = [...e.currentTarget.querySelectorAll<HTMLElement>('.opt-btn')]
+    const at = buttons.indexOf(document.activeElement as HTMLElement)
+    if (at === -1) return
+    e.preventDefault()
+    buttons[(at + delta + buttons.length) % buttons.length].focus()
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -264,6 +301,13 @@ export default function Assessment() {
 
       <main className="a-main mx-auto w-full max-w-2xl flex-1 px-6 pb-16">
         <div key={question.id} className={`pt-8 ${dir === 1 ? 'q-next' : 'q-prev'}`}>
+          {sectionNote?.forId === question.id && (
+            <p className="sec-note" role="status">
+              <i aria-hidden="true">✓</i>
+              {t('assessment.sectionDone', { group: sectionNote.group })}
+              <span>· {t('assessment.minLeft', { n: sectionNote.minutes })}</span>
+            </p>
+          )}
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{question.title}</h2>
           {question.help && (
             <p className="mt-2 leading-relaxed text-muted">{question.help}</p>
@@ -275,6 +319,7 @@ export default function Assessment() {
             }`}
             role={question.type === 'multi' ? 'group' : 'radiogroup'}
             aria-label={question.title}
+            onKeyDown={onOptionKeys}
           >
             {question.options.map((opt, oi) => {
               const selected = currentValues.includes(opt.value)
@@ -349,7 +394,7 @@ export default function Assessment() {
 
           <div className="mt-10 flex items-center justify-between gap-4">
             <p className="text-xs text-muted">
-              {isSingle ? t('assessment.hintSingle') : t('assessment.hintMulti')}
+              {!isSingle ? t('assessment.hintMulti') : question.required ? t('assessment.hintRequired') : t('assessment.hintSingle')}
             </p>
             {isLast ? (
               <Button onClick={finish} disabled={!canContinue} className="px-8 py-3 text-base">

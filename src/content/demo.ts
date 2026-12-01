@@ -20,5 +20,4 @@ export const DEMO_ANSWERS: Answers = {
   money_mfa: ['sms'],
   money_alerts: ['no'],
   worries: ['banktakeover', 'dataloss'],
-  crypto_holdings: ['none'],
 }

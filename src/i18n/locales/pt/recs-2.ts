@@ -2,7 +2,7 @@ import type { RecText } from '../../content'
 
 export const recs2: Record<string, RecText> = {
   'money-mfa': {
-    title: 'Proteja suas contas de dinheiro com verificação em duas etapas por aplicativo',
+    title: "Coloque uma segunda tranca nas suas contas de dinheiro",
     time: '~15 minutos por conta',
     need: 'Seu celular com um aplicativo autenticador, os logins do banco e da corretora, e papel para os códigos de backup.',
     toolsTitle: 'Escolha um aplicativo autenticador',
@@ -86,33 +86,26 @@ export const recs2: Record<string, RecText> = {
     ],
   },
   'credit-freeze': {
-    title: 'Congele os seus cadastros de crédito',
-    time: '~20 minutos',
-    need: 'Alguns dados pessoais (nome, endereço, número do documento) e o seu gerenciador de senhas aberto, para salvar cada PIN.',
-    learn: [
-      {
-        q: 'O que é um congelamento de crédito?',
-        a: 'Impede que qualquer pessoa, inclusive você, abra novo crédito em seu nome até que você o libere. Liberar leva minutos, e é assim que você pede um empréstimo mais tarde.',
-      },
-      {
-        q: 'O congelamento prejudica a minha pontuação de crédito?',
-        a: 'Não. O congelamento não muda a sua pontuação nem as suas contas existentes. Ele só impede que novos credores consultem o seu cadastro.',
-      },
-    ],
-    why: 'O congelamento tranca a porta por onde os ladrões de identidade entram: ninguém consegue abrir crédito em seu nome enquanto ele estiver ativo, nem você, até liberá-lo temporariamente, o que leva minutos. É gratuito, reversível e a melhor defesa contra fraudes de abertura de contas novas.',
+    title: "Confira quais contas e empréstimos existem no seu CPF",
+    time: "~20 minutos",
+    need: "Sua conta gov.br e alguns minutos.",
+    why: "Com dados vazados, um golpista pode abrir contas ou pegar empréstimos no seu nome, e você só descobre quando a dívida aparece. O Registrato, do Banco Central, mostra de graça todas as contas, chaves Pix e empréstimos ligados ao seu CPF.",
     steps: [
-      'Faça o congelamento em cada grande birô (Equifax, Experian, TransUnion, mais os equivalentes do seu país).',
-      'Salve cada PIN ou login de conta no seu gerenciador de senhas.',
-      'Adicione um alerta de fraude gratuito ou um aviso de monitoramento de crédito, onde for oferecido.',
+      "Entre no Registrato, no site do Banco Central, com a sua conta gov.br.",
+      "Confira cada relatório: você reconhece todas as contas, chaves Pix e empréstimos?",
+      "Se algo não for seu, reclame na instituição na hora e registre um boletim de ocorrência.",
     ],
     subtasks: [
-      'Procure a página oficial de congelamento de cada birô de crédito do seu país.',
-      'Peça o congelamento em cada um e confirme que recebeu uma confirmação.',
-      'Salve cada PIN ou login no seu gerenciador de senhas.',
-      'Veja se o seu banco oferece monitoramento de crédito gratuito e ative.',
-      'Anote como liberar temporariamente um congelamento, para a próxima vez que pedir crédito.',
+      "Procure por “Registrato Banco Central” e abra o site oficial (termina em bcb.gov.br).",
+      "Entre com a sua conta gov.br e peça os relatórios de contas, de chaves Pix e de empréstimos.",
+      "Leia cada relatório linha por linha e marque tudo o que você não reconhece.",
+      "Se aparecer algo desconhecido: fale com a instituição, registre um boletim de ocorrência e reclame no Banco Central.",
+      "Coloque um lembrete anual na agenda para conferir de novo.",
     ],
-    tools: [{}, {}, {}],
+    learn: [
+      { q: "O que é o Registrato?", a: "Um serviço gratuito do Banco Central que lista as contas, as chaves Pix e os empréstimos registrados no seu CPF." },
+      { q: "Custa alguma coisa?", a: "Não, é gratuito. Desconfie de sites que cobram para fazer a consulta por você." },
+    ],
   },
   'scam-rules': {
     title: 'Defina regras pessoais para movimentar dinheiro',

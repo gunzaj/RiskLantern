@@ -125,7 +125,7 @@ export const recs1: Record<string, RecText> = {
     tools: [{}],
   },
   'kill-sms-2fa': {
-    title: 'Smetti di usare gli SMS come fattore di sicurezza',
+    title: "Smetti di affidarti ai codici via SMS",
     time: '~15 minuti',
     need: 'Il telefono con un’app di autenticazione installata, più carta e penna.',
     warning:
@@ -153,7 +153,7 @@ export const recs1: Record<string, RecText> = {
     tools: authAppTools,
   },
   'carrier-pin': {
-    title: 'Imposta un PIN per la portabilità del numero presso il tuo operatore',
+    title: "Proteggi il tuo numero con un PIN presso il tuo operatore",
     time: '~10 minuti',
     need: 'L’app o il numero dell’assistenza clienti del tuo operatore, e il tuo accesso all’account o un documento.',
     learn: [
@@ -227,14 +227,21 @@ export const recs1: Record<string, RecText> = {
       'Se il tuo gestore di password ha un’email di recupero, impostala su questo indirizzo.',
       'Regola per il futuro: non dare mai questo indirizzo a negozi, newsletter o social.',
     ],
-    tools: [{}, {}],
+    toolsTitle: "Scegli un provider email",
+    tools: [
+      { tags: ["Piano gratuito", "Svizzera"], note: "Gratis per iniziare e facile da usare, di un’azienda svizzera che si occupa di privacy. Una buona prima scelta." },
+      { tags: ["Piano gratuito", "Germania"], note: "Gratis per iniziare, dalla Germania. Cifra la posta, il calendario e i contatti." },
+      { tags: ["A pagamento", "Paesi Bassi"], note: "Un provider a pagamento dei Paesi Bassi. Ti permette di creare indirizzi aggiuntivi per le registrazioni." },
+      { tags: ["A pagamento", "Germania"], note: "Un provider a pagamento ed economico dalla Germania, attivo da molti anni." },
+      { tags: ["A pagamento", "Germania"], note: "Circa un euro al mese, dalla Germania. Niente pubblicità e niente tracciamento." },
+    ],
   },
   'email-alias': {
     title: 'Usa alias email per le nuove iscrizioni',
     time: '~15 minuti',
-    why: 'Gli alias (Addy.io, AliasVault, SimpleLogin, «Nascondi la mia email» di Apple) inoltrano alla tua vera casella ma tengono il tuo vero indirizzo fuori dai database. Quando un alias viene inondato di spam o violato, sai esattamente chi lo ha fatto trapelare e puoi spegnerlo.',
+    why: 'Gli alias (Addy.io, SimpleLogin, «Nascondi la mia email» di Apple) inoltrano alla tua vera casella ma tengono il tuo vero indirizzo fuori dai database. Quando un alias viene inondato di spam o violato, sai esattamente chi lo ha fatto trapelare e puoi spegnerlo.',
     steps: [
-      'Attiva «Nascondi la mia email» (Apple) oppure installa Addy.io, AliasVault o SimpleLogin.',
+      'Attiva «Nascondi la mia email» (Apple) oppure installa Addy.io o SimpleLogin.',
       'Usa un alias nuovo per ogni nuova iscrizione.',
       'Tieni il tuo indirizzo principale, noioso e ben difeso, per banca e famiglia.',
     ],
@@ -246,7 +253,14 @@ export const recs1: Record<string, RecText> = {
       'Dagli un’etichetta tipo «nomenegozio-data» così ricordi per chi era.',
       'Quando un alias comincia a ricevere spam, spegni solo quell’alias. Tutto il resto continua a funzionare.',
     ],
-    tools: [{}, {}, {}],
+    toolsTitle: "Scegli un servizio di alias",
+    tools: [
+      { tags: ["Piano gratuito", "Open source"], note: "Open source, dell’azienda dietro Proton Mail. Gratis per iniziare. Una buona prima scelta." },
+      { tags: ["Piano gratuito", "Open source"], note: "Open source, con un piano gratuito generoso." },
+      { tags: ["Gratis"], note: "Gratis e il più semplice da configurare. Rimuove anche i tracker dalle email che ricevi." },
+      { tags: ["Piano gratuito"], note: "Di Mozilla, i creatori di Firefox. Il piano gratuito copre una manciata di alias." },
+    ],
+    builtIn: [{ name: "Nascondi la mia email (iPhone, Mac)", note: "Integrato nei dispositivi Apple se paghi iCloud+. Impostazioni → [il tuo nome] → iCloud → Nascondi la mia email.", tags: ["Integrato"] }],
   },
   'updates-on': {
     title: 'Attiva gli aggiornamenti automatici ovunque',
@@ -280,22 +294,22 @@ export const recs1: Record<string, RecText> = {
   'official-apps': {
     title: 'Installa app solo dagli store ufficiali',
     time: '~20 minuti',
-    why: 'Le finte app di wallet e i malware «per la produttività» arrivano di solito da download diretti, pubblicità e store di terze parti. Gli store ufficiali non sono perfetti, ma filtrano gran parte dei malware comuni.',
+    why: 'Le finte app di banca e di wallet e i malware «per la produttività» arrivano di solito da download diretti, pubblicità e store di terze parti. Gli store ufficiali non sono perfetti, ma filtrano gran parte dei malware comuni.',
     steps: [
       'Disinstalla tutto ciò che hai installato da fonti esterne o che non ricordi di aver installato.',
-      'Scarica le app di wallet ed exchange solo dal link sul sito ufficiale del produttore.',
+      'Scarica le app di banca, di investimento e di wallet solo dal link sul sito ufficiale dell’azienda.',
       'Passa in rassegna le estensioni del browser. Rimuovi tutto ciò che non usi attivamente.',
     ],
     subtasks: [
       'Apri l’elenco delle app del telefono e scorrilo con calma.',
       'Elimina tutto ciò che non ricordi di aver installato, e tutto ciò che hai installato da fonti esterne (fuori dallo store ufficiale).',
       'Nel browser: apri il menu delle estensioni e rimuovi ogni estensione che non usi attivamente.',
-      'Se hai rimosso un’app di wallet o di exchange che ti serve davvero: reinstallala da un link del sito ufficiale del produttore.',
+      'Se hai rimosso un’app di banca, di investimento o di wallet che ti serve davvero: reinstallala da un link del sito ufficiale dell’azienda.',
       'Salva tra i preferiti quei siti ufficiali. D’ora in poi raggiungili tramite i preferiti, mai da risultati di ricerca o pubblicità.',
     ],
   },
   'screen-lock': {
-    title: 'Verifica che blocco schermo e cancellazione da remoto siano attivi',
+    title: "Controlla che i tuoi dispositivi si blocchino e si possano cancellare a distanza",
     time: '~10 minuti',
     why: 'Un telefono rubato e sbloccato è un kit per rubare account: email, app di autenticazione, sessioni salvate. I telefoni moderni rendono questa protezione quasi gratuita. Basta attivarla.',
     steps: [
@@ -313,7 +327,7 @@ export const recs1: Record<string, RecText> = {
     ],
   },
   'lockdown-mode': {
-    title: 'Valuta la Modalità di isolamento di Apple (Lockdown Mode) o un rafforzamento equivalente',
+    title: "Metti il telefono nella modalità di sicurezza più rigida",
     time: '~15 minuti',
     why: 'Se hai avversari capaci, la Modalità di isolamento di Apple (Lockdown Mode) disattiva i percorsi d’attacco usati dagli spyware commerciali. È pensata proprio per chi viene preso di mira per ciò che è.',
     steps: [

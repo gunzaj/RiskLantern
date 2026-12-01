@@ -10,12 +10,12 @@ export const recs3: Record<string, RecText> = {
     ],
     why: 'Traite ta crypto comme de l’argent liquide : un peu dans l’appli de portefeuille de ton téléphone pour tous les jours, le reste sur un portefeuille matériel. Ainsi, un virus, un téléphone volé ou une erreur ne peut jamais toucher que la petite somme.',
     steps: [
-      'Garde moins de 1 000 $ environ, ou ce que tu aurais sur toi en liquide, dans l’appli de portefeuille de ton téléphone.',
+      'Garde moins de 1 000 € environ, ou ce que tu aurais sur toi en liquide, dans l’appli de portefeuille de ton téléphone.',
       'Tout le reste va sur le portefeuille matériel.',
       'Recharge l’appli quand elle est presque vide, au lieu d’y garder plus.',
     ],
     subtasks: [
-      'Fixe ton montant « en liquide » : une somme que tu pourrais perdre sans que ça fasse mal (par exemple moins de 1 000 $).',
+      'Fixe ton montant « en liquide » : une somme que tu pourrais perdre sans que ça fasse mal (par exemple moins de 1 000 €).',
       'Installe, ou garde, une seule appli de portefeuille sur ton téléphone, uniquement pour les dépenses de tous les jours.',
       'Demande à ton portefeuille matériel d’afficher une adresse de réception.',
       'Envoie à cette adresse tout ce qui dépasse ton montant en liquide.',
@@ -101,7 +101,7 @@ export const recs3: Record<string, RecText> = {
     tools: [{}, {}],
   },
   'inheritance-letter': {
-    title: 'Rédige des instructions de récupération en langage clair',
+    title: "Écris comment récupérer tes cryptos",
     time: 'environ une heure',
     why: 'Sans instructions, ton héritier hérite de la confusion, pas des pièces. La lettre explique ce qui existe et comment commencer. Elle ne doit jamais contenir les secrets eux-mêmes.',
     steps: [
@@ -120,7 +120,7 @@ export const recs3: Record<string, RecText> = {
     ],
   },
   'travel-protocol': {
-    title: 'Adopte un protocole de voyage pour tes appareils',
+    title: "Voyage en sécurité avec ton portefeuille matériel",
     time: '~30 minutes',
     why: 'Les frontières et les transports ajoutent un risque de saisie et de vol. La règle de base : ne jamais transporter le portefeuille matériel et sa sauvegarde dans le même sac. Idéalement, jamais lors du même voyage.',
     steps: [
@@ -140,16 +140,16 @@ export const recs3: Record<string, RecText> = {
   'low-profile': {
     title: 'Fais profil bas sur tes avoirs',
     time: '~30 minutes',
-    why: 'La défense n° 1 contre les attaques à la clé à molette et les arnaques ciblées ne coûte rien : ne sois pas repérable. Les attaquants choisissent des cibles qu’ils peuvent identifier. Chaque publication, étalage ou fuite qui relie ton nom à tes avoirs augmente tous les risques physiques à la fois.',
+    why: 'La meilleure défense contre les agressions et les arnaques ciblées ne coûte rien : ne sois pas repérable. Les attaquants choisissent des cibles qu’ils peuvent identifier. Chaque publication, étalage ou fuite qui relie ton nom à tes avoirs augmente tous les risques physiques à la fois.',
     steps: [
       'Supprime les anciennes publications qui montrent tes avoirs, tes gains ou des captures d’écran de ton solde.',
-      'Ne parle pas de montants en crypto dans des discussions publiques, des streams ou avec des connaissances.',
+      'Ne parle pas de ce que tu possèdes dans des discussions publiques, des streams ou avec des connaissances.',
       'Regarde ce que donne une recherche à ton nom chez les courtiers en données ; demande les suppressions quand c’est possible.',
     ],
     subtasks: [
       'Parcours ton propre historique de publications sur chaque plateforme que tu utilises et supprime tout ce qui montre tes avoirs, tes gains ou des captures d’écran de ton solde.',
-      'Vérifie les indices dans tes biographies de profil (le mot « bitcoin », un avatar aux yeux laser, des émojis de portefeuille) et nettoie-les.',
-      'Recherche ton propre nom plus « bitcoin » et « crypto » dans une fenêtre de navigation privée. Note ce que des inconnus peuvent voir.',
+      'Vérifie les indices dans tes biographies de profil (des mots comme « investisseur » ou « bitcoin », des émojis d’argent ou de portefeuille) et nettoie-les.',
+      'Recherche ton propre nom plus des mots comme « investisseur », « crypto » ou ton entreprise dans une fenêtre de navigation privée. Note ce que des inconnus peuvent voir.',
       'Désabonne-toi des communautés où tu as déjà publié des montants, ou mets-les en sourdine.',
       'Cherche ton nom sur les grands sites de courtiers en données et remplis leurs formulaires de retrait / de suppression quand ils existent.',
       'À l’avenir : parle des cours et de la technique en public, jamais de ce que tu possèdes personnellement.',

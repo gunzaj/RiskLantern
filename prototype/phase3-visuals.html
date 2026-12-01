@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiskLantern · Phase 3 visual prototype</title>
+<style>
+  :root {
+    --paper:#f5f4f0; --ink:#191714; --surface:#fff; --muted:#6d6761; --line:#e4e1db; --control:#8a8580;
+    --night:#16120e; --l50:#fff8eb; --l200:#ffdd92; --l300:#ffc954; --l400:#ffb627; --l500:#f09d12; --l700:#96620f;
+    --s50:#f2f6f2; --s100:#dfebe1; --s500:#3f6f4f; --s700:#2c4f38;
+    --lit:0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper:#14120f; --ink:#f2efe9; --surface:#1e1b17; --muted:#a39d95; --line:#2e2a25; --control:#7a746d;
+      --l50:#2a2113; --l700:#ffc954; --s50:#18221b; --s100:#24352a; --s700:#9fcbae; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width:680px; margin:0 auto; padding:28px 16px 90px; }
+  h1 { font-size:26px; letter-spacing:-.02em; margin:0 0 6px; font-weight:800; }
+  .lead { color:var(--muted); margin:0 0 8px; max-width:60ch; }
+  .sec { margin-top:44px; }
+  .tag { font:600 11px/1 ui-monospace, Menlo, monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--l700); }
+  h2 { font-size:19px; font-weight:800; letter-spacing:-.01em; margin:6px 0 4px; }
+  .note { color:var(--muted); font-size:14px; margin:0 0 14px; max-width:62ch; }
+  .frame { border:1px dashed var(--line); border-radius:22px; padding:14px; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  .replay { margin-top:10px; background:none; border:1px solid var(--line); border-radius:99px; padding:6px 14px; font-size:13px; font-weight:600; color:var(--muted); }
+  .replay:hover { color:var(--ink); border-color:var(--control); }
+  .mono { font-family:ui-monospace, Menlo, monospace; }
+
+  /* ── lantern ── */
+  .glow { opacity:calc(.08 + .55 * var(--lit)); transition:opacity .6s; }
+  .fo, .fi { transform-box:fill-box; transform-origin:50% 100%; transform:scale(calc(.25 + .75 * var(--lit))); transition:transform .7s cubic-bezier(.3,1.5,.5,1); }
+  .fo { animation:flick 2.6s ease-in-out infinite; }
+  .glass { fill:color-mix(in srgb, #fef3c7 calc(var(--lit) * 100%), #4a443c); transition:fill .6s; }
+  @keyframes flick { 0%,100% { rotate:-2deg } 50% { rotate:2.5deg } }
+
+  /* ── 1 hero ── */
+  .hero { background:var(--night); color:#f2efe9; border-radius:18px; padding:18px; display:grid; grid-template-columns:96px 1fr; gap:16px; align-items:center; position:relative; overflow:hidden; }
+  .hero::before { content:""; position:absolute; left:-40px; top:-60px; width:260px; height:260px; border-radius:50%; background:radial-gradient(circle, rgba(255,182,39,calc(.1 + .35 * var(--lit))), transparent 65%); transition:background .6s; pointer-events:none; }
+  .hero svg { width:96px; height:96px; position:relative; }
+  .hero .level { display:inline-flex; align-items:center; gap:6px; font:600 11px/1 ui-monospace, Menlo, monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--l300); }
+  .hero .level i { width:7px; height:7px; border-radius:50%; background:var(--l400); box-shadow:0 0 0 4px rgba(255,182,39,.18); }
+  .hero .stage { font-size:22px; font-weight:800; letter-spacing:-.01em; margin:6px 0 2px; }
+  .hero .sub { color:#a39d95; font-size:13px; margin:0; }
+  .hero .score { margin-top:10px; display:flex; align-items:baseline; gap:8px; }
+  .hero .score b { font:800 26px/1 ui-monospace, Menlo, monospace; color:var(--l300); }
+  .hero .score span { color:#a39d95; font-size:12px; }
+  .segs { display:flex; gap:4px; margin-top:8px; }
+  .segs i { flex:1; height:5px; border-radius:5px; background:#3a332b; transition:background .4s, transform .4s cubic-bezier(.3,1.8,.5,1); }
+  .segs i.on { background:var(--l400); }
+  .segs i.pop { transform:scaleY(2.2); }
+
+  .risks { margin:14px 0 0; padding:0; list-style:none; }
+  .risks li { display:grid; grid-template-columns:28px 1fr auto; gap:10px; align-items:center; padding:11px 2px; border-bottom:1px solid var(--line); }
+  .risks .ico { font-size:19px; }
+  .risks b { font-weight:650; font-size:14.5px; }
+  .risks small { display:block; color:var(--muted); font-size:12.5px; }
+  .meter { display:grid; gap:4px; font:500 10px/1 ui-monospace, Menlo, monospace; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; }
+  .meter span { display:flex; align-items:center; gap:6px; justify-content:flex-end; }
+  .meter em { display:inline-flex; gap:2px; }
+  .meter em i { width:9px; height:9px; border-radius:2px; background:var(--line); }
+  .meter em i.f { background:var(--l500); }
+  .meter .bad em i.f { background:#c2553d; }
+
+  /* ── 2 tasks ── */
+  .start { margin-top:16px; width:100%; text-align:left; background:var(--ink); color:var(--paper); border:0; border-radius:16px; padding:12px 16px; }
+  .start small { display:block; font:600 10.5px/1.4 ui-monospace, Menlo, monospace; letter-spacing:.14em; text-transform:uppercase; opacity:.7; }
+  .start b { font-size:15px; }
+  .bucket { display:flex; justify-content:space-between; align-items:baseline; margin:22px 2px 8px; font-size:12px; color:var(--muted); }
+  .bucket b { font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
+  .bucket .cleared { color:var(--s700); font-weight:650; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:16px; margin-bottom:8px; overflow:hidden; transition:transform .5s cubic-bezier(.3,1.4,.5,1), opacity .45s, max-height .5s .15s, margin .5s .15s, border-color .3s; max-height:420px; }
+  .card.pulse { border-color:var(--l400); }
+  .card.leaving { transform:scale(.96) translateY(6px); opacity:0; max-height:0; margin-bottom:0; }
+  .card-head { display:grid; grid-template-columns:40px 1fr 30px; gap:12px; align-items:center; padding:13px 14px; width:100%; background:none; border:0; text-align:left; }
+  .cat { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; font-size:20px; background:var(--l50); }
+  .card-head b { display:block; font-size:15px; font-weight:650; letter-spacing:-.005em; line-height:1.3; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .chip { font-size:11.5px; font-weight:600; padding:2px 9px; border-radius:99px; background:color-mix(in srgb, var(--line) 60%, transparent); color:var(--muted); }
+  .chip.pts { background:var(--l50); color:var(--l700); }
+  .chip.badge { background:var(--s50); color:var(--s700); }
+  .ring { width:30px; height:30px; }
+  .ring circle { fill:none; stroke-width:3; }
+  .ring .bg { stroke:var(--line); }
+  .ring .fg { stroke:var(--l400); stroke-linecap:round; stroke-dasharray:69.1; transition:stroke-dashoffset .5s cubic-bezier(.3,1.4,.5,1), stroke .3s; transform:rotate(-90deg); transform-origin:50% 50%; }
+  .ring.full .fg { stroke:var(--s500); }
+  .ring path { fill:none; stroke:var(--s500); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:14; stroke-dashoffset:14; transition:stroke-dashoffset .35s .25s; }
+  .ring.full path { stroke-dashoffset:0; }
+  .ring text { font:600 9px ui-monospace, Menlo, monospace; fill:var(--muted); text-anchor:middle; dominant-baseline:central; }
+  .ring.full text { opacity:0; }
+  .steps { display:grid; grid-template-rows:0fr; transition:grid-template-rows .35s ease; }
+  .card.open .steps { grid-template-rows:1fr; }
+  .steps > div { overflow:hidden; }
+  .step { display:flex; gap:11px; align-items:flex-start; width:calc(100% - 28px); margin:0 14px 7px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:none; text-align:left; font-size:14px; transition:transform .15s, background .3s; }
+  .step:active { transform:scale(.985); }
+  .step:last-child { margin-bottom:14px; }
+  .step .box { flex:none; width:20px; height:20px; border-radius:50%; border:1.5px solid var(--control); display:grid; place-items:center; transition:background .25s, border-color .25s, transform .35s cubic-bezier(.3,2,.5,1); }
+  .step svg { width:11px; height:11px; }
+  .step svg path { fill:none; stroke:#fff; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:14; stroke-dashoffset:14; transition:stroke-dashoffset .3s .08s; }
+  .step.on { background:var(--s50); }
+  .step.on .box { background:var(--s500); border-color:var(--s500); transform:scale(1.12); }
+  .step.on svg path { stroke-dashoffset:0; }
+  .step .txt { background:linear-gradient(currentColor, currentColor) 0 55% / 0 1px no-repeat; transition:background-size .4s .1s, color .3s; }
+  .step.on .txt { color:var(--muted); background-size:100% 1px; }
+  .donepile { margin-top:18px; border:1px solid var(--line); border-radius:14px; padding:0 14px; color:var(--muted); font-size:14px; }
+  .donepile summary { cursor:pointer; padding:11px 0; font-weight:650; color:var(--s700); list-style:none; display:flex; justify-content:space-between; }
+  .donepile div { padding:7px 0; border-top:1px solid var(--line); text-decoration:line-through; display:flex; justify-content:space-between; animation:drop .5s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes drop { from { opacity:0; transform:translateY(-8px) } }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%, 30px); opacity:0; background:var(--ink); color:var(--paper); padding:10px 18px; border-radius:99px; font-size:14px; font-weight:600; transition:transform .45s cubic-bezier(.3,1.6,.5,1), opacity .3s; pointer-events:none; white-space:nowrap; z-index:5; }
+  .toast.show { transform:translate(-50%, 0); opacity:1; }
+  .spark { position:fixed; width:6px; height:6px; border-radius:50%; pointer-events:none; z-index:6; }
+  .fly { position:fixed; font:700 13px ui-monospace, Menlo, monospace; color:var(--l500); pointer-events:none; z-index:6; }
+
+  /* ── detail sheet ── */
+  .card-head .open-hint { display:block; margin-top:7px; font-size:12.5px; font-weight:600; color:var(--l700); }
+  .backdrop { position:fixed; inset:0; background:rgba(15,12,9,.5); opacity:0; pointer-events:none; transition:opacity .3s; z-index:8; }
+  .backdrop.in { opacity:1; pointer-events:auto; }
+  .sheet { position:fixed; left:50%; bottom:0; width:min(640px, 100%); max-height:88vh; display:flex; flex-direction:column; background:var(--paper); border-radius:22px 22px 0 0; transform:translate(-50%, 105%); transition:transform .45s cubic-bezier(.3,1.1,.4,1); z-index:9; box-shadow:0 -20px 50px -20px rgba(0,0,0,.4); }
+  .sheet.in { transform:translate(-50%, 0); }
+  .sheet-head { padding:10px 18px 12px; border-bottom:1px solid var(--line); }
+  .grab { display:block; width:38px; height:4px; border-radius:4px; background:var(--line); margin:0 auto 10px; }
+  .sheet-top { display:flex; align-items:center; gap:10px; }
+  .sheet-top .tag { margin-right:auto; }
+  .mark { background:var(--ink); color:var(--paper); border:0; border-radius:99px; padding:7px 14px; font-size:13px; font-weight:650; }
+  .x { background:none; border:0; font-size:18px; color:var(--muted); width:36px; height:36px; border-radius:50%; }
+  .sheet-body { overflow-y:auto; padding:16px 18px 28px; }
+  .sheet-body h3 { font-size:23px; font-weight:800; letter-spacing:-.015em; line-height:1.2; margin:0 0 8px; }
+  .lab { margin:20px 0 8px; font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); display:flex; justify-content:space-between; }
+  .sheet-body p { margin:0; color:var(--muted); }
+  .sheet-body p.need b { color:var(--ink); }
+  .warn { margin-top:10px !important; background:var(--l50); color:var(--l700) !important; border:1px solid var(--l200); border-radius:12px; padding:10px 12px; font-size:14px; }
+  .gloss { background:var(--surface); border:1px solid var(--line); border-radius:14px; margin-bottom:7px; padding:0 14px; }
+  .gloss summary { cursor:pointer; list-style:none; padding:11px 0; font-weight:650; display:flex; justify-content:space-between; gap:10px; }
+  .gloss p { padding-bottom:12px; font-size:14px; }
+  .tool { display:block; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:11px 14px; margin-bottom:7px; text-decoration:none; color:inherit; transition:transform .2s, border-color .2s; }
+  .tool:hover { transform:translateY(-2px); border-color:var(--l400); }
+  .tool b { font-size:15px; } .tool .pickb { margin-left:8px; font:700 10px ui-monospace, Menlo, monospace; letter-spacing:.06em; text-transform:uppercase; background:var(--l400); color:#191714; padding:2px 8px; border-radius:99px; }
+  .tool span.n { display:block; color:var(--muted); font-size:14px; margin:3px 0 6px; }
+  .sheet .step { width:100%; margin:0 0 7px; background:var(--surface); }
+  .ai { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+  .ai-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .ai pre { margin:10px 0 0; white-space:pre-wrap; font:13px/1.5 inherit; color:var(--muted); background:var(--paper); border-radius:10px; padding:10px; max-height:120px; overflow:auto; }
+
+  /* ── 3 assessment ── */
+  .q h3 { font-size:21px; font-weight:800; letter-spacing:-.015em; margin:4px 0 12px; }
+  .opt { display:flex; align-items:center; gap:14px; width:100%; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:9px; text-align:left; font-weight:550; transition:border-color .2s, background .2s, transform .15s; }
+  .opt:active { transform:scale(.985); }
+  .opt .em { font-size:24px; display:inline-block; }
+  .opt .dot { margin-left:auto; width:20px; height:20px; border-radius:50%; border:1.5px solid var(--control); display:grid; place-items:center; }
+  .opt .dot::after { content:""; width:10px; height:10px; border-radius:50%; background:var(--l500); transform:scale(0); transition:transform .3s cubic-bezier(.3,2,.5,1); }
+  .opt.sel { border-color:var(--l400); background:var(--l50); }
+  .opt.sel .dot { border-color:var(--l500); }
+  .opt.sel .dot::after { transform:scale(1); }
+  .opt.sel .em { animation:bounce .55s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes bounce { 0% { transform:scale(1) } 35% { transform:scale(1.45) rotate(-10deg) } 70% { transform:scale(.92) rotate(4deg) } 100% { transform:scale(1) } }
+  .stage3 { position:relative; min-height:270px; }
+  .q, .inter { transition:opacity .35s, transform .45s cubic-bezier(.3,1.2,.5,1); }
+  .q.out { opacity:0; transform:translateX(-30px); pointer-events:none; }
+  .inter { position:absolute; inset:0; display:grid; place-content:center; text-align:center; opacity:0; transform:translateX(30px); pointer-events:none; }
+  .inter.in { opacity:1; transform:none; }
+  .inter .big { width:54px; height:54px; margin:0 auto 10px; border-radius:50%; background:var(--s500); display:grid; place-items:center; transform:scale(0); }
+  .inter.in .big { animation:popin .5s .1s cubic-bezier(.3,1.8,.5,1) forwards; }
+  @keyframes popin { to { transform:scale(1) } }
+  .inter .big svg { width:24px; height:24px; }
+  .inter .big path { fill:none; stroke:#fff; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+  .inter b { font-size:19px; font-weight:800; }
+  .inter p { color:var(--muted); margin:4px 0 12px; }
+  .trail { display:flex; gap:6px; justify-content:center; }
+  .trail i { width:44px; height:5px; border-radius:5px; background:var(--line); }
+  .trail i.d { background:var(--s500); }
+  .trail i.n { background:var(--l400); animation:breathe 1.2s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity:.45 } }
+
+  /* ── 4 build ── */
+  .build { background:var(--night); color:#f2efe9; border-radius:18px; padding:26px 18px; text-align:center; --lit:0; }
+  .build svg { width:74px; height:74px; }
+  .build h3 { font-size:21px; font-weight:800; margin:8px 0 14px; }
+  .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:420px; margin:0 auto; }
+  .fact { background:#211b15; border:1px solid rgba(255,182,39,.14); border-radius:14px; padding:12px 6px; opacity:0; transform:translateY(12px) scale(.94); transition:opacity .4s, transform .5s cubic-bezier(.3,1.6,.5,1); }
+  .fact.in { opacity:1; transform:none; }
+  .fact b { display:block; font:800 26px/1.1 ui-monospace, Menlo, monospace; color:var(--l300); }
+  .fact span { font-size:12px; color:#a39d95; }
+  .bbar { height:4px; border-radius:4px; background:#3a332b; max-width:420px; margin:16px auto 0; overflow:hidden; }
+  .bbar i { display:block; height:100%; width:0; background:var(--l400); }
+  .go { margin-top:16px; background:var(--l400); color:#191714; border:0; border-radius:99px; padding:10px 24px; font-weight:650; opacity:0; transform:translateY(8px); transition:opacity .4s, transform .5s cubic-bezier(.3,1.6,.5,1); }
+  .go.in { opacity:1; transform:none; }
+
+  /* ── 5 landing preview ── */
+  .land { display:grid; place-items:center; padding:26px 10px; background:radial-gradient(circle at 50% 30%, rgba(255,182,39,.16), transparent 60%); border-radius:18px; }
+  .demo { width:min(340px, 100%); background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:14px; box-shadow:0 18px 40px -22px rgba(0,0,0,.35); transform:rotate(-1.5deg); }
+  .demo .row { display:flex; gap:11px; align-items:center; padding:9px 4px; border-bottom:1px solid var(--line); position:relative; font-size:14px; font-weight:600; }
+  .demo .row:last-child { border:0; }
+  .demo .c { flex:none; width:20px; height:20px; border-radius:50%; border:1.5px solid var(--control); }
+  .demo .t { background:linear-gradient(currentColor, currentColor) 0 55% / 0 1px no-repeat; }
+  .demo .p { margin-left:auto; font:700 12px ui-monospace, Menlo, monospace; color:var(--l500); opacity:0; }
+  .demo .r1 .c { animation:tick 6s infinite; } .demo .r1 .t { animation:strike 6s infinite; } .demo .r1 .p { animation:pts 6s infinite; }
+  .demo .r2 .c { animation:tick 6s 1.4s infinite; } .demo .r2 .t { animation:strike 6s 1.4s infinite; } .demo .r2 .p { animation:pts 6s 1.4s infinite; }
+  .demo .r3 .c { animation:tick 6s 2.8s infinite; } .demo .r3 .t { animation:strike 6s 2.8s infinite; } .demo .r3 .p { animation:pts 6s 2.8s infinite; }
+  @keyframes tick { 0%,8% { background:transparent; border-color:var(--control); transform:scale(1) } 12% { transform:scale(1.3) } 16%,70% { background:var(--s500); border-color:var(--s500); transform:scale(1) } 80%,100% { background:transparent; border-color:var(--control) } }
+  @keyframes strike { 0%,10% { background-size:0 1px; color:inherit } 20%,70% { background-size:100% 1px; color:var(--muted) } 80%,100% { background-size:0 1px; color:inherit } }
+  @keyframes pts { 0%,10% { opacity:0; transform:translateY(6px) } 16%,60% { opacity:1; transform:none } 72%,100% { opacity:0; transform:translateY(-8px) } }
+  .demo .top { display:flex; align-items:center; gap:10px; padding:0 4px 8px; border-bottom:1px solid var(--line); }
+  .demo .top svg { width:34px; height:34px; }
+  .demo .top .lantern { animation:lightup 6s infinite; }
+  @keyframes lightup { 0%,8% { --lit:.05 } 16% { --lit:.4 } 40% { --lit:.7 } 62%,70% { --lit:1 } 82%,100% { --lit:.05 } }
+  @property --lit { syntax:"<number>"; inherits:true; initial-value:0; }
+  .demo .top b { font-size:13px; } .demo .top small { display:block; color:var(--muted); font-size:11.5px; font-weight:500; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition-duration:.01s !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="lantern" viewBox="0 0 64 64">
+    <path d="M23 17c0-6.6 4-10.5 9-10.5S41 10.4 41 17" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+    <rect x="16" y="15" width="32" height="7" rx="3.5" fill="#f59e0b"/>
+    <circle class="glow" cx="32" cy="39" r="17" fill="#fbbf24"/>
+    <path class="glass" d="M20 25h24l-2.6 21.5a5 5 0 0 1-4.97 4.5h-8.86a5 5 0 0 1-4.97-4.5L20 25z" stroke="#f59e0b" stroke-width="2.5"/>
+    <path class="fo" d="M32 30.5c3.4 4 5.5 7 5.5 10.1a5.5 5.5 0 1 1-11 0c0-3.1 2.1-6.1 5.5-10.1z" fill="#fb923c"/>
+    <path class="fi" d="M32 36.5c1.8 2.2 2.9 3.8 2.9 5.5a2.9 2.9 0 1 1-5.8 0c0-1.7 1.1-3.3 2.9-5.5z" fill="#fde047"/>
+    <rect x="18" y="52.5" width="28" height="6" rx="3" fill="#f59e0b"/>
+  </symbol>
+</svg>
+
+<div class="wrap">
+  <p class="tag">Prototype · not wired to the app</p>
+  <h1>Phase 3: what the visual changes would look like</h1>
+  <p class="lead">Five mock-ups, all clickable. They use the app's own colours and lantern, so what you see here is close to how it would land. Nothing here changes the real app.</p>
+
+  <!-- 1 + 2 -->
+  <section class="sec">
+    <p class="tag">1 + 2 · Plan page</p>
+    <h2>One compact hero, then straight into the tasks</h2>
+    <p class="note">Today the risk dial and the lantern are two large dark panels, and the first task sits about two screens down. Here they are one panel. Risks get a small "how likely / how bad" meter. The card is only the summary. Tap a task and the full detail sheet opens, with everything the app has today: what you need, why it matters, the "New to this?" answers, the tools, the step-by-step list and the AI prompt. Tick steps there: every step fills the ring and grows the flame, a finished task drops into "Done", and clearing a section gets its own small moment.</p>
+    <div class="frame" id="plan">
+      <div class="hero">
+        <svg class="lantern" id="heroLantern"><use href="#lantern"/></svg>
+        <div>
+          <span class="level"><i></i>Your risk level · Medium</span>
+          <div class="stage" id="stage">Unlit</div>
+          <p class="sub" id="stageSub">Every risk is still in the dark.</p>
+          <div class="score"><b id="score">0</b><span>of 293 points · <span id="count">0 of 4</span> tasks</span></div>
+          <div class="segs" id="segs"></div>
+        </div>
+      </div>
+      <ul class="risks">
+        <li><span class="ico">🔑</span><div><b>Reused and leaked passwords</b><small>One leaked password opens your other accounts.</small></div>
+          <div class="meter"><span>Likely <em><i class="f"></i><i class="f"></i><i class="f"></i></em></span><span class="bad">Harm <em><i class="f"></i><i class="f"></i><i></i></em></span></div></li>
+        <li><span class="ico">🏦</span><div><b>Someone getting into your bank account</b><small>Stolen passwords or text-message codes.</small></div>
+          <div class="meter"><span>Likely <em><i class="f"></i><i class="f"></i><i></i></em></span><span class="bad">Harm <em><i class="f"></i><i class="f"></i><i class="f"></i></em></span></div></li>
+        <li><span class="ico">🎣</span><div><b>Scams and fake messages</b><small>Emails, texts and calls pretending to be someone you trust.</small></div>
+          <div class="meter"><span>Likely <em><i class="f"></i><i class="f"></i><i></i></em></span><span class="bad">Harm <em><i class="f"></i><i class="f"></i><i></i></em></span></div></li>
+      </ul>
+      <button class="start" id="startBtn"><small>Start with this</small><b id="startTitle"></b></button>
+      <div id="lists"></div>
+      <details class="donepile" id="pile" hidden><summary><span id="pileLabel"></span><span>↓</span></summary><div id="pileItems" style="display:contents"></div></details>
+      <button class="replay" id="resetPlan">Reset this mock-up</button>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="sec">
+    <p class="tag">3 · Assessment</p>
+    <h2>A small reaction on every answer, and a breather between sections</h2>
+    <p class="note">Pick an answer: the emoji reacts and the choice settles in. When a section ends, one line says what is done and how much is left, instead of the next question simply appearing.</p>
+    <div class="frame">
+      <div class="stage3">
+        <div class="q" id="q">
+          <p class="tag" style="color:var(--muted)">Basics · 5 of 5</p>
+          <h3>If your phone broke tomorrow, would you still have your photos?</h3>
+          <button class="opt"><span class="em">☁️</span>Yes, everything is copied automatically<span class="dot"></span></button>
+          <button class="opt"><span class="em">🌗</span>Some things, but not everything<span class="dot"></span></button>
+          <button class="opt"><span class="em">🕳️</span>No, they only exist on my phone<span class="dot"></span></button>
+        </div>
+        <div class="inter" id="inter">
+          <div class="big"><svg viewBox="0 0 14 14"><path d="M2 7.4 5.6 11 12 3.4"/></svg></div>
+          <b>Basics done</b>
+          <p>Next: a few questions about you. About 2 minutes left.</p>
+          <div class="trail"><i class="d"></i><i class="n"></i><i></i><i></i></div>
+        </div>
+      </div>
+      <button class="replay" id="replay3">Replay</button>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="sec">
+    <p class="tag">4 · Build screen</p>
+    <h2>About three seconds, and it shows real numbers</h2>
+    <p class="note">The current screen runs for about seven and a half seconds with generic "sorting your answers" lines. This one is shorter and tells you what was actually found.</p>
+    <div class="frame">
+      <div class="build" id="build">
+        <svg class="lantern"><use href="#lantern"/></svg>
+        <h3 id="buildTitle">Building your plan</h3>
+        <div class="facts">
+          <div class="fact"><b data-to="3">0</b><span>risks that fit you</span></div>
+          <div class="fact"><b data-to="9">0</b><span>steps to take</span></div>
+          <div class="fact"><b data-to="4">0</b><span>things you can skip</span></div>
+        </div>
+        <div class="bbar"><i id="bbar"></i></div>
+        <button class="go" id="go">Show my plan →</button>
+      </div>
+      <button class="replay" id="replay4">Replay</button>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="sec">
+    <p class="tag">5 · Landing page</p>
+    <h2>Show the product instead of describing it</h2>
+    <p class="note">This would replace the three text cards under "How it works": a small looping preview of a real plan being ticked off while the lantern lights up.</p>
+    <div class="frame">
+      <div class="land">
+        <div class="demo">
+          <div class="top"><svg class="lantern"><use href="#lantern"/></svg><div><b>Your plan</b><small>3 quick steps for today</small></div></div>
+          <div class="row r1"><span class="c"></span><span class="t">Check for leaked passwords</span><span class="p">+49</span></div>
+          <div class="row r2"><span class="c"></span><span class="t">Turn on automatic updates</span><span class="p">+61</span></div>
+          <div class="row r3"><span class="c"></span><span class="t">Get alerts when money moves</span><span class="p">+76</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+  <div class="sheet-head">
+    <span class="grab"></span>
+    <div class="sheet-top"><span class="tag" id="sheetBucket"></span><span id="sheetRing"></span><button class="mark" id="sheetMark">Mark done</button><button class="x" id="sheetClose" aria-label="Close">✕</button></div>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+const $ = (s, r = document) => r.querySelector(s)
+const CHECK = '<svg viewBox="0 0 14 14"><path d="M2 7.4 5.6 11 12 3.4"/></svg>'
+
+/* ── plan mock ── */
+const TASKS = () => [
+  { id:'leak', bucket:'Do today', icon:'🔑', title:'Check which of your passwords are already leaked', time:'10 min', pts:49, badge:'Easiest win',
+    steps:['Open haveibeenpwned.com.', 'Type in your main email address.', 'Change the password on every site it lists.'],
+    need:'Your email addresses, and a few minutes to read the results.',
+    why:'Billions of passwords from past break-ins are passed around freely. Knowing which of yours are out there tells you exactly which accounts to fix first.',
+    learn:[['What does "leaked" mean?', 'A website you used was broken into and a list of its users got out. It does not mean someone got into your account, only that the old password may be known to criminals.'], ['Is it safe to type my email into that site?', 'The check only needs your email address, never a password. Do not type a real password into any checker.']],
+    tools:[['Have I Been Pwned', 'A free, well-known site that tells you which leaks your email address appeared in.', ['Free'], true]] },
+  { id:'upd', bucket:'Do today', icon:'📱', title:'Turn on automatic updates', time:'10 min', pts:61,
+    steps:['Phone: Settings, then Software Update, then Automatic.', 'Computer: switch on automatic updates.', 'Restart when your device asks.'],
+    need:'Your phone and your computer. Keep a charger handy.',
+    why:'Most successful attacks use security holes that were fixed months ago. Automatic updates close them without you having to think about it.',
+    learn:[['Why do updates matter so much?', 'Software makers fix security holes in updates, and criminals read those fixes to learn what to attack. The longer you wait, the more known holes stay open.']], tools:[] },
+  { id:'alert', bucket:'Do today', icon:'🏦', title:'Get a message when money leaves your account', time:'15 min', pts:76, badge:'Best value',
+    steps:['Open your banking app and find Alerts.', 'Turn on alerts for payments and logins.', 'Send yourself a small test payment.'],
+    need:'Your banking app, logged in on your phone.',
+    why:'Most people find out weeks later, on a statement. An instant message lets you freeze the account while the damage can still be undone.',
+    learn:[['Why turn on alerts?', 'You see a payment you did not make within seconds, and can call your bank while it can still be stopped.']], tools:[] },
+  { id:'backup', bucket:'This week', icon:'☁️', title:'Back up your phone and computer', time:'45 min', pts:107,
+    steps:['Turn on automatic backup on your phone.', 'Turn on backup on your computer.', 'Check that your photos are included.'],
+    need:'Your phone and computer. An external drive helps for the computer.',
+    why:'Phones get lost, stolen and broken. An automatic backup turns a disaster into an afternoon of restoring.',
+    warn:'Sync is not a backup: it copies deletions too. Make sure older versions are kept.',
+    learn:[['Is cloud sync the same as a backup?', 'No. Sync mirrors every change, including deletions. A backup keeps older copies you can go back to.'], ['How much storage do I need?', 'Check how much your phone uses under Settings, then Storage. Free plans are small, so many people need a cheap paid plan.']],
+    tools:[['iCloud Backup (iPhone)', 'Settings, your name, iCloud, iCloud Backup.', ['Built in'], false], ['Google backup (Android)', 'Settings, Google, Backup. Check Google Photos too.', ['Built in'], false]] },
+].map(t => ({ ...t, done:t.steps.map(() => false), finished:false }))
+const STAGES = [[0,'Unlit','Every risk is still in the dark.'],[.01,'Ember','A first spark. Keep going.'],[.25,'Flickering','The flame has caught.'],[.5,'Glowing','You can see the biggest risks now.'],[.8,'Radiant','Almost nothing hides from you.'],[1,'Fully lit','Every task done. Nothing left in the dark.']]
+let tasks, shownScore = 0, stageIdx = 0
+const total = () => tasks.reduce((n, t) => n + t.pts, 0)
+const C = 69.1
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400) }
+function sparks(el, n = 14) {
+  if (reduced) return
+  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .6
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('i'); d.className = 'spark'
+    d.style.cssText = `left:${x}px;top:${y}px;background:${['#ffb627','#ffc954','#fb923c','#8cc49c'][i % 4]}`
+    document.body.appendChild(d)
+    const a = Math.random() * 6.28, dist = 40 + Math.random() * 70
+    d.animate([{ transform:'translate(-50%,-50%) scale(1)', opacity:1 }, { transform:`translate(${Math.cos(a) * dist}px,${Math.sin(a) * dist + 30}px) scale(.3)`, opacity:0 }], { duration:700 + Math.random() * 500, easing:'cubic-bezier(.15,.7,.3,1)' }).onfinish = () => d.remove()
+  }
+}
+function flyPoints(from, pts) {
+  if (reduced) return
+  const a = from.getBoundingClientRect(), b = $('#score').getBoundingClientRect()
+  const f = document.createElement('span'); f.className = 'fly'; f.textContent = '+' + pts; document.body.appendChild(f)
+  f.animate([{ transform:`translate(${a.left}px,${a.top}px) scale(1)`, opacity:1 }, { transform:`translate(${(a.left + b.left) / 2}px,${Math.min(a.top, b.top) - 40}px) scale(1.5)`, opacity:1, offset:.5 }, { transform:`translate(${b.left}px,${b.top}px) scale(.6)`, opacity:0 }], { duration:800, easing:'cubic-bezier(.4,.1,.3,1)' }).onfinish = () => f.remove()
+}
+function countTo(el, to, from, ms = 700) {
+  if (reduced) { el.textContent = to; return }
+  const t0 = performance.now()
+  const step = now => { const p = Math.min(1, (now - t0) / ms); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step) }
+  requestAnimationFrame(step)
+}
+function refreshHero() {
+  // The flame follows every ticked step; the score counts finished tasks.
+  const lit = tasks.reduce((n, t) => n + t.pts * t.done.filter(Boolean).length / t.steps.length, 0) / total()
+  $('#plan').style.setProperty('--lit', Math.pow(lit, .6).toFixed(3))
+  const earned = tasks.filter(t => t.finished).reduce((n, t) => n + t.pts, 0)
+  if (earned !== shownScore) { countTo($('#score'), earned, shownScore); shownScore = earned }
+  const finished = tasks.filter(t => t.finished).length
+  $('#count').textContent = `${finished} of ${tasks.length}`
+  ;[...$('#segs').children].forEach((s, i) => s.classList.toggle('on', i < finished))
+  let idx = 0; STAGES.forEach((s, i) => { if (earned / total() >= s[0]) idx = i })
+  if (idx !== stageIdx) {
+    $('#stage').textContent = STAGES[idx][1]; $('#stageSub').textContent = STAGES[idx][2]
+    if (idx > stageIdx) { sparks($('#heroLantern'), 22); toast(`Your lantern is now ${STAGES[idx][1].toLowerCase()}`) }
+    stageIdx = idx
+  }
+  const next = tasks.find(t => !t.finished)
+  $('#startBtn').hidden = !next
+  if (next) $('#startTitle').textContent = next.title + ' →'
+}
+function renderLists() {
+  const lists = $('#lists'); lists.innerHTML = ''
+  for (const bucket of ['Do today', 'This week']) {
+    const all = tasks.filter(t => t.bucket === bucket), open = all.filter(t => !t.finished)
+    const head = document.createElement('div'); head.className = 'bucket'
+    head.innerHTML = `<b>${bucket}</b>` + (open.length ? `<span>${all.length - open.length} of ${all.length} done</span>` : `<span class="cleared">All done ✓</span>`)
+    lists.appendChild(head)
+    for (const t of open) {
+      const card = document.createElement('div'); card.className = 'card'; card.dataset.id = t.id
+      card.innerHTML = `<button class="card-head" aria-expanded="false"><span class="cat">${t.icon}</span><span><b>${t.title}</b><span class="chips"><span class="chip">⏱ ${t.time}</span><span class="chip pts">+${t.pts} pts</span>${t.badge ? `<span class="chip badge">${t.badge}</span>` : ''}</span><span class="open-hint">Steps, tools and help →</span></span>
+        <svg class="ring" viewBox="0 0 30 30"><circle class="bg" cx="15" cy="15" r="11"/><circle class="fg" cx="15" cy="15" r="11" style="stroke-dashoffset:${C}"/><text x="15" y="15">0/${t.steps.length}</text><path d="M9.5 15.4 13.4 19 20.5 11"/></svg></button>`
+      lists.appendChild(card)
+      updateCard(card, t)
+    }
+  }
+  const fin = tasks.filter(t => t.finished)
+  $('#pile').hidden = fin.length === 0
+  $('#pileLabel').textContent = `Done · ${fin.length} ${fin.length === 1 ? 'task' : 'tasks'}`
+  $('#pileItems').innerHTML = fin.map(t => `<div><span>${t.title}</span><span class="mono">+${t.pts}</span></div>`).join('')
+}
+function updateCard(card, t) {
+  if (!card) return
+  const n = t.done.filter(Boolean).length
+  card.querySelectorAll('.ring').forEach(ring => {
+    $('.fg', ring).style.strokeDashoffset = C * (1 - n / t.steps.length)
+    $('text', ring).textContent = `${n}/${t.steps.length}`
+    ring.classList.toggle('full', n === t.steps.length)
+  })
+  card.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('on', t.done[i]))
+}
+const RING = n => `<svg class="ring" viewBox="0 0 30 30"><circle class="bg" cx="15" cy="15" r="11"/><circle class="fg" cx="15" cy="15" r="11" style="stroke-dashoffset:${C}"/><text x="15" y="15">0/${n}</text><path d="M9.5 15.4 13.4 19 20.5 11"/></svg>`
+let sheetTask = null
+function promptFor(t) {
+  return `I want to learn how to do this security task properly. Act as a patient, plain-language coach for a beginner.\n\nMy task: "${t.title}" (time needed: ${t.time}).\nWhy it matters: ${t.why}\n\nThe steps I plan to follow:\n${t.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\nPlease walk me through it step by step, warn me about common mistakes, and tell me how to check I did it right.`
+}
+function openSheet(t) {
+  sheetTask = t
+  $('#sheetBucket').textContent = t.bucket
+  $('#sheetRing').innerHTML = RING(t.steps.length)
+  $('#sheetBody').innerHTML = `<h3 id="sheetTitle">${t.icon} ${t.title}</h3>
+    <div class="chips"><span class="chip">⏱ ${t.time}</span><span class="chip pts">+${t.pts} pts</span>${t.badge ? `<span class="chip badge">${t.badge}</span>` : ''}</div>
+    <p class="need" style="margin-top:12px"><b>You'll need:</b> ${t.need}</p>
+    <div class="lab">Why this matters</div><p>${t.why}</p>${t.warn ? `<p class="warn"><b>Heads up.</b> ${t.warn}</p>` : ''}
+    <div class="lab">New to this?</div>${t.learn.map(([q, a]) => `<details class="gloss"><summary>${q}<span>↓</span></summary><p>${a}</p></details>`).join('')}
+    ${t.tools.length ? `<div class="lab">Tools</div>` + t.tools.map(([n, note, tags, pick]) => `<div class="tool"><b>${n}</b>${pick ? '<span class="pickb">Good first pick</span>' : ''}<span class="n">${note}</span><span class="chips">${tags.map(g => `<span class="chip">${g}</span>`).join('')}</span></div>`).join('') : ''}
+    <div class="lab">Step by step</div>${t.steps.map((st, i) => `<button class="step" data-i="${i}"><span class="box">${CHECK}</span><span class="txt">${st}</span></button>`).join('')}
+    <div class="lab">Learn more with AI</div><div class="ai"><div class="ai-top"><span style="color:var(--muted);font-size:14px">Paste this into any AI assistant for a walkthrough of this exact task.</span><button class="mark" id="copyAi">Copy prompt</button></div><pre>${promptFor(t)}</pre></div>`
+  $('#sheetBody').scrollTop = 0
+  updateCard($('#sheet'), t)
+  $('#sheet').classList.add('in'); $('#backdrop').classList.add('in'); $('#sheet').setAttribute('aria-hidden', 'false')
+}
+function closeSheet() { $('#sheet').classList.remove('in'); $('#backdrop').classList.remove('in'); $('#sheet').setAttribute('aria-hidden', 'true'); sheetTask = null }
+function toggleStep(t, i, value) {
+  t.done[i] = value ?? !t.done[i]
+  const card = $(`.card[data-id="${t.id}"]`)
+  updateCard(card, t); if (sheetTask === t) updateCard($('#sheet'), t); refreshHero()
+  if (t.done.every(Boolean) && !t.finished) finishTask(t, card)
+}
+function finishTask(t, card) {
+  t.finished = true
+  const wasOpen = sheetTask === t
+  setTimeout(() => {
+    if (wasOpen) closeSheet()
+    card.classList.add('pulse'); flyPoints($('.ring', card), t.pts); sparks($('.ring', card), 10)
+    setTimeout(() => card.classList.add('leaving'), reduced ? 0 : 650)
+    setTimeout(() => {
+      const bucketDone = tasks.filter(x => x.bucket === t.bucket).every(x => x.finished)
+      renderLists(); refreshHero()
+      if (tasks.every(x => x.finished)) toast('Everything on your list is done 🎉')
+      else if (bucketDone) { toast(`“${t.bucket}” is cleared. Nice work.`); [...$('#segs').children].forEach(sg => { sg.classList.add('pop'); setTimeout(() => sg.classList.remove('pop'), 400) }) }
+    }, reduced ? 20 : 1250)
+  }, wasOpen && !reduced ? 750 : 0)
+}
+$('#sheet').addEventListener('click', e => {
+  if (!sheetTask) return
+  const step = e.target.closest('.step')
+  if (step) return toggleStep(sheetTask, +step.dataset.i)
+  if (e.target.id === 'copyAi') { navigator.clipboard?.writeText(promptFor(sheetTask)).catch(() => {}); e.target.textContent = 'Copied ✓'; return }
+  if (e.target.id === 'sheetMark') { const t = sheetTask; t.steps.forEach((_, i) => { t.done[i] = true }); toggleStep(t, 0, true); return }
+  if (e.target.id === 'sheetClose') closeSheet()
+})
+$('#backdrop').addEventListener('click', closeSheet)
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet() })
+$('#lists').addEventListener('click', e => {
+  const card = e.target.closest('.card'); if (!card) return
+  openSheet(tasks.find(x => x.id === card.dataset.id))
+})
+$('#startBtn').addEventListener('click', () => {
+  const next = tasks.find(t => !t.finished); if (!next) return
+  openSheet(next)
+})
+function resetPlan() {
+  closeSheet(); tasks = TASKS(); shownScore = 0; stageIdx = 0
+  $('#score').textContent = '0'; $('#stage').textContent = STAGES[0][1]; $('#stageSub').textContent = STAGES[0][2]
+  $('#segs').innerHTML = tasks.map(() => '<i></i>').join('')
+  renderLists(); refreshHero()
+}
+$('#resetPlan').addEventListener('click', resetPlan); resetPlan()
+
+/* ── assessment mock ── */
+let t3
+function reset3() { clearTimeout(t3); $('#q').classList.remove('out'); $('#inter').classList.remove('in'); document.querySelectorAll('.opt').forEach(o => o.classList.remove('sel')) }
+document.querySelectorAll('.opt').forEach(o => o.addEventListener('click', () => {
+  document.querySelectorAll('.opt').forEach(x => x.classList.remove('sel')); o.classList.add('sel')
+  clearTimeout(t3); t3 = setTimeout(() => { $('#q').classList.add('out'); $('#inter').classList.add('in') }, reduced ? 100 : 750)
+}))
+$('#replay3').addEventListener('click', reset3)
+
+/* ── build mock ── */
+let buildRun = 0
+function playBuild() {
+  const run = ++buildRun, b = $('#build'), facts = [...b.querySelectorAll('.fact')], bar = $('#bbar')
+  facts.forEach(f => { f.classList.remove('in'); $('b', f).textContent = '0' }); $('#go').classList.remove('in')
+  $('#buildTitle').textContent = 'Building your plan'; b.style.setProperty('--lit', .05)
+  bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth
+  bar.style.transition = `width ${reduced ? 50 : 2600}ms cubic-bezier(.4,.1,.3,1)`; bar.style.width = '100%'
+  const at = (ms, fn) => setTimeout(() => run === buildRun && fn(), reduced ? 30 : ms)
+  facts.forEach((f, i) => at(450 + i * 750, () => { f.classList.add('in'); countTo($('b', f), +$('b', f).dataset.to, 0, 500); b.style.setProperty('--lit', .3 + i * .25) }))
+  at(2800, () => { $('#buildTitle').textContent = 'Your plan is ready'; b.style.setProperty('--lit', 1); sparks($('svg', b), 20); $('#go').classList.add('in') })
+}
+$('#replay4').addEventListener('click', playBuild)
+new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { playBuild(); io.disconnect() } }, { threshold:.5 }).observe($('#build'))
+</script>
+</body>
+</html>

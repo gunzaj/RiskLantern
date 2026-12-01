@@ -2,7 +2,7 @@ import type { RecText } from '../../content'
 
 export const recs2: Record<string, RecText> = {
   'lockdown-mode': {
-    title: 'Erwäge den Blockierungsmodus (Lockdown Mode, Apple) oder vergleichbare Härtung',
+    title: "Stell dein Handy auf den strengsten Sicherheitsmodus",
     time: '~15 Minuten',
     why: 'Wenn du es mit fähigen Angreifern zu tun hast, schaltet der Lockdown Mode (auf Deutsch „Blockierungsmodus“) von Apple die Angriffswege ab, die Söldner-Spyware nutzt. Er ist genau für Menschen gemacht, die allein wegen ihrer Person oder Rolle gezielt angegriffen werden.',
     steps: [
@@ -20,7 +20,7 @@ export const recs2: Record<string, RecText> = {
     tools: [{}],
   },
   'money-mfa': {
-    title: 'Sichere deine Geldkonten mit Zwei-Faktor-Authentifizierung per App',
+    title: "Sichere deine Geldkonten mit einem zweiten Schloss",
     time: '~15 Minuten pro Konto',
     need: 'Dein Handy mit einer Authenticator-App, deine Anmeldedaten für Bank und Broker sowie Papier für Backup-Codes.',
     toolsTitle: 'Wähle eine Authenticator-App',
@@ -104,33 +104,26 @@ export const recs2: Record<string, RecText> = {
     ],
   },
   'credit-freeze': {
-    title: 'Sperre deine Kreditauskünfte',
-    time: '~20 Minuten',
-    need: 'Ein paar persönliche Angaben (Name, Adresse, Ausweisnummer) und dein Passwortmanager, um jede PIN zu speichern.',
-    why: 'Eine Sperre verschließt die Tür, durch die Identitätsdiebe gehen: Solange sie besteht, kann niemand in deinem Namen Kredit aufnehmen, auch du nicht – bis du sie vorübergehend aufhebst, was Minuten dauert. Sie ist kostenlos, umkehrbar und die beste einzelne Verteidigung gegen Betrug mit neuen Konten.',
+    title: "Prüfe, was Auskunfteien über dich gespeichert haben",
+    time: "~20 Minuten",
+    need: "Ein Ausweisdokument und ein paar Minuten für ein Online-Formular.",
+    why: "Mit gestohlenen Daten können Betrüger in deinem Namen Verträge abschließen oder auf Rechnung bestellen. Das landet bei Auskunfteien wie der Schufa, lange bevor du davon erfährst. Die kostenlose Datenkopie zeigt dir, ob dort etwas steht, das nicht von dir stammt.",
     steps: [
-      'Lass die Sperre bei jeder großen Auskunftei einrichten (Equifax, Experian, TransUnion bzw. den Auskunfteien in deinem Land).',
-      'Speichere jede PIN oder Anmeldung in deinem Passwortmanager.',
-      'Richte, wo angeboten, eine kostenlose Betrugswarnung oder Kreditüberwachung ein.',
+      "Fordere deine kostenlose Datenkopie bei der Schufa an (in Österreich beim KSV1870, in der Schweiz bei ZEK und CRIF).",
+      "Prüfe jeden Eintrag: Kennst du alle Konten, Kredite und Verträge?",
+      "Melde alles Unbekannte sofort der Auskunftei und dem betroffenen Unternehmen.",
     ],
     subtasks: [
-      'Such nach der offiziellen Sperrseite jeder Kreditauskunftei in deinem Land.',
-      'Beantrage bei jeder eine Sperre und prüfe, dass du eine Bestätigung bekommst.',
-      'Speichere jede PIN oder Anmeldung in deinem Passwortmanager.',
-      'Prüfe, ob deine Bank eine kostenlose Kreditüberwachung anbietet, und schalte sie ein.',
-      'Notiere dir, wie du eine Sperre vorübergehend aufhebst, für den Fall, dass du das nächste Mal Kredit beantragst.',
+      "Öffne die Website der Schufa (oder der Auskunftei deines Landes) und such nach „Datenkopie“. Das ist die kostenlose Auskunft, nicht das kostenpflichtige Abo.",
+      "Fülle das Formular aus und schick es ab. Die Antwort kommt per Post oder online.",
+      "Geh die Auskunft Zeile für Zeile durch und markiere alles, was du nicht kennst.",
+      "Bei einem unbekannten Eintrag: Widersprich bei der Auskunftei und erstatte Anzeige bei der Polizei.",
+      "Trag dir eine jährliche Erinnerung in den Kalender ein, um die Auskunft erneut anzufordern.",
     ],
     learn: [
-      {
-        q: 'Was ist eine Kreditsperre?',
-        a: 'Sie verhindert, dass irgendjemand, auch du selbst, in deinem Namen neuen Kredit aufnimmt, bis du sie aufhebst. Das Aufheben dauert Minuten, und so beantragst du später einen Kredit.',
-      },
-      {
-        q: 'Schadet eine Sperre meinem Kredit-Score?',
-        a: 'Nein. Eine Sperre ändert weder deinen Score noch deine bestehenden Konten. Sie hindert nur neue Kreditgeber daran, in deine Akte zu schauen.',
-      },
+      { q: "Was ist eine Auskunftei?", a: "Eine Firma, die speichert, welche Konten, Kredite und Verträge auf deinen Namen laufen. Banken und Händler fragen dort nach, bevor sie dir etwas auf Kredit geben." },
+      { q: "Kostet das etwas?", a: "Nein. Einmal im Jahr steht dir eine kostenlose Datenkopie zu. Die kostenpflichtigen Angebote auf derselben Seite brauchst du dafür nicht." },
     ],
-    tools: [{}, {}, {}],
   },
   'scam-rules': {
     title: 'Lege persönliche Regeln für Geldtransfers fest',

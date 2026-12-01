@@ -131,6 +131,9 @@ function milestoneFor(): (rec: Rec) => MilestoneId {
 }
 
 const MAX_ACTIONS = 12
+// Someone at the everyday risk level starts with a shorter list they can
+// actually finish; the rest is one tap away.
+const SHORT_PLAN = 8
 
 // Classifications, computed per plan so they always reflect the user's own
 // list: one foundation marker each, one value champion, one shield champion,
@@ -157,7 +160,8 @@ function assignBadges(selected: Rec[], scores: number[]): Map<string, ActionBadg
   if (biggestShieldIdx !== bestValueIdx) add(selected[biggestShieldIdx], 'biggest-shield')
 
   const easiest = [...selected].sort(
-    (a, b) => a.effort - b.effort || (a.subtasks?.length ?? 0) - (b.subtasks?.length ?? 0),
+    (a, b) =>
+      a.effort - b.effort || a.minutes - b.minutes || (a.subtasks?.length ?? 0) - (b.subtasks?.length ?? 0),
   )[0]
   add(easiest, 'easiest')
 
@@ -213,7 +217,11 @@ export function checkWorries(
   return checks.sort((a, b) => a.rank - b.rank)
 }
 
-export function buildPlan(answers: Answers, locale: Locale = getLocale()): PlanResult {
+export function buildPlan(
+  answers: Answers,
+  locale: Locale = getLocale(),
+  opts: { full?: boolean } = {},
+): PlanResult {
   const f = computeFlags(answers)
   const tier = computeTier(f)
   const threats = scoreThreats(f, locale)
@@ -228,7 +236,28 @@ export function buildPlan(answers: Answers, locale: Locale = getLocale()): PlanR
     .sort((a, b) => b.s - a.s)
 
   // Points: harder, longer actions that block more risk are worth more.
-  const selected = ranked.slice(0, MAX_ACTIONS).map(({ rec }) => rec)
+  const short = tier === 0 && !opts.full
+  const top = selectWithRequirements(ranked, short ? SHORT_PLAN : MAX_ACTIONS)
+  // A shorter list must not lose a foundation ("back up your phone"): it
+  // takes the place of the lowest-ranked task that is not one.
+  if (short) {
+    for (const item of ranked) {
+      if (!item.rec.foundation || top.includes(item)) continue
+      const swap = top.findLastIndex(({ rec }) => !rec.foundation)
+      if (swap === -1) break
+      top[swap] = item
+    }
+    top.sort((a, b) => b.s - a.s)
+  }
+  const moreCount = short ? selectWithRequirements(ranked, MAX_ACTIONS).length - top.length : 0
+
+  // What the plan leaves out on purpose, so the page can say so: things the
+  // answers show are already in place, and things this risk level does not need.
+  const tierOk = (rec: Rec) => rec.minTier === undefined || tier >= rec.minTier
+  const note = (rec: Rec) => ({ id: rec.id, title: localizeRec(rec, locale).title })
+  const covered = RECS.filter((rec) => tierOk(rec) && !!rec.hide?.(f)).map(note)
+  const skipped = RECS.filter((rec) => !tierOk(rec) && (!rec.show || rec.show(f)) && !rec.hide?.(f)).map(note)
+  const selected = top.map(({ rec }) => rec)
   const values = selected.map((rec) => recValue(rec))
   const sumValues = values.reduce((a, b) => a + b, 0)
   // Guard against an empty plan (all recs filtered out): no actions, no crash.
@@ -242,13 +271,14 @@ export function buildPlan(answers: Answers, locale: Locale = getLocale()): PlanR
   }
 
   const nextMilestone = milestoneFor()
-  const badgeMap = assignBadges(selected, ranked.slice(0, MAX_ACTIONS).map(({ s }) => s))
+  const badgeMap = assignBadges(selected, top.map(({ s }) => s))
   const actions: PlannedAction[] = selected.map((rec, i) => ({
     ...localizeRec(rec, locale),
     milestone: nextMilestone(rec),
     points: points[i],
     badges: badgeMap.get(rec.id) ?? [],
   }))
+  holdBackBlocked(actions)
 
   // Within each bucket, shortest first — so "Do today" opens with the genuinely
   // quickest win and the reader builds momentum. Points are unaffected.
@@ -259,8 +289,7 @@ export function buildPlan(answers: Answers, locale: Locale = getLocale()): PlanR
   )
 
   // Dependencies last: within each bucket, requirements come before the tasks
-  // that need them. Buckets still promise duration, so a requirement in a
-  // later bucket stays put and surfaces as a "do X first" hint instead.
+  // that need them.
   const ordered = orderDependencies(actions)
 
   return {
@@ -271,11 +300,52 @@ export function buildPlan(answers: Answers, locale: Locale = getLocale()): PlanR
     threats,
     actions: ordered,
     worries: checkWorries(f, threats, locale),
+    covered,
+    skipped,
+    moreCount,
+  }
+}
+
+// The top-ranked tasks, minus any whose requirement applies to this user but
+// fell below the cut: "check the address on your hardware wallet" is no use
+// without "get a hardware wallet" next to it. A requirement that was filtered
+// out earlier is one the user already meets, so it does not count.
+function selectWithRequirements<T extends { rec: Rec }>(ranked: T[], cap: number): T[] {
+  const eligible = new Set(ranked.map(({ rec }) => rec.id))
+  const dropped = new Set<string>()
+  for (;;) {
+    const picked = ranked.filter(({ rec }) => !dropped.has(rec.id)).slice(0, cap)
+    const ids = new Set(picked.map(({ rec }) => rec.id))
+    const orphan = picked.find(({ rec }) => (rec.requires ?? []).some((r) => eligible.has(r) && !ids.has(r)))
+    if (!orphan) return picked
+    dropped.add(orphan.rec.id)
+  }
+}
+
+// A task cannot be done before what it builds on, so it never sits in an
+// earlier bucket than its requirement: a ten-minute check on a hardware wallet
+// does not belong under "Do today" while buying the wallet is under "Later".
+function holdBackBlocked(actions: PlannedAction[]): void {
+  const order: MilestoneId[] = ['today', 'week', 'later']
+  const byId = new Map(actions.map((a) => [a.id, a]))
+  // Chains are short; a pass per action is enough to settle them.
+  for (let pass = 0; pass < actions.length; pass++) {
+    let moved = false
+    for (const a of actions) {
+      for (const r of a.requires ?? []) {
+        const required = byId.get(r)
+        if (required && order.indexOf(required.milestone) > order.indexOf(a.milestone)) {
+          a.milestone = required.milestone
+          moved = true
+        }
+      }
+    }
+    if (!moved) return
   }
 }
 
 // Stable topological pass per milestone bucket. Requirements that are not in
-// the plan (or live in another bucket) count as satisfied here.
+// the plan count as satisfied here.
 function orderDependencies(actions: PlannedAction[]): PlannedAction[] {
   const result: PlannedAction[] = []
   for (const m of ['today', 'week', 'later'] as const) {

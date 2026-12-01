@@ -152,7 +152,7 @@ export const recs1: Record<string, RecText> = {
     tools: [{}],
   },
   'kill-sms-2fa': {
-    title: 'Hör auf, SMS als Sicherheitsfaktor zu nutzen',
+    title: "Verlass dich nicht mehr auf Codes per SMS",
     time: '~15 Minuten',
     need: 'Dein Handy mit installierter Authenticator-App sowie Papier und Stift.',
     warning:
@@ -208,7 +208,7 @@ export const recs1: Record<string, RecText> = {
     ],
   },
   'carrier-pin': {
-    title: 'Richte bei deinem Mobilfunkanbieter ein Kundenkennwort ein',
+    title: "Schütze deine Handynummer mit einer PIN bei deinem Mobilfunkanbieter",
     time: '~10 Minuten',
     need: 'Die App oder Servicenummer deines Mobilfunkanbieters und deine Anmeldedaten oder dein Ausweis.',
     why: 'Ein Kundenkennwort beim Mobilfunkanbieter (bzw. eine Portierungssperre) macht es einem Betrüger viel schwerer, deine Nummer auf seine SIM-Karte zu übertragen – der Mechanismus hinter SIM-Swapping-Angriffen. Das ist ein fünfminütiger Anruf oder eine Einstellung in der App.',
@@ -282,14 +282,21 @@ export const recs1: Record<string, RecText> = {
       'Wenn dein Passwortmanager eine Wiederherstellungs-E-Mail hat, setze auch sie auf diese Adresse.',
       'Regel für später: Gib diese Adresse nie an Shops, Newsletter oder soziale Medien weiter.',
     ],
-    tools: [{}, {}],
+    toolsTitle: "Wähle einen E-Mail-Anbieter",
+    tools: [
+      { tags: ["Kostenloser Tarif", "Schweiz"], note: "Kostenlos zum Einstieg und leicht zu bedienen, von einer Schweizer Datenschutz-Firma. Eine gute erste Wahl." },
+      { tags: ["Kostenloser Tarif", "Deutschland"], note: "Kostenlos zum Einstieg, aus Deutschland. Verschlüsselt Postfach, Kalender und Kontakte." },
+      { tags: ["Kostenpflichtig", "Niederlande"], note: "Ein kostenpflichtiger Anbieter aus den Niederlanden. Du kannst Zusatzadressen für Registrierungen anlegen." },
+      { tags: ["Kostenpflichtig", "Deutschland"], note: "Ein günstiger, kostenpflichtiger Anbieter aus Deutschland, den es seit vielen Jahren gibt." },
+      { tags: ["Kostenpflichtig", "Deutschland"], note: "Etwa ein Euro im Monat, aus Deutschland. Keine Werbung und kein Tracking." },
+    ],
   },
   'email-alias': {
     title: 'Nutze E-Mail-Aliase für neue Registrierungen',
     time: '~15 Minuten',
-    why: 'Aliase (Addy.io, AliasVault, SimpleLogin, Apples „E-Mail-Adresse verbergen“ bzw. Hide My Email) leiten an dein echtes Postfach weiter, halten aber deine wahre Adresse aus Datenbanken fern. Wenn ein Alias mit Spam überflutet wird oder in einem Datenleck auftaucht, weißt du genau, wer ihn weitergegeben hat, und kannst ihn abschalten.',
+    why: 'Aliase (Addy.io, SimpleLogin, Apples „E-Mail-Adresse verbergen“ bzw. Hide My Email) leiten an dein echtes Postfach weiter, halten aber deine wahre Adresse aus Datenbanken fern. Wenn ein Alias mit Spam überflutet wird oder in einem Datenleck auftaucht, weißt du genau, wer ihn weitergegeben hat, und kannst ihn abschalten.',
     steps: [
-      'Aktiviere „E-Mail-Adresse verbergen“ (Hide My Email, Apple) oder installiere Addy.io, AliasVault oder SimpleLogin.',
+      'Aktiviere „E-Mail-Adresse verbergen“ (Hide My Email, Apple) oder installiere Addy.io oder SimpleLogin.',
       'Nutze für jede neue Registrierung einen frischen Alias.',
       'Behalte deine langweilige, gut geschützte Hauptadresse für Bank und Familie.',
     ],
@@ -301,7 +308,14 @@ export const recs1: Record<string, RecText> = {
       'Gib ihm eine Bezeichnung wie „shopname-datum“, damit du weißt, für wen er war.',
       'Wenn ein Alias anfängt, Spam zu bekommen, schalte nur diesen einen ab. Alles andere funktioniert weiter.',
     ],
-    tools: [{}, {}, {}],
+    toolsTitle: "Wähle einen Alias-Dienst",
+    tools: [
+      { tags: ["Kostenloser Tarif", "Open Source"], note: "Open Source, von der Firma hinter Proton Mail. Kostenlos zum Einstieg. Eine gute erste Wahl." },
+      { tags: ["Kostenloser Tarif", "Open Source"], note: "Open Source, mit einem großzügigen kostenlosen Tarif." },
+      { tags: ["Kostenlos"], note: "Kostenlos und am einfachsten einzurichten. Entfernt außerdem Tracker aus den E-Mails, die du bekommst." },
+      { tags: ["Kostenloser Tarif"], note: "Von Mozilla, den Machern von Firefox. Der kostenlose Tarif reicht für eine Handvoll Aliase." },
+    ],
+    builtIn: [{ name: "E-Mail-Adresse verbergen (iPhone, Mac)", note: "In Apple-Geräten eingebaut, wenn du für iCloud+ zahlst. Einstellungen → [dein Name] → iCloud → E-Mail-Adresse verbergen.", tags: ["Integriert"] }],
   },
   'updates-on': {
     title: 'Schalte überall automatische Updates ein',
@@ -335,22 +349,22 @@ export const recs1: Record<string, RecText> = {
   'official-apps': {
     title: 'Installiere Apps nur aus offiziellen Stores',
     time: '~20 Minuten',
-    why: 'Gefälschte Wallet-Apps und „Produktivitäts“-Schadsoftware kommen meist über direkte Downloads, Werbung und Drittanbieter-Stores. Offizielle Stores sind nicht perfekt, filtern aber den Großteil der Massen-Schadsoftware heraus.',
+    why: 'Gefälschte Banking- und Wallet-Apps und „Produktivitäts“-Schadsoftware kommen meist über direkte Downloads, Werbung und Drittanbieter-Stores. Offizielle Stores sind nicht perfekt, filtern aber den Großteil der Massen-Schadsoftware heraus.',
     steps: [
       'Deinstalliere alles, was du aus anderen Quellen installiert hast oder woran du dich nicht erinnerst.',
-      'Lade Wallet- und Börsen-Apps nur über den Link auf der eigenen Website des Anbieters herunter.',
+      'Lade Banking-, Anlage- und Wallet-Apps nur über den Link auf der eigenen Website des Anbieters herunter.',
       'Überprüfe deine Browser-Erweiterungen. Entferne alles, was du nicht aktiv nutzt.',
     ],
     subtasks: [
       'Öffne die App-Liste deines Handys und geh sie langsam durch.',
       'Lösche alles, woran du dich nicht erinnerst, sowie alles, was du von außerhalb des offiziellen Stores installiert hast (Sideloading).',
       'In deinem Browser: Öffne das Erweiterungsmenü und entferne jede Erweiterung, die du nicht aktiv nutzt.',
-      'Falls du eine Wallet- oder Börsen-App entfernt hast, die du wirklich brauchst: Installiere sie über einen Link von der offiziellen Website des Anbieters neu.',
+      'Falls du eine Banking-, Anlage- oder Wallet-App entfernt hast, die du wirklich brauchst: Installiere sie über einen Link von der offiziellen Website des Anbieters neu.',
       'Setze Lesezeichen für diese offiziellen Seiten. Ab jetzt erreichst du sie über Lesezeichen, nie über Suchergebnisse oder Anzeigen.',
     ],
   },
   'screen-lock': {
-    title: 'Prüfe, ob Bildschirmsperre und Fernlöschung aktiv sind',
+    title: "Prüfe, ob sich deine Geräte sperren und aus der Ferne löschen lassen",
     time: '~10 Minuten',
     why: 'Ein gestohlenes, entsperrtes Handy ist ein Werkzeugkasten zur Kontoübernahme: E-Mail, Authenticator-Apps, gespeicherte Sitzungen. Moderne Handys machen den Schutz fast kostenlos. Er muss nur eingeschaltet sein.',
     steps: [

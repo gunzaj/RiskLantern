@@ -29,6 +29,14 @@ export function Celebration({
   // Count starts at 0 when opened, then climbs once the headline has landed.
   const shown = useCountUp(open ? score : 0, 1700)
 
+  // The parent passes a fresh onClose on every render. Reading it through a
+  // ref keeps the effect below tied to open/close only; otherwise any parent
+  // re-render replayed the bursts and pulled focus back to the first button.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
+
   useEffect(() => {
     if (!open) return
     const prev = document.activeElement as HTMLElement | null
@@ -38,7 +46,7 @@ export function Celebration({
     )
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose()
+        onCloseRef.current()
         return
       }
       if (e.key !== 'Tab' || !ref.current) return
@@ -60,7 +68,7 @@ export function Celebration({
       document.removeEventListener('keydown', onKey)
       prev?.focus?.({ preventScroll: true })
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
 

@@ -129,9 +129,12 @@ describe('buildPlan — milestone buckets mean what they say', () => {
     }
   })
 
-  it('orders each bucket shortest first', () => {
+  it('orders each bucket shortest first, apart from tasks waiting on another', () => {
+    const inPlan = new Set(plan.actions.map((a) => a.id))
     for (const bucket of ['today', 'week', 'later'] as const) {
-      const mins = plan.actions.filter((a) => a.milestone === bucket).map((a) => a.minutes)
+      const mins = plan.actions
+        .filter((a) => a.milestone === bucket && !(a.requires ?? []).some((r) => inPlan.has(r)))
+        .map((a) => a.minutes)
       expect(mins).toEqual([...mins].sort((a, b) => a - b))
     }
   })
@@ -254,15 +257,15 @@ describe('buildPlan — task dependencies', () => {
   it('reports unfinished in-plan requirements', () => {
     const plan = buildPlan(cryptoBase)
     const recovery = plan.actions.find((a) => a.id === 'test-recovery')!
-    expect(unmetRequires(recovery, plan.actions, {}).map((a) => a.id)).toEqual(['backup-fix'])
+    expect(unmetRequires(recovery, plan.actions, {}).map((a) => a.id)).toEqual(['backup-fix', 'get-hww'])
     const backup = plan.actions.find((a) => a.id === 'backup-fix')!
     expect(
       unmetRequires(recovery, plan.actions, setActionDone(backup, {}, true)).map((a) => a.id),
-    ).toEqual([])
+    ).toEqual(['get-hww'])
     // The action id alone is not "done" while its subtasks are still open.
     expect(
       unmetRequires(recovery, plan.actions, { 'backup-fix': true }).map((a) => a.id),
-    ).toEqual(['backup-fix'])
+    ).toEqual(['backup-fix', 'get-hww'])
   })
 
   it('ignores requirements that are not in the plan', () => {
@@ -271,7 +274,45 @@ describe('buildPlan — task dependencies', () => {
     // backup-fix done plus a bogus requirement id
     const withBogus = { ...recovery, requires: [...(recovery.requires ?? []), 'nope'] }
     const backup = plan.actions.find((a) => a.id === 'backup-fix')!
-    expect(unmetRequires(withBogus, plan.actions, setActionDone(backup, {}, true))).toEqual([])
+    const wallet = plan.actions.find((a) => a.id === 'get-hww')!
+    const done = setActionDone(wallet, setActionDone(backup, {}, true), true)
+    expect(unmetRequires(withBogus, plan.actions, done)).toEqual([])
+  })
+
+  it('never puts a task in an earlier bucket than what it requires', () => {
+    const plan = buildPlan(cryptoBase)
+    const order = ['today', 'week', 'later']
+    const byId = new Map(plan.actions.map((a) => [a.id, a]))
+    for (const a of plan.actions) {
+      for (const r of a.requires ?? []) {
+        const required = byId.get(r)
+        if (!required) continue
+        expect(order.indexOf(a.milestone), `${a.id} after ${r}`).toBeGreaterThanOrEqual(order.indexOf(required.milestone))
+      }
+    }
+    // The ten-minute address check waits with the wallet it needs.
+    expect(byId.get('verify-device-screen')?.milestone).toBe(byId.get('get-hww')?.milestone)
+  })
+
+  it('keeps hardware-wallet tasks away from a small holder with only a wallet app', () => {
+    const ids = buildPlan({ ...cryptoBase, crypto_holdings: ['small'] }).actions.map((a) => a.id)
+    expect(ids).not.toContain('get-hww')
+    for (const id of ['verify-device-screen', 'passphrase', 'test-recovery']) expect(ids, id).not.toContain(id)
+  })
+
+  it('never keeps a task whose requirement applies but did not make the plan', () => {
+    const eligibleWallet = (a: Answers) => !(a.crypto_where ?? []).includes('cold')
+    for (const where of [['hot'], ['exchange', 'hot'], ['unsure']]) {
+      for (const size of ['small', 'medium', 'large']) {
+        const answers = { ...cryptoBase, crypto_holdings: [size], crypto_where: where, family: ['yes'], travel: ['often'] }
+        const ids = buildPlan(answers).actions.map((a) => a.id)
+        if (eligibleWallet(answers) && !ids.includes('get-hww')) {
+          for (const id of ['verify-device-screen', 'passphrase', 'split-hot-cold', 'slip39', 'multisig']) {
+            expect(ids, `${id} for ${size}/${where.join('+')}`).not.toContain(id)
+          }
+        }
+      }
+    }
   })
 })
 
@@ -453,5 +494,57 @@ describe('buildPlan — updates on only one device', () => {
     expect(ids('phone')).toContain('updates-on')
     expect(ids('computer')).toContain('updates-on')
     expect(ids('yes')).not.toContain('updates-on')
+  })
+})
+
+describe('buildPlan — short plans and what is left out', () => {
+  const everyday: Answers = {
+    pm: ['all'],
+    email_mfa: ['sms'],
+    sms_money: ['no'],
+    updates: ['yes'],
+    device_backup: ['no'],
+    past_incidents: ['nothing'],
+    family: ['no'],
+    travel: ['no'],
+    public_profile: ['no'],
+    at_risk: ['no'],
+    money_accounts: ['bank'],
+    invest_size: ['small'],
+    money_mfa: ['sms'],
+    money_alerts: ['no'],
+    worries: ['unsure'],
+  }
+
+  it('starts someone at the everyday level with a shorter list, and offers the rest', () => {
+    const short = buildPlan(everyday)
+    expect(short.tier).toBe(0)
+    expect(short.actions.length).toBeLessThanOrEqual(8)
+    const full = buildPlan(everyday, 'en', { full: true })
+    expect(full.actions.length).toBe(short.actions.length + short.moreCount)
+    expect(full.moreCount).toBe(0)
+    for (const plan of [short, full]) {
+      expect(plan.actions.reduce((sum, a) => sum + a.points, 0)).toBe(1000)
+    }
+  })
+
+  it('never drops a foundation task from the short list', () => {
+    const full = buildPlan(everyday, 'en', { full: true })
+    const short = buildPlan(everyday).actions.map((a) => a.id)
+    for (const a of full.actions.filter((a) => a.foundation)) expect(short, a.id).toContain(a.id)
+  })
+
+  it('names what the answers already cover and what this risk level can skip', () => {
+    const plan = buildPlan(everyday)
+    const ids = plan.actions.map((a) => a.id)
+    expect(plan.covered.map((c) => c.id)).toEqual(expect.arrayContaining(['password-manager', 'updates-on']))
+    expect(plan.skipped.map((s) => s.id)).toEqual(expect.arrayContaining(['separate-inbox', 'lockdown-mode']))
+    for (const note of [...plan.covered, ...plan.skipped]) expect(ids, note.id).not.toContain(note.id)
+  })
+
+  it('does not shorten the plan above the everyday level', () => {
+    const plan = buildPlan({ ...everyday, invest_size: ['large'] })
+    expect(plan.tier).toBeGreaterThan(0)
+    expect(plan.moreCount).toBe(0)
   })
 })

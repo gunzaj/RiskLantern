@@ -131,7 +131,7 @@ export const recs1: Record<string, RecText> = {
     tools: [{}],
   },
   'kill-sms-2fa': {
-    title: 'Deja de usar los mensajes de texto como factor de seguridad',
+    title: "Deja de depender de los códigos por SMS",
     time: '~15 minutos',
     need: 'Tu teléfono con una aplicación de autenticación instalada, y papel y bolígrafo.',
     warning:
@@ -178,7 +178,7 @@ export const recs1: Record<string, RecText> = {
     ],
   },
   'carrier-pin': {
-    title: 'Añade un PIN de portabilidad en tu operadora',
+    title: "Protege tu número con un PIN en tu compañía telefónica",
     time: '~10 minutos',
     need: 'La aplicación o el teléfono de atención al cliente de tu operadora, y tu acceso a la cuenta o tu documento de identidad.',
     learn: [
@@ -252,14 +252,21 @@ export const recs1: Record<string, RecText> = {
       'Si tu gestor de contraseñas tiene un correo de recuperación, pon también esta dirección.',
       'Regla para más adelante: no des nunca esta dirección a tiendas, boletines ni redes sociales.',
     ],
-    tools: [{}, {}],
+    toolsTitle: "Elige un proveedor de correo",
+    tools: [
+      { tags: ["Plan gratuito", "Suiza"], note: "Gratis para empezar y fácil de usar, de una empresa suiza dedicada a la privacidad. Una buena primera opción." },
+      { tags: ["Plan gratuito", "Alemania"], note: "Gratis para empezar, de Alemania. Cifra tu bandeja de entrada, tu calendario y tus contactos." },
+      { tags: ["De pago", "Países Bajos"], note: "Un proveedor de pago de los Países Bajos. Te deja crear direcciones adicionales para registros." },
+      { tags: ["De pago", "Alemania"], note: "Un proveedor de pago y económico de Alemania que lleva muchos años funcionando." },
+      { tags: ["De pago", "Alemania"], note: "Alrededor de un euro al mes, de Alemania. Sin anuncios y sin rastreo." },
+    ],
   },
   'email-alias': {
     title: 'Usa alias de correo para los registros nuevos',
     time: '~15 minutos',
-    why: 'Los alias (Addy.io, AliasVault, SimpleLogin, Ocultar mi correo [Hide My Email] de Apple) reenvían a tu bandeja real pero mantienen tu dirección verdadera fuera de las bases de datos. Cuando un alias recibe spam o se filtra, sabes exactamente quién lo filtró y puedes apagarlo.',
+    why: 'Los alias (Addy.io, SimpleLogin, Ocultar mi correo [Hide My Email] de Apple) reenvían a tu bandeja real pero mantienen tu dirección verdadera fuera de las bases de datos. Cuando un alias recibe spam o se filtra, sabes exactamente quién lo filtró y puedes apagarlo.',
     steps: [
-      'Activa Ocultar mi correo (Hide My Email, de Apple) o instala Addy.io, AliasVault o SimpleLogin.',
+      'Activa Ocultar mi correo (Hide My Email, de Apple) o instala Addy.io o SimpleLogin.',
       'Usa un alias nuevo para cada registro nuevo.',
       'Conserva tu dirección principal, aburrida y bien defendida, para el banco y la familia.',
     ],
@@ -271,7 +278,14 @@ export const recs1: Record<string, RecText> = {
       'Ponle una etiqueta como «nombretienda-fecha» para recordar para quién era.',
       'Cuando un alias empiece a recibir spam, apaga solo ese alias. Todo lo demás sigue funcionando.',
     ],
-    tools: [{}, {}, {}],
+    toolsTitle: "Elige un servicio de alias",
+    tools: [
+      { tags: ["Plan gratuito", "Código abierto"], note: "De código abierto, de la empresa detrás de Proton Mail. Gratis para empezar. Una buena primera opción." },
+      { tags: ["Plan gratuito", "Código abierto"], note: "De código abierto, con un plan gratuito generoso." },
+      { tags: ["Gratis"], note: "Gratis y el más sencillo de configurar. Además elimina los rastreadores de los correos que recibes." },
+      { tags: ["Plan gratuito"], note: "De Mozilla, los creadores de Firefox. El plan gratuito incluye unos pocos alias." },
+    ],
+    builtIn: [{ name: "Ocultar mi correo (iPhone, Mac)", note: "Integrado en los dispositivos Apple si pagas iCloud+. Ajustes → [tu nombre] → iCloud → Ocultar mi correo.", tags: ["Integrado"] }],
   },
   'updates-on': {
     title: 'Activa las actualizaciones automáticas en todas partes',
@@ -305,22 +319,22 @@ export const recs1: Record<string, RecText> = {
   'official-apps': {
     title: 'Instala aplicaciones solo desde tiendas oficiales',
     time: '~20 minutos',
-    why: 'Las aplicaciones de cartera falsas y el malware «de productividad» suelen llegar por descargas directas, anuncios y tiendas de terceros. Las tiendas oficiales no son perfectas, pero filtran la mayor parte del malware corriente.',
+    why: 'Las aplicaciones falsas de banca y de cartera y el malware «de productividad» suelen llegar por descargas directas, anuncios y tiendas de terceros. Las tiendas oficiales no son perfectas, pero filtran la mayor parte del malware corriente.',
     steps: [
       'Desinstala todo lo que instalaste fuera de la tienda oficial o no recuerdes haber instalado.',
-      'Descarga las aplicaciones de cartera y de exchange solo desde el enlace del sitio web del propio fabricante.',
+      'Descarga las aplicaciones de banca, inversión y cartera solo desde el enlace del sitio web de la propia empresa.',
       'Revisa las extensiones del navegador. Elimina todas las que no uses de verdad.',
     ],
     subtasks: [
       'Abre la lista de aplicaciones de tu teléfono y recórrela despacio.',
       'Elimina lo que no recuerdes haber instalado, y también lo que instalaste fuera de la tienda oficial.',
       'En tu navegador: abre el menú de extensiones y elimina todas las que no uses de verdad.',
-      'Si eliminaste una aplicación de cartera o de exchange que sí necesitas: vuelve a instalarla desde un enlace del sitio web oficial del fabricante.',
+      'Si eliminaste una aplicación de banca, inversión o cartera que sí necesitas: vuelve a instalarla desde un enlace del sitio web oficial de la empresa.',
       'Guarda esos sitios oficiales en marcadores. A partir de ahora, entra siempre por los marcadores, nunca por resultados de búsqueda ni anuncios.',
     ],
   },
   'screen-lock': {
-    title: 'Confirma que el bloqueo de pantalla y el borrado remoto están activados',
+    title: "Comprueba que tus dispositivos se bloquean y se pueden borrar a distancia",
     time: '~10 minutos',
     why: 'Un teléfono robado y desbloqueado es un kit para tomar el control de tus cuentas: correo, aplicaciones de autenticación, sesiones guardadas. En los teléfonos modernos esto casi no cuesta nada. Solo hay que activarlo.',
     steps: [
@@ -338,7 +352,7 @@ export const recs1: Record<string, RecText> = {
     ],
   },
   'lockdown-mode': {
-    title: 'Plantéate el modo de aislamiento (Lockdown Mode, de Apple) o un refuerzo equivalente',
+    title: "Pon tu teléfono en su modo de seguridad más estricto",
     time: '~15 minutos',
     why: 'Si tienes atacantes con capacidad, el modo de aislamiento de Apple (Lockdown Mode) desactiva las vías de ataque que usa el spyware mercenario. Está diseñado justo para personas que son objetivo por ser quienes son.',
     steps: [

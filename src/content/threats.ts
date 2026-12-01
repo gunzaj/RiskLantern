@@ -5,7 +5,7 @@ const has = (f: Set<string>, ...keys: string[]) => keys.some((k) => f.has(k))
 export const THREATS: Threat[] = [
   {
     id: 'phishing',
-    name: 'Phishing & impersonation scams',
+    name: "Scams and fake messages",
     blurb:
       'Fake emails, texts, support agents and websites that trick you into handing over credentials or recovery words. By far the most common way people lose money and accounts.',
     likelihood: (f) =>
@@ -20,9 +20,9 @@ export const THREATS: Threat[] = [
   },
   {
     id: 'password-reuse',
-    name: 'Reused & leaked passwords',
+    name: "Reused and leaked passwords",
     blurb:
-      'One breached site hands attackers the password you use everywhere else. Automated "credential stuffing" tries leaked passwords on your email, bank and exchange accounts.',
+      "One broken-into website hands criminals the password you use everywhere else. They then try it automatically on your email, bank and exchange accounts.",
     likelihood: (f) =>
       Math.min(
         3,
@@ -35,7 +35,7 @@ export const THREATS: Threat[] = [
   },
   {
     id: 'sim-swap',
-    name: 'SIM-swap takeover',
+    name: "Someone taking over your phone number",
     blurb:
       'An attacker convinces or bribes your phone carrier to move your number to their SIM, intercepting SMS codes and resets for your most important accounts.',
     likelihood: (f) =>
@@ -49,7 +49,7 @@ export const THREATS: Threat[] = [
   },
   {
     id: 'money-takeover',
-    name: 'Bank & brokerage account takeover',
+    name: "Someone getting into your bank or investment account",
     blurb:
       'Stolen passwords, intercepted SMS codes, or a reset through your inbox let an attacker log in as you and move money out. Works against banks, brokers, and retirement accounts alike.',
     likelihood: (f) =>
@@ -66,9 +66,9 @@ export const THREATS: Threat[] = [
   },
   {
     id: 'investment-scams',
-    name: 'Investment scams & fake advisors',
+    name: "Investment scams and fake advisors",
     blurb:
-      'Pig-butchering chats, fake trading platforms, "guaranteed returns" tipsters, and impersonated support staff. The fastest-growing way ordinary investors lose money — no hacking required.',
+      "Long friendly chats that end in a fake investment, fake trading platforms, tipsters promising \"guaranteed returns\", and fake support staff. The fastest-growing way ordinary people lose money, and no hacking is needed.",
     likelihood: (f) =>
       Math.min(
         3,
@@ -82,7 +82,7 @@ export const THREATS: Threat[] = [
   },
   {
     id: 'identity-theft',
-    name: 'Identity theft & credit fraud',
+    name: "Someone using your identity",
     blurb:
       'Leaked personal data gets reused to open credit, loans, or phone contracts in your name. You usually get the money back, but cleanup costs weeks.',
     likelihood: (f) =>
@@ -97,7 +97,7 @@ export const THREATS: Threat[] = [
   },
   {
     id: 'data-loss',
-    name: 'Losing photos, files & logins',
+    name: "Losing photos, files and logins",
     blurb:
       'A dead phone, ransomware, or a forgotten password with no recovery path. No attacker needed — and for most people this is more likely than any targeted hack.',
     likelihood: (f) =>
@@ -113,7 +113,7 @@ export const THREATS: Threat[] = [
   },
   {
     id: 'malware',
-    name: 'Malware & clipboard hijackers',
+    name: "Viruses and harmful apps",
     blurb:
       'Infected apps, pirated software and malicious browser extensions can steal passwords, swap wallet addresses you paste, or spy on everything you do.',
     likelihood: (f) =>
@@ -127,7 +127,7 @@ export const THREATS: Threat[] = [
   },
   {
     id: 'remote-key-theft',
-    name: 'Keys stolen from a compromised device',
+    name: "Crypto keys stolen from your phone or computer",
     blurb:
       'If your keys or recovery words ever touch an internet-connected computer, malware can copy them. This is what hardware wallets exist to prevent.',
     likelihood: (f) => {
@@ -146,7 +146,7 @@ export const THREATS: Threat[] = [
   },
   {
     id: 'physical-theft',
-    name: 'Physical theft of devices or backups',
+    name: "Stolen devices or backups",
     blurb:
       'A stolen phone or laptop, a visitor in your home, a lost bag with your backup inside. Physical risk grows when you are known to hold crypto.',
     likelihood: (f) =>
@@ -163,7 +163,7 @@ export const THREATS: Threat[] = [
   },
   {
     id: 'coercion',
-    name: 'Physical coercion ("$5 wrench")',
+    name: "Being threatened or robbed for your crypto",
     blurb:
       'Being threatened or attacked because someone knows you hold crypto. Real and rising, but concentrated among publicly-known, high-value holders.',
     likelihood: (f) =>
@@ -178,7 +178,7 @@ export const THREATS: Threat[] = [
   },
   {
     id: 'loss',
-    name: 'Losing access (no attacker needed)',
+    name: "Locking yourself out for good",
     blurb:
       'Fire, flood, forgotten passwords, thrown-out laptops, or passing away without a plan. Statistically one of the biggest ways crypto is permanently lost.',
     likelihood: (f) => {
@@ -194,7 +194,7 @@ export const THREATS: Threat[] = [
   },
   {
     id: 'supply-chain',
-    name: 'Vendor, firmware & supply-chain failure',
+    name: "A wallet, app or update you trusted going wrong",
     blurb:
       'A bug or backdoor in a wallet, app or update you trusted. Rare, but it can affect many users at once.',
     likelihood: (f) =>
@@ -207,7 +207,7 @@ export const THREATS: Threat[] = [
   },
   {
     id: 'targeting',
-    name: 'Being identified as a target',
+    name: "People finding out what you own",
     blurb:
       'Public posts, leaked databases and doxxing connect your name to your holdings, turning every other threat on this list from random to targeted.',
     likelihood: (f) =>

@@ -113,9 +113,9 @@ export const questions: Record<string, QuestionText> = {
     title: 'Wie viel liegt ungefähr auf deinen Bank- und Anlagekonten zusammen?',
     help: 'Krypto zählst du nicht mit, danach fragen wir später. Grob geschätzt reicht. Nur du siehst das.',
     options: {
-      small: { label: 'Unter 10.000 $' },
-      medium: { label: '10.000 $ bis 100.000 $' },
-      large: { label: 'Über 100.000 $' },
+      small: { label: 'Unter 10.000 €' },
+      medium: { label: '10.000 € bis 100.000 €' },
+      large: { label: 'Über 100.000 €' },
     },
   },
   money_mfa: {
@@ -164,9 +164,9 @@ export const questions: Record<string, QuestionText> = {
     help: 'Grob geschätzt reicht. Nur du siehst das.',
     options: {
       none: { label: 'Keines' },
-      small: { label: 'Unter 1.000 $', hint: 'Taschengeld' },
-      medium: { label: '1.000 $ bis 50.000 $', hint: 'Spürbare Ersparnisse' },
-      large: { label: 'Über 50.000 $', hint: 'Geld, das dein Leben verändert' },
+      small: { label: 'Unter 1.000 €', hint: 'Taschengeld' },
+      medium: { label: '1.000 € bis 50.000 €', hint: 'Spürbare Ersparnisse' },
+      large: { label: 'Über 50.000 €', hint: 'Geld, das dein Leben verändert' },
     },
   },
   crypto_where: {

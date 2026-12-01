@@ -21,10 +21,13 @@ const action: PlannedAction = {
 
 const plan: PlanResult = {
   tier: 0,
-  tierName: 'Tier 0: Default',
+  tierName: 'Risk level: Everyday',
   tierSummary: 'Summary',
   personas: [],
   worries: [],
+    covered: [],
+    skipped: [],
+    moreCount: 0,
   threats: [
     {
       threat: {
@@ -53,7 +56,7 @@ describe('buildReportHtml', () => {
 
   it('lists every defended threat, not just the first', () => {
     const html = buildReportHtml(plan, {})
-    expect(html).toContain('Phishing &amp; impersonation scams, Reused &amp; leaked passwords')
+    expect(html).toContain('Scams and fake messages, Reused and leaked passwords')
   })
 
   it('carries only relevant truthy done keys, dropping stale and falsy entries', () => {

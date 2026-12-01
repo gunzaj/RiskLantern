@@ -2,7 +2,7 @@ import type { RecText } from '../../content'
 
 export const recs2: Record<string, RecText> = {
   'money-mfa': {
-    title: 'Protege tus cuentas de dinero con autenticación multifactor mediante aplicación',
+    title: "Pon un segundo candado a tus cuentas de dinero",
     time: '~15 minutos por cuenta',
     need: 'Tu teléfono con una aplicación de autenticación, tus accesos al banco y al broker, y papel para los códigos de respaldo.',
     toolsTitle: 'Elige una aplicación de autenticación',
@@ -77,33 +77,26 @@ export const recs2: Record<string, RecText> = {
     ],
   },
   'credit-freeze': {
-    title: 'Congela tus historiales de crédito',
-    time: '~20 minutos',
-    need: 'Algunos datos personales (nombre, dirección, número de identificación) y tu gestor de contraseñas abierto para guardar cada PIN.',
-    learn: [
-      {
-        q: '¿Qué es un congelamiento de crédito?',
-        a: 'Impide que nadie, tú incluido, abra crédito nuevo a tu nombre hasta que lo levantes. Levantarlo lleva minutos y es lo que harás cuando más adelante pidas un préstamo.',
-      },
-      {
-        q: '¿Un congelamiento daña mi puntuación de crédito?',
-        a: 'No. Un congelamiento no cambia tu puntuación ni tus cuentas existentes. Solo impide que nuevos prestamistas consulten tu historial.',
-      },
-    ],
-    why: 'Un congelamiento cierra la puerta por la que entran los ladrones de identidad: nadie puede abrir crédito a tu nombre mientras esté congelado, tú tampoco, hasta que lo levantas temporalmente, lo cual lleva minutos. Es gratis, reversible y la mejor defensa que hay contra el fraude con cuentas nuevas.',
+    title: "Revisa qué créditos y cuentas hay a tu nombre",
+    time: "~20 minutos",
+    need: "Tu documento de identidad y unos minutos para un formulario en línea.",
+    why: "Con datos robados, un estafador puede pedir préstamos o contratar servicios a tu nombre, y tú te enteras cuando llegan las deudas. Un informe gratuito te muestra qué créditos figuran a tu nombre, para detectar los que no son tuyos.",
     steps: [
-      'Congela tu historial en cada una de las principales agencias (Equifax, Experian, TransUnion, más sus equivalentes nacionales).',
-      'Guarda cada PIN o acceso de cuenta en tu gestor de contraseñas.',
-      'Añade una alerta de fraude gratuita o un aviso de monitoreo de crédito donde se ofrezca.',
+      "Pide tu informe gratuito: en España, el de la CIRBE del Banco de España; en otros países, el del buró de crédito nacional.",
+      "Revisa cada línea: ¿reconoces todos los préstamos, tarjetas y contratos?",
+      "Si algo no es tuyo, reclama de inmediato ante la entidad y denúncialo.",
     ],
     subtasks: [
-      'Busca la página oficial de congelamiento de cada agencia de crédito de tu país.',
-      'Solicita el congelamiento en cada una y comprueba que recibes una confirmación.',
-      'Guarda cada PIN o acceso en tu gestor de contraseñas.',
-      'Comprueba si tu banco ofrece monitoreo de crédito gratuito y actívalo.',
-      'Anota cómo levantar temporalmente un congelamiento para la próxima vez que pidas crédito.',
+      "Busca la página oficial del informe de crédito de tu país (en España: «informe CIRBE Banco de España»).",
+      "Solicita el informe con tu documento de identidad o tu certificado digital.",
+      "Revisa el informe línea por línea y marca todo lo que no reconozcas.",
+      "Si aparece algo desconocido: reclama ante la entidad que lo declaró y presenta una denuncia.",
+      "Pon un recordatorio anual en tu calendario para volver a pedirlo.",
     ],
-    tools: [{}, {}, {}],
+    learn: [
+      { q: "¿Qué es un informe de crédito?", a: "Una lista de los préstamos, tarjetas y deudas que figuran a tu nombre. Los bancos la consultan antes de darte crédito." },
+      { q: "¿Cuesta dinero?", a: "No. Tienes derecho a consultarlo gratis. Desconfía de las páginas que cobran por pedirlo en tu nombre." },
+    ],
   },
   'scam-rules': {
     title: 'Fija reglas personales para mover dinero',
@@ -223,7 +216,13 @@ export const recs2: Record<string, RecText> = {
       'Envía una pequeña cantidad de prueba (por ejemplo, 20 USD) a la cartera nueva y comprueba que llega.',
       'Pasa el resto de tus ahorros. Deja solo dinero para gastar en las aplicaciones de tu teléfono o computadora.',
     ],
-    tools: [{}, {}, {}, {}],
+    toolsTitle: "Elige una cartera de hardware",
+    tools: [
+      { tags: ["Código abierto", "Muchas monedas"], note: "De código abierto y pensada para principiantes, con pasos claros en su propia pantalla. Una buena primera opción." },
+      { tags: ["Código abierto", "Muchas monedas"], note: "De código abierto, fabricada en Suiza y muy fácil de configurar. También se vende en versión solo Bitcoin." },
+      { tags: ["Código abierto", "Solo Bitcoin"], note: "De código abierto y una de las opciones buenas más baratas. Solo para Bitcoin." },
+      { tags: ["Código abierto", "Solo Bitcoin"], note: "De código abierto, solo para Bitcoin. Funciona sin cable: se comunica con tu teléfono mediante códigos QR." },
+    ],
     warning:
       'La regla de oro desde el primer día: nunca teclees tus palabras de recuperación en un teléfono, una computadora ni un sitio web. Ni para el soporte, ni para una actualización, ni para «verificar» tu cartera. Quien te las pida es un ladrón.',
   },

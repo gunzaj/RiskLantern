@@ -32,12 +32,30 @@ export function planFingerprint(plan: PlanResult): string {
 function actionHtml(a: PlannedAction, locale: Locale): string {
   const tr = (key: Parameters<typeof t>[0], vars?: Record<string, string | number>) => t(key, vars, locale)
   const warning = a.warning ? `<p class="warning">${esc(a.warning)}</p>` : ''
-  const tools = (a.tools ?? [])
-    .map(
+  const need = a.need ? `<p class="need"><b>${esc(tr('task.need'))}</b> ${esc(a.need)}</p>` : ''
+  const learn = (a.learn ?? [])
+    .map((l) => `<details class="learn"><summary>${esc(l.q)}</summary><p>${esc(l.a)}</p></details>`)
+    .join('')
+  const learnBlock = learn ? `<p class="help-label">${esc(tr('task.new'))}</p>${learn}` : ''
+  // Tools with their one-line notes, then the options that ship with the device.
+  const toolItems = [
+    ...(a.tools ?? []).map(
       (t) =>
-        `<a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.name)} &nearr;</a>`,
-    )
-    .join(' &middot; ')
+        `<li><a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.name)} &nearr;</a>${
+          t.pick ? ` <span class="pick">${esc(tr('task.goodPick'))}</span>` : ''
+        }${t.note ? ` <span class="note">${esc(t.note)}</span>` : ''}</li>`,
+    ),
+    ...(a.builtIn ?? []).map(
+      (b) => `<li><b>${esc(b.name)}</b>${b.note ? ` <span class="note">${esc(b.note)}</span>` : ''}</li>`,
+    ),
+  ].join('')
+  const hasTools = (a.tools?.length ?? 0) > 0
+  const toolsBlock = toolItems
+    ? `<p class="help-label">${esc(a.toolsTitle ?? (hasTools ? tr('task.tools') : tr('task.builtIn')))}</p><ul class="tools">${toolItems}</ul>`
+    : ''
+  const lookFor = a.lookFor?.length
+    ? `<p class="help-label">${esc(tr('task.lookFor'))}</p><ul class="lookfor">${a.lookFor.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
+    : ''
 
   // Actions with subtasks get one checkbox per step; the action completes
   // automatically when all of them are ticked. Others keep a single checkbox.
@@ -81,14 +99,18 @@ function actionHtml(a: PlannedAction, locale: Locale): string {
           <span class="time">${esc(a.time)}</span>
         </h3>
         <p class="why">${esc(a.why)}</p>
+        ${need}
         ${warning}
+        ${learnBlock}
+        ${toolsBlock}
+        ${lookFor}
         ${checklist}
         <details class="aiprompt">
           <summary>${esc(tr('export.aiSummary'))}</summary>
           <p class="aiprompt-help">${esc(tr('promptbox.help'))}</p>
           <pre>${esc(buildLearnPrompt(a, locale))}</pre>
         </details>
-        <p class="meta">${esc(tr('export.defends', { list: threatNames(a.threats, locale).join(', ') }))}${tools ? ' &middot; ' + esc(tr('export.tools', { list: '' })) + tools : ''}</p>
+        <p class="meta">${esc(tr('export.defends', { list: threatNames(a.threats, locale).join(', ') }))}</p>
       </div>
     </div>
   </article>`
@@ -227,6 +249,15 @@ ${plan.worries
   .badge { display:inline-block; vertical-align:middle; font-size:11px; font-weight:700; margin-left:6px; padding:2px 8px; border-radius:99px; background:#e6ede2; color:#445c3b; }
   .why { margin:8px 0 0; font-size:14px; color:#57534e; }
   .warning { margin:10px 0 0; font-size:13px; color:#b45309; background:#fef3c7; border-radius:10px; padding:8px 12px; }
+  .need { margin:8px 0 0; font-size:14px; color:#57534e; }
+  .help-label { margin:14px 0 6px; font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .learn { margin:0 0 6px; border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+  .learn summary { cursor:pointer; font-size:14px; font-weight:600; }
+  .learn p { margin:6px 0 2px; font-size:14px; color:#57534e; }
+  .tools, .lookfor { margin:0; padding-left:20px; font-size:14px; color:#44403c; }
+  .tools li, .lookfor li { margin:5px 0; }
+  .tools .note { color:var(--muted); }
+  .pick { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; padding:2px 7px; border-radius:99px; background:var(--amber); color:var(--ink); }
   .steps { margin:12px 0 0; padding-left:20px; font-size:14px; color:#44403c; }
   .steps li { margin:6px 0; }
   .action-row { display:flex; gap:14px; padding:18px; }

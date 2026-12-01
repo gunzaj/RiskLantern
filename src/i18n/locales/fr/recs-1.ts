@@ -108,7 +108,7 @@ export const recs1: Record<string, RecText> = {
     tools: [{}],
   },
   'kill-sms-2fa': {
-    title: 'Cesse d’utiliser les SMS comme facteur de sécurité',
+    title: "Ne compte plus sur les codes par SMS",
     time: '~15 minutes',
     need: 'Ton téléphone avec une application d’authentification installée, ainsi que du papier et un stylo.',
     warning: 'Ajoute d’abord la nouvelle méthode, puis désactive les SMS. Ne coupe jamais les SMS avant que le remplacement fonctionne : tu pourrais te bloquer toi-même.',
@@ -145,7 +145,7 @@ export const recs1: Record<string, RecText> = {
     ],
   },
   'carrier-pin': {
-    title: 'Ajoute un code PIN de verrouillage du transfert de numéro chez ton opérateur',
+    title: "Protège ton numéro avec un code chez ton opérateur",
     time: '~10 minutes',
     need: 'L’application ou le numéro du service client de ton opérateur, et l’identifiant de ton compte ou une pièce d’identité.',
     learn: [
@@ -207,14 +207,21 @@ export const recs1: Record<string, RecText> = {
       'Si ton gestionnaire de mots de passe a un e-mail de récupération, définis-y aussi cette adresse.',
       'Règle pour la suite : ne donne jamais cette adresse à des boutiques, des newsletters ou des réseaux sociaux.',
     ],
-    tools: [{}, {}],
+    toolsTitle: "Choisis un fournisseur d’e-mail",
+    tools: [
+      { tags: ["Offre gratuite", "Suisse"], note: "Gratuit pour commencer et facile à utiliser, par une entreprise suisse spécialisée dans la vie privée. Un bon premier choix." },
+      { tags: ["Offre gratuite", "Allemagne"], note: "Gratuit pour commencer, basé en Allemagne. Chiffre ta boîte de réception, ton agenda et tes contacts." },
+      { tags: ["Payant", "Pays-Bas"], note: "Un fournisseur payant des Pays-Bas. Permet de créer des adresses supplémentaires pour les inscriptions." },
+      { tags: ["Payant", "Allemagne"], note: "Un fournisseur payant et bon marché, basé en Allemagne, qui existe depuis de nombreuses années." },
+      { tags: ["Payant", "Allemagne"], note: "Environ un euro par mois, basé en Allemagne. Sans publicité et sans pistage." },
+    ],
   },
   'email-alias': {
     title: 'Utilise des alias e-mail pour tes nouvelles inscriptions',
     time: '~15 minutes',
-    why: 'Les alias (Addy.io, AliasVault, SimpleLogin, Masquer mon e-mail d’Apple) transfèrent vers ta vraie boîte mail tout en gardant ta véritable adresse hors des bases de données. Quand un alias reçoit du spam ou est exposé dans une fuite, tu sais exactement qui l’a laissé fuiter, et tu peux le désactiver.',
+    why: 'Les alias (Addy.io, SimpleLogin, Masquer mon e-mail d’Apple) transfèrent vers ta vraie boîte mail tout en gardant ta véritable adresse hors des bases de données. Quand un alias reçoit du spam ou est exposé dans une fuite, tu sais exactement qui l’a laissé fuiter, et tu peux le désactiver.',
     steps: [
-      'Active Masquer mon e-mail (Apple) ou installe Addy.io, AliasVault ou SimpleLogin.',
+      'Active Masquer mon e-mail (Apple) ou installe Addy.io ou SimpleLogin.',
       'Utilise un nouvel alias pour chaque nouvelle inscription.',
       'Garde ton adresse principale, banale et bien défendue, pour la banque et la famille.',
     ],
@@ -226,7 +233,14 @@ export const recs1: Record<string, RecText> = {
       'Donne-lui une étiquette du type « nomboutique-date » pour te rappeler à qui il était destiné.',
       'Quand un alias commence à recevoir du spam, désactive seulement cet alias. Tout le reste continue de fonctionner.',
     ],
-    tools: [{}, {}, {}],
+    toolsTitle: "Choisis un service d’alias",
+    tools: [
+      { tags: ["Offre gratuite", "Open source"], note: "Open source, par l’entreprise derrière Proton Mail. Gratuit pour commencer. Un bon premier choix." },
+      { tags: ["Offre gratuite", "Open source"], note: "Open source, avec une offre gratuite généreuse." },
+      { tags: ["Gratuit"], note: "Gratuit et le plus simple à configurer. Retire aussi les traceurs des e-mails que tu reçois." },
+      { tags: ["Offre gratuite"], note: "Par Mozilla, les créateurs de Firefox. L’offre gratuite couvre une poignée d’alias." },
+    ],
+    builtIn: [{ name: "Masquer mon e-mail (iPhone, Mac)", note: "Intégré aux appareils Apple si tu paies iCloud+. Réglages → [ton nom] → iCloud → Masquer mon e-mail.", tags: ["Intégré"] }],
   },
   'updates-on': {
     title: 'Active les mises à jour automatiques partout',
@@ -254,22 +268,22 @@ export const recs1: Record<string, RecText> = {
   'official-apps': {
     title: 'N’installe des applications que depuis les boutiques officielles',
     time: '~20 minutes',
-    why: 'Les fausses applications de portefeuille et les logiciels malveillants « de productivité » arrivent généralement par des téléchargements directs, des publicités et des boutiques tierces. Les boutiques officielles ne sont pas parfaites, mais elles filtrent l’essentiel des logiciels malveillants courants.',
+    why: 'Les fausses applications de banque et de portefeuille et les logiciels malveillants « de productivité » arrivent généralement par des téléchargements directs, des publicités et des boutiques tierces. Les boutiques officielles ne sont pas parfaites, mais elles filtrent l’essentiel des logiciels malveillants courants.',
     steps: [
       'Désinstalle tout ce que tu as installé hors boutique ou dont tu ne te souviens pas.',
-      'Télécharge les applications de portefeuille et de plateforme d’échange uniquement via le lien du site web du fabricant.',
+      'Télécharge les applications de banque, d’investissement et de portefeuille uniquement via le lien du site web de l’entreprise.',
       'Fais le tri dans tes extensions de navigateur. Supprime tout ce que tu n’utilises pas activement.',
     ],
     subtasks: [
       'Ouvre la liste des applications de ton téléphone et fais-la défiler lentement.',
       'Supprime tout ce que tu ne te rappelle pas avoir installé, ainsi que tout ce que tu as installé hors boutique officielle (sideloading).',
       'Dans ton navigateur : ouvre le menu des extensions et supprime chaque extension que tu n’utilises pas activement.',
-      'Si tu as supprimé une application de portefeuille ou de plateforme d’échange dont tu as réellement besoin : réinstalle-la via un lien du site web officiel du fabricant.',
+      'Si tu as supprimé une application de banque, d’investissement ou de portefeuille dont tu as réellement besoin : réinstalle-la via un lien du site web officiel de l’entreprise.',
       'Mets ces sites officiels en favoris. Désormais, passe toujours par tes favoris, jamais par des résultats de recherche ou des publicités.',
     ],
   },
   'screen-lock': {
-    title: 'Vérifie que le verrouillage d’écran et l’effacement à distance sont activés',
+    title: "Vérifie que tes appareils se verrouillent et peuvent être effacés à distance",
     time: '~10 minutes',
     why: 'Un téléphone volé et déverrouillé est un kit de piratage de compte tout prêt : messagerie, applications d’authentification, sessions enregistrées. Les téléphones modernes rendent cette protection quasi gratuite. Il suffit de l’activer.',
     steps: [
