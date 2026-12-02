@@ -113,9 +113,9 @@ export const questions: Record<string, QuestionText> = {
     title: 'Mais ou menos quanto você tem no banco e nos investimentos, somando tudo?',
     help: 'Não conte cripto, isso a gente pergunta depois. Um chute aproximado já serve. Só você vê esta resposta.',
     options: {
-      small: { label: 'Menos de US$ 10.000' },
-      medium: { label: 'De US$ 10.000 a US$ 100.000' },
-      large: { label: 'Mais de US$ 100.000' },
+      small: { label: 'Menos de R$ 50.000' },
+      medium: { label: 'De R$ 50.000 a R$ 500.000' },
+      large: { label: 'Mais de R$ 500.000' },
     },
   },
   money_mfa: {
@@ -164,9 +164,9 @@ export const questions: Record<string, QuestionText> = {
     help: 'Um chute aproximado já serve. Só você vê esta resposta.',
     options: {
       none: { label: 'Nada' },
-      small: { label: 'Menos de US$ 1.000', hint: 'Um trocado' },
-      medium: { label: 'De US$ 1.000 a US$ 50.000', hint: 'Uma economia importante' },
-      large: { label: 'Mais de US$ 50.000', hint: 'Dinheiro que muda uma vida' },
+      small: { label: 'Menos de R$ 5.000', hint: 'Um trocado' },
+      medium: { label: 'De R$ 5.000 a R$ 250.000', hint: 'Uma economia importante' },
+      large: { label: 'Mais de R$ 250.000', hint: 'Dinheiro que muda uma vida' },
     },
   },
   crypto_where: {

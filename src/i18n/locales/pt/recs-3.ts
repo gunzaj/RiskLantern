@@ -35,10 +35,16 @@ export const recs3: Record<string, RecText> = {
       'Se dentro da caixa vier uma folha com palavras de recuperação já escritas: pare. Outra pessoa conhece essas palavras. Devolva o aparelho.',
       'Durante a configuração, o aparelho mostra as suas palavras de recuperação. Escreva à mão, no papel. Nunca fotografe nem digite essas palavras.',
       'Instale o aplicativo do fabricante no seu computador ou celular.',
-      'Envie um valor pequeno de teste (digamos US$ 20) para a nova carteira e confira se chegou.',
+      'Envie um valor pequeno de teste (digamos R$ 100) para a nova carteira e confira se chegou.',
       'Passe o resto das suas economias para lá. Deixe só o dinheiro do dia a dia em aplicativos no celular ou no computador.',
     ],
-    tools: [{}, {}, {}, {}],
+    toolsTitle: "Escolha uma carteira de hardware",
+    tools: [
+      { tags: ["Código aberto", "Muitas moedas"], note: "De código aberto e feita para iniciantes, com passos claros na própria tela. Uma boa primeira escolha." },
+      { tags: ["Código aberto", "Muitas moedas"], note: "De código aberto, fabricada na Suíça e muito simples de configurar. Também é vendida em versão só para Bitcoin." },
+      { tags: ["Código aberto", "Só Bitcoin"], note: "De código aberto e uma das boas opções mais baratas. Só para Bitcoin." },
+      { tags: ["Código aberto", "Só Bitcoin"], note: "De código aberto, só para Bitcoin. Funciona sem cabo: ela se comunica com o seu celular por códigos QR." },
+    ],
   },
   'verify-device-screen': {
     title: 'Confira o endereço na tela da sua carteira de hardware',
@@ -169,12 +175,12 @@ export const recs3: Record<string, RecText> = {
     ],
     why: 'Trate a cripto como dinheiro vivo: um pouco no aplicativo de carteira do celular para o dia a dia, o resto em uma carteira de hardware. Assim, um vírus, um celular roubado ou um erro só conseguem alcançar o valor pequeno.',
     steps: [
-      'Deixe menos de uns US$ 1.000, ou o que você levaria em dinheiro vivo, no aplicativo de carteira do celular.',
+      'Deixe menos de uns R$ 5.000, ou o que você levaria em dinheiro vivo, no aplicativo de carteira do celular.',
       'Todo o resto vai para a carteira de hardware.',
       'Reponha o aplicativo quando o saldo ficar baixo, em vez de deixar mais dinheiro ali.',
     ],
     subtasks: [
-      'Defina o seu valor de “dinheiro vivo”: uma quantia que você poderia perder sem que doesse (por exemplo, menos de US$ 1.000).',
+      'Defina o seu valor de “dinheiro vivo”: uma quantia que você poderia perder sem que doesse (por exemplo, menos de R$ 5.000).',
       'Configure, ou mantenha, um aplicativo de carteira no celular só para os gastos do dia a dia.',
       'Peça para a sua carteira de hardware mostrar um endereço de recebimento.',
       'Envie para esse endereço tudo o que passar do seu valor de dinheiro vivo.',
@@ -288,7 +294,7 @@ export const recs3: Record<string, RecText> = {
     tools: [{}, {}],
   },
   'inheritance-letter': {
-    title: 'Escreva instruções de recuperação em linguagem simples',
+    title: "Deixe por escrito como recuperar as suas criptos",
     time: 'cerca de uma hora',
     why: 'Sem instruções, o seu herdeiro recebe confusão, não moedas. A carta explica o que existe e por onde começar. Ela nunca deve conter os segredos em si.',
     steps: [
@@ -307,7 +313,7 @@ export const recs3: Record<string, RecText> = {
     ],
   },
   'travel-protocol': {
-    title: 'Adote um protocolo de viagem para os aparelhos',
+    title: "Viaje com segurança com a sua carteira de hardware",
     time: '~30 minutos',
     why: 'Fronteiras e deslocamentos aumentam o risco de apreensão e de roubo. A regra central: nunca leve a carteira de hardware e o backup dela na mesma bolsa. O ideal é nem na mesma viagem.',
     steps: [
@@ -327,16 +333,16 @@ export const recs3: Record<string, RecText> = {
   'low-profile': {
     title: 'Seja discreto sobre o que você tem',
     time: '~30 minutos',
-    why: 'A defesa nº 1 contra ataques de coação física e golpes direcionados não custa nada: não seja fácil de encontrar. Os atacantes escolhem alvos que conseguem identificar. Todo post, ostentação ou vazamento que liga o seu nome ao que você tem aumenta todos os riscos físicos de uma vez.',
+    why: 'A melhor defesa contra assaltos e golpes direcionados não custa nada: não seja fácil de encontrar. Os atacantes escolhem alvos que conseguem identificar. Todo post, ostentação ou vazamento que liga o seu nome ao que você tem aumenta todos os riscos físicos de uma vez.',
     steps: [
       'Apague posts antigos que mostrem patrimônio, ganhos ou fotos das suas moedas.',
-      'Não fale de valores em cripto em chats públicos, transmissões ao vivo ou com conhecidos.',
+      'Não fale de quanto você tem em chats públicos, transmissões ao vivo ou com conhecidos.',
       'Veja o que uma busca pelo seu nome em corretores de dados (data brokers) revela; peça a remoção onde for viável.',
     ],
     subtasks: [
       'Percorra o seu próprio histórico de publicações em cada plataforma que usa e apague tudo o que mostre patrimônio, ganhos ou fotos das suas moedas.',
-      'Confira as biografias dos seus perfis em busca de pistas (a palavra “bitcoin”, um avatar com olhos de laser, emojis de carteira) e limpe.',
-      'Pesquise o seu nome junto com “bitcoin” e “cripto” em uma janela privada do navegador. Anote o que estranhos conseguem ver.',
+      'Confira as biografias dos seus perfis em busca de pistas (palavras como “investidor” ou “bitcoin”, emojis de dinheiro ou de carteira) e limpe.',
+      'Pesquise o seu nome junto com palavras como “investidor”, “cripto” ou a sua empresa em uma janela privada do navegador. Anote o que estranhos conseguem ver.',
       'Deixe de seguir ou silencie as comunidades em que você já postou valores.',
       'Procure o seu nome nos grandes sites de corretores de dados e envie os formulários de exclusão/remoção onde forem oferecidos.',
       'Daqui para frente: fale de preços e de tecnologia em público, nunca sobre o que você mesmo tem.',

@@ -113,9 +113,9 @@ export const questions: Record<string, QuestionText> = {
     title: 'Più o meno, quanto hai in tutto tra conti in banca e investimenti?',
     help: 'Non contare le crypto: te le chiediamo dopo. Va bene una stima a occhio. Lo vedi solo tu.',
     options: {
-      small: { label: 'Meno di 10.000 $' },
-      medium: { label: 'Da 10.000 a 100.000 $' },
-      large: { label: 'Più di 100.000 $' },
+      small: { label: 'Meno di 10.000 €' },
+      medium: { label: 'Da 10.000 a 100.000 €' },
+      large: { label: 'Più di 100.000 €' },
     },
   },
   money_mfa: {
@@ -164,9 +164,9 @@ export const questions: Record<string, QuestionText> = {
     help: 'Va bene una stima a occhio. Lo vedi solo tu.',
     options: {
       none: { label: 'Nessuna' },
-      small: { label: 'Meno di 1.000 $', hint: 'Spiccioli' },
-      medium: { label: 'Da 1.000 a 50.000 $', hint: 'Risparmi importanti' },
-      large: { label: 'Più di 50.000 $', hint: 'Soldi che ti cambiano la vita' },
+      small: { label: 'Meno di 1.000 €', hint: 'Spiccioli' },
+      medium: { label: 'Da 1.000 a 50.000 €', hint: 'Risparmi importanti' },
+      large: { label: 'Più di 50.000 €', hint: 'Soldi che ti cambiano la vita' },
     },
   },
   crypto_where: {

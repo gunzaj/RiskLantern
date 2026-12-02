@@ -2,7 +2,7 @@ import type { RecText } from '../../content'
 
 export const recs2: Record<string, RecText> = {
   'lockdown-mode': {
-    title: 'Envisage le mode Isolement (Apple) ou un durcissement équivalent',
+    title: "Passe ton téléphone dans son mode de sécurité le plus strict",
     time: '~15 minutes',
     why: 'Si tu as des adversaires capables, le mode Isolement d’Apple désactive les voies d’attaque utilisées par les logiciels espions de mercenaires. Il est conçu précisément pour les personnes ciblées pour ce qu’elles sont.',
     steps: [
@@ -20,7 +20,7 @@ export const recs2: Record<string, RecText> = {
     tools: [{}],
   },
   'money-mfa': {
-    title: 'Verrouille tes comptes financiers avec une authentification multifacteur par application',
+    title: "Mets un second verrou sur tes comptes d’argent",
     time: '~15 minutes par compte',
     need: 'Ton téléphone avec une application d’authentification, tes identifiants de banque et de courtier, et du papier pour les codes de secours.',
     toolsTitle: 'Choisis une application d’authentification',
@@ -80,27 +80,26 @@ export const recs2: Record<string, RecText> = {
     ],
   },
   'credit-freeze': {
-    title: 'Gèle tes dossiers de crédit',
-    time: '~20 minutes',
-    need: 'Quelques informations personnelles (nom, adresse, numéro d’identité) et ton gestionnaire de mots de passe ouvert, pour enregistrer chaque code PIN.',
-    learn: [
-      { q: 'Qu’est-ce qu’un gel de crédit ?', a: 'Il empêche quiconque, toi compris, d’ouvrir un nouveau crédit à ton nom tant que tu ne le lèves pas. Le lever prend quelques minutes et c’est ainsi que tu demanderas un prêt plus tard.' },
-      { q: 'Un gel nuit-il à ma cote de crédit ?', a: 'Non. Un gel ne change ni ta cote ni tes comptes existants. Il empêche seulement les nouveaux prêteurs de consulter ton dossier.' },
-    ],
-    why: 'Un gel verrouille la porte par laquelle passent les usurpateurs d’identité : personne ne peut ouvrir de crédit à ton nom tant qu’il est en place, toi compris, jusqu’à ce que tu le lèves temporairement, ce qui prend quelques minutes. Il est gratuit, réversible et c’est la meilleure défense contre la fraude à l’ouverture de compte.',
+    title: "Vérifie quels comptes et crédits existent à ton nom",
+    time: "~20 minutes",
+    need: "Une pièce d’identité et quelques minutes pour une demande en ligne.",
+    why: "Avec des données volées, un escroc peut ouvrir un compte ou souscrire un crédit à ton nom, et tu ne l’apprends que lorsque les dettes arrivent. En France, le fichier FICOBA recense tous les comptes ouverts à ton nom : le consulter permet de repérer ceux qui ne sont pas à toi.",
     steps: [
-      'Demande un gel auprès de chaque grand bureau de crédit (Equifax, Experian, TransUnion, ainsi que leurs équivalents nationaux, s’ils existent dans ton pays).',
-      'Enregistre chaque code PIN ou identifiant de compte dans ton gestionnaire de mots de passe.',
-      'Ajoute une alerte de fraude gratuite ou un avis de surveillance de crédit là où c’est proposé.',
+      "Demande la liste de tes comptes bancaires (FICOBA) auprès de ton centre des impôts ou de la CNIL.",
+      "Vérifie chaque ligne : reconnais-tu tous les comptes et tous les crédits ?",
+      "Signale tout de suite ce qui t’est inconnu à la banque concernée et porte plainte.",
     ],
     subtasks: [
-      'Recherche la page officielle de gel de chaque bureau de crédit de ton pays.',
-      'Demande un gel auprès de chacun et vérifie que tu reçois une confirmation.',
-      'Enregistre chaque code PIN ou identifiant dans ton gestionnaire de mots de passe.',
-      'Vérifie si ta banque propose une surveillance de crédit gratuite et active-la.',
-      'Note comment lever temporairement un gel pour la prochaine fois que tu demanderas un crédit.',
+      "Cherche « accès FICOBA » sur le site officiel service-public.fr et suis la démarche indiquée.",
+      "Envoie la demande avec une copie de ta pièce d’identité.",
+      "Quand la liste arrive, parcours-la ligne par ligne et note tout ce que tu ne reconnais pas.",
+      "Pour un compte inconnu : contacte la banque concernée et porte plainte.",
+      "Si une banque te refuse un crédit sans raison claire, vérifie aussi ton inscription au FICP auprès de la Banque de France.",
     ],
-    tools: [{}, {}, {}],
+    learn: [
+      { q: "Qu’est-ce que FICOBA ?", a: "Un fichier de l’administration qui liste tous les comptes bancaires ouverts en France, avec le nom de leur titulaire. Il ne contient ni les soldes ni les opérations." },
+      { q: "Est-ce payant ?", a: "Non, la demande est gratuite. Méfie-toi des sites qui proposent de la faire à ta place contre paiement." },
+    ],
   },
   'scam-rules': {
     title: 'Fixe-toi des règles personnelles pour déplacer de l’argent',
@@ -195,10 +194,16 @@ export const recs2: Record<string, RecText> = {
       'Si la boîte contient une feuille avec des mots de récupération déjà écrits : arrête-toi. Quelqu’un d’autre les connaît. Renvoie l’appareil.',
       'Pendant l’installation, l’appareil affiche tes mots de récupération. Écris-les à la main sur du papier. Ne les prends jamais en photo et ne les tape jamais nulle part.',
       'Installe l’appli du fabricant sur ton ordinateur ou ton téléphone.',
-      'Envoie un petit montant pour tester (disons 20 $) vers le nouveau portefeuille et vérifie qu’il arrive.',
+      'Envoie un petit montant pour tester (disons 20 €) vers le nouveau portefeuille et vérifie qu’il arrive.',
       'Transfère le reste de tes économies. Ne garde que l’argent de tes dépenses dans les applis de ton téléphone ou de ton ordinateur.',
     ],
-    tools: [{}, {}, {}, {}],
+    toolsTitle: "Choisis un portefeuille matériel",
+    tools: [
+      { tags: ["Open source", "Nombreuses cryptos"], note: "Open source et pensé pour les débutants, avec des étapes claires sur son propre écran. Un bon premier choix." },
+      { tags: ["Open source", "Nombreuses cryptos"], note: "Open source, fabriqué en Suisse, très simple à configurer. Existe aussi en version Bitcoin uniquement." },
+      { tags: ["Open source", "Bitcoin uniquement"], note: "Open source et l’une des bonnes options les moins chères. Pour Bitcoin uniquement." },
+      { tags: ["Open source", "Bitcoin uniquement"], note: "Open source, pour Bitcoin uniquement. Fonctionne sans câble : il communique avec ton téléphone par codes QR." },
+    ],
     warning:
       'La règle d’or dès le premier jour : ne tape jamais tes mots de récupération sur un téléphone, un ordinateur ou un site web. Ni pour le service client, ni pour une mise à jour, ni pour « vérifier » ton portefeuille. Toute personne qui te les demande est un voleur.',
   },

@@ -1,0 +1,101 @@
+/* Answers page: every question and its answer on one screen. */
+
+.ans-group {
+  margin-bottom: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.ans-q {
+  margin-bottom: 10px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--color-stone-200) 70%, transparent);
+  background: var(--color-surface);
+  padding: 16px;
+  transition: border-color 0.25s;
+}
+.ans-q.missing {
+  border-color: var(--color-lantern-400);
+  box-shadow: 0 0 0 3px rgba(255, 182, 39, 0.18);
+}
+/* A follow-up question that an answer just brought in. */
+.ans-q.new {
+  animation: ans-in 0.45s cubic-bezier(0.22, 0.68, 0.24, 1);
+}
+@keyframes ans-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.ans-new {
+  flex: none;
+  border-radius: 999px;
+  background: var(--color-lantern-50);
+  padding: 2px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-lantern-700);
+}
+.ans-opt {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+  padding: 8px 12px;
+  text-align: left;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.ans-opt:hover {
+  border-color: color-mix(in srgb, var(--color-ink) 25%, transparent);
+}
+.ans-opt:focus-visible {
+  outline: 2px solid var(--color-lantern-500);
+  outline-offset: 2px;
+}
+.ans-opt.on {
+  border-color: var(--color-lantern-400);
+  background: color-mix(in srgb, var(--color-lantern-50) 60%, transparent);
+}
+.ans-mark {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-control);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+.ans-mark.box {
+  border-radius: 5px;
+}
+.ans-opt.on .ans-mark {
+  border-color: var(--color-lantern-500);
+  background: var(--color-lantern-500);
+  box-shadow: inset 0 0 0 3px var(--color-surface);
+}
+
+/* Save bar, always in reach at the bottom of the screen. */
+.ans-bar {
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-stone-200) 70%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ans-q.new {
+    animation: none;
+  }
+}

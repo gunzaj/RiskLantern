@@ -12,6 +12,12 @@ const exchangeOnly = (f: Set<string>) =>
 const noHardwareWallet = (f: Set<string>) =>
   (f.has('custody.exchange') || f.has('custody.hot') || f.has('custody.unsure')) && !f.has('custody.cold')
 
+// A hardware wallet is in the picture: the user owns one, or holds enough that
+// the plan tells them to get one. Tasks that only make sense on a hardware
+// wallet must not reach someone with a small balance in a phone app.
+const hardwareWalletInReach = (f: Set<string>) =>
+  f.has('hww.yes') || f.has('crypto.medium') || f.has('crypto.large')
+
 export const RECS: Rec[] = [
   // ── Accounts ───────────────────────────────────────────────
   {
@@ -145,7 +151,7 @@ export const RECS: Rec[] = [
   },
   {
     id: 'kill-sms-2fa',
-    title: 'Stop using text messages as a security factor',
+    title: "Stop relying on text-message codes",
     category: 'accounts',
     threats: ['sim-swap'],
     effort: 1,
@@ -189,7 +195,7 @@ export const RECS: Rec[] = [
   },
   {
     id: 'carrier-pin',
-    title: 'Add a port-freeze PIN with your carrier',
+    title: "Protect your phone number with a PIN at your phone company",
     category: 'accounts',
     threats: ['sim-swap'],
     effort: 1,
@@ -201,7 +207,7 @@ export const RECS: Rec[] = [
       { q: 'What is a SIM swap?', a: 'A scammer convinces your phone company to move your number onto a SIM card they hold. They then receive your calls and texts, including login codes. A port-out PIN makes the carrier ask for a secret only you know first.' },
       { q: 'Who is my "carrier"?', a: 'The company that bills you for your phone line (for example Verizon, Vodafone, Telekom). Check your latest bill or your phone\'s settings if you\'re not sure.' },
     ],
-    why: "A carrier PIN (or port freeze) makes it much harder for a scammer to move your number to their SIM, the mechanism behind SIM-swap attacks. It's a five-minute call or app setting.",
+    why: "A PIN on your phone line (some companies call it a port freeze or number lock) makes it much harder for a scammer to move your number to their SIM, the mechanism behind SIM-swap attacks. It's a five-minute call or app setting.",
     steps: [
       'Search "[your carrier] port out PIN" or "number lock".',
       'Set a strong PIN via the app or support line.',
@@ -242,7 +248,7 @@ export const RECS: Rec[] = [
     why: 'Billions of credentials from past breaches circulate freely. Knowing which of your emails and passwords are exposed tells you exactly which accounts to fix first.',
     steps: [
       'Visit haveibeenpwned.com and check your main email addresses.',
-      'For every breached account: change the password (unique, generated) and enable app-based MFA.',
+      'For every leaked account: change the password to a new one you use nowhere else, and turn on a login code from an app.',
     ],
     subtasks: [
       'Open haveibeenpwned.com.',
@@ -278,9 +284,13 @@ export const RECS: Rec[] = [
       'If your password manager has a recovery email, set it to this address too.',
       'Rule for later: never give this address to shops, newsletters, or social media.',
     ],
+    toolsTitle: 'Pick an email provider',
     tools: [
-      { name: 'Proton Mail', url: 'https://proton.me/mail' },
-      { name: 'Tuta', url: 'https://tuta.com' },
+      { name: 'Proton Mail', url: 'https://proton.me/mail', pick: true, tags: ['Free plan', 'Switzerland'], note: 'Free to start and easy to use, from a Swiss privacy company. A good first choice.' },
+      { name: 'Tuta', url: 'https://tuta.com', tags: ['Free plan', 'Germany'], note: 'Free to start, from Germany. Encrypts your inbox, calendar, and contacts.' },
+      { name: 'StartMail', url: 'https://www.startmail.com', tags: ['Paid', 'Netherlands'], note: 'A paid provider from the Netherlands. Lets you create extra addresses for sign-ups.' },
+      { name: 'Mailbox.org', url: 'https://mailbox.org', tags: ['Paid', 'Germany'], note: 'A low-cost paid provider from Germany that has been around for many years.' },
+      { name: 'Posteo', url: 'https://posteo.de/en', tags: ['Paid', 'Germany'], note: 'About one euro a month, from Germany. No ads and no tracking.' },
     ],
     minTier: 1,
   },
@@ -293,9 +303,9 @@ export const RECS: Rec[] = [
     reduction: 0.3,
     time: '~15 minutes',
     minutes: 15,
-    why: 'Aliases (Addy.io, AliasVault, SimpleLogin, Apple\'s Hide My Email) forward to your real inbox but keep your true address out of databases. When one alias gets spammed or breached, you know exactly who leaked it, and you can switch it off.',
+    why: 'Aliases (SimpleLogin, Addy.io, Apple\'s Hide My Email) forward to your real inbox but keep your true address out of databases. When one alias gets spammed or breached, you know exactly who leaked it, and you can switch it off.',
     steps: [
-      'Enable Hide My Email (Apple) or install Addy.io, AliasVault, or SimpleLogin.',
+      'Enable Hide My Email (Apple) or install SimpleLogin or Addy.io.',
       'Use a fresh alias for every new sign-up.',
       'Keep your boring, well-defended primary address for banking and family.',
     ],
@@ -307,12 +317,101 @@ export const RECS: Rec[] = [
       'Give it a label like "shopname-date" so you remember who it was for.',
       'When one alias starts getting spam, switch just that alias off. Everything else keeps working.',
     ],
+    toolsTitle: 'Pick an alias service',
     tools: [
-      { name: 'Addy.io', url: 'https://addy.io' },
-      { name: 'AliasVault', url: 'https://aliasvault.net' },
-      { name: 'SimpleLogin', url: 'https://simplelogin.io' },
+      { name: 'SimpleLogin', url: 'https://simplelogin.io', pick: true, tags: ['Free plan', 'Open source'], note: 'Open source, from the company behind Proton Mail. Free to start. A good first choice.' },
+      { name: 'Addy.io', url: 'https://addy.io', tags: ['Free plan', 'Open source'], note: 'Open source, with a generous free plan.' },
+      { name: 'DuckDuckGo Email Protection', url: 'https://duckduckgo.com/email/', tags: ['Free'], note: 'Free and the simplest to set up. Also removes trackers from the emails you get.' },
+      { name: 'Firefox Relay', url: 'https://relay.firefox.com', tags: ['Free plan'], note: 'From Mozilla, the makers of Firefox. The free plan covers a handful of aliases.' },
+    ],
+    builtIn: [
+      { name: 'Hide My Email (iPhone, Mac)', note: 'Built into Apple devices if you pay for iCloud+. Settings → [your name] → iCloud → Hide My Email.', tags: ['Built in'] },
     ],
     show: (f) => f.has('worry.privacy') || f.has('public.somewhat') || f.has('public.yes') || isCrypto(f) || f.has('money.broker') || f.has('invest.medium') || f.has('invest.large'),
+  },
+
+  // ── Everyday habits: for everyone, whatever they own ───────
+  {
+    id: 'spot-scams',
+    title: "Learn the three signs of a scam message",
+    category: 'accounts',
+    threats: ['phishing', 'investment-scams'],
+    effort: 1,
+    reduction: 0.5,
+    time: "~10 minutes",
+    minutes: 10,
+    need: "Ten quiet minutes and your phone.",
+    learn: [
+      { q: "What if the message really is from my bank?", a: "Then nothing is lost by checking. Close the message and contact the bank through its app or the number on your card. A real bank never minds." },
+      { q: "They already know my name and address. Does that make it real?", a: "No. That information leaks from websites all the time and is cheap to buy. Knowing it proves nothing." },
+    ],
+    why: "Most people lose money to a message that looked real, not to a hacker. Nearly every scam shows the same three signs: it rushes you, it asks for a code, a password or a payment, and it reaches you first. Once you know them, you spot most scams in seconds.",
+    steps: [
+      "Learn the three signs: it rushes you, it asks for a secret or money, and it contacted you first.",
+      "When a message shows one of them, stop and contact the company yourself through its app or the number on your card.",
+      "Never read out or type a code because someone on the phone or in a chat asked for it.",
+    ],
+    subtasks: [
+      "Read the three signs once more: hurry, a request for a code or money, and they contacted you first.",
+      "Open your inbox or messages and find one message that shows at least one sign. Delete or report it.",
+      "Save your bank's real phone number in your contacts, so you never have to trust a number in a message.",
+      "Make it a rule: you never click a link to log in. You open the app or type the address yourself.",
+      "Tell one family member the three signs. Explaining them is the best way to remember them.",
+    ],
+  },
+  {
+    id: 'messenger-lock',
+    title: "Put a PIN on WhatsApp, Signal, or Telegram",
+    category: 'accounts',
+    threats: ['phishing', 'sim-swap'],
+    effort: 1,
+    reduction: 0.4,
+    time: "~5 minutes",
+    minutes: 5,
+    need: "Your phone with your messaging app open.",
+    learn: [
+      { q: "Why would anyone want my chat account?", a: "To write to your contacts as you. \"Hi mum, I lost my phone, can you send money?\" works far better when it comes from your real account." },
+    ],
+    why: "Criminals take over messaging accounts by tricking you into passing on a 6-digit code, then ask your family and friends for money in your name. A PIN inside the app, called two-step verification, stops them even if they get the code.",
+    steps: [
+      "Open your messaging app's settings and find \"Two-step verification\" or \"Registration lock\".",
+      "Set a PIN you will remember and add a recovery email if offered.",
+      "Never pass on a code that arrives by text message, whoever asks.",
+    ],
+    subtasks: [
+      "WhatsApp: Settings → Account → Two-step verification → turn it on and choose a PIN.",
+      "Signal: Settings → Account → turn on Registration Lock. Telegram: Settings → Privacy and Security → Two-Step Verification.",
+      "Add a recovery email address if the app offers it, so a forgotten PIN does not lock you out.",
+      "Save the PIN in your password manager or write it on paper.",
+      "Tell your family: if \"you\" ever ask for money by message, they should call you first.",
+    ],
+  },
+  {
+    id: 'recovery-options',
+    title: "Check how you would get back into your email",
+    category: 'accounts',
+    threats: ['data-loss', 'password-reuse'],
+    effort: 1,
+    reduction: 0.4,
+    time: "~15 minutes",
+    minutes: 15,
+    need: "Your email login, your phone, and a pen and paper.",
+    learn: [
+      { q: "What are backup codes?", a: "One-time codes you can use to get in when your phone is lost or broken. Each one works once, so keep the sheet somewhere safe at home." },
+    ],
+    why: "A lost phone or a forgotten password should not cost you your inbox, because your inbox resets everything else. Old recovery phone numbers and addresses are also a back door: whoever holds them can get in.",
+    steps: [
+      "Open your email account's security settings and look at the recovery phone number and recovery email.",
+      "Remove anything you no longer use, and add one you do.",
+      "Print or write down the backup codes and keep them at home.",
+    ],
+    subtasks: [
+      "Open your email provider's security settings and find \"Recovery\" or \"Ways to verify it's you\".",
+      "Check the recovery phone number. Remove it if it is old; update it if it is wrong.",
+      "Check the recovery email address. It should be an account you still use and can log in to.",
+      "Create backup codes if your provider offers them, and write them on paper.",
+      "Look at the list of devices that are signed in and sign out any you do not recognise.",
+    ],
   },
 
   // ── Devices ────────────────────────────────────────────────
@@ -355,23 +454,23 @@ export const RECS: Rec[] = [
     reduction: 0.3,
     time: '~20 minutes',
     minutes: 20,
-    why: "Fake wallet apps and \"productivity\" malware usually arrive through direct downloads, ads, and third-party stores. Official stores aren't perfect, but they filter out the bulk of commodity malware.",
+    why: "Fake banking and wallet apps and \"productivity\" malware usually arrive through direct downloads, ads, and third-party stores. Official stores aren't perfect, but they filter out the bulk of commodity malware.",
     steps: [
       'Uninstall anything you sideloaded or can\'t remember installing.',
-      "Download wallet and exchange apps only via the vendor's own website link.",
+      "Download banking, investing, and wallet apps only via the link on the company's own website.",
       'Audit browser extensions. Remove everything you don\'t actively use.',
     ],
     subtasks: [
       'Open your phone\'s app list and scroll through it slowly.',
       'Delete anything you don\'t remember installing, plus anything you sideloaded (installed outside the official store).',
       'In your browser: open the extensions menu and remove every extension you don\'t actively use.',
-      'If you removed a wallet or exchange app you actually need: reinstall it via a link from the vendor\'s official website.',
+      'If you removed a banking, investing, or wallet app you actually need: reinstall it via a link from the company\'s official website.',
       'Bookmark those official sites. From now on, reach them through bookmarks, never through search results or ads.',
     ],
   },
   {
     id: 'screen-lock',
-    title: 'Confirm screen locks & remote wipe are on',
+    title: "Check that your devices lock themselves and can be wiped from afar",
     category: 'devices',
     threats: ['physical-theft'],
     effort: 1,
@@ -395,7 +494,7 @@ export const RECS: Rec[] = [
   },
   {
     id: 'lockdown-mode',
-    title: 'Consider Lockdown Mode (Apple) or equivalent hardening',
+    title: "Switch your phone to its strictest security mode",
     category: 'devices',
     threats: ['malware', 'targeting'],
     effort: 1,
@@ -422,7 +521,7 @@ export const RECS: Rec[] = [
   // ── Money (bank, broker, retirement) ─────────────────────
   {
     id: 'money-mfa',
-    title: 'Lock your money accounts with app-based MFA',
+    title: "Put a second lock on your money accounts",
     category: 'money',
     threats: ['money-takeover', 'sim-swap'],
     effort: 1,
@@ -516,7 +615,7 @@ export const RECS: Rec[] = [
     ],
     why: 'A freeze locks the door identity thieves walk through: nobody can open credit in your name while it is frozen, including you — until you temporarily lift it, which takes minutes. It is free, reversible, and the single best defense against new-account fraud.',
     steps: [
-      'Freeze with each major bureau (Equifax, Experian, TransUnion, plus your national equivalents).',
+      'In the US, freeze your file with Equifax, Experian, and TransUnion. Elsewhere, ask your national credit bureau for your free report and check it instead.',
       'Save each PIN or account login in your password manager.',
       'Add a free fraud alert or credit-monitoring notice where offered.',
     ],
@@ -526,11 +625,6 @@ export const RECS: Rec[] = [
       'Save each PIN or login in your password manager.',
       'Check whether your bank offers free credit monitoring and turn it on.',
       'Note down how to temporarily lift a freeze for when you next apply for credit.',
-    ],
-    tools: [
-      { name: 'Equifax security freeze', url: 'https://www.equifax.com/personal/credit-report-services/credit-freeze/' },
-      { name: 'Experian security freeze', url: 'https://www.experian.com/freeze/center.html' },
-      { name: 'TransUnion credit freeze', url: 'https://www.transunion.com/credit-freeze' },
     ],
     show: (f) =>
       f.has('money.bank') ||
@@ -710,11 +804,12 @@ export const RECS: Rec[] = [
     reduction: 0.85,
     time: 'an evening, plus delivery',
     minutes: 120,
+    toolsTitle: 'Pick a hardware wallet',
     tools: [
-      { name: 'Trezor', url: 'https://trezor.io' },
-      { name: 'Ledger', url: 'https://www.ledger.com' },
-      { name: 'BitBox', url: 'https://bitbox.swiss' },
-      { name: 'bitcoin.org wallet guide', url: 'https://bitcoin.org/en/choose-your-wallet' },
+      { name: 'Trezor', url: 'https://trezor.io', pick: true, tags: ['Open source', 'Many coins'], note: 'Open source and built for beginners, with clear steps on its own screen. A good first choice.' },
+      { name: 'BitBox02', url: 'https://bitbox.swiss', tags: ['Open source', 'Many coins'], note: 'Open source, made in Switzerland, with a very simple setup. Also sold in a Bitcoin-only version.' },
+      { name: 'Blockstream Jade', url: 'https://blockstream.com/jade/', tags: ['Open source', 'Bitcoin only'], note: 'Open source and one of the cheapest good options. For Bitcoin only.' },
+      { name: 'Foundation Passport', url: 'https://foundation.xyz/passport/', tags: ['Open source', 'Bitcoin only'], note: 'Open source, for Bitcoin only. Works without a cable: it talks to your phone through QR codes.' },
     ],
     show: (f) => isCrypto(f) && !f.has('hww.yes') && (f.has('crypto.medium') || f.has('crypto.large')),
   },
@@ -746,7 +841,7 @@ export const RECS: Rec[] = [
     time: '~10 minutes',
     minutes: 10,
     requires: ['get-hww'],
-    show: (f) => isCrypto(f) && !exchangeOnly(f) && !f.has('verify.device') && !f.has('verify.na'),
+    show: (f) => isCrypto(f) && !exchangeOnly(f) && hardwareWalletInReach(f) && !f.has('verify.device') && !f.has('verify.na'),
   },
   {
     id: 'backup-fix',
@@ -808,7 +903,7 @@ export const RECS: Rec[] = [
     reduction: 0.5,
     time: 'about an hour',
     minutes: 60,
-    requires: ['backup-fix'],
+    requires: ['backup-fix', 'get-hww'],
     show: (f) => isCrypto(f) && !exchangeOnly(f) && (f.has('crypto.medium') || f.has('crypto.large')),
   },
   {
@@ -835,7 +930,7 @@ export const RECS: Rec[] = [
     effort: 2,
     reduction: 0.4,
     time: '~30 minutes, plus delivery',
-    minutes: 45,
+    minutes: 30,
     tools: [
       { name: 'Cryptosteel', url: 'https://cryptosteel.com' },
       { name: 'Billfodl', url: 'https://billfodl.com' },
@@ -908,7 +1003,7 @@ export const RECS: Rec[] = [
     // Someone who has never heard of a passphrase is at the stage of getting a
     // hardware wallet and a solid backup first. Telling them to add a 25th word they
     // might forget is how funds get permanently lost, so this waits.
-    show: (f) => isCrypto(f) && !noHardwareWallet(f) && !f.has('passphrase.yes') && !f.has('passphrase.unknown'),
+    show: (f) => isCrypto(f) && !noHardwareWallet(f) && hardwareWalletInReach(f) && !f.has('passphrase.yes') && !f.has('passphrase.unknown'),
   },
   {
     id: 'slip39',
@@ -987,7 +1082,7 @@ export const RECS: Rec[] = [
   },
   {
     id: 'inheritance-letter',
-    title: 'Write plain-language recovery instructions',
+    title: "Write down how your crypto can be recovered",
     category: 'crypto',
     threats: ['loss'],
     effort: 2,
@@ -1013,7 +1108,7 @@ export const RECS: Rec[] = [
   },
   {
     id: 'travel-protocol',
-    title: 'Adopt a travel protocol for devices',
+    title: "Travel safely with your hardware wallet",
     category: 'crypto',
     threats: ['physical-theft', 'coercion'],
     effort: 2,
@@ -1034,7 +1129,7 @@ export const RECS: Rec[] = [
       'Keep the device in carry-on, never checked luggage.',
       'After returning: send a small test transaction before trusting the device again.',
     ],
-    show: (f) => f.has('travel.often') && isCrypto(f),
+    show: (f) => f.has('travel.often') && isCrypto(f) && f.has('hww.yes'),
   },
 
   // ── OPSEC ──────────────────────────────────────────────────
@@ -1047,19 +1142,19 @@ export const RECS: Rec[] = [
     reduction: 0.6,
     time: '~30 minutes',
     minutes: 30,
-    why: "The #1 defense against wrench attacks and targeted scams costs nothing: don't be findable. Attackers pick targets they can identify. Every post, flex, or leak that links your name to holdings raises all physical risks at once.",
+    why: "The best defense against robbery and targeted scams costs nothing: don't be findable. Attackers pick targets they can identify. Every post, brag, or leak that links your name to money raises all of these risks at once.",
     steps: [
-      'Delete old posts showing holdings, gains, or stack photos.',
-      "Don't discuss crypto amounts in public chats, streams, or with acquaintances.",
+      'Delete old posts showing what you own, your gains, or account screenshots.',
+      "Don't discuss how much you have in public chats, streams, or with acquaintances.",
       'Review what a data-broker search on your name turns up; request removals where feasible.',
     ],
     subtasks: [
-      'Scroll your own posting history on every platform you use and delete anything showing holdings, gains, or stack photos.',
-      'Check your profile bios for hints (the word "bitcoin", a laser-eyes avatar, wallet emojis) and clean them up.',
-      'Search your own name plus "bitcoin" and "crypto" in a private browser window. Note what strangers can see.',
+      'Scroll your own posting history on every platform you use and delete anything showing what you own, your gains, or account screenshots.',
+      'Check your profile bios for hints (words like "investor" or "bitcoin", money or wallet emojis) and clean them up.',
+      'Search your own name plus words like "investor", "crypto", or your company in a private browser window. Note what strangers can see.',
       'Unfollow or mute communities where you previously posted about amounts.',
       'Check the big data-broker sites for your name and submit their opt-out/removal forms where offered.',
-      'Going forward: talk about prices and tech in public, never about what you personally hold.',
+      'Going forward: talk about markets and ideas in public, never about what you personally own.',
     ],
     show: (f) => f.has('public.somewhat') || f.has('public.yes') || f.has('crypto.medium') || f.has('crypto.large') || f.has('invest.large'),
   },

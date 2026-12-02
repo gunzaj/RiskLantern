@@ -150,7 +150,7 @@ describe('Assessment', () => {
     expect(none().getAttribute('aria-checked')).toBe('false')
   })
 
-  it('reveals crypto questions for holders and finishes without them otherwise', async () => {
+  it('reveals crypto questions for holders, and the amount cannot be skipped or answered "None"', () => {
     store.saveDraft(BEFORE_CRYPTO)
     renderAssessment()
     fireEvent.click(screen.getByRole('radio', { name: /Under \$1,000/ }))
@@ -160,13 +160,17 @@ describe('Assessment', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Back/ }))
     expect(heading()).toBe('Roughly how much crypto do you have?')
-    fireEvent.click(screen.getByRole('radio', { name: 'None' }))
-    settle()
-    await finishBuild()
+    // They ticked "Crypto" two questions ago, so "None" is not on offer.
+    expect(screen.queryByRole('radio', { name: 'None' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Skip/ })).toBeNull()
+  })
 
-    const answers = JSON.parse(screen.getByTestId('plan').textContent!) as Answers
-    expect(answers.crypto_holdings).toEqual(['none'])
-    expect(answers.crypto_where).toBeUndefined()
+  it('does not let the crypto amount be skipped', () => {
+    store.saveDraft(BEFORE_CRYPTO)
+    renderAssessment()
+    expect(heading()).toBe('Roughly how much crypto do you have?')
+    expect(screen.queryByRole('button', { name: /Skip/ })).toBeNull()
+    expect((screen.getByRole('button', { name: /Show my plan|Continue/ }) as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('labels the button Skip until a single-choice answer is picked', () => {

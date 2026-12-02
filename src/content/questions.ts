@@ -30,6 +30,10 @@ const cryptoSelected = (a: Record<string, string[]>) => {
   return moneyValues(a).includes('crypto')
 }
 
+// Before "Which of these do you have?" existed, nothing is known about what
+// the person holds, so nothing may be hidden from them.
+const legacyMoney = (a: Record<string, string[]>) => moneyValues(a).length === 0
+
 // Product names people recognise even when the category word means nothing to
 // them. Proper names only: they are shown as-is in every language.
 const PASSWORD_MANAGERS = ['Bitwarden', '1Password', 'iCloud Keychain', 'Apple Passwords', 'Proton Pass', 'KeePassXC', 'Dashlane', 'NordPass', 'Keeper', 'LastPass', 'Enpass']
@@ -256,7 +260,7 @@ export const QUESTIONS: Question[] = [
     options: [
       { value: 'scams', label: 'Scams and fake support calls', emoji: '🎣', flags: ['worry.phishing'] },
       { value: 'hackers', label: 'Someone breaking into my accounts', emoji: '🕵️', flags: ['worry.hacking'] },
-      { value: 'banktakeover', label: 'Someone emptying my bank or investment account', emoji: '🏦', flags: ['worry.banktakeover'] },
+      { value: 'banktakeover', label: 'Someone emptying my bank or investment account', emoji: '🏦', flags: ['worry.banktakeover'], showIf: (a) => legacyMoney(a) || hasBankOrBroker(a) },
       { value: 'investscam', label: 'Fake investments and fake advisors', emoji: '💸', flags: ['worry.investscam'] },
       { value: 'identity', label: 'Someone pretending to be me', hint: 'Identity theft', emoji: '🪪', flags: ['worry.identity'] },
       { value: 'simswap', label: 'Someone taking over my phone number', hint: 'SIM swap', emoji: '📱', flags: ['worry.simswap'] },
@@ -265,7 +269,7 @@ export const QUESTIONS: Question[] = [
       { value: 'violence', label: 'Being threatened or robbed in person', emoji: '⚠️', flags: ['worry.coercion'] },
       { value: 'losing', label: 'Locking myself out of my accounts or crypto', emoji: '🔥', flags: ['worry.loss'] },
       { value: 'dataloss', label: 'Losing my photos and files', emoji: '🖼️', flags: ['worry.dataloss'] },
-      { value: 'vendor', label: 'The company behind my crypto wallet failing', emoji: '🏭', flags: ['worry.vendor'] },
+      { value: 'vendor', label: 'The company behind my crypto wallet failing', emoji: '🏭', flags: ['worry.vendor'], showIf: (a) => legacyMoney(a) || moneyValues(a).includes('crypto') },
       { value: 'privacy', label: 'People finding out what I own', emoji: '🕶️', flags: ['worry.privacy'] },
       { value: 'unsure', label: 'Not sure, show me what matters', emoji: '💡', flags: ['worry.unsure'] },
     ],
@@ -279,8 +283,13 @@ export const QUESTIONS: Question[] = [
     title: 'Roughly how much crypto do you have?',
     help: 'A rough guess is fine. Only you can see this.',
     showIf: cryptoSelected,
+    // Everything after this branches on the amount, so it cannot be skipped:
+    // a skipped answer used to drop the whole crypto part of the plan.
+    required: true,
     options: [
-      { value: 'none', label: 'None', emoji: '🏦', flags: ['crypto.none'] },
+      // Only offered on the legacy path, where "Which of these do you have?"
+      // was never asked. Someone who just ticked "Crypto" is not shown "None".
+      { value: 'none', label: 'None', emoji: '➖', flags: ['crypto.none'], showIf: (a) => !moneyValues(a).includes('crypto') },
       { value: 'small', label: 'Under $1,000', hint: 'Pocket money', emoji: '🪙', flags: ['crypto.small'] },
       { value: 'medium', label: '$1,000 to $50,000', hint: 'Meaningful savings', emoji: '💰', flags: ['crypto.medium'] },
       { value: 'large', label: 'Over $50,000', hint: 'Life-changing money', emoji: '💎', flags: ['crypto.large'] },

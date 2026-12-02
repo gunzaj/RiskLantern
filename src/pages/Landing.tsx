@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
-import type { PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ButtonLink, Logo } from '../components/ui'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { useT } from '../i18n'
+import { RECS } from '../content/recommendations'
+import { localizeRec } from '../i18n/content'
 import { load, loadDraft } from '../lib/storage'
 import { clamp, prefersReducedMotion } from '../lib/motion'
 import '../styles/landing.css'
@@ -14,36 +15,23 @@ const STEPS = [
   { n: '03', title: 'landing.step3.title', text: 'landing.step3.text' },
 ] as const
 
-function tilt(e: PointerEvent<HTMLElement>) {
-  if (prefersReducedMotion() || e.pointerType === 'touch') return
-  const c = e.currentTarget
-  const r = c.getBoundingClientRect()
-  const px = (e.clientX - r.left) / r.width
-  const py = (e.clientY - r.top) / r.height
-  c.classList.add('hovering')
-  c.style.setProperty('--ry', ((px - 0.5) * 14).toFixed(2) + 'deg')
-  c.style.setProperty('--rx', ((0.5 - py) * 10).toFixed(2) + 'deg')
-  c.style.setProperty('--mx', px * 100 + '%')
-  c.style.setProperty('--my', py * 100 + '%')
-}
-
-function untilt(e: PointerEvent<HTMLElement>) {
-  const c = e.currentTarget
-  c.classList.remove('hovering')
-  c.style.setProperty('--rx', '0deg')
-  c.style.setProperty('--ry', '0deg')
-}
+// The three tasks ticked off in the preview: real ones from the plan, so
+// the landing page shows the product instead of describing it.
+const DEMO_IDS = ['breach-check', 'updates-on', 'money-alerts']
 
 export default function Landing() {
-  const { t } = useT()
+  const { t, locale } = useT()
+  const demo = DEMO_IDS.flatMap((id) => {
+    const rec = RECS.find((r) => r.id === id)
+    return rec ? [localizeRec(rec, locale)] : []
+  })
   const hasDraft = Object.keys(loadDraft()).length > 0
   // A finished plan clears the draft, so check the plan store too: returning
   // visitors should land back on their plan, not on a blank assessment.
   const hasPlan = Object.keys(load().answers).length > 0
   const stepsRef = useRef<HTMLElement>(null)
 
-  // Scroll lights the lantern (--lit) and tips each step card as it passes
-  // the middle of the screen; the card nearest the centre glows.
+  // Scroll lights the lantern (--lit); the steps fade in as they arrive.
   useEffect(() => {
     const root = document.documentElement
     let queued = false
@@ -51,13 +39,6 @@ export default function Landing() {
       queued = false
       const max = Math.max(1, root.scrollHeight - innerHeight)
       root.style.setProperty('--lit', String(0.1 + 0.9 * clamp(scrollY / (max * 0.85))))
-      const reduced = prefersReducedMotion()
-      stepsRef.current?.querySelectorAll<HTMLElement>('.step-card').forEach((c) => {
-        const r = c.getBoundingClientRect()
-        const d = clamp((r.top + r.height / 2 - innerHeight / 2) / innerHeight, -1, 1)
-        c.style.setProperty('--sr', reduced ? '0deg' : (d * 9).toFixed(2) + 'deg')
-        c.classList.toggle('lit', Math.abs(d) < 0.26)
-      })
     }
     const onScroll = () => {
       if (queued) return
@@ -180,17 +161,37 @@ export default function Landing() {
           aria-label={t('landing.stepsLabel')}
           className="l-steps mt-14 grid gap-3.5 sm:mt-16"
         >
-          {STEPS.map((s, i) => (
-            <div key={s.n} className="l-step" style={{ transitionDelay: `${i * 90}ms` }}>
-              <div className="step-card" onPointerMove={tilt} onPointerLeave={untilt}>
-                <span className="step-n">{s.n}</span>
+          {/* A small looping preview of a plan being ticked off. Decorative:
+              the same three steps are spelled out in the list below it. */}
+          <div className="land-demo-wrap l-step" aria-hidden="true">
+            <div className="land-demo">
+              <div className="land-demo-top">
+                <Logo className="land-demo-lamp h-9 w-9" live />
                 <div>
-                  <h2 className="mt-1.5 text-[16px] font-bold tracking-tight">{t(s.title)}</h2>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">{t(s.text)}</p>
+                  <b>{t('plan.yourPlan')}</b>
+                  <small>{t('landing.demo.sub')}</small>
                 </div>
               </div>
+              {demo.map((rec, i) => (
+                <div key={rec.id} className={`land-demo-row r${i + 1}`}>
+                  <span className="c" />
+                  <span className="t">{rec.title}</span>
+                  <span className="p">{rec.time}</span>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
+          <ol className="land-steps">
+            {STEPS.map((s, i) => (
+              <li key={s.n} className="l-step" style={{ transitionDelay: `${(i + 1) * 90}ms` }}>
+                <span className="step-n">{s.n}</span>
+                <div>
+                  <h2 className="text-[16px] font-bold tracking-tight">{t(s.title)}</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">{t(s.text)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
 
         {/* Why */}

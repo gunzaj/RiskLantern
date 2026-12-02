@@ -72,7 +72,7 @@ export const recs3: Record<string, RecText> = {
     tools: [{}, {}],
   },
   'inheritance-letter': {
-    title: 'Escribe instrucciones de recuperación en lenguaje sencillo',
+    title: "Deja por escrito cómo recuperar tus criptomonedas",
     time: 'cerca de una hora',
     why: 'Sin instrucciones, tu heredero recibe confusión, no monedas. La carta explica qué existe y cómo empezar. Nunca debe contener los secretos en sí.',
     steps: [
@@ -91,7 +91,7 @@ export const recs3: Record<string, RecText> = {
     ],
   },
   'travel-protocol': {
-    title: 'Adopta un protocolo de viaje para tus dispositivos',
+    title: "Viaja con seguridad con tu cartera de hardware",
     time: '~30 minutos',
     why: 'Las fronteras y los trayectos añaden riesgo de confiscación y de robo. La regla básica: nunca lleves la cartera de hardware y su copia de seguridad en la misma bolsa. Idealmente, ni en el mismo viaje.',
     steps: [
@@ -111,16 +111,16 @@ export const recs3: Record<string, RecText> = {
   'low-profile': {
     title: 'Mantén la discreción sobre lo que tienes',
     time: '~30 minutos',
-    why: 'La defensa nº 1 contra los ataques con coacción física y las estafas dirigidas no cuesta nada: no seas localizable. Los atacantes eligen objetivos que pueden identificar. Cada publicación, alarde o filtración que une tu nombre con lo que tienes aumenta a la vez todos los riesgos físicos.',
+    why: 'La mejor defensa contra los robos y las estafas dirigidas no cuesta nada: no seas localizable. Los atacantes eligen objetivos que pueden identificar. Cada publicación, alarde o filtración que une tu nombre con lo que tienes aumenta a la vez todos los riesgos físicos.',
     steps: [
       'Borra las publicaciones antiguas que muestren lo que tienes, tus ganancias o fotos de tu patrimonio.',
-      'No hables de cantidades de criptomonedas en chats públicos, transmisiones en vivo ni con conocidos.',
+      'No hables de cuánto tienes en chats públicos, transmisiones en vivo ni con conocidos.',
       'Revisa qué aparece en una búsqueda de tu nombre en los corredores de datos; solicita la eliminación donde sea posible.',
     ],
     subtasks: [
       'Recorre tu propio historial de publicaciones en cada plataforma que uses y borra todo lo que muestre lo que tienes, ganancias o fotos de tu patrimonio.',
-      'Revisa las biografías de tus perfiles en busca de pistas (la palabra «bitcoin», un avatar con ojos láser, emojis de carteras) y límpialas.',
-      'Busca tu propio nombre más «bitcoin» y «cripto» en una ventana de navegación privada. Anota lo que pueden ver los desconocidos.',
+      'Revisa las biografías de tus perfiles en busca de pistas (palabras como «inversor» o «bitcoin», emojis de dinero o de carteras) y límpialas.',
+      'Busca tu propio nombre más palabras como «inversor», «cripto» o tu empresa en una ventana de navegación privada. Anota lo que pueden ver los desconocidos.',
       'Deja de seguir o silencia las comunidades en las que antes publicabas sobre cantidades.',
       'Busca tu nombre en los principales sitios de corredores de datos y envía sus formularios de baja/eliminación donde se ofrezcan.',
       'De ahora en adelante: habla en público de precios y de tecnología, nunca de lo que tú personalmente tienes.',

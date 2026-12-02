@@ -21,7 +21,7 @@ export const recs3: Record<string, RecText> = {
       'Liegt in der Schachtel ein Blatt, auf dem schon Wiederherstellungswörter stehen: Stopp. Jemand anderes kennt sie. Schick das Gerät zurück.',
       'Beim Einrichten zeigt dir das Gerät deine Wiederherstellungswörter. Schreib sie von Hand auf Papier. Nie fotografieren, nie abtippen.',
       'Installiere die App des Herstellers auf deinem Computer oder Handy.',
-      'Schick einen kleinen Testbetrag (zum Beispiel 20 $) an die neue Wallet und prüfe, ob er ankommt.',
+      'Schick einen kleinen Testbetrag (zum Beispiel 20 €) an die neue Wallet und prüfe, ob er ankommt.',
       'Bring den Rest deiner Ersparnisse hinüber. Lass in Apps auf deinem Handy oder Computer nur Geld zum Ausgeben.',
     ],
     learn: [
@@ -38,7 +38,13 @@ export const recs3: Record<string, RecText> = {
         a: 'Einem Gerät, das jemand auf dem Weg zu dir geöffnet oder verändert hat, kannst du nicht trauen. Kaufst du direkt bei der Firma, die es herstellt, vermeidest du das.',
       },
     ],
-    tools: [{}, {}, {}, {}],
+    toolsTitle: "Wähle eine Hardware-Wallet",
+    tools: [
+      { tags: ["Open Source", "Viele Coins"], note: "Open Source und für Einsteiger gemacht, mit klaren Schritten auf dem eigenen Bildschirm. Eine gute erste Wahl." },
+      { tags: ["Open Source", "Viele Coins"], note: "Open Source, in der Schweiz hergestellt, sehr einfach einzurichten. Gibt es auch als reine Bitcoin-Version." },
+      { tags: ["Open Source", "Nur Bitcoin"], note: "Open Source und eine der günstigsten guten Optionen. Nur für Bitcoin." },
+      { tags: ["Open Source", "Nur Bitcoin"], note: "Open Source, nur für Bitcoin. Funktioniert ohne Kabel: Sie tauscht sich über QR-Codes mit deinem Handy aus." },
+    ],
   },
   'verify-device-screen': {
     title: 'Prüfe die Adresse auf dem Display deiner Hardware-Wallet',
@@ -159,12 +165,12 @@ export const recs3: Record<string, RecText> = {
     time: 'etwa eine Stunde',
     why: 'Behandle Krypto wie Bargeld: ein wenig in der Wallet-App auf deinem Handy für den Alltag, der Rest auf einer Hardware-Wallet. Dann kommt ein Virus, ein gestohlenes Handy oder ein Fehler immer nur an den kleinen Betrag heran.',
     steps: [
-      'Lass in der Wallet-App auf deinem Handy weniger als etwa 1.000 $ oder so viel, wie du auch in bar bei dir tragen würdest.',
+      'Lass in der Wallet-App auf deinem Handy weniger als etwa 1.000 € oder so viel, wie du auch in bar bei dir tragen würdest.',
       'Alles andere kommt auf die Hardware-Wallet.',
       'Füll die App nach, wenn sie fast leer ist, statt dort mehr liegen zu lassen.',
     ],
     subtasks: [
-      'Leg deinen „Bargeld“-Betrag fest: eine Summe, die du verlieren könntest, ohne dass es wehtut (zum Beispiel unter 1.000 $).',
+      'Leg deinen „Bargeld“-Betrag fest: eine Summe, die du verlieren könntest, ohne dass es wehtut (zum Beispiel unter 1.000 €).',
       'Richte eine einzige Wallet-App auf deinem Handy ein, nur für alltägliche Ausgaben, oder behalte die, die du schon hast.',
       'Lass dir von deiner Hardware-Wallet eine Empfangsadresse anzeigen.',
       'Schick alles, was über deinem Bargeld-Betrag liegt, an diese Adresse.',
@@ -288,7 +294,7 @@ export const recs3: Record<string, RecText> = {
     tools: [{}, {}],
   },
   'inheritance-letter': {
-    title: 'Schreib Wiederherstellungsanweisungen in einfacher Sprache',
+    title: "Schreib auf, wie dein Krypto wiederhergestellt werden kann",
     time: 'etwa eine Stunde',
     why: 'Ohne Anleitung erben deine Erben Verwirrung statt Coins. Der Brief erklärt, was es gibt und wie man anfängt. Er darf nie die Geheimnisse selbst enthalten.',
     steps: [
@@ -307,7 +313,7 @@ export const recs3: Record<string, RecText> = {
     ],
   },
   'travel-protocol': {
-    title: 'Lege Reiseregeln für deine Geräte fest',
+    title: "Reise sicher mit deiner Hardware-Wallet",
     time: '~30 Minuten',
     why: 'Grenzen und Transit erhöhen das Risiko von Beschlagnahme und Diebstahl. Die Kernregel: Trag die Hardware-Wallet und ihr Backup nie in derselben Tasche. Am besten nie auf derselben Reise.',
     steps: [
@@ -327,16 +333,16 @@ export const recs3: Record<string, RecText> = {
   'low-profile': {
     title: 'Halte dich mit deinen Beständen bedeckt',
     time: '~30 Minuten',
-    why: 'Die wichtigste Verteidigung gegen Schraubenschlüssel-Angriffe und gezielte Betrugsversuche kostet nichts: Sei nicht auffindbar. Angreifer suchen sich Ziele aus, die sie identifizieren können. Jeder Beitrag, jedes Angeben oder jedes Leck, das deinen Namen mit Beständen verbindet, erhöht alle physischen Risiken auf einmal.',
+    why: 'Die beste Verteidigung gegen Raubüberfälle und gezielte Betrugsversuche kostet nichts: Sei nicht auffindbar. Angreifer suchen sich Ziele aus, die sie identifizieren können. Jeder Beitrag, jedes Angeben oder jedes Leck, das deinen Namen mit Beständen verbindet, erhöht alle physischen Risiken auf einmal.',
     steps: [
       'Lösche alte Beiträge, die Bestände, Gewinne oder Fotos deines Vermögens zeigen.',
-      'Sprich in öffentlichen Chats, Streams oder mit Bekannten nicht über Krypto-Beträge.',
+      'Sprich in öffentlichen Chats, Streams oder mit Bekannten nicht darüber, wie viel du hast.',
       'Prüfe, was eine Datenhändler-Suche nach deinem Namen findet; beantrage Löschungen, wo es möglich ist.',
     ],
     subtasks: [
       'Geh deinen eigenen Beitragsverlauf auf jeder Plattform durch, die du nutzt, und lösche alles, was Bestände, Gewinne oder Fotos deines Vermögens zeigt.',
-      'Prüfe deine Profilbeschreibungen auf Hinweise (das Wort „Bitcoin“, ein Laser-Augen-Avatar, Wallet-Emojis) und räum sie auf.',
-      'Such in einem privaten Browserfenster nach deinem Namen plus „Bitcoin“ und „Krypto“. Notiere, was Fremde sehen können.',
+      'Prüfe deine Profilbeschreibungen auf Hinweise (Wörter wie „Investor“ oder „Bitcoin“, Geld- oder Wallet-Emojis) und räum sie auf.',
+      'Such in einem privaten Browserfenster nach deinem Namen plus Wörtern wie „Investor“, „Krypto“ oder deiner Firma. Notiere, was Fremde sehen können.',
       'Entfolge Communities, in denen du früher über Beträge gepostet hast, oder schalte sie stumm.',
       'Prüfe die großen Datenhändler-Seiten auf deinen Namen und reiche deren Löschformulare ein, wo sie angeboten werden.',
       'Für die Zukunft: Rede öffentlich über Kurse und Technik, nie darüber, was du selbst besitzt.',

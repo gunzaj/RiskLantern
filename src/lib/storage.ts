@@ -6,6 +6,7 @@ import type { Answers } from './types'
 export const SCHEMA_VERSION = 2
 const KEY = 'risklantern.v1'
 const DRAFT_KEY = 'risklantern.assessment.v1'
+const FULL_KEY = 'risklantern.fullplan'
 
 interface Store {
   version: number
@@ -90,8 +91,27 @@ export function clear() {
   try {
     localStorage.removeItem(KEY)
     localStorage.removeItem(DRAFT_KEY)
+    localStorage.removeItem(FULL_KEY)
   } catch {
     // ignore
+  }
+}
+
+// Whether the user asked to see the full plan instead of the short one.
+export function loadFull(): boolean {
+  try {
+    return localStorage.getItem(FULL_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function saveFull(full: boolean) {
+  try {
+    if (full) localStorage.setItem(FULL_KEY, '1')
+    else localStorage.removeItem(FULL_KEY)
+  } catch {
+    // private mode: the choice just won't survive a reload
   }
 }
 

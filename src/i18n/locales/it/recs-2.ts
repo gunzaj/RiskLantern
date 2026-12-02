@@ -3,7 +3,7 @@ import { authAppLearn, authAppLookFor, authAppTools, cryptoLearn } from './recs-
 
 export const recs2: Record<string, RecText> = {
   'money-mfa': {
-    title: 'Proteggi i conti con i tuoi soldi con l’autenticazione a più fattori via app',
+    title: "Metti un secondo lucchetto ai tuoi conti",
     time: '~15 minuti per account',
     need: 'Il telefono con un’app di autenticazione, gli accessi a banca e broker, e carta per i codici di backup.',
     toolsTitle: 'Scegli un’app di autenticazione',
@@ -60,33 +60,26 @@ export const recs2: Record<string, RecText> = {
     ],
   },
   'credit-freeze': {
-    title: 'Blocca i tuoi dati di credito',
-    time: '~20 minuti',
-    need: 'Qualche dato personale (nome, indirizzo, numero di documento) e il gestore di password aperto, per salvare ogni PIN.',
-    learn: [
-      {
-        q: 'Cos’è un blocco del credito?',
-        a: 'Impedisce a chiunque, te compreso, di aprire nuovo credito a tuo nome finché non lo togli. Toglierlo richiede pochi minuti ed è ciò che farai quando vorrai chiedere un prestito.',
-      },
-      {
-        q: 'Il blocco danneggia il mio punteggio di credito?',
-        a: 'No. Un blocco non cambia il tuo punteggio né i tuoi conti esistenti. Impedisce solo ai nuovi finanziatori di consultare la tua scheda.',
-      },
-    ],
-    why: 'Un blocco chiude la porta da cui passano i ladri d’identità: nessuno può aprire credito a tuo nome mentre è attivo, te compreso, a meno che tu non lo tolga temporaneamente, cosa che richiede pochi minuti. È gratuito, reversibile e la migliore difesa in assoluto contro le frodi con apertura di nuovi conti.',
+    title: "Controlla quali prestiti e conti risultano a tuo nome",
+    time: "~20 minuti",
+    need: "Un documento d’identità (o lo SPID) e qualche minuto.",
+    why: "Con dati rubati, un truffatore può chiedere un prestito o un finanziamento a tuo nome, e tu lo scopri solo quando arrivano i debiti. Una visura gratuita ti mostra quali finanziamenti risultano a tuo nome, così noti quelli che non sono tuoi.",
     steps: [
-      'Attiva il blocco presso ogni principale agenzia di credito (Equifax, Experian, TransUnion, più gli equivalenti nel tuo Paese).',
-      'Salva ogni PIN o accesso nel tuo gestore di password.',
-      'Aggiungi un avviso antifrode gratuito o una notifica di monitoraggio del credito, dove offerti.',
+      "Chiedi la tua visura gratuita alla Centrale dei Rischi della Banca d’Italia e a CRIF.",
+      "Controlla ogni riga: riconosci tutti i prestiti, le carte e i finanziamenti?",
+      "Se qualcosa non è tuo, contesta subito con la banca o la finanziaria e sporgi denuncia.",
     ],
     subtasks: [
-      'Cerca la pagina ufficiale per il blocco di ciascuna agenzia di credito nel tuo Paese.',
-      'Richiedi il blocco presso ciascuna e verifica di ricevere una conferma.',
-      'Salva ogni PIN o accesso nel tuo gestore di password.',
-      'Controlla se la tua banca offre il monitoraggio del credito gratuito e attivalo.',
-      'Annota come togliere temporaneamente un blocco per quando chiederai di nuovo credito.',
+      "Cerca «Centrale dei Rischi Banca d’Italia accesso ai dati» e apri il sito ufficiale.",
+      "Richiedi i tuoi dati con lo SPID o con un documento d’identità.",
+      "Fai lo stesso sul sito di CRIF, cercando la visura gratuita per i privati.",
+      "Leggi i risultati riga per riga e segna tutto ciò che non riconosci.",
+      "Se compare qualcosa di sconosciuto: contesta con la società che lo ha segnalato e sporgi denuncia.",
     ],
-    tools: [{}, {}, {}],
+    learn: [
+      { q: "Che cos’è una centrale rischi?", a: "Un archivio che registra i prestiti e i finanziamenti a tuo nome. Le banche lo consultano prima di concederti credito." },
+      { q: "Si paga?", a: "No, per i privati la richiesta è gratuita. Diffida dei siti che la fanno al posto tuo a pagamento." },
+    ],
   },
   'scam-rules': {
     title: 'Fissa regole personali per spostare il denaro',
@@ -215,10 +208,16 @@ export const recs2: Record<string, RecText> = {
       'Se nella scatola c’è un foglio con le parole di recupero già scritte: fermati. Qualcun altro le conosce. Rimanda indietro il dispositivo.',
       'Durante la configurazione il dispositivo ti mostra le parole di recupero. Scrivile a mano su carta. Non fotografarle e non digitarle mai.',
       'Installa l’app del produttore sul computer o sul telefono.',
-      'Invia una piccola cifra di prova (diciamo 20 $) al nuovo wallet e controlla che arrivi.',
+      'Invia una piccola cifra di prova (diciamo 20 €) al nuovo wallet e controlla che arrivi.',
       'Sposta il resto dei tuoi risparmi. Nelle app sul telefono o sul computer tieni solo i soldi da spendere.',
     ],
-    tools: [{}, {}, {}, {}],
+    toolsTitle: "Scegli un hardware wallet",
+    tools: [
+      { tags: ["Open source", "Molte crypto"], note: "Open source e pensato per chi inizia, con passaggi chiari sul suo schermo. Una buona prima scelta." },
+      { tags: ["Open source", "Molte crypto"], note: "Open source, prodotto in Svizzera, molto semplice da configurare. Esiste anche in versione solo Bitcoin." },
+      { tags: ["Open source", "Solo Bitcoin"], note: "Open source e una delle buone opzioni più economiche. Solo per Bitcoin." },
+      { tags: ["Open source", "Solo Bitcoin"], note: "Open source, solo per Bitcoin. Funziona senza cavo: comunica con il tuo telefono tramite codici QR." },
+    ],
   },
   'verify-device-screen': {
     title: 'Controlla l’indirizzo sullo schermo del tuo hardware wallet',

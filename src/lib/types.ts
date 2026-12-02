@@ -13,6 +13,9 @@ export interface Option {
   /** A "none of these" style answer. It clears every other pick, and picking
    *  anything else clears it, so the answers cannot contradict each other. */
   exclusive?: boolean
+  /** Hide this answer when it would contradict an earlier one. The value stays
+   *  valid in saved answers; it is only left out of what the user is shown. */
+  showIf?: (answers: Answers) => boolean
 }
 
 export interface Question {
@@ -23,6 +26,9 @@ export interface Question {
   help?: string
   options: Option[]
   showIf?: (answers: Answers) => boolean
+  /** A single-choice question that cannot be skipped, because later questions
+   *  and the plan branch on it. */
+  required?: boolean
 }
 
 export type Answers = Record<string, string[]>
@@ -89,10 +95,9 @@ export interface Rec {
   lookFor?: string[]
   warning?: string
   foundation?: boolean
-  /** Ids of tasks that should be done first. Ignored for requirements that
-   *  are not in the user's own plan. Buckets still promise duration, so a
-   *  requirement in a later bucket surfaces as a "do X first" hint instead
-   *  of reordering across buckets. */
+  /** Ids of tasks that should be done first. Ignored for requirements the
+   *  user already meets (they are filtered out of the plan). A task never sits
+   *  in an earlier bucket than something it requires. */
   requires?: string[]
   show?: (f: Flags) => boolean
   hide?: (f: Flags) => boolean
@@ -130,6 +135,12 @@ export interface WorryCheck {
   verdict: 'high' | 'mid' | 'low'
 }
 
+/** A task named on the plan page without being part of the plan. */
+export interface PlanNote {
+  id: string
+  title: string
+}
+
 export interface PlanResult {
   tier: 0 | 1 | 2
   tierName: string
@@ -138,4 +149,10 @@ export interface PlanResult {
   threats: ScoredThreat[]
   actions: PlannedAction[]
   worries: WorryCheck[]
+  /** Tasks left out because the answers show the user already does them. */
+  covered: PlanNote[]
+  /** Tasks that apply in principle but are not needed at this risk level. */
+  skipped: PlanNote[]
+  /** How many more tasks the full plan holds than the short one shown. */
+  moreCount: number
 }

@@ -11,7 +11,13 @@ function rawVisibleQuestions(answers: Answers): Question[] {
 // still relevant, not the raw state: when "None of these" hides the crypto
 // question, its old answer must not keep the follow-up crypto questions visible.
 export function visibleQuestions(answers: Answers, locale: Locale = getLocale()): Question[] {
-  return rawVisibleQuestions(relevantAnswers(answers)).map((q) => localizeQuestion(q, locale))
+  const relevant = relevantAnswers(answers)
+  return rawVisibleQuestions(relevant).map((q) => {
+    const localized = localizeQuestion(q, locale)
+    // Answers that would contradict an earlier one are left out of the list.
+    if (!q.options.some((o) => o.showIf)) return localized
+    return { ...localized, options: localized.options.filter((o) => !o.showIf || o.showIf(relevant)) }
+  })
 }
 
 // Answers to questions the user can currently see. Answers to hidden

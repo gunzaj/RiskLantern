@@ -117,6 +117,9 @@ describe('coveredThreats', () => {
     tierSummary: '',
     personas: [],
     worries: [],
+    covered: [],
+    skipped: [],
+    moreCount: 0,
     threats: [
       {
         threat: {
