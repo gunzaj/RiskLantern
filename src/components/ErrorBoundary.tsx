@@ -26,8 +26,8 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
           <Logo className="h-10 w-10" />
-          <h1 className="mt-6 text-3xl font-extrabold tracking-tight">{t('error.title')}</h1>
-          <p className="mt-3 max-w-md leading-relaxed text-muted">
+          <h1 className="mt-6 text-h1 font-extrabold">{t('error.title')}</h1>
+          <p className="mt-3 max-w-md text-muted">
             {t('error.text')}
           </p>
           <button
@@ -36,7 +36,7 @@ export class ErrorBoundary extends Component<Props, State> {
               this.setState({ error: null })
               window.location.reload()
             }}
-            className="mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="btn btn-primary mt-8"
           >
             {t('error.reload')}
           </button>

@@ -40,6 +40,30 @@ describe('buildLearnPrompt', () => {
     expect(prompt).toMatch(/best fit|recommend/i)
   })
 
+  it('contains none of the person’s answers: it depends only on the task', () => {
+    // Two very different people get the same task.
+    const quiet = buildPlan({ pm: ['some'], email_mfa: ['sms'], money_accounts: ['bank'], money_mfa: ['sms'] })
+    const exposed = buildPlan({
+      pm: ['some'],
+      email_mfa: ['sms'],
+      money_accounts: ['bank', 'crypto'],
+      money_mfa: ['sms'],
+      crypto_holdings: ['large'],
+      public_profile: ['yes'],
+      at_risk: ['yes'],
+      past_incidents: ['scam'],
+      worries: ['scams'],
+    })
+    const shared = quiet.actions.filter((a) => exposed.actions.some((b) => b.id === a.id))
+    expect(shared.length).toBeGreaterThan(0)
+    for (const a of shared) {
+      const b = exposed.actions.find((x) => x.id === a.id)!
+      expect(buildLearnPrompt(a)).toBe(buildLearnPrompt(b))
+    }
+    // And it is built from the task alone: the function takes nothing else.
+    expect(buildLearnPrompt.length).toBeLessThanOrEqual(2)
+  })
+
   it('skips the tool chooser when no tools are listed', () => {
     const rec = RECS.find((r) => !r.tools || r.tools.length === 0)!
     const prompt = buildLearnPrompt(rec)
@@ -80,9 +104,11 @@ describe('export includes AI prompts', () => {
       email_mfa: ['sms'],
     })
     const html = buildReportHtml(plan, {})
-    expect(html).toContain('Your risks, ranked.')
-    expect(html).toContain('Your plan')
+    expect(html).toContain('Your security plan')
+    expect(html).toContain('Your risks, ranked')
+    expect(html).toContain('Your tasks')
     expect(html).toContain('Only finished tasks count')
-    expect(html).toContain('more task')
+    // The score is never locked behind a number of finished tasks.
+    expect(html).not.toMatch(/reveal your score/i)
   })
 })

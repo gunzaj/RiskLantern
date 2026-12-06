@@ -41,7 +41,7 @@ function renderAnswers() {
   )
 }
 
-const saveButton = () => screen.getByRole('button', { name: 'Save and update my plan' })
+const saveButton = () => screen.getByRole('button', { name: /Save and update my plan/ })
 const option = (group: string, name: RegExp) => {
   const el = [...document.querySelectorAll(`[aria-label="${group}"] button`)].find((b) => name.test(b.textContent ?? ''))
   if (!el) throw new Error(`no option ${name} in ${group}`)
@@ -98,7 +98,55 @@ describe('Answers page', () => {
     renderAnswers()
     const title = document.querySelector('.ans-q h3')!.textContent!
     fireEvent.click(document.querySelector(`[aria-label="${title}"] button[aria-checked="false"]`)!)
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Discard changes' }))
     expect(JSON.parse(screen.getByTestId('plan').textContent!).answers).toEqual(SAVED)
+  })
+
+  it('keeps unsaved edits as a draft when leaving, and brings them back', () => {
+    store.save({ answers: SAVED, done: {} })
+    renderAnswers()
+    const title = document.querySelector('.ans-q h3')!.textContent!
+    fireEvent.click(document.querySelector(`[aria-label="${title}"] button[aria-checked="false"]`)!)
+    expect(store.loadAnswersDraft()).not.toBeNull()
+    // Back to the plan is a plain link: nothing is saved, nothing is lost.
+    fireEvent.click(screen.getByRole('link', { name: 'Back to my plan' }))
+    expect(JSON.parse(screen.getByTestId('plan').textContent!).answers).toEqual(SAVED)
+    expect(store.loadAnswersDraft()).not.toBeNull()
+    cleanup()
+    renderAnswers()
+    expect(screen.getByText('Changes: 1')).toBeTruthy()
+  })
+
+  it('drops the draft on Discard changes and on save', () => {
+    store.save({ answers: SAVED, done: {} })
+    renderAnswers()
+    const title = document.querySelector('.ans-q h3')!.textContent!
+    fireEvent.click(document.querySelector(`[aria-label="${title}"] button[aria-checked="false"]`)!)
+    fireEvent.click(screen.getByRole('link', { name: 'Discard changes' }))
+    expect(store.loadAnswersDraft()).toBeNull()
+  })
+
+  it('says Cancel while nothing has changed', () => {
+    store.save({ answers: SAVED, done: {} })
+    renderAnswers()
+    expect(screen.getByRole('link', { name: 'Cancel' })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'Discard changes' })).toBeNull()
+  })
+
+  it('gives each question one tab stop and moves inside it with the arrow keys', () => {
+    store.save({ answers: SAVED, done: {} })
+    renderAnswers()
+    const groups = [...document.querySelectorAll('.ans-q [role="radiogroup"], .ans-q [role="group"]')]
+    expect(groups.length).toBe(visibleQuestions(SAVED).length)
+    for (const g of groups) expect(g.querySelectorAll('[tabindex="0"]').length).toBe(1)
+    const first = groups[0]
+    const stop = first.querySelector('[tabindex="0"]') as HTMLElement
+    // The tab stop is the picked answer.
+    expect(stop.getAttribute('aria-checked')).toBe('true')
+    stop.focus()
+    fireEvent.keyDown(stop, { key: 'ArrowDown' })
+    expect(document.activeElement).not.toBe(stop)
+    expect(first.contains(document.activeElement)).toBe(true)
+    expect(first.querySelectorAll('[tabindex="0"]').length).toBe(1)
   })
 })

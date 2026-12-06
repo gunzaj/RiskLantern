@@ -14,13 +14,13 @@ afterEach(async () => {
 
 describe('t()', () => {
   it('fills placeholders and leaves unknown ones alone', () => {
-    expect(t('plan.tasksDone', { done: 3, total: 12 })).toBe('3 of 12 tasks done · only finished tasks score')
+    expect(t('assessment.posOf', { n: 3, total: 12 })).toBe('3 of 12')
     expect(t('plan.worries.high', {})).toBe('#{rank} for you. Worth the worry.')
   })
 
   it('picks plural forms', () => {
-    expect(tp('rail.unlock', 1)).toBe('Complete 1 more task to reveal your score')
-    expect(tp('rail.unlock', 3)).toBe('Complete 3 more tasks to reveal your score')
+    expect(tp('build.fact.steps', 1)).toBe('step to take')
+    expect(tp('build.fact.steps', 3)).toBe('steps to take')
   })
 })
 

@@ -1,20 +1,6 @@
-/* Plan-page lantern: --lit (0..1, share of points earned) drives every layer. */
+/* The lantern. --lit (0..1) drives every layer; it is set on the plan page
+   root when a spark lands and inherited from there. */
 
-.lantern-panel {
-  padding: 22px 24px 24px;
-  text-align: center;
-}
-.lantern-eyebrow {
-  margin: 0;
-  color: #ffb627;
-  opacity: 0.85;
-}
-.lantern-wrap {
-  position: relative;
-  width: 200px;
-  height: 200px;
-  margin: 14px auto 0;
-}
 .lantern-mark {
   position: relative;
   width: 100%;
@@ -25,77 +11,77 @@
   left: 50%;
   top: 56%;
   width: 230%;
-  aspect-ratio: 1;
   max-width: 140vw;
+  aspect-ratio: 1;
   transform: translate(-50%, -50%) scale(calc(0.45 + 0.75 * var(--lit, 0)));
-  background: radial-gradient(
-    circle,
-    rgba(255, 182, 39, calc(0.05 + 0.5 * var(--lit, 0))) 0%,
-    rgba(255, 182, 39, 0) 62%
-  );
-  transition:
-    transform 0.9s cubic-bezier(0.22, 0.68, 0.24, 1),
-    background 0.9s;
-  animation: breathe 5s ease-in-out infinite;
+  background: radial-gradient(circle, rgb(255 182 39 / 0.5) 0%, rgb(255 182 39 / 0) 62%);
+  opacity: calc(0.1 + 0.9 * var(--lit, 0));
   pointer-events: none;
-}
-.lantern-halo.pulse {
-  animation: lantern-pulse 0.9s ease-out;
-}
-@keyframes lantern-pulse {
-  40% {
-    transform: translate(-50%, -50%) scale(calc(0.8 + 0.75 * var(--lit, 0)));
-  }
+  transition:
+    transform var(--dur-sheet) var(--ease-out),
+    opacity var(--dur-sheet) var(--ease-out);
 }
 .lantern-svg {
   position: relative;
   width: 100%;
   height: 100%;
   overflow: visible;
-  transform-origin: 50% 8%;
-  animation: lantern-sway 7s ease-in-out infinite;
-  filter: drop-shadow(
-    0 0 calc(2px + 22px * var(--lit, 0)) rgba(255, 182, 39, calc(0.05 + 0.65 * var(--lit, 0)))
-  );
 }
-@keyframes lantern-sway {
-  0%,
-  100% {
-    transform: rotate(-1.1deg);
-  }
-  50% {
-    transform: rotate(1.1deg);
-  }
+
+.lantern-svg .lg-a {
+  stop-color: #fff6cf;
+}
+.lantern-svg .lg-b {
+  stop-color: #ffd978;
+}
+.lantern-svg .lg-c {
+  stop-color: #f7a21b;
+}
+.lantern-svg .lg-d {
+  stop-color: var(--color-lamp-handle);
+}
+.lantern-svg .lg-shade {
+  stop-color: #7c3a05;
+}
+.lantern-svg .lg-shine {
+  stop-color: #fff;
 }
 
 .lantern-svg .l-metal {
-  fill: color-mix(in srgb, #f59e0b calc(var(--lit, 0) * 100%), #5c564e);
-  transition: fill 0.9s;
+  fill: color-mix(in srgb, var(--color-lamp-metal) calc(var(--lit, 0) * 100%), var(--color-lamp-off-metal));
+  transition: fill var(--dur-sheet) var(--ease-out);
 }
 .lantern-svg .l-handle {
-  stroke: color-mix(in srgb, #d97706 calc(var(--lit, 0) * 100%), #4a453e);
-  transition: stroke 0.9s;
+  stroke: color-mix(in srgb, var(--color-lamp-handle) calc(var(--lit, 0) * 100%), var(--color-lamp-off-line));
+  transition: stroke var(--dur-sheet) var(--ease-out);
 }
 .lantern-svg .l-glass {
-  fill: color-mix(in srgb, #fef3c7 calc(var(--lit, 0) * 100%), #231f1a);
-  transition: fill 0.9s;
+  fill: color-mix(in srgb, var(--color-lamp-glass) calc(var(--lit, 0) * 100%), var(--color-lamp-off-glass));
+  transition: fill var(--dur-sheet) var(--ease-out);
 }
 .lantern-svg .l-edge {
-  stroke: color-mix(in srgb, #f59e0b calc(var(--lit, 0) * 100%), #4a453e);
-  transition: stroke 0.9s;
+  stroke: color-mix(in srgb, var(--color-lamp-metal) calc(var(--lit, 0) * 100%), var(--color-lamp-off-line));
+  transition: stroke var(--dur-sheet) var(--ease-out);
 }
 .lantern-svg .l-inner {
   opacity: min(1, calc(var(--lit, 0) * 1.6));
-  transition: opacity 0.9s;
+  transition: opacity var(--dur-sheet) var(--ease-out);
 }
 .lantern-svg .l-flame {
   transform-origin: 32px 46px;
-  transform: scale(calc(0.1 + 0.9 * var(--lit, 0)));
+  transform: scale(calc(0.25 + 0.75 * var(--lit, 0)));
   opacity: min(1, calc(var(--lit, 0) * 6));
   transition:
-    transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 0.5s;
+    transform var(--dur-sheet) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out);
 }
+.lantern-svg .l-flame-out {
+  fill: var(--color-lamp-flame);
+}
+.lantern-svg .l-flame-in {
+  fill: var(--color-lamp-core);
+}
+/* The flame flicker is the only motion that loops. */
 .lantern-svg .l-flick {
   transform-origin: 32px 46px;
   animation: l-flick 1.7s ease-in-out infinite;
@@ -117,130 +103,49 @@
   }
 }
 .lantern-svg .l-ember {
-  transform-origin: 32px 45.5px;
-  animation: l-ember 2.6s ease-in-out infinite;
-  opacity: calc(1 - min(1, var(--lit, 0) * 9));
-}
-@keyframes l-ember {
-  50% {
-    opacity: 0.35;
-    transform: scale(0.7);
-  }
+  fill: #ff7a2f;
+  opacity: calc(0.8 - min(0.8, var(--lit, 0) * 9));
 }
 
-.lantern-pool {
-  position: absolute;
-  left: 50%;
-  bottom: -22px;
-  width: 280px;
-  height: 36px;
-  transform: translateX(-50%) scale(calc(0.4 + 0.6 * var(--lit, 0)));
-  background: radial-gradient(
-    closest-side,
-    rgba(255, 182, 39, calc(0.05 + 0.38 * var(--lit, 0))),
-    rgba(255, 182, 39, 0)
-  );
-  transition: all 0.9s;
-  pointer-events: none;
-}
-
-.lantern-stage {
-  margin: 38px 0 2px;
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-.lantern-panel.full .lantern-stage {
-  color: #ffd978;
-}
-.lantern-sub {
-  margin: 0;
-  min-height: 21px;
-  font-size: 14px;
-  color: #a39d95;
-}
-.lantern-score {
-  margin: 12px 0 0;
-  font-size: 12px;
-  color: #a39d95;
-}
-.lantern-score b {
-  color: #efe9e1;
-  font-weight: 600;
-}
-
+/* The spark that flies from a ticked task into the flame. */
 .lantern-spark {
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 60;
+  z-index: 96;
   width: 10px;
   height: 10px;
   margin: -5px 0 0 -5px;
   border-radius: 50%;
   pointer-events: none;
   background: #fff3c4;
-  box-shadow: 0 0 14px 5px rgba(255, 182, 39, 0.9);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lantern-halo,
-  .swap,
-  .lantern-svg,
-  .lantern-svg * {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-.swap {
-  animation: lantern-swap 0.6s cubic-bezier(0.22, 0.68, 0.24, 1);
-}
-@keyframes lantern-swap {
-  0% {
-    opacity: 0;
-    transform: translateY(8px) scale(0.96);
-  }
-  60% {
-    opacity: 1;
-    transform: translateY(-1px) scale(1.04);
-  }
-  100% {
-    transform: none;
-  }
+  box-shadow: 0 0 14px 5px rgb(255 182 39 / 0.9);
 }
 
 .mini-lantern {
   position: relative;
   display: inline-block;
-  width: 40px;
-  height: 40px;
+  width: 2.5rem;
+  height: 2.5rem;
   flex: none;
 }
-.mini-lantern .lantern-halo {
-  width: 240%;
-}
-@media (min-width: 1140px) {
-  .mini-lantern {
-    display: none;
-  }
-}
 
-/* ── Hanging lantern: wide screens only, no card ── */
+/* ── Hanging lantern: wide screens only ─────────────────────
+   The plan column is 672px wide and centred, so the lantern needs
+   336 + 32 + 216px to the right of centre: it shows from 1200px, where the
+   whole of it fits. */
 .hang,
 .hang-wash {
   display: none;
 }
-@media (min-width: 1140px) {
+@media (min-width: 1200px) {
   .hang {
     display: block;
     position: fixed;
     top: 0;
     left: calc(50% + 368px);
+    z-index: 30;
     width: 216px;
-    z-index: 52;
     text-align: center;
     color: var(--color-ink);
   }
@@ -248,97 +153,83 @@
     display: block;
     position: fixed;
     inset: 0 0 0 auto;
-    width: 45vw;
     z-index: -1;
+    width: 45vw;
     pointer-events: none;
-    background: radial-gradient(
-      60% 55% at 85% 18%,
-      rgba(255, 170, 40, calc(0.04 + 0.26 * var(--lit, 0))),
-      rgba(255, 170, 40, 0) 70%
-    );
-    transition: background 0.9s;
+    background: radial-gradient(60% 55% at 85% 18%, rgb(255 170 40 / 0.3), rgb(255 170 40 / 0) 70%);
+    opacity: calc(0.12 + 0.88 * var(--lit, 0));
+    transition: opacity var(--dur-sheet) var(--ease-out);
+  }
+  /* The task panel takes this side of the screen while it is open. */
+  .panel-open .hang,
+  .panel-open .hang-wash {
+    display: none;
   }
 }
 .hang-chain {
   width: 2px;
   height: 56px;
   margin: 0 auto -2px;
-  background: linear-gradient(
-    #b8b1a6,
-    color-mix(in srgb, #d97706 calc(var(--lit, 0) * 100%), #8a8580)
-  );
+  background: var(--color-line-strong);
 }
 .hang-lamp {
   width: 150px;
   height: 150px;
   margin: 0 auto 8px;
 }
-.hang-stage {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-.hang.full .hang-stage {
-  color: var(--color-lantern-700);
-}
-.hang-threats {
-  list-style: none;
-  margin: 14px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-  text-align: left;
-}
-.hang-threats li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 12.5px;
-  line-height: 1.3;
-  color: var(--color-muted);
-  transition: color 0.6s;
-}
-.hang-threats li::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  margin-top: 4px;
-  border-radius: 50%;
-  flex: none;
-  background: var(--color-stone-300, #cfc9bf);
-  transition: all 0.6s;
-}
-.hang-threats li.seen {
-  color: var(--color-ink);
-}
-.hang-threats li.seen::before {
-  background: #ffb627;
-  box-shadow: 0 0 10px 2px rgba(255, 182, 39, 0.7);
-}
-.hang-threats li span {
-  flex: 1;
-}
-.hang-threats em {
-  font: normal 500 10px var(--font-data);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-top: 2px;
-  opacity: 0.7;
-}
-.hang-next {
-  margin-top: 12px;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--color-lantern-700);
-}
 .hang-pts {
-  margin-top: 6px;
-  font-size: 11px;
+  font-size: var(--text-meta);
   color: var(--color-muted);
 }
 .hang-pts b {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 800;
+  line-height: 1.2;
   color: var(--color-ink);
+}
+.hang-tasks {
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+}
+.hang-threats {
+  display: grid;
+  gap: 0.625rem;
+  margin: 1rem 0 0;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+  text-align: left;
+}
+.hang-threats li {
+  display: grid;
+  grid-template-columns: 0.5rem 1fr;
+  column-gap: 0.5rem;
+  font-size: var(--text-caption);
+  line-height: 1.35;
+  color: var(--color-muted);
+}
+.hang-threats li::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.25rem;
+  border: 1.5px solid var(--color-control);
+  border-radius: 50%;
+}
+.hang-threats li.seen::before {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent);
+}
+.hang-threats li span {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.hang-threats em {
+  grid-column: 2;
+  font-style: normal;
+}
+.hang-threats li.seen em {
+  color: var(--color-good);
   font-weight: 600;
 }

@@ -22,7 +22,7 @@ describe('RiskDial', () => {
     const s = screen.getByRole('slider')
     expect(s.getAttribute('aria-valuenow')).toBe('1')
     expect(s.getAttribute('aria-valuetext')).toBe('Elevated, 2 of 3')
-    expect(screen.getByText('This is your result.')).toBeTruthy()
+    expect(screen.getByText(/This is your result\./)).toBeTruthy()
   })
 
   it('arrow keys explore other levels and Back to mine restores', () => {
@@ -35,7 +35,7 @@ describe('RiskDial', () => {
     fireEvent.click(screen.getByText('Back to mine'))
     settle()
     expect(s.getAttribute('aria-valuenow')).toBe('1')
-    expect(screen.getByText('This is your result.')).toBeTruthy()
+    expect(screen.getByText(/This is your result\./)).toBeTruthy()
   })
 
   it('clamps at the ends', () => {

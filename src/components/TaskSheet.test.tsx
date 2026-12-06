@@ -83,15 +83,19 @@ describe('TaskSheet', () => {
     expect(p.onClose).toHaveBeenCalled()
   })
 
-  it('marks done from the header', () => {
+  it('marks done with a toggle that keeps its label', () => {
     const p = setup()
-    fireEvent.click(screen.getByRole('button', { name: 'Mark done' }))
+    const toggle = screen.getByRole('button', { name: 'Done' })
+    expect(toggle.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(toggle)
     expect(p.onSetDone).toHaveBeenCalledWith(action, true)
   })
 
-  it('offers undo once every step is done', () => {
+  it('shows the toggle pressed once the task is done, and un-does on a second press', () => {
     const p = setup({ done: { [subtaskKey('demo', 0)]: true, [subtaskKey('demo', 1)]: true, demo: true } })
-    fireEvent.click(screen.getByRole('button', { name: '✓ Done · undo' }))
+    const toggle = screen.getByRole('button', { name: 'Done' })
+    expect(toggle.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(toggle)
     expect(p.onSetDone).toHaveBeenCalledWith(action, false)
   })
 })

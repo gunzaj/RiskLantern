@@ -4,8 +4,11 @@ import Landing from './pages/Landing'
 import Assessment from './pages/Assessment'
 import Plan from './pages/Plan'
 import Answers from './pages/Answers'
+import Help from './pages/Help'
 import NotFound from './pages/NotFound'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { Toaster } from './components/Toaster'
+import './styles/motion.css'
 import { DEMO_ANSWERS } from './content/demo'
 
 // SPA route changes don't reset scroll on their own, so navigating from deep
@@ -30,8 +33,10 @@ export default function App() {
           <Route path="/plan" element={<Plan />} />
           <Route path="/answers" element={<Answers />} />
           <Route path="/sample" element={<Plan demo={DEMO_ANSWERS} />} />
+          <Route path="/help" element={<Help />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <Toaster />
       </HashRouter>
     </ErrorBoundary>
   )

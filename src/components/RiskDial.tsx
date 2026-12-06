@@ -55,13 +55,11 @@ export function RiskDial({
       if (prefersReducedMotion()) return draw(target)
       const from = tRef.current
       const t0 = performance.now()
-      const dur = 520
-      const c1 = 1.9
-      const c3 = c1 + 1
+      const dur = 220
       const step = (now: number) => {
         const p = clamp((now - t0) / dur)
-        const e = 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2)
-        draw(from + (target - from) * e)
+        // Ease out, no overshoot: the knob settles on the level and stops.
+        draw(from + (target - from) * (1 - Math.pow(1 - p, 3)))
         if (p < 1) raf.current = requestAnimationFrame(step)
         else draw(target)
       }
@@ -95,10 +93,7 @@ export function RiskDial({
   const mine = level === tier
 
   return (
-    <div className="night-panel dial-panel">
-      <p className="dial-eyebrow font-data text-[11px] font-semibold uppercase tracking-[0.18em]">
-        {tr('dial.eyebrow')}
-      </p>
+    <div className="night-panel on-night dial-panel">
       <div className="dial-wrap">
         <svg
           ref={svgRef}
@@ -138,18 +133,20 @@ export function RiskDial({
             const k = ({ ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 } as Record<string, number>)[e.key]
             if (!k) return
             e.preventDefault()
-            dialTo(clamp(Math.round(tRef.current * 2) + k, 0, 2) / 2)
+            // Keyboard moves jump straight to the level: nothing to wait for.
+            cancelAnimationFrame(raf.current)
+            draw(clamp(Math.round(tRef.current * 2) + k, 0, 2) / 2)
           }}
         >
           <defs>
             <linearGradient id={`${gid}-arc`} gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="210" y2="0">
-              <stop offset="0" stopColor="#ffd978" />
-              <stop offset="0.5" stopColor="#ffb627" />
-              <stop offset="1" stopColor="#ff6b3d" />
+              <stop className="dial-a" offset="0" />
+              <stop className="dial-b" offset="0.5" />
+              <stop className="dial-c" offset="1" />
             </linearGradient>
             <radialGradient id={`${gid}-glow`}>
-              <stop offset="0" stopColor="#ffb627" stopOpacity="0.9" />
-              <stop offset="1" stopColor="#ffb627" stopOpacity="0" />
+              <stop className="dial-b" offset="0" stopOpacity="0.9" />
+              <stop className="dial-b" offset="1" stopOpacity="0" />
             </radialGradient>
           </defs>
           <path className="dial-track" d="M30 124A90 90 0 0 1 210 124" />
@@ -182,8 +179,8 @@ export function RiskDial({
             opacity={0.55 + 0.45 * t}
             style={{ pointerEvents: 'none' }}
           />
-          <circle key={bump} className={`dial-knob${bump ? ' knob-bump' : ''}`} cx={kx} cy={ky} r="13" />
-          <circle cx={kx} cy={ky} r="4.5" fill="#fff7e0" style={{ pointerEvents: 'none' }} />
+          <circle className="dial-knob" cx={kx} cy={ky} r="13" />
+          <circle className="dial-pin" cx={kx} cy={ky} r="4.5" />
         </svg>
         <div className="dial-read" aria-hidden="true">
           <span key={name} className={`dial-level${bump ? ' dial-swap' : ''}`}>
@@ -200,10 +197,12 @@ export function RiskDial({
       </div>
       <p className="tier-hint">
         {mine ? (
-          tr('dial.mine')
+          <>
+            {tr('dial.mine')} {tr('dial.hint')}
+          </>
         ) : (
           <>
-            {tr('dial.exploring', { name, mine: levels[tier] })}
+            {tr('dial.exploring', { name, mine: levels[tier] })}{' '}
             <button type="button" onClick={() => dialTo(tier / 2)}>
               {tr('dial.backToMine')}
             </button>

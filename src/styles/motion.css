@@ -1,17 +1,13 @@
-/* Shared motion primitives. Component-specific CSS lives beside the component
-   in its own file under src/styles/. */
+/* Shared floating layers and motion primitives. Component-specific CSS lives
+   beside the component in its own file under src/styles/. */
 
-:root {
-  --ease: cubic-bezier(0.22, 0.68, 0.24, 1);
-  --spring: cubic-bezier(0.2, 0.9, 0.25, 1.15);
-}
-
+/* ── Ember particles ────────────────────────────────────── */
 #fx {
   position: fixed;
   inset: 0;
   z-index: 90;
-  pointer-events: none;
   overflow: hidden;
+  pointer-events: none;
 }
 .particle {
   position: absolute;
@@ -19,32 +15,194 @@
   will-change: transform, opacity;
 }
 
-.toast {
+/* ── Toast ──────────────────────────────────────────────── */
+.toaster {
   position: fixed;
   z-index: 95;
-  left: 50%;
-  bottom: 24px;
-  transform: translate(-50%, 24px);
-  opacity: 0;
-  background: var(--color-ink);
-  color: var(--color-paper);
-  border-radius: 999px;
-  padding: 10px 18px;
-  font-size: 13px;
-  font-weight: 500;
-  transition: all 0.4s var(--spring);
+  inset: auto 0 calc(1rem + env(safe-area-inset-bottom)) 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 1rem;
   pointer-events: none;
 }
-.toast.show {
-  transform: translate(-50%, 0);
+/* Clear the bars that sit at the bottom of the screen on phones. */
+@media (max-width: 767px) {
+  body.has-bottom-bar .toaster {
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 34rem;
+  min-height: 3rem;
+  padding: 0.25rem 0.375rem 0.25rem 1rem;
+  border: 1px solid var(--color-night-edge);
+  border-radius: var(--radius-card);
+  background: var(--color-night);
+  color: var(--color-on-night);
+  box-shadow: var(--shadow-float);
+  font-size: var(--text-meta);
+  font-weight: 500;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.5rem);
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out),
+    visibility 0s linear var(--dur-base);
+}
+.toast[data-open="true"] {
   opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.toast-msg {
+  padding: 0.375rem 0;
+}
+.toast-action {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border-radius: var(--radius-control);
+  color: var(--color-on-night-accent);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.toast-action:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .toast-action:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
-/* Animated lantern parts (Logo adds these classes). */
+/* ── Confirm dialog ─────────────────────────────────────── */
+.confirm-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+.confirm-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--color-scrim);
+  animation: fade-in var(--dur-base) var(--ease-out);
+}
+.confirm {
+  position: relative;
+  width: min(26rem, 100%);
+  padding: 1.5rem;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+  animation: rise-in var(--dur-base) var(--ease-out);
+}
+.btn-danger {
+  background: var(--color-harm);
+  color: var(--color-surface);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* ── Tag with its meaning on tap or focus ───────────────── */
+.tag-hint {
+  position: relative;
+  display: inline-flex;
+}
+.tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1875rem 0.375rem 0.1875rem 0.5rem;
+  border-radius: var(--radius-control);
+  background: var(--color-accent-bg);
+  color: var(--color-accent-text);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* 46px tall hit area around the 22px tag. */
+.tag::after {
+  content: "";
+  position: absolute;
+  inset: -0.75rem -0.25rem;
+}
+.tag-pop {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 0.375rem);
+  left: 0;
+  width: max-content;
+  max-width: min(16rem, 70vw);
+  padding: 0.5rem 0.625rem;
+  border-radius: var(--radius-control);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow: var(--shadow-float);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: normal;
+  animation: fade-in var(--dur-fast) var(--ease-out);
+}
+
+/* ── Logo ───────────────────────────────────────────────── */
+.logo-handle {
+  stroke: var(--color-lamp-handle);
+}
+.logo-metal {
+  fill: var(--color-lamp-metal);
+}
+.logo-glow {
+  fill: var(--color-lamp-glow);
+  opacity: 0.4;
+}
+.logo-glass {
+  fill: var(--color-lamp-glass);
+  stroke: var(--color-lamp-metal);
+}
+.logo-flame {
+  fill: var(--color-lamp-flame);
+}
+.logo-core {
+  fill: var(--color-lamp-core);
+}
+
+/* The flame flicker is the one looping animation in the app. */
 @keyframes flicker {
-  0%, 100% { transform: scale(1) rotate(0); }
-  30% { transform: scale(1.04, 0.97) rotate(-1.5deg); }
-  60% { transform: scale(0.97, 1.04) rotate(1.2deg); }
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  30% {
+    transform: scale(1.04, 0.97) rotate(-1.5deg);
+  }
+  60% {
+    transform: scale(0.97, 1.04) rotate(1.2deg);
+  }
 }
 .lantern-live .flame-o,
 .lantern-live .flame-i {
@@ -52,9 +210,7 @@
   transform-origin: 50% 90%;
   animation: flicker 2.6s ease-in-out infinite;
 }
-.lantern-live .flame-i { animation-duration: 2.1s; animation-delay: -0.7s; }
-.lantern-live .lamp-glow { opacity: calc(0.25 + 0.6 * var(--lit, 0)); transition: opacity 0.8s var(--ease); }
-
-@media print {
-  #fx, .toast { display: none !important; }
+.lantern-live .flame-i {
+  animation-duration: 2.1s;
+  animation-delay: -0.7s;
 }

@@ -1,23 +1,20 @@
 /* Risk dial + hold-to-erase. Night panel base comes from index.css. */
 
 .dial-panel {
-  padding: 24px 20px 28px;
+  padding: 1.25rem 1.25rem 1.5rem;
   text-align: center;
-}
-.dial-eyebrow {
-  color: var(--color-lantern-300);
 }
 .dial-wrap {
   position: relative;
-  width: min(320px, 100%);
-  margin: 8px auto 0;
+  width: min(20rem, 100%);
+  margin: 0.5rem auto 0;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 .dial-svg {
-  width: 100%;
   display: block;
+  width: 100%;
   overflow: visible;
   cursor: grab;
 }
@@ -25,15 +22,24 @@
   outline: none;
 }
 .dial-svg:focus-visible .dial-knob {
-  stroke: #fff;
+  stroke: var(--color-white);
   stroke-width: 5;
 }
 .dial-svg.drag {
   cursor: grabbing;
 }
+.dial-a {
+  stop-color: #ffd978;
+}
+.dial-b {
+  stop-color: var(--color-accent);
+}
+.dial-c {
+  stop-color: #ff6b3d;
+}
 .dial-track {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.1);
+  stroke: var(--color-night-track);
   stroke-width: 10;
   stroke-linecap: round;
 }
@@ -41,81 +47,63 @@
   fill: none;
   stroke-width: 10;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 6px rgba(255, 182, 39, 0.55));
 }
 .tick-dot {
-  fill: rgba(255, 255, 255, 0.22);
-  transition: fill 0.3s;
+  fill: var(--color-on-night-muted);
+  opacity: 0.4;
 }
 .tick-dot.on {
   fill: #ffe9b0;
+  opacity: 1;
 }
+/* SVG units: the dial is 240 wide and drawn at 220–320px, so 13 units stay
+   at 12px or more on screen. */
 .tick-lbl {
-  font: 600 9px var(--font-data);
-  letter-spacing: 0.12em;
-  fill: #a39d95;
-  text-transform: uppercase;
-  transition: fill 0.3s;
+  font: 600 13px var(--font-sans);
+  fill: var(--color-on-night-muted);
   cursor: pointer;
 }
 .tick-lbl.on {
-  fill: #ffc954;
+  fill: var(--color-on-night-accent);
 }
 .dial-knob {
-  fill: #ffb627;
+  fill: var(--color-accent);
   stroke: #fff3d1;
   stroke-width: 3;
-  transition: r 0.2s var(--spring);
 }
-.dial-svg.drag .dial-knob {
-  r: 15;
-}
-.knob-bump {
-  animation: knobBump 0.35s var(--spring);
-  transform-box: fill-box;
-  transform-origin: center;
-}
-@keyframes knobBump {
-  40% {
-    transform: scale(1.35);
-  }
+.dial-pin {
+  fill: #fff7e0;
+  pointer-events: none;
 }
 .dial-read {
   position: absolute;
   left: 50%;
   top: 53%;
+  width: 70%;
   transform: translate(-50%, -50%);
   pointer-events: none;
   text-align: center;
-  width: 70%;
 }
 .dial-level {
   display: block;
-  font: 800 30px var(--font-display);
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 800;
   letter-spacing: -0.02em;
-  color: #fff7e6;
+  line-height: 1.2;
+  color: var(--color-on-night);
 }
 .dial-swap {
-  animation: dialSwap 0.4s var(--ease);
-}
-@keyframes dialSwap {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  animation: fade-in var(--dur-base) var(--ease-out);
 }
 /* All three summaries share one grid cell so the panel never changes height. */
 .tier-text {
   display: grid;
-  margin: 16px auto 0;
   max-width: 44ch;
-  font-size: 14px;
-  line-height: 1.6;
-  color: #cfc6ba;
+  margin: 1rem auto 0;
+  font-size: var(--text-meta);
+  line-height: 1.55;
+  color: var(--color-on-night-muted);
 }
 .tier-text > p {
   grid-area: 1 / 1;
@@ -124,66 +112,65 @@
   visibility: hidden;
 }
 .tier-hint {
-  margin-top: 10px;
-  font: 11px var(--font-data);
-  letter-spacing: 0.08em;
-  color: #a39d95;
+  margin-top: 0.625rem;
+  font-size: var(--text-caption);
+  color: var(--color-on-night-muted);
 }
 .tier-hint button {
-  min-height: 32px;
-  color: var(--color-lantern-300);
+  position: relative;
+  color: var(--color-on-night-accent);
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
-  margin-left: 6px;
+  cursor: pointer;
+}
+.tier-hint button::after {
+  content: "";
+  position: absolute;
+  inset: -0.875rem -0.5rem;
 }
 
 /* ── Hold to erase ─────────────────────────────────────── */
 .hold {
   --p: 0;
   position: relative;
+  display: inline-grid;
+  place-items: center;
   overflow: hidden;
-  min-height: 44px;
-  padding: 12px 26px;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--color-line-strong);
   border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-muted);
   background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-stone-300);
+  color: var(--color-harm);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  white-space: nowrap;
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
-  transform: scale(calc(1 - 0.03 * var(--p)));
-  transition: color 0.2s;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
 }
 .hold::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #f0a64a, #e5533d);
+  background: var(--color-harm);
   transform-origin: left;
   transform: scaleX(var(--p));
 }
-.hold:focus-visible {
-  outline: 2px solid var(--color-lantern-500);
-  outline-offset: 2px;
-}
+/* All labels sit in one grid cell, so the button is as wide as the longest
+   one and never changes size while it is held. */
 .hold > span {
   position: relative;
+  grid-area: 1 / 1;
+}
+.hold > span[aria-hidden="true"] {
+  visibility: hidden;
 }
 .hold.hot {
-  color: #fff;
-}
-.hold.shake {
-  animation: holdShake 0.3s linear infinite;
-}
-@keyframes holdShake {
-  25% {
-    translate: -1.5px 0;
-  }
-  75% {
-    translate: 1.5px 0;
-  }
+  color: var(--color-surface);
 }
 
 @media print {

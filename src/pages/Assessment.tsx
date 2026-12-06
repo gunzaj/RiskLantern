@@ -1,30 +1,29 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { Answers } from '../lib/types'
 import { normalizeSelection, visibleGroups, visibleQuestions } from '../lib/questions'
 import { clearDraft, load, loadDraft, loadFull, save, saveDraft } from '../lib/storage'
 import { usePageTitle } from '../lib/usePageTitle'
-import { Button, Logo } from '../components/ui'
+import { Brand, Button, HelpLink } from '../components/ui'
+import { Icon } from '../components/Icon'
+import { Check } from '../components/TaskDetail'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { useT } from '../i18n'
 import { BuildScreen, type BuildFacts } from '../components/BuildScreen'
 import { buildPlan } from '../lib/engine'
 import { prefersReducedMotion } from '../lib/motion'
+import { onRovingKeys, rovingStart } from '../lib/useRoving'
 import '../styles/assessment.css'
 
 // Single-choice answers advance on their own; this beat lets the pick register.
 const ADVANCE_MS = 380
 
-function ripple(btn: HTMLElement, e: React.MouseEvent) {
-  if (prefersReducedMotion()) return
-  const r = btn.getBoundingClientRect()
-  const keyboard = e.detail === 0 && !e.clientX
-  const s = document.createElement('span')
-  s.className = 'ripple'
-  s.style.left = `${keyboard ? r.width / 2 : e.clientX - r.left}px`
-  s.style.top = `${keyboard ? r.height / 2 : e.clientY - r.top}px`
-  btn.appendChild(s)
-  s.addEventListener('animationend', () => s.remove())
+interface NavState {
+  /** Came from the plan to change answers. */
+  edit?: boolean
+  /** This history entry was added by moving on from the question before it,
+   *  so the in-page Back can use the browser's own Back. */
+  stepped?: boolean
 }
 
 // Category words like "authenticator app" mean nothing to many people, but they
@@ -35,30 +34,15 @@ function OptionExamples({ label, examples }: { label: string; examples: string[]
   const [open, setOpen] = useState(false)
   const id = useId()
   return (
-    <div className="px-4 pb-3">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-controls={id}
-        className="-ml-1 flex min-h-8 items-center gap-1 rounded-md px-1 text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-lantern-500"
-      >
-        <span className="underline decoration-dotted underline-offset-4">
-          {open ? t('assessment.examples.hide') : t('assessment.examples.show')}
-        </span>
-        <span aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
+    <div className="px-4 pb-1">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={id} className="link">
+        <Icon name="chevronRight" className={`icon-sm opt-chevron${open ? ' is-open' : ''}`} />
+        {open ? t('assessment.examples.hide') : t('assessment.examples.show')}
       </button>
       {open && (
-        <ul
-          id={id}
-          aria-label={t('assessment.examples.label', { label })}
-          className="mt-1 flex flex-wrap gap-1.5"
-        >
+        <ul id={id} aria-label={t('assessment.examples.label', { label })} className="mb-3 flex flex-wrap gap-1.5">
           {examples.map((name) => (
-            <li
-              key={name}
-              className="rounded-full border border-ink/10 bg-surface px-2 py-0.5 text-xs text-ink"
-            >
+            <li key={name} className="chip">
               {name}
             </li>
           ))}
@@ -80,23 +64,27 @@ export default function Assessment() {
   const { t, locale } = useT()
   const navigate = useNavigate()
   const location = useLocation()
-  // Router state only carries the edit flag. The answers themselves are read
-  // from storage, so nothing personal lingers in browser history after an erase.
+  const [params] = useSearchParams()
+  const navState = (location.state as NavState | null) ?? {}
+  // The question on screen lives in the URL (?q=id), so the browser's Back
+  // goes to the previous question and a refresh stays put. Only the question
+  // id is there: answers stay in storage, so nothing personal lingers in
+  // browser history after an erase.
+  const qParam = params.get('q')
+
   const [initial] = useState(() => {
-    const saved = (location.state as { edit?: boolean } | null)?.edit ? load().answers : {}
-    const editing = Object.keys(saved).length > 0
-    return { editing, answers: editing ? saved : loadDraft() }
+    const draft = loadDraft()
+    const saved = load().answers
+    // Editing from the plan, or coming back to a step after the plan was
+    // built (the draft is gone by then): start from the saved answers.
+    const editing =
+      Object.keys(saved).length > 0 && (!!navState.edit || (!!qParam && Object.keys(draft).length === 0))
+    return { editing, answers: editing ? saved : draft }
   })
   const [answers, setAnswers] = useState<Answers>(initial.answers)
-  // Editing from the plan starts at the beginning so the user can review and
-  // change any answer, rather than landing on the last question.
-  const [step, setStep] = useState(() => (initial.editing ? 0 : firstUnansweredStep(initial.answers)))
-
-  const [dir, setDir] = useState<1 | -1>(1)
   const [building, setBuilding] = useState<BuildFacts | null>(null)
   // Shown above the first question of a new section: what was just finished.
   const [sectionNote, setSectionNote] = useState<{ forId: string; group: string; minutes: number } | null>(null)
-  const emberRef = useRef<HTMLSpanElement>(null)
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => {
@@ -105,26 +93,34 @@ export default function Assessment() {
 
   useEffect(() => () => clearTimeout(advanceTimer.current), [])
 
-  useEffect(() => {
-    const e = emberRef.current
-    if (!e) return
-    e.classList.remove('pulse')
-    void e.offsetWidth
-    e.classList.add('pulse')
-  }, [step])
-
   usePageTitle(t('assessment.title'))
   const questions = useMemo(() => visibleQuestions(answers, locale), [answers, locale])
-  // Step can drift if a showIf question disappears (e.g. going back and
-  // changing a gating answer), so clamp it to the current visible list.
-  const safeStep = Math.min(step, Math.max(0, questions.length - 1))
-  const question = questions[safeStep]
   const total = questions.length
+  // Without a step in the URL (or with one that no longer exists, e.g. after
+  // changing an answer that hides it), fall back to a sensible place: the
+  // start when editing, the first open question otherwise.
+  const urlStep = qParam ? questions.findIndex((q) => q.id === qParam) : -1
+  const fallbackStep = useMemo(
+    () => (initial.editing ? 0 : Math.min(firstUnansweredStep(answers), Math.max(0, total - 1))),
+    // Only where to land on arrival: later answers must not move the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [initial, total === 0],
+  )
+  const safeStep = urlStep !== -1 ? urlStep : fallbackStep
+  const question = questions[safeStep]
+  const questionId = question?.id
   const currentValues = question ? (answers[question.id] ?? []) : []
   // An answered question counts, so the bar moves on the pick and the last
   // question can reach 100%.
-  const progress =
-    total > 0 ? Math.round(((safeStep + (currentValues.length > 0 ? 1 : 0)) / total) * 100) : 0
+  const progress = total > 0 ? (safeStep + (currentValues.length > 0 ? 1 : 0)) / total : 0
+
+  // Keep the URL in step with what is shown.
+  useEffect(() => {
+    if (building || !questionId || qParam === questionId) return
+    navigate({ search: `?q=${questionId}` }, { replace: true, state: location.state })
+  }, [building, questionId, qParam, navigate, location.state])
+
+  const stepUrl = (id: string) => ({ search: `?q=${id}` })
 
   // Move to the next visible question (or finish) given a possibly-updated
   // answers object, so callers can advance in the same tick they answer.
@@ -143,8 +139,7 @@ export default function Assessment() {
       setSectionNote(
         finished && finished !== groupOf(next.id) ? { forId: next.id, group: finished.label, minutes } : null,
       )
-      setDir(1)
-      setStep(idx + 1)
+      navigate(stepUrl(next.id), { state: { ...navState, stepped: true } satisfies NavState })
     } else {
       setAnswers(from)
       startBuild(from)
@@ -172,21 +167,6 @@ export default function Assessment() {
         prefersReducedMotion() ? 0 : ADVANCE_MS,
       )
     }
-  }
-
-  function advance() {
-    goToQuestion(answers)
-  }
-
-  function back() {
-    const qs = visibleQuestions(answers)
-    const idx = qs.findIndex((q) => q.id === question.id)
-    clearTimeout(advanceTimer.current)
-    if (idx > 0) {
-      setSectionNote(null)
-      setDir(-1)
-      setStep(idx - 1)
-    } else navigate('/')
   }
 
   // The finished answers go straight into the plan store (keeping any progress
@@ -225,101 +205,85 @@ export default function Assessment() {
   const mustAnswer = question.type === 'multi' || !!question.required
   const skipping = isSingle && !question.required && currentValues.length === 0
   const canContinue = mustAnswer ? currentValues.length > 0 : true
-
-  // Arrow keys move between answers, as in a native radio group. They only
-  // move focus: picking still takes Space or Enter, because a single-choice
-  // pick advances to the next question.
-  function onOptionKeys(e: React.KeyboardEvent<HTMLDivElement>) {
-    const delta =
-      e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0
-    if (delta === 0) return
-    const buttons = [...e.currentTarget.querySelectorAll<HTMLElement>('.opt-btn')]
-    const at = buttons.indexOf(document.activeElement as HTMLElement)
-    if (at === -1) return
-    e.preventDefault()
-    buttons[(at + delta + buttons.length) % buttons.length].focus()
-  }
+  const previous = safeStep > 0 ? questions[safeStep - 1] : null
+  const tabStop = rovingStart(question.options.map((o) => currentValues.includes(o.value)))
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="mx-auto w-full max-w-3xl px-6 pt-6">
-        <div className="mb-6 flex items-center justify-between">
-          <button
-            onClick={back}
-            className="-ml-3 min-h-11 rounded-full px-3 text-sm text-muted transition-colors hover:bg-stone-100 hover:text-ink"
+      <header className="mx-auto w-full max-w-3xl px-5 pt-4 sm:px-6">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          {/* A real link to the previous question. When that question is also
+              the previous history entry, it uses the browser's Back instead,
+              so the history does not grow in both directions. */}
+          <Link
+            to={previous ? stepUrl(previous.id) : '/'}
+            state={previous ? location.state : undefined}
+            onClick={(e) => {
+              clearTimeout(advanceTimer.current)
+              setSectionNote(null)
+              if (previous && navState.stepped && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                e.preventDefault()
+                navigate(-1)
+              }
+            }}
+            className="link"
           >
+            <Icon name="arrowLeft" className="icon-sm" />
             {t('assessment.back')}
-          </button>
-          <div className="flex items-center gap-4">
+          </Link>
+          <div className="flex items-center gap-3 sm:gap-5">
+            <HelpLink />
             <LanguagePicker />
-            <button
-              onClick={() => navigate('/')}
-              className="flex min-h-11 items-center gap-1.5 font-display text-sm font-extrabold tracking-tight text-muted transition-colors hover:text-ink"
-              aria-label={t('brand.home')}
-            >
-              <Logo className="h-5 w-5" />
-              <span>
-                risk<span className="not-italic text-lantern-600">lantern</span>
-              </span>
-            </button>
+            <Brand compact />
           </div>
         </div>
-        <ol className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-label={t('assessment.sections')}>
+        <ol className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-caption" aria-label={t('assessment.sections')}>
           {groups.map((g, i) => (
             <li
               key={g.id}
               aria-current={i === groupIndex ? 'step' : undefined}
-              className={i === groupIndex ? 'font-semibold text-ink' : 'text-muted'}
+              className={`inline-flex items-center gap-1 ${i === groupIndex ? 'font-semibold text-ink' : 'text-muted'}`}
             >
-              {i < groupIndex && <span aria-hidden="true" className="a-tick">✓ </span>}
+              {i < groupIndex && <Icon name="check" className="icon-sm text-good" />}
               {g.label}
             </li>
           ))}
         </ol>
         <div
-          className="a-track"
+          className="meter"
           role="progressbar"
-          aria-valuenow={progress}
+          aria-valuenow={Math.round(progress * 100)}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label={t('assessment.progress')}
         >
-          <div className="a-fill" style={{ width: `${Math.max(progress, 4)}%` }} />
-          <span ref={emberRef} className="a-ember" style={{ left: `${Math.max(progress, 4)}%` }} />
+          <i style={{ transform: `scaleX(${Math.max(progress, 0.04)})` }} />
         </div>
-        <p className="mt-2 flex justify-between font-data text-[11px] uppercase tracking-[0.14em] text-muted">
+        <p className="num mt-2 flex justify-between gap-3 text-caption text-muted">
           <span>
-            {t('assessment.groupPos', {
-              group: group?.label ?? '',
-              n: groupPosition,
-              total: group?.questions.length ?? 0,
-            })}
+            {group?.label} {t('assessment.posOf', { n: groupPosition, total: group?.questions.length ?? 0 })}
           </span>
           <span>{t('assessment.questionOf', { n: Math.min(safeStep + 1, total), total })}</span>
         </p>
       </header>
 
-      <main className="a-main mx-auto w-full max-w-2xl flex-1 px-6 pb-16">
-        <div key={question.id} className={`pt-8 ${dir === 1 ? 'q-next' : 'q-prev'}`}>
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16 sm:px-6">
+        <div key={question.id} className="q-in pt-8">
           {sectionNote?.forId === question.id && (
             <p className="sec-note" role="status">
-              <i aria-hidden="true">✓</i>
-              {t('assessment.sectionDone', { group: sectionNote.group })}
-              <span>· {t('assessment.minLeft', { n: sectionNote.minutes })}</span>
+              <Icon name="checkCircle" className="icon-sm" />
+              <span>{t('assessment.sectionDone', { group: sectionNote.group })}</span>
+              <span className="font-normal">{t('assessment.minLeft', { n: sectionNote.minutes })}</span>
             </p>
           )}
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{question.title}</h2>
-          {question.help && (
-            <p className="mt-2 leading-relaxed text-muted">{question.help}</p>
-          )}
+          <h1 className="text-h1 font-extrabold">{question.title}</h1>
+          {question.help && <p className="mt-2 text-muted">{question.help}</p>}
 
           <div
-            className={`mt-8 grid gap-3 ${
-              question.type === 'multi' ? 'sm:grid-cols-2' : 'grid-cols-1'
-            }`}
+            className={`mt-6 grid gap-3 ${question.type === 'multi' ? 'sm:grid-cols-2' : 'grid-cols-1'}`}
             role={question.type === 'multi' ? 'group' : 'radiogroup'}
             aria-label={question.title}
-            onKeyDown={onOptionKeys}
+            onKeyDown={onRovingKeys}
           >
             {question.options.map((opt, oi) => {
               const selected = currentValues.includes(opt.value)
@@ -327,84 +291,53 @@ export default function Assessment() {
               return (
                 // The card is a wrapper, not the button itself, so the examples
                 // toggle can sit inside it without nesting one button in another.
-                <div
-                  key={opt.value}
-                  style={{ '--i': oi } as React.CSSProperties}
-                  className={`opt flex flex-col rounded-2xl border ${
-                    selected
-                      ? 'border-lantern-400 bg-lantern-50/60 ring-1 ring-lantern-200'
-                      : 'border-ink/10 bg-surface hover:border-ink/25'
-                  }`}
-                >
-                <button
-                  onClick={(e) => {
-                    ripple(e.currentTarget, e)
-                    select(opt.value, question.type)
-                  }}
-                  role={role}
-                  aria-checked={selected}
-                  className="opt-btn relative flex w-full flex-1 items-center gap-4 overflow-hidden rounded-2xl p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lantern-500"
-                >
-                  {opt.emoji && <span className="opt-emoji text-2xl" aria-hidden="true">{opt.emoji}</span>}
-                  <span className="flex-1">
-                    <span className="block font-medium">{opt.label}</span>
-                    {opt.hint && (
-                      <span className="block text-xs text-muted">{opt.hint}</span>
+                <div key={opt.value} className={`opt${selected ? ' is-on' : ''}`}>
+                  <button
+                    type="button"
+                    onClick={() => select(opt.value, question.type)}
+                    role={role}
+                    aria-checked={selected}
+                    data-roving
+                    tabIndex={oi === tabStop ? 0 : -1}
+                    className="opt-btn"
+                  >
+                    {opt.icon && <Icon name={opt.icon} className="icon-lg opt-icon" />}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium">{opt.label}</span>
+                      {opt.hint && <span className="block text-meta text-muted">{opt.hint}</span>}
+                    </span>
+                    {isSingle ? (
+                      <span aria-hidden="true" className={`radio-dot${selected ? ' is-checked' : ''}`} />
+                    ) : (
+                      <Check checked={selected} />
                     )}
-                  </span>
-                  {isSingle ? (
-                    <span
-                      aria-hidden="true"
-                      className={`grid h-[21px] w-[21px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors ${
-                        selected ? 'border-lantern-500' : 'border-control bg-surface'
-                      }`}
-                    >
-                      <span className="opt-dot h-[11px] w-[11px] rounded-full bg-lantern-500" />
-                    </span>
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className={`grid h-[21px] w-[21px] shrink-0 place-items-center rounded-md border-[1.5px] transition-colors ${
-                        selected ? 'border-lantern-500 bg-lantern-400' : 'border-control bg-surface'
-                      }`}
-                    >
-                      {selected && (
-                        <svg viewBox="0 0 14 14" className="h-3 w-3 overflow-visible">
-                          <path
-                            className="opt-check"
-                            d="M2 7.4 5.6 11 12 3.4"
-                            fill="none"
-                            stroke="var(--color-on-accent)"
-                            strokeWidth="2.4"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      )}
-                    </span>
+                  </button>
+                  {opt.examples && opt.examples.length > 0 && (
+                    <OptionExamples label={opt.label} examples={opt.examples} />
                   )}
-                </button>
-                {opt.examples && opt.examples.length > 0 && (
-                  <OptionExamples label={opt.label} examples={opt.examples} />
-                )}
                 </div>
               )
             })}
           </div>
 
-          <div className="mt-10 flex items-center justify-between gap-4">
-            <p className="text-xs text-muted">
-              {!isSingle ? t('assessment.hintMulti') : question.required ? t('assessment.hintRequired') : t('assessment.hintSingle')}
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <p className="text-meta text-muted">
+              {!isSingle
+                ? t('assessment.hintMulti')
+                : question.required
+                  ? t('assessment.hintRequired')
+                  : t('assessment.hintSingle')}
             </p>
             {isLast ? (
-              <Button onClick={finish} disabled={!canContinue} className="px-8 py-3 text-base">
+              <Button onClick={finish} disabled={!canContinue} className="ml-auto">
                 {skipping ? t('assessment.skipShow') : t('assessment.show')}
               </Button>
             ) : (
               <Button
-                onClick={advance}
+                onClick={() => goToQuestion(answers)}
                 disabled={!canContinue}
                 variant={skipping ? 'secondary' : 'primary'}
+                className="ml-auto"
               >
                 {skipping ? t('assessment.skip') : t('assessment.continue')}
               </Button>
