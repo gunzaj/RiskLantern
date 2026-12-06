@@ -63,10 +63,10 @@ export const QUESTIONS: Question[] = [
     title: 'Where do you keep your passwords?',
     help: 'A password manager is an app that remembers all your passwords for you, so every account can have a different one.',
     options: [
-      { value: 'all', label: 'In a password manager, for all my accounts', hint: 'Bitwarden, 1Password, iCloud Keychain…', examples: PASSWORD_MANAGERS, emoji: '🔐', flags: ['pm.all'] },
-      { value: 'some', label: 'In a password manager, but only for some accounts', examples: PASSWORD_MANAGERS, emoji: '🌗', flags: ['pm.some'] },
-      { value: 'browser', label: 'My browser saves them for me', hint: 'Chrome, Safari, Edge…', examples: BROWSERS, emoji: '🌐', flags: ['pm.some'] },
-      { value: 'none', label: 'I remember them or write them down', hint: 'In my head, on paper, in a notes app', emoji: '🧠', flags: ['pm.none'] },
+      { value: 'all', label: 'In a password manager, for all my accounts', hint: 'Bitwarden, 1Password, iCloud Keychain…', examples: PASSWORD_MANAGERS, icon: 'lock', flags: ['pm.all'] },
+      { value: 'some', label: 'In a password manager, but only for some accounts', examples: PASSWORD_MANAGERS, icon: 'half', flags: ['pm.some'] },
+      { value: 'browser', label: 'My browser saves them for me', hint: 'Chrome, Safari, Edge…', examples: BROWSERS, icon: 'globe', flags: ['pm.some'] },
+      { value: 'none', label: 'I remember them or write them down', hint: 'In my head, on paper, in a notes app', icon: 'note', flags: ['pm.none'] },
     ],
   },
   {
@@ -78,14 +78,14 @@ export const QUESTIONS: Question[] = [
     title: 'What do you need to log in to your main email, besides the password?',
     help: 'Your email is the key to everything else: whoever gets in can reset your other passwords. Many accounts have more than one of these switched on. Tick every one you use.',
     options: [
-      { value: 'none', label: 'Nothing else, just the password', emoji: '🚪', flags: ['mfa.none'], exclusive: true },
-      { value: 'sms', label: 'A code sent by text message (SMS)', emoji: '💬', flags: ['mfa.sms'] },
-      { value: 'app', label: 'A code from an app on my phone', hint: 'Called an authenticator app: Google Authenticator, Authy…', examples: AUTHENTICATOR_APPS, emoji: '📲', flags: ['mfa.app'] },
+      { value: 'none', label: 'Nothing else, just the password', icon: 'unlock', flags: ['mfa.none'], exclusive: true },
+      { value: 'sms', label: 'A code sent by text message (SMS)', icon: 'message', flags: ['mfa.sms'] },
+      { value: 'app', label: 'A code from an app on my phone', hint: 'Called an authenticator app: Google Authenticator, Authy…', examples: AUTHENTICATOR_APPS, icon: 'smartphone', flags: ['mfa.app'] },
       // Approving a pop-up is about as strong as an app code, so it scores the same.
-      { value: 'push', label: 'I tap "Yes, it\'s me" on my phone', hint: 'A pop-up from Google, Microsoft or Apple', emoji: '👆', flags: ['mfa.app'] },
-      { value: 'key', label: 'My fingerprint, my face, or a security key', hint: 'Called a passkey: Face ID, Windows Hello, YubiKey…', examples: PASSKEYS_AND_KEYS, emoji: '🔑', flags: ['mfa.key'] },
+      { value: 'push', label: 'I tap "Yes, it\'s me" on my phone', hint: 'A pop-up from Google, Microsoft or Apple', icon: 'bell', flags: ['mfa.app'] },
+      { value: 'key', label: 'My fingerprint, my face, or a security key', hint: 'Called a passkey: Face ID, Windows Hello, YubiKey…', examples: PASSKEYS_AND_KEYS, icon: 'key', flags: ['mfa.key'] },
       // Treated like having nothing: the plan then walks them through checking.
-      { value: 'unsure', label: 'Not sure', emoji: '🤷', flags: ['mfa.unsure'], exclusive: true },
+      { value: 'unsure', label: 'Not sure', icon: 'help', flags: ['mfa.unsure'], exclusive: true },
     ],
   },
   {
@@ -95,9 +95,9 @@ export const QUESTIONS: Question[] = [
     title: 'Does your bank, or any other money account, send you login codes by text message?',
     help: 'Bank, investment app, crypto exchange. Codes sent by text message are the easiest ones for criminals to steal.',
     options: [
-      { value: 'yes', label: 'Yes', emoji: '💬', flags: ['sms.money'] },
-      { value: 'no', label: 'No', emoji: '🙅', flags: ['sms.no'] },
-      { value: 'unsure', label: 'Not sure', emoji: '🤷', flags: ['sms.unsure'] },
+      { value: 'yes', label: 'Yes', icon: 'message', flags: ['sms.money'] },
+      { value: 'no', label: 'No', icon: 'x', flags: ['sms.no'] },
+      { value: 'unsure', label: 'Not sure', icon: 'help', flags: ['sms.unsure'] },
     ],
   },
   {
@@ -109,11 +109,11 @@ export const QUESTIONS: Question[] = [
     // Phone and computer are asked apart because they behave differently: a
     // phone that updates itself says nothing about the laptop next to it.
     options: [
-      { value: 'yes', label: 'Yes, all my devices do', hint: 'Also pick this if a phone is all you have', emoji: '✅', flags: ['updates.on'] },
-      { value: 'phone', label: 'My phone does, my computer does not', emoji: '📱', flags: ['updates.partial'] },
-      { value: 'computer', label: 'My computer does, my phone does not', emoji: '💻', flags: ['updates.partial'] },
-      { value: 'no', label: 'Neither. I do it later or not at all', emoji: '⏸️', flags: ['updates.off'] },
-      { value: 'unsure', label: 'Not sure', emoji: '🤷', flags: ['updates.unsure'] },
+      { value: 'yes', label: 'Yes, all my devices do', hint: 'Also pick this if a phone is all you have', icon: 'checkCircle', flags: ['updates.on'] },
+      { value: 'phone', label: 'My phone does, my computer does not', icon: 'smartphone', flags: ['updates.partial'] },
+      { value: 'computer', label: 'My computer does, my phone does not', icon: 'laptop', flags: ['updates.partial'] },
+      { value: 'no', label: 'Neither. I do it later or not at all', icon: 'pause', flags: ['updates.off'] },
+      { value: 'unsure', label: 'Not sure', icon: 'help', flags: ['updates.unsure'] },
     ],
   },
   {
@@ -123,10 +123,10 @@ export const QUESTIONS: Question[] = [
     title: 'If your phone broke or got lost tomorrow, would you still have your photos and files?',
     help: 'A backup is a second copy that is saved automatically, for example online or on a computer.',
     options: [
-      { value: 'yes', label: 'Yes, everything is copied automatically', examples: DEVICE_BACKUPS, emoji: '☁️', flags: ['devicebackup.yes'] },
-      { value: 'partial', label: 'Some things, but not everything', examples: DEVICE_BACKUPS, emoji: '🌗', flags: ['devicebackup.partial'] },
-      { value: 'no', label: 'No, they only exist on my phone', emoji: '🕳️', flags: ['devicebackup.no'] },
-      { value: 'unsure', label: 'Not sure', emoji: '🤷', flags: ['devicebackup.unsure'] },
+      { value: 'yes', label: 'Yes, everything is copied automatically', examples: DEVICE_BACKUPS, icon: 'cloud', flags: ['devicebackup.yes'] },
+      { value: 'partial', label: 'Some things, but not everything', examples: DEVICE_BACKUPS, icon: 'half', flags: ['devicebackup.partial'] },
+      { value: 'no', label: 'No, they only exist on my phone', icon: 'ban', flags: ['devicebackup.no'] },
+      { value: 'unsure', label: 'Not sure', icon: 'help', flags: ['devicebackup.unsure'] },
     ],
   },
 
@@ -153,8 +153,8 @@ export const QUESTIONS: Question[] = [
     title: 'If something happened to you, would someone else need to get to your money or accounts?',
     help: 'For example a partner, children, or other family.',
     options: [
-      { value: 'no', label: 'No, only me', emoji: '1️⃣' },
-      { value: 'yes', label: 'Yes, someone would', emoji: '👨‍👩‍👧', flags: ['family.yes'] },
+      { value: 'no', label: 'No, only me', icon: 'user' },
+      { value: 'yes', label: 'Yes, someone would', icon: 'users', flags: ['family.yes'] },
     ],
   },
   {
@@ -164,8 +164,8 @@ export const QUESTIONS: Question[] = [
     title: 'How often do you travel to another country?',
     help: 'Count every trip abroad, for work or holiday. Border checks and unknown Wi-Fi networks put your devices at more risk.',
     options: [
-      { value: 'no', label: 'Never, or once or twice a year', emoji: '🏠' },
-      { value: 'often', label: 'Three times a year or more', emoji: '✈️', flags: ['travel.often'] },
+      { value: 'no', label: 'Never, or once or twice a year', icon: 'home' },
+      { value: 'often', label: 'Three times a year or more', icon: 'plane', flags: ['travel.often'] },
     ],
   },
   {
@@ -175,9 +175,9 @@ export const QUESTIONS: Question[] = [
     title: 'Do other people know that you have crypto or a lot of money?',
     help: 'For example from posts online, a username people know, talks at events, or because you own a company.',
     options: [
-      { value: 'no', label: 'No, I keep it to myself', emoji: '🤫', flags: ['public.no'] },
-      { value: 'somewhat', label: 'A few people know', hint: 'Friends, family, the odd post online', emoji: '🙂', flags: ['public.somewhat'] },
-      { value: 'yes', label: 'Yes, it is public', hint: 'I post about it or I am known for it', emoji: '📣', flags: ['public.yes'] },
+      { value: 'no', label: 'No, I keep it to myself', icon: 'eyeOff', flags: ['public.no'] },
+      { value: 'somewhat', label: 'A few people know', hint: 'Friends, family, the odd post online', icon: 'users', flags: ['public.somewhat'] },
+      { value: 'yes', label: 'Yes, it is public', hint: 'I post about it or I am known for it', icon: 'megaphone', flags: ['public.yes'] },
     ],
   },
   {
@@ -187,8 +187,8 @@ export const QUESTIONS: Question[] = [
     title: 'Could your job or your activism make you a target?',
     help: 'For example journalists, activists, human-rights workers, and well-known executives.',
     options: [
-      { value: 'no', label: 'No', emoji: '👍' },
-      { value: 'yes', label: 'Yes', emoji: '📰', flags: ['risk.profession'] },
+      { value: 'no', label: 'No', icon: 'check' },
+      { value: 'yes', label: 'Yes', icon: 'alert', flags: ['risk.profession'] },
     ],
   },
 
@@ -200,11 +200,11 @@ export const QUESTIONS: Question[] = [
     title: 'Which of these do you have?',
     help: 'Tick everything you have. The next questions depend on your answer.',
     options: [
-      { value: 'bank', label: 'A bank or savings account', emoji: '🏦', flags: ['money.bank'] },
-      { value: 'broker', label: 'Investments: stocks, funds, ETFs', hint: 'In a trading app or with a broker', examples: BROKERS, emoji: '📈', flags: ['money.broker'] },
-      { value: 'retirement', label: 'A retirement or pension account', hint: '401(k), IRA, workplace pension', emoji: '🏖️', flags: ['money.retirement'] },
-      { value: 'crypto', label: 'Crypto: Bitcoin, Ethereum, or other coins', hint: 'On an exchange, in an app, or on a device', examples: CRYPTO_PLACES, emoji: '🪙', flags: ['money.crypto'] },
-      { value: 'none', label: 'None of these', emoji: '➖', flags: ['money.none'], exclusive: true },
+      { value: 'bank', label: 'A bank or savings account', icon: 'bank', flags: ['money.bank'] },
+      { value: 'broker', label: 'Investments: stocks, funds, ETFs', hint: 'In a trading app or with a broker', examples: BROKERS, icon: 'chart', flags: ['money.broker'] },
+      { value: 'retirement', label: 'A retirement or pension account', hint: '401(k), IRA, workplace pension', icon: 'calendar', flags: ['money.retirement'] },
+      { value: 'crypto', label: 'Crypto: Bitcoin, Ethereum, or other coins', hint: 'On an exchange, in an app, or on a device', examples: CRYPTO_PLACES, icon: 'coin', flags: ['money.crypto'] },
+      { value: 'none', label: 'None of these', icon: 'minus', flags: ['money.none'], exclusive: true },
     ],
   },
   {
@@ -215,9 +215,9 @@ export const QUESTIONS: Question[] = [
     help: 'Do not count crypto, we ask about that later. A rough guess is fine. Only you can see this.',
     showIf: hasBankOrBroker,
     options: [
-      { value: 'small', label: 'Under $10,000', emoji: '🪙', flags: ['invest.small'] },
-      { value: 'medium', label: '$10,000 to $100,000', emoji: '💰', flags: ['invest.medium'] },
-      { value: 'large', label: 'Over $100,000', emoji: '💎', flags: ['invest.large'] },
+      { value: 'small', label: 'Under $10,000', icon: 'coin', flags: ['invest.small'] },
+      { value: 'medium', label: '$10,000 to $100,000', icon: 'coins', flags: ['invest.medium'] },
+      { value: 'large', label: 'Over $100,000', icon: 'gem', flags: ['invest.large'] },
     ],
   },
   {
@@ -228,12 +228,12 @@ export const QUESTIONS: Question[] = [
     help: 'Think of the bank or investment account you would least want to lose. Tick everything you use.',
     showIf: hasBankOrBroker,
     options: [
-      { value: 'none', label: 'Nothing else, just the password', emoji: '🚪', flags: ['moneymfa.none'], exclusive: true },
-      { value: 'sms', label: 'A code sent by text message (SMS)', emoji: '💬', flags: ['moneymfa.sms'] },
-      { value: 'app', label: 'A code from an app on my phone', hint: 'Called an authenticator app, or a code from my bank\'s own app', examples: AUTHENTICATOR_APPS, emoji: '📲', flags: ['moneymfa.app'] },
-      { value: 'push', label: 'I confirm the login in my bank\'s app', hint: 'A pop-up asks "Is this you?"', emoji: '👆', flags: ['moneymfa.app'] },
-      { value: 'key', label: 'My fingerprint, my face, or a security key', hint: 'Called a passkey: Face ID, Windows Hello, YubiKey…', examples: PASSKEYS_AND_KEYS, emoji: '🔑', flags: ['moneymfa.key'] },
-      { value: 'unsure', label: 'Not sure', emoji: '🤷', flags: ['moneymfa.unsure'], exclusive: true },
+      { value: 'none', label: 'Nothing else, just the password', icon: 'unlock', flags: ['moneymfa.none'], exclusive: true },
+      { value: 'sms', label: 'A code sent by text message (SMS)', icon: 'message', flags: ['moneymfa.sms'] },
+      { value: 'app', label: 'A code from an app on my phone', hint: 'Called an authenticator app, or a code from my bank\'s own app', examples: AUTHENTICATOR_APPS, icon: 'smartphone', flags: ['moneymfa.app'] },
+      { value: 'push', label: 'I confirm the login in my bank\'s app', hint: 'A pop-up asks "Is this you?"', icon: 'bell', flags: ['moneymfa.app'] },
+      { value: 'key', label: 'My fingerprint, my face, or a security key', hint: 'Called a passkey: Face ID, Windows Hello, YubiKey…', examples: PASSKEYS_AND_KEYS, icon: 'key', flags: ['moneymfa.key'] },
+      { value: 'unsure', label: 'Not sure', icon: 'help', flags: ['moneymfa.unsure'], exclusive: true },
     ],
   },
   {
@@ -244,9 +244,9 @@ export const QUESTIONS: Question[] = [
     help: 'A notification, text, or email for every payment, transfer, or new login.',
     showIf: hasAnyMoneyAccount,
     options: [
-      { value: 'yes', label: 'Yes', emoji: '🔔', flags: ['alerts.yes'] },
-      { value: 'no', label: 'No', emoji: '🔕', flags: ['alerts.no'] },
-      { value: 'unsure', label: 'Not sure', emoji: '🤷', flags: ['alerts.unsure'] },
+      { value: 'yes', label: 'Yes', icon: 'bell', flags: ['alerts.yes'] },
+      { value: 'no', label: 'No', icon: 'bellOff', flags: ['alerts.no'] },
+      { value: 'unsure', label: 'Not sure', icon: 'help', flags: ['alerts.unsure'] },
     ],
   },
 
@@ -258,20 +258,20 @@ export const QUESTIONS: Question[] = [
     title: 'What worries you most?',
     help: 'Tick everything that worries you, or "Not sure". We compare your worries with what really happens to people.',
     options: [
-      { value: 'scams', label: 'Scams and fake support calls', emoji: '🎣', flags: ['worry.phishing'] },
-      { value: 'hackers', label: 'Someone breaking into my accounts', emoji: '🕵️', flags: ['worry.hacking'] },
-      { value: 'banktakeover', label: 'Someone emptying my bank or investment account', emoji: '🏦', flags: ['worry.banktakeover'], showIf: (a) => legacyMoney(a) || hasBankOrBroker(a) },
-      { value: 'investscam', label: 'Fake investments and fake advisors', emoji: '💸', flags: ['worry.investscam'] },
-      { value: 'identity', label: 'Someone pretending to be me', hint: 'Identity theft', emoji: '🪪', flags: ['worry.identity'] },
-      { value: 'simswap', label: 'Someone taking over my phone number', hint: 'SIM swap', emoji: '📱', flags: ['worry.simswap'] },
-      { value: 'malware', label: 'A virus on my phone or computer', emoji: '🐛', flags: ['worry.malware'] },
-      { value: 'theft', label: 'My devices or backups being stolen', emoji: '🎒', flags: ['worry.theft'] },
-      { value: 'violence', label: 'Being threatened or robbed in person', emoji: '⚠️', flags: ['worry.coercion'] },
-      { value: 'losing', label: 'Locking myself out of my accounts or crypto', emoji: '🔥', flags: ['worry.loss'] },
-      { value: 'dataloss', label: 'Losing my photos and files', emoji: '🖼️', flags: ['worry.dataloss'] },
-      { value: 'vendor', label: 'The company behind my crypto wallet failing', emoji: '🏭', flags: ['worry.vendor'], showIf: (a) => legacyMoney(a) || moneyValues(a).includes('crypto') },
-      { value: 'privacy', label: 'People finding out what I own', emoji: '🕶️', flags: ['worry.privacy'] },
-      { value: 'unsure', label: 'Not sure, show me what matters', emoji: '💡', flags: ['worry.unsure'] },
+      { value: 'scams', label: 'Scams and fake support calls', icon: 'hook', flags: ['worry.phishing'] },
+      { value: 'hackers', label: 'Someone breaking into my accounts', icon: 'unlock', flags: ['worry.hacking'] },
+      { value: 'banktakeover', label: 'Someone emptying my bank or investment account', icon: 'bank', flags: ['worry.banktakeover'], showIf: (a) => legacyMoney(a) || hasBankOrBroker(a) },
+      { value: 'investscam', label: 'Fake investments and fake advisors', icon: 'banknote', flags: ['worry.investscam'] },
+      { value: 'identity', label: 'Someone pretending to be me', hint: 'Identity theft', icon: 'id', flags: ['worry.identity'] },
+      { value: 'simswap', label: 'Someone taking over my phone number', hint: 'SIM swap', icon: 'smartphone', flags: ['worry.simswap'] },
+      { value: 'malware', label: 'A virus on my phone or computer', icon: 'bug', flags: ['worry.malware'] },
+      { value: 'theft', label: 'My devices or backups being stolen', icon: 'bag', flags: ['worry.theft'] },
+      { value: 'violence', label: 'Being threatened or robbed in person', icon: 'alert', flags: ['worry.coercion'] },
+      { value: 'losing', label: 'Locking myself out of my accounts or crypto', icon: 'lock', flags: ['worry.loss'] },
+      { value: 'dataloss', label: 'Losing my photos and files', icon: 'image', flags: ['worry.dataloss'] },
+      { value: 'vendor', label: 'The company behind my crypto wallet failing', icon: 'building', flags: ['worry.vendor'], showIf: (a) => legacyMoney(a) || moneyValues(a).includes('crypto') },
+      { value: 'privacy', label: 'People finding out what I own', icon: 'eye', flags: ['worry.privacy'] },
+      { value: 'unsure', label: 'Not sure, show me what matters', icon: 'help', flags: ['worry.unsure'] },
     ],
   },
 
@@ -289,10 +289,10 @@ export const QUESTIONS: Question[] = [
     options: [
       // Only offered on the legacy path, where "Which of these do you have?"
       // was never asked. Someone who just ticked "Crypto" is not shown "None".
-      { value: 'none', label: 'None', emoji: '➖', flags: ['crypto.none'], showIf: (a) => !moneyValues(a).includes('crypto') },
-      { value: 'small', label: 'Under $1,000', hint: 'Pocket money', emoji: '🪙', flags: ['crypto.small'] },
-      { value: 'medium', label: '$1,000 to $50,000', hint: 'Meaningful savings', emoji: '💰', flags: ['crypto.medium'] },
-      { value: 'large', label: 'Over $50,000', hint: 'Life-changing money', emoji: '💎', flags: ['crypto.large'] },
+      { value: 'none', label: 'None', icon: 'minus', flags: ['crypto.none'], showIf: (a) => !moneyValues(a).includes('crypto') },
+      { value: 'small', label: 'Under $1,000', hint: 'Pocket money', icon: 'coin', flags: ['crypto.small'] },
+      { value: 'medium', label: '$1,000 to $50,000', hint: 'Meaningful savings', icon: 'coins', flags: ['crypto.medium'] },
+      { value: 'large', label: 'Over $50,000', hint: 'Life-changing money', icon: 'gem', flags: ['crypto.large'] },
     ],
   },
   {
@@ -306,10 +306,10 @@ export const QUESTIONS: Question[] = [
     help: 'Tick every place you use. On an exchange, a company holds your crypto for you. In a wallet app or on a hardware wallet, you hold it yourself.',
     showIf: cryptoHolder,
     options: [
-      { value: 'exchange', label: 'With a company, on an exchange or trading app', hint: 'I log in with email and password: Coinbase, Binance, Kraken…', examples: EXCHANGES, emoji: '🏛️', flags: ['custody.exchange'] },
-      { value: 'hot', label: 'In a wallet app on my phone or computer', hint: 'Called a hot wallet: MetaMask, Trust Wallet, Phantom…', examples: WALLET_APPS, emoji: '📱', flags: ['custody.hot'] },
-      { value: 'cold', label: 'On a hardware wallet', hint: 'A small separate device, called a cold wallet: Trezor, Ledger…', examples: HARDWARE_WALLETS, emoji: '🔌', flags: ['custody.cold', 'hww.yes'] },
-      { value: 'unsure', label: 'Not sure', emoji: '🤷', flags: ['custody.unsure'], exclusive: true },
+      { value: 'exchange', label: 'With a company, on an exchange or trading app', hint: 'I log in with email and password: Coinbase, Binance, Kraken…', examples: EXCHANGES, icon: 'building', flags: ['custody.exchange'] },
+      { value: 'hot', label: 'In a wallet app on my phone or computer', hint: 'Called a hot wallet: MetaMask, Trust Wallet, Phantom…', examples: WALLET_APPS, icon: 'smartphone', flags: ['custody.hot'] },
+      { value: 'cold', label: 'On a hardware wallet', hint: 'A small separate device, called a cold wallet: Trezor, Ledger…', examples: HARDWARE_WALLETS, icon: 'usb', flags: ['custody.cold', 'hww.yes'] },
+      { value: 'unsure', label: 'Not sure', icon: 'help', flags: ['custody.unsure'], exclusive: true },
     ],
   },
   {
@@ -320,15 +320,15 @@ export const QUESTIONS: Question[] = [
     help: 'Recovery words are the 12 to 24 words your wallet showed you when you set it up (also called a seed phrase). With them you get your crypto back if your phone or device is lost. Tick every place where a copy exists.',
     showIf: holdsOwnKeys,
     options: [
-      { value: 'paper-one', label: 'On one piece of paper', emoji: '📄', flags: ['backup.single-paper'] },
-      { value: 'multi', label: 'More than one copy, in different places', emoji: '🗺️', flags: ['backup.multi'] },
-      { value: 'metal', label: 'Stamped or engraved in metal', hint: 'A steel plate or capsule', examples: METAL_BACKUPS, emoji: '🔩', flags: ['backup.metal'] },
-      { value: 'digital', label: 'As a photo or screenshot', hint: 'On my phone or computer', emoji: '📸', flags: ['backup.digital'] },
-      { value: 'cloud', label: 'In online storage, a notes app, or an email', hint: 'iCloud, Google Drive, Dropbox, Notes…', examples: ONLINE_STORAGE, emoji: '☁️', flags: ['backup.digital'] },
-      { value: 'pm', label: 'In my password manager', hint: 'Bitwarden, 1Password…', examples: PASSWORD_MANAGERS, emoji: '🔐', flags: ['backup.digital'] },
-      { value: 'none', label: 'Nowhere, I have no copy', emoji: '🕳️', flags: ['backup.none'], exclusive: true },
+      { value: 'paper-one', label: 'On one piece of paper', icon: 'note', flags: ['backup.single-paper'] },
+      { value: 'multi', label: 'More than one copy, in different places', icon: 'copy', flags: ['backup.multi'] },
+      { value: 'metal', label: 'Stamped or engraved in metal', hint: 'A steel plate or capsule', examples: METAL_BACKUPS, icon: 'shield', flags: ['backup.metal'] },
+      { value: 'digital', label: 'As a photo or screenshot', hint: 'On my phone or computer', icon: 'camera', flags: ['backup.digital'] },
+      { value: 'cloud', label: 'In online storage, a notes app, or an email', hint: 'iCloud, Google Drive, Dropbox, Notes…', examples: ONLINE_STORAGE, icon: 'cloud', flags: ['backup.digital'] },
+      { value: 'pm', label: 'In my password manager', hint: 'Bitwarden, 1Password…', examples: PASSWORD_MANAGERS, icon: 'lock', flags: ['backup.digital'] },
+      { value: 'none', label: 'Nowhere, I have no copy', icon: 'ban', flags: ['backup.none'], exclusive: true },
       // Not knowing where the words are is, in practice, having no backup.
-      { value: 'unsure', label: 'Not sure', emoji: '🤷', flags: ['backup.none'], exclusive: true },
+      { value: 'unsure', label: 'Not sure', icon: 'help', flags: ['backup.none'], exclusive: true },
     ],
   },
   {
@@ -339,9 +339,9 @@ export const QUESTIONS: Question[] = [
     help: 'Recovery words are the 12 to 24 words from when you set up your wallet. Anyone who sees them can take your crypto, so they should never be typed, photographed, or sent anywhere.',
     showIf: holdsOwnKeys,
     options: [
-      { value: 'never', label: 'No, never', emoji: '🛡️', flags: ['seed.never'] },
-      { value: 'typed', label: 'Yes, at least once', emoji: '😬', flags: ['seed.typed'] },
-      { value: 'unsure', label: 'Not sure', emoji: '🤷', flags: ['seed.unsure'] },
+      { value: 'never', label: 'No, never', icon: 'shield', flags: ['seed.never'] },
+      { value: 'typed', label: 'Yes, at least once', icon: 'alert', flags: ['seed.typed'] },
+      { value: 'unsure', label: 'Not sure', icon: 'help', flags: ['seed.unsure'] },
     ],
   },
   {
@@ -352,10 +352,10 @@ export const QUESTIONS: Question[] = [
     help: 'The address is the long code that says where your crypto goes. A virus can swap it on your screen without you noticing.',
     showIf: holdsOwnKeys,
     options: [
-      { value: 'device', label: 'On the screen of my hardware wallet', emoji: '🛡️', flags: ['verify.device'] },
-      { value: 'computer', label: 'On my phone or computer screen', emoji: '🖥️', flags: ['verify.computer'] },
-      { value: 'skip', label: 'I don\'t really check it', emoji: '🙈', flags: ['verify.computer'] },
-      { value: 'na', label: 'I never send crypto', emoji: '💤', flags: ['verify.na'] },
+      { value: 'device', label: 'On the screen of my hardware wallet', icon: 'shield', flags: ['verify.device'] },
+      { value: 'computer', label: 'On my phone or computer screen', icon: 'laptop', flags: ['verify.computer'] },
+      { value: 'skip', label: 'I don\'t really check it', icon: 'eyeOff', flags: ['verify.computer'] },
+      { value: 'na', label: 'I never send crypto', icon: 'minus', flags: ['verify.na'] },
     ],
   },
   {
@@ -366,9 +366,9 @@ export const QUESTIONS: Question[] = [
     help: 'A passphrase is one extra secret word that you choose yourself, on top of your recovery words (sometimes called the "25th word"). It is not your PIN.',
     showIf: mayUseHardwareWallet,
     options: [
-      { value: 'yes', label: 'Yes', emoji: '🔑', flags: ['passphrase.yes'] },
-      { value: 'no', label: 'No', emoji: '➖', flags: ['passphrase.no'] },
-      { value: 'unknown', label: 'I don\'t know what that is', emoji: '❓', flags: ['passphrase.unknown'] },
+      { value: 'yes', label: 'Yes', icon: 'key', flags: ['passphrase.yes'] },
+      { value: 'no', label: 'No', icon: 'minus', flags: ['passphrase.no'] },
+      { value: 'unknown', label: 'I don\'t know what that is', icon: 'help', flags: ['passphrase.unknown'] },
     ],
   },
 ]

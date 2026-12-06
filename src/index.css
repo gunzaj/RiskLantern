@@ -1,86 +1,163 @@
 @import "tailwindcss";
 
+/* ── Design tokens ──────────────────────────────────────────
+   Everything visual comes from here: colours by role, one type scale in rem,
+   three radii and three durations. The exported plan file mirrors these values
+   in src/lib/export.ts, so change both together. */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   --font-display: "Bricolage Grotesque", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-data: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* v2 prototype palette */
+  /* Colours are named by role, so dark mode only swaps values. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
   --color-paper: #f5f4f0;
-  --color-chalk: #f5f4f0;
-  --color-ink: #191714;
-  /* Cards and raised panels. */
   --color-surface: #ffffff;
-  /* Text on amber fills; stays dark in both themes. */
-  --color-on-accent: #191714;
-  --color-night: #16120e;
-  --color-nightline: rgba(255, 182, 39, 0.14);
-  /* Secondary text. Meets WCAG AA (≥4.5:1) on paper, white and stone-50/100;
-     lighter grays are for borders and decoration only, never for text. */
-  --color-muted: #6d6761;
-  /* Unchecked checkbox/radio outlines: ≥3:1 against white (WCAG 1.4.11). */
+  --color-ink: #191714;
+  /* Secondary text: at least 4.5:1 on paper, surface and fill. */
+  --color-muted: #625c56;
+  /* Hairlines and dividers. */
+  --color-line: #e2dfd8;
+  --color-line-strong: #cbc6bd;
+  /* Unchecked checkbox and radio outlines: at least 3:1 on surface. */
   --color-control: #8a8580;
+  /* Quiet neutral fill: chips, code, hover rows. */
+  --color-fill: #eeece6;
 
-  /* flame (was lantern amber) — same token names so existing classes carry over */
-  --color-lantern-50: #fff8eb;
-  --color-lantern-100: #ffefc9;
-  --color-lantern-200: #ffdd92;
-  --color-lantern-300: #ffc954;
-  --color-lantern-400: #ffb627;
-  --color-lantern-500: #f09d12;
-  --color-lantern-600: #c07e14;
-  --color-lantern-700: #96620f;
+  /* Amber. `accent` is a fill and never carries text of its own colour;
+     `accent-text` is the amber that is safe to read. */
+  --color-accent: #ffb627;
+  --color-accent-strong: #f09d12;
+  --color-on-accent: #191714;
+  --color-accent-text: #8a5a0c;
+  --color-accent-bg: #fff6e3;
+  --color-accent-line: #f0d9a6;
 
-  /* moss (was sage) */
-  --color-sage-50: #f2f6f2;
-  --color-sage-100: #dfebe1;
-  --color-sage-500: #3f6f4f;
-  --color-sage-600: #355f43;
-  --color-sage-700: #2c4f38;
+  /* The dark score card, in both themes. */
+  --color-night: #16120e;
+  --color-night-edge: #16120e;
+  --color-night-track: #3a342d;
+  --color-on-night: #efe9e1;
+  --color-on-night-muted: #cfc6ba;
+  --color-on-night-accent: #ffc954;
+
+  --color-harm: #9a3412;
+  --color-harm-bg: #fbe6e0;
+  --color-likely: #7a4f0a;
+  --color-likely-bg: #fff1d6;
+  --color-good: #2f5a3e;
+  --color-good-bg: #e1ece3;
+  /* Checked boxes: white tick on this is 5.7:1. */
+  --color-good-fill: #3f6f4f;
+
+  --color-focus: #8a5a0c;
+  --color-scrim: rgb(22 18 14 / 0.42);
+
+  /* Lantern drawing. */
+  --color-lamp-metal: #f59e0b;
+  --color-lamp-handle: #d97706;
+  --color-lamp-glass: #fef3c7;
+  --color-lamp-flame: #fb923c;
+  --color-lamp-core: #fde047;
+  --color-lamp-glow: #fbbf24;
+  --color-lamp-off-metal: #5c564e;
+  --color-lamp-off-line: #4a453e;
+  --color-lamp-off-glass: #231f1a;
+
+  /* Type: one scale, in rem so it follows the browser font size. */
+  --text-*: initial;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.35;
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.45;
+  --text-body: 1rem;
+  --text-body--line-height: 1.55;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.25;
+  --text-h2: 1.5625rem;
+  --text-h2--line-height: 1.2;
+  --text-h1: 1.9375rem;
+  --text-h1--line-height: 1.15;
+  --text-score: 2.4375rem;
+  --text-score--line-height: 1;
+  --text-display: clamp(2.5rem, 5vw, 3.5rem);
+  --text-display--line-height: 1.05;
+
+  /* Shape: controls, cards, panels. Pills use rounded-full. */
+  --radius-*: initial;
+  --radius-control: 8px;
+  --radius-card: 14px;
+  --radius-panel: 20px;
+
+  /* Depth: only floating layers (sheet, panel, toast, dialog) cast a shadow. */
+  --shadow-*: initial;
+  --shadow-float: 0 12px 40px rgb(22 18 14 / 0.18);
+
+  /* Motion. */
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* Dark mode: redefine the palette, not the components. Every color above is
-   used by role (paper = page, surface = cards, ink = text and primary fills,
-   muted = secondary text, stone = neutral lines and fills), so swapping the
-   values flips the whole UI. Screen only, so printing stays light. Contrast
-   is AA or better: muted text ≥5.8:1, body text ≥9.5:1 on every surface. */
+:root {
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-sheet: 500ms;
+  color-scheme: light;
+}
+
+/* Dark mode: redefine the palette, not the components. Screen only, so
+   printing stays light. Text is AA or better on every surface. */
 @media screen and (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --color-paper: #14120f;
-    --color-chalk: #14120f;
-    --color-ink: #f2efe9;
     --color-surface: #1e1b17;
-    --color-muted: #a39d95;
-    --color-control: #7a746d;
+    --color-ink: #f2efe9;
+    --color-muted: #aaa49c;
+    --color-line: #34302a;
+    --color-line-strong: #4a453e;
+    --color-control: #8a847c;
+    --color-fill: #26231e;
 
-    --color-stone-50: #1a1814;
-    --color-stone-100: #26231e;
-    --color-stone-200: #34302a;
-    --color-stone-300: #4a453e;
-    --color-stone-500: #8a8580;
-    --color-stone-600: #cfc9c1;
-    --color-stone-700: #ddd7cf;
+    --color-accent-text: #ffc954;
+    --color-accent-bg: #2a2114;
+    --color-accent-line: #5a4316;
 
-    --color-lantern-50: #2a2114;
-    --color-lantern-200: #5a4316;
-    --color-lantern-300: #7a5a1c;
-    --color-lantern-700: #f2b84b;
+    /* Lifted off the page colour and outlined, so the card has an edge. */
+    --color-night: #262019;
+    --color-night-edge: #4a3a1c;
 
-    --color-sage-50: #17221b;
-    --color-sage-100: #1f3326;
-    --color-sage-600: #8cc49c;
-    --color-sage-700: #a9d6b6;
+    --color-harm: #f0a58f;
+    --color-harm-bg: #3a1f17;
+    --color-likely: #ffd88a;
+    --color-likely-bg: #33270f;
+    --color-good: #9bd0aa;
+    --color-good-bg: #1f3326;
+
+    --color-focus: #ffc954;
+    --color-scrim: rgb(0 0 0 / 0.6);
+    --shadow-float: 0 12px 40px rgb(0 0 0 / 0.5);
   }
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
-  @apply bg-paper text-ink antialiased;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1,
@@ -88,195 +165,370 @@ h2,
 h3 {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-/* ── Night band ─────────────────────────────────────────── */
+p,
+li,
+dd,
+figcaption {
+  text-wrap: pretty;
+}
+
+/* Numbers line up wherever they change or sit in columns. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* One focus ring for everything. */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.on-night :focus-visible,
+.on-night:focus-visible {
+  outline-color: var(--color-on-night-accent);
+}
+
+/* ── Icons ──────────────────────────────────────────────── */
+
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon-sm {
+  width: 1rem;
+  height: 1rem;
+}
+.icon-lg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* ── Buttons and links ──────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: var(--text-meta);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  transform: none;
+}
+.btn-primary {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.btn-secondary {
+  background: var(--color-surface);
+  border-color: var(--color-line-strong);
+  color: var(--color-ink);
+}
+.btn-ghost {
+  color: var(--color-muted);
+}
+.btn-accent {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+@media (hover: hover) {
+  .btn-primary:not(:disabled):hover {
+    background: color-mix(in srgb, var(--color-ink) 86%, var(--color-paper));
+  }
+  .btn-secondary:not(:disabled):hover {
+    border-color: var(--color-control);
+  }
+  .btn-ghost:not(:disabled):hover {
+    color: var(--color-ink);
+    background: var(--color-fill);
+  }
+  .btn-accent:not(:disabled):hover {
+    background: var(--color-accent-strong);
+  }
+}
+
+/* A text link or text button with a 44px tall hit area. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  font-size: var(--text-meta);
+  font-weight: 500;
+  color: var(--color-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.link-accent {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+.link-harm {
+  color: var(--color-harm);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .link:hover {
+    color: var(--color-ink);
+  }
+  .link-accent:hover,
+  .link-harm:hover {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .link-accent:hover {
+    color: var(--color-accent-text);
+  }
+  .link-harm:hover {
+    color: var(--color-harm);
+  }
+}
+
+/* Inline text link inside a paragraph. */
+.text-link {
+  color: var(--color-accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-line);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .text-link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Brand word mark. */
+.wordmark {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.wordmark span {
+  color: var(--color-accent-text);
+}
+
+/* ── Chips ──────────────────────────────────────────────── */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1875rem 0.5rem;
+  border-radius: var(--radius-control);
+  background: var(--color-fill);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.chip-likely {
+  background: var(--color-likely-bg);
+  color: var(--color-likely);
+}
+.chip-harm {
+  background: var(--color-harm-bg);
+  color: var(--color-harm);
+}
+.chip-good {
+  background: var(--color-good-bg);
+  color: var(--color-good);
+}
+.chip-accent {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* ── Disclosures: one chevron, right when closed, down when open ── */
+
+.fold {
+  border-bottom: 1px solid var(--color-line);
+}
+.fold:first-child,
+.fold.fold-top {
+  border-top: 1px solid var(--color-line);
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0.625rem 0;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold-chevron {
+  color: var(--color-muted);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+details[open] > summary .fold-chevron {
+  transform: rotate(90deg);
+}
+.fold-body {
+  padding: 0 0 1rem 1.875rem;
+}
+
+/* ── Night panel: the dark card behind the score ────────── */
 
 .night-panel {
   position: relative;
-  background: var(--color-night);
-  color: #efe9e1;
-  border-radius: 26px;
-  overflow: hidden;
   isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--color-night-edge);
+  border-radius: var(--radius-panel);
+  background: var(--color-night);
+  color: var(--color-on-night);
 }
-
 .night-panel::before {
   content: "";
   position: absolute;
   inset: -30% -10% auto -10%;
+  z-index: -1;
   height: 150%;
   background: radial-gradient(
     52% 60% at 50% 22%,
-    rgba(255, 182, 39, calc(0.5 * (0.32 + var(--lit, 0)))) 0%,
-    rgba(255, 182, 39, calc(0.16 * (0.32 + var(--lit, 0)))) 34%,
-    rgba(255, 182, 39, 0) 70%
+    rgb(255 182 39 / 0.34) 0%,
+    rgb(255 182 39 / 0.1) 34%,
+    rgb(255 182 39 / 0) 70%
   );
-  z-index: -1;
-  transition: background 1.2s cubic-bezier(0.22, 0.68, 0.24, 1);
-  animation: breathe 9s ease-in-out infinite;
+  opacity: calc(0.3 + 0.7 * var(--lit, 0));
+  transition: opacity var(--dur-sheet) var(--ease-out);
 }
 
-@keyframes breathe {
-  0%,
-  100% {
-    opacity: 0.92;
-  }
-  50% {
-    opacity: 1;
-  }
-}
+/* ── Screen-reader only ─────────────────────────────────── */
 
-/* ── Rail animations ────────────────────────────────────── */
-
-@keyframes flare {
-  0% {
-    transform: scale(0.8);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.7);
-    opacity: 0;
-  }
-}
-
-/* lantern mark glow: intensity follows --lit, replays a flare on mount */
-.flare {
-  position: relative;
-}
-.flare::after {
-  content: "";
+.visually-hidden {
   position: absolute;
-  inset: -9px;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(
-    circle,
-    rgba(255, 182, 39, calc(0.55 * var(--lit, 0))) 0%,
-    transparent 68%
-  );
-  transition: background 0.8s cubic-bezier(0.22, 0.68, 0.24, 1);
-  animation: flare 0.75s cubic-bezier(0.22, 0.68, 0.24, 1);
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
-@keyframes bump {
-  40% {
-    transform: scale(1.45) translateY(-2px);
-  }
-  100% {
-    transform: none;
-  }
-}
-.bump b {
-  animation: bump 0.45s cubic-bezier(0.22, 0.68, 0.24, 1);
+.print-only {
+  display: none;
 }
 
-@keyframes pip-pop {
-  0% {
-    transform: scaleY(1);
-  }
-  35% {
-    transform: scaleY(2.4);
-    box-shadow: 0 0 18px rgba(255, 182, 39, 0.9);
-  }
-  100% {
-    transform: scaleY(1);
-  }
-}
-.pip-just {
-  animation: pip-pop 0.6s cubic-bezier(0.22, 0.68, 0.24, 1);
-}
-
-/* ── Task card checkbox draw + spark ────────────────────── */
-
-.check-path {
-  stroke-dasharray: 18;
-  stroke-dashoffset: 0;
-}
-.task-just-done .check-path {
-  stroke-dashoffset: 18;
-  animation: draw 0.4s cubic-bezier(0.22, 0.68, 0.24, 1) forwards;
-}
-@keyframes draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.spark {
-  opacity: 0;
-  pointer-events: none;
-}
-.task-just-done .spark {
-  animation: float 1.4s cubic-bezier(0.22, 0.68, 0.24, 1) forwards;
-}
-@keyframes float {
-  0% {
-    opacity: 0;
-    transform: translateY(7px);
-  }
-  18% {
-    opacity: 1;
-    transform: none;
-  }
-  70% {
-    opacity: 1;
-    transform: translateY(-6px);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-14px);
-  }
-}
-
-/* ── Jump-to highlight ───────────────────────────────────── */
-
-.jump-flash {
-  animation: jump-flash 1.8s ease-out;
-}
-@keyframes jump-flash {
-  0%,
-  55% {
-    box-shadow: 0 0 0 2px #f59e0b, 0 0 24px rgba(245, 158, 11, 0.35);
-    border-color: transparent;
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
-  }
-}
+/* ── Print: light theme, no controls ────────────────────── */
 
 @media print {
-  .no-print {
+  .no-print,
+  .fold-chevron,
+  .btn,
+  button {
     display: none !important;
+  }
+  .print-only {
+    display: block;
   }
   body {
     background: white;
+    color: black;
   }
-
-  /* Lighten night panels so printed pages (and PDFs) stay readable and
-     ink-friendly: white background, dark text, no glow. */
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  li,
+  .task-row {
+    break-inside: avoid;
+  }
   .night-panel {
+    border: 1px solid #999;
     background: white;
-    color: #191714;
-    border-radius: 0;
-    border-block: 1px solid #ddd;
+    color: black;
   }
   .night-panel::before {
     display: none;
   }
-  .night-panel,
   .night-panel * {
-    color: #191714 !important;
-    border-color: #ddd9d4 !important;
+    color: black !important;
+  }
+  /* On paper the bar is a light track with a dark fill, so an empty score
+     never prints as a full one. */
+  .meter {
+    border: 1px solid #999;
+    background: white !important;
+    print-color-adjust: exact;
+  }
+  .meter > i {
+    background: #555;
   }
 }
+
+/* ── Reduced motion: nothing moves, but fades stay ──────── */
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    transition-property: opacity, color, background-color, border-color, fill, stroke !important;
+    scroll-behavior: auto !important;
   }
+}
+
+/* ── Reduced transparency: blurs become solid surfaces ──── */
+
+@media (prefers-reduced-transparency: reduce) {
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .glass {
+    background: var(--glass-solid, var(--color-surface)) !important;
+  }
+}
+
+/* The language <select> is invisible over its label; show the ring on the label. */
+label:has(.lang-select:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
 }

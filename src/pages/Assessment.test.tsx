@@ -48,9 +48,14 @@ function PlanStub() {
   )
 }
 
-function renderAssessment(state?: { edit?: boolean }) {
+function Where() {
+  return <pre data-testid="where">{useLocation().search}</pre>
+}
+
+function renderAssessment(state?: { edit?: boolean }, search = '') {
   render(
-    <MemoryRouter initialEntries={[{ pathname: '/assessment', state }]}>
+    <MemoryRouter initialEntries={[{ pathname: '/assessment', search, state }]}>
+      <Where />
       <Routes>
         <Route path="/" element={<p>landing</p>} />
         <Route path="/assessment" element={<Assessment />} />
@@ -60,7 +65,7 @@ function renderAssessment(state?: { edit?: boolean }) {
   )
 }
 
-const heading = () => screen.getByRole('heading', { level: 2 }).textContent
+const heading = () => screen.getByRole('heading', { level: 1 }).textContent
 
 // Single-choice picks advance after a short beat; settle it.
 const finishBuild = () =>
@@ -156,9 +161,9 @@ describe('Assessment', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Under \$1,000/ }))
     settle()
     expect(heading()).toBe('Where is your crypto?')
-    expect(screen.getByText(/question 15 of ~19/)).toBeTruthy()
+    expect(screen.getByText(/Question 15 of about 19/)).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
+    fireEvent.click(screen.getByRole('link', { name: /Back/ }))
     expect(heading()).toBe('Roughly how much crypto do you have?')
     // They ticked "Crypto" two questions ago, so "None" is not on offer.
     expect(screen.queryByRole('radio', { name: 'None' })).toBeNull()
@@ -178,7 +183,7 @@ describe('Assessment', () => {
     renderAssessment()
     expect(heading()).toBe('Does your bank, or any other money account, send you login codes by text message?')
     expect(screen.getByRole('button', { name: /Skip/ })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
+    fireEvent.click(screen.getByRole('link', { name: /Back/ }))
     expect(heading()).toBe('What do you need to log in to your main email, besides the password?')
     expect(screen.getByRole('button', { name: /Continue/ })).toBeTruthy()
   })
@@ -187,7 +192,7 @@ describe('Assessment', () => {
     store.saveDraft(BEFORE_CRYPTO)
     renderAssessment()
     expect(screen.getByText('Crypto', { selector: '[aria-current="step"]' })).toBeTruthy()
-    expect(screen.getByText(/Crypto · 1 of 1/)).toBeTruthy()
+    expect(screen.getByText(/Crypto 1 of 1/)).toBeTruthy()
   })
 
   it('shows the build screen after the last answer, then opens the plan', async () => {
@@ -238,5 +243,46 @@ describe('Assessment', () => {
     expect(screen.getByText('Aegis')).toBeTruthy()
     expect(screen.getByText('Microsoft Authenticator')).toBeTruthy()
     expect(store.loadDraft().email_mfa).toBeUndefined()
+  })
+
+  it('keeps the question in the address, so Back and refresh stay on it', () => {
+    renderAssessment()
+    expect(screen.getByTestId('where').textContent).toBe('?q=pm')
+    fireEvent.click(screen.getByRole('radio', { name: /some accounts/ }))
+    settle()
+    expect(screen.getByTestId('where').textContent).toBe('?q=email_mfa')
+    // The address holds the question only, never an answer.
+    expect(screen.getByTestId('where').textContent).not.toContain('some')
+    fireEvent.click(screen.getByRole('link', { name: /Back/ }))
+    expect(screen.getByTestId('where').textContent).toBe('?q=pm')
+    expect(heading()).toBe('Where do you keep your passwords?')
+  })
+
+  it('opens on the question named in the address', () => {
+    store.saveDraft({ pm: ['all'], email_mfa: ['app'], sms_money: ['no'] })
+    renderAssessment(undefined, '?q=email_mfa')
+    expect(heading()).toBe('What do you need to log in to your main email, besides the password?')
+  })
+
+  it('gives the answers one tab stop and moves between them with the arrow keys', () => {
+    renderAssessment()
+    const radios = screen.getAllByRole('radio')
+    expect(radios.filter((r) => r.tabIndex === 0)).toHaveLength(1)
+    radios[0].focus()
+    fireEvent.keyDown(radios[0], { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(radios[1])
+    expect(radios.filter((r) => r.tabIndex === 0)).toEqual([radios[1]])
+  })
+
+  it('opens the plan within three seconds, with Skip there from the start', async () => {
+    store.saveDraft({ ...BEFORE_CRYPTO, crypto_holdings: ['none'] })
+    renderAssessment()
+    fireEvent.click(screen.getByRole('button', { name: /Show my plan/ }))
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeTruthy()
+    expect(screen.queryByRole('progressbar')).toBeNull()
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000)
+    })
+    expect(screen.getByTestId('plan')).toBeTruthy()
   })
 })

@@ -80,6 +80,31 @@ describe('buildReportHtml', () => {
     )
   })
 
+  it('shows the real score and count in the page itself, never a placeholder zero', () => {
+    const fresh = buildReportHtml(plan, {})
+    expect(fresh).toContain('<b id="earned">0</b>')
+    expect(fresh).toContain('0 of 1 tasks done.')
+    const finished = buildReportHtml(plan, { 'demo:0': true, 'demo:1': true })
+    expect(finished).toContain('<b id="earned">50</b>')
+    expect(finished).toContain('aria-valuenow="50"')
+    expect(finished).toContain('1 of 1 tasks done.')
+    // A half-finished task scores nothing, as in the app.
+    expect(buildReportHtml(plan, { 'demo:0': true })).toContain('<b id="earned">0</b>')
+  })
+
+  it('has one page heading, a labelled score meter, and no hover-only tooltips', () => {
+    const html = buildReportHtml(plan, {})
+    expect(html.match(/<h1/g)).toHaveLength(1)
+    expect(html).toContain('role="meter"')
+    expect(html).not.toMatch(/ title="/)
+  })
+
+  it('unchecks everything in the page with Undo, without a browser dialog', () => {
+    const html = buildReportHtml(plan, {})
+    expect(html).not.toContain('confirm(')
+    expect(html).toContain('id="undo"')
+  })
+
   it('keeps inline JSON from closing the script tag', () => {
     const html = buildReportHtml(plan, { 'demo:0': true })
     const script = html.slice(html.lastIndexOf('<script>'))
@@ -94,6 +119,9 @@ function openExport(html: string, storage: Map<string, string>): string {
   const el = () => ({
     textContent: '',
     style: {},
+    hidden: true,
+    setAttribute() {},
+    focus() {},
     classList: { toggle() {}, add() {}, remove() {} },
     addEventListener() {},
   })

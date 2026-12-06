@@ -1,10 +1,13 @@
+import type { IconName } from '../components/Icon'
+
 export type Flags = Set<string>
 
 export interface Option {
   value: string
   label: string
   hint?: string
-  emoji?: string
+  /** Name of the stroke icon shown beside the answer. */
+  icon?: IconName
   /** Product names a newcomer may know this answer by ("Aegis", "YubiKey").
    *  Shown behind a "More examples" toggle. Proper names only, so they are
    *  the same in every language and need no translation. */

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { buildLearnPrompt } from '../lib/prompt'
 import { useT } from '../i18n'
 import type { Rec } from '../lib/types'
+import { Icon } from './Icon'
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -24,7 +25,10 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function PromptBox({ rec, compact = false }: { rec: Rec; compact?: boolean }) {
+/** A ready-made question for any AI assistant about one task. The prompt is
+ *  built from the task alone, so it never contains the user's answers; the
+ *  note under the button says so, and a test keeps it true. */
+export function PromptBox({ rec }: { rec: Rec }) {
   const { t, locale } = useT()
   const [copied, setCopied] = useState(false)
   const prompt = buildLearnPrompt(rec, locale)
@@ -37,42 +41,18 @@ export function PromptBox({ rec, compact = false }: { rec: Rec; compact?: boolea
     }
   }
 
-  if (compact) {
-    return (
-      <button
-        onClick={(e) => {
-          e.stopPropagation()
-          onCopy()
-        }}
-        className="inline-flex min-h-11 items-center text-[13px] font-medium text-muted hover:text-ink"
-        title={t('promptbox.copyTitle')}
-      >
-        {copied ? t('promptbox.copied') : t('promptbox.copyCompact')}
-      </button>
-    )
-  }
-
   return (
-    <div className="overflow-hidden rounded-2xl border border-stone-200/70 bg-surface">
-      <div className="flex items-center justify-between gap-3 px-5 pt-4">
-        <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">
-          {t('promptbox.learn')}
-        </p>
-        <button
-          onClick={onCopy}
-          className="shrink-0 rounded-full bg-ink px-4 py-1.5 text-[13px] font-semibold text-paper transition-opacity hover:opacity-85"
-        >
-          {copied ? t('promptbox.copied') : t('promptbox.copy')}
-        </button>
-      </div>
-      <p className="px-5 pt-2 text-sm leading-relaxed text-muted">
-        {t('promptbox.help')}
-      </p>
-      <div className="px-5 pb-5 pt-3">
-        <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded-xl bg-stone-50 p-4 text-[13px] leading-relaxed text-stone-600 ring-1 ring-inset ring-stone-200/60">
-          {prompt}
-        </pre>
-      </div>
+    <div className="rounded-card border border-line bg-surface p-4">
+      <h3 className="text-body font-semibold">{t('promptbox.learn')}</h3>
+      <p className="mt-1 text-meta text-muted">{t('promptbox.help')}</p>
+      <button type="button" onClick={onCopy} className="btn btn-secondary mt-3 max-w-full whitespace-normal text-left">
+        <Icon name={copied ? 'check' : 'copy'} className="icon-sm" />
+        <span aria-live="polite">{copied ? t('promptbox.copied') : t('promptbox.copy')}</span>
+      </button>
+      <p className="mt-2 text-caption text-muted">{t('promptbox.note')}</p>
+      <pre className="mt-3 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-control bg-fill p-3 font-sans text-meta text-muted [overflow-wrap:anywhere]">
+        {prompt}
+      </pre>
     </div>
   )
 }

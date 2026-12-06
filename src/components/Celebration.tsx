@@ -1,73 +1,38 @@
 import { useEffect, useRef } from 'react'
 import { burstFrom, useCountUp } from '../lib/motion'
+import { useDialog } from '../lib/useDialog'
 import { Logo } from './ui'
 import { useT } from '../i18n'
 import '../styles/celebrate.css'
 
-const FOCUSABLE = 'button, [href], [tabindex]:not([tabindex="-1"])'
-
-/** Full-screen finish line shown when every task is done. */
+/** Full-screen finish line shown when every task is done. Everything is on
+ *  screen and usable at once; the whole entrance is over in about a second. */
 export function Celebration({
   open,
   score = 1000,
+  max = 1000,
   onClose,
   onSave,
-  closeLabel,
-  saveLabel,
 }: {
   open: boolean
   score?: number
+  max?: number
   onClose: () => void
   onSave?: () => void
-  closeLabel?: string
-  saveLabel?: string
 }) {
   const { t } = useT()
   const ref = useRef<HTMLDivElement>(null)
   const lampRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
-  // Count starts at 0 when opened, then climbs once the headline has landed.
-  const shown = useCountUp(open ? score : 0, 1700)
+  // Visible from the first frame, climbing from zero while the screen fades in.
+  const shown = useCountUp(open ? score : 0, 900, 0)
 
-  // The parent passes a fresh onClose on every render. Reading it through a
-  // ref keeps the effect below tied to open/close only; otherwise any parent
-  // re-render replayed the bursts and pulled focus back to the first button.
-  const onCloseRef = useRef(onClose)
-  useEffect(() => {
-    onCloseRef.current = onClose
-  })
+  useDialog(ref, open, onClose, { initialFocus: closeRef })
 
   useEffect(() => {
     if (!open) return
-    const prev = document.activeElement as HTMLElement | null
-    closeRef.current?.focus({ preventScroll: true })
-    const timers = [200, 900, 1600].map((ms, i) =>
-      setTimeout(() => burstFrom(lampRef.current, 26 - i * 4, 190 + i * 40), ms),
-    )
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onCloseRef.current()
-        return
-      }
-      if (e.key !== 'Tab' || !ref.current) return
-      const items = [...ref.current.querySelectorAll<HTMLElement>(FOCUSABLE)]
-      if (items.length === 0) return
-      const first = items[0]
-      const last = items[items.length - 1]
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault()
-        first.focus()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => {
-      timers.forEach(clearTimeout)
-      document.removeEventListener('keydown', onKey)
-      prev?.focus?.({ preventScroll: true })
-    }
+    const timer = setTimeout(() => burstFrom(lampRef.current, 22, 180), 150)
+    return () => clearTimeout(timer)
   }, [open])
 
   if (!open) return null
@@ -75,30 +40,31 @@ export function Celebration({
   return (
     <div
       ref={ref}
-      className="celebrate no-print"
+      className="celebrate on-night no-print"
       role="dialog"
       aria-modal="true"
       aria-labelledby="celebrate-title"
+      tabIndex={-1}
     >
-      <div className="bloom" aria-hidden="true" />
+      <div className="cel-bloom" aria-hidden="true" />
       <div className="cel-in">
-        <div ref={lampRef} className="cel-big">
+        <div ref={lampRef} className="cel-lamp">
           <Logo className="h-full w-full" live />
         </div>
-        <h2 id="celebrate-title">{t('cel.title')}</h2>
-        <p className="cel-score" aria-label={t('cel.aria', { score })}>
-          {shown} <small>/ {score}</small>
+        <h2 id="celebrate-title" className="text-display font-extrabold">
+          {t('cel.title')}
+        </h2>
+        <p className="cel-score num" aria-label={t('cel.score', { score, max })}>
+          <b>{shown}</b> {t('plan.score.of', { max })}
         </p>
-        <p className="cel-msg">
-          {t('cel.msg')}
-        </p>
+        <p className="cel-msg">{t('cel.msg')}</p>
         <div className="cel-row">
-          <button ref={closeRef} type="button" className="cel-btn primary" onClick={onClose}>
-            {closeLabel ?? t('cel.close')}
+          <button ref={closeRef} type="button" className="btn btn-accent" onClick={onClose}>
+            {t('cel.close')}
           </button>
           {onSave && (
-            <button type="button" className="cel-btn" onClick={onSave}>
-              {saveLabel ?? t('cel.save')}
+            <button type="button" className="btn cel-ghost" onClick={onSave}>
+              {t('plan.save')}
             </button>
           )}
         </div>

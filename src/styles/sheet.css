@@ -1,99 +1,211 @@
-/* Task sheet + task detail. Colors use the app's role tokens so dark mode follows. */
+/* Task detail: a bottom sheet on narrow screens, a side panel from 1024px.
+   Keep the breakpoint in step with PANEL_QUERY in TaskSheet.tsx. */
 
-@keyframes sheet-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes sheet-swap {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: none; }
-}
-
-.task-sec {
-  opacity: 0;
-  animation: sheet-in 0.55s var(--ease) forwards;
-  animation-delay: calc(var(--s, 0) * 70ms + 150ms);
-}
-.task-in {
-  opacity: 0;
-  animation: sheet-in 0.5s var(--ease) forwards;
-  animation-delay: calc(var(--i, 0) * 70ms + 250ms);
-}
-.task-gloss[open] .task-arr { transform: rotate(180deg); }
-.task-gloss[open] > :not(summary) { animation: sheet-swap 0.35s var(--ease); }
-.task-gloss summary::-webkit-details-marker { display: none; }
-a.task-tool:hover {
-  transform: translateY(-2px);
-  box-shadow: inset 0 0 0 1px var(--color-lantern-400), 0 10px 28px -14px rgba(255, 182, 39, 0.6);
-}
-
-/* Bottom sheet */
 .task-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 50;
-  background: rgba(12, 9, 6, 0.55);
-  backdrop-filter: blur(2px);
+  z-index: 60;
+  background: var(--color-scrim);
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.35s;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-sheet) var(--ease-sheet),
+    visibility 0s linear var(--dur-sheet);
 }
-.task-backdrop.is-open { pointer-events: auto; }
+.task-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
 
 .task-sheet {
   position: fixed;
-  z-index: 55;
-  left: 50%;
-  bottom: 0;
-  width: min(640px, 100%);
-  height: 95dvh;
-  max-height: 95dvh;
+  z-index: 61;
+  inset: auto 0 0 0;
   display: flex;
   flex-direction: column;
+  max-height: 92dvh;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   background: var(--color-paper);
-  border-radius: 28px 28px 0 0;
-  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.3);
-  transform: translate(-50%, var(--sy, 110%));
-  transition: transform 0.55s var(--spring), visibility 0s linear 0.56s;
+  box-shadow: var(--shadow-float);
+  /* Slides from just below the screen edge to exactly on it: no overshoot. */
+  transform: translateY(100%);
   visibility: hidden;
-  outline: none;
+  transition:
+    transform var(--dur-sheet) var(--ease-sheet),
+    visibility 0s linear var(--dur-sheet);
 }
 .task-sheet.is-open {
+  transform: none;
   visibility: visible;
-  transition: transform 0.55s var(--spring), visibility 0s;
+  transition-delay: 0s;
 }
-.task-sheet.is-dragging { transition: none; }
+.task-sheet:focus-visible {
+  outline: none;
+}
+
 .task-sheet-head {
   flex: none;
-  padding: 10px 24px 8px;
-  cursor: grab;
+  padding: 0.5rem 1.25rem 0.25rem;
   touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
+  cursor: grab;
 }
-.task-sheet.is-dragging .task-sheet-head { cursor: grabbing; }
 .task-grabber {
   display: block;
-  width: 44px;
-  height: 5px;
-  margin: 0 auto 14px;
-  border-radius: 3px;
-  background: var(--color-stone-300);
-  transition: background 0.2s, width 0.2s;
-}
-.task-sheet-head:hover .task-grabber,
-.task-sheet.is-dragging .task-grabber {
-  background: var(--color-lantern-400);
-  width: 56px;
+  width: 2.5rem;
+  height: 0.25rem;
+  margin: 0 auto 0.25rem;
+  border-radius: 999px;
+  background: var(--color-line-strong);
 }
 .task-sheet-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px 24px 40px;
+  padding: 0.25rem 1.25rem 1.5rem;
 }
-.task-progress-bar { transition: width 0.5s var(--ease), background-color 0.3s; }
+.task-sheet-foot {
+  flex: none;
+  display: flex;
+  gap: 0.625rem;
+  padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  background: var(--color-paper);
+}
 
-@media print {
-  .task-sheet, .task-backdrop { display: none !important; }
+@media (min-width: 1024px) {
+  .task-backdrop {
+    display: none;
+  }
+  .task-sheet {
+    inset: 0 0 0 auto;
+    width: 460px;
+    max-height: none;
+    border-left: 1px solid var(--color-line);
+    border-radius: 0;
+    transform: translateX(100%);
+  }
+  .task-sheet-head {
+    padding-top: 1rem;
+    touch-action: auto;
+    cursor: auto;
+  }
+  .task-grabber {
+    display: none;
+  }
+}
+
+/* Round 44px button holding one icon. */
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  border-radius: 999px;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.icon-btn:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .icon-btn:hover {
+    background: var(--color-fill);
+    color: var(--color-ink);
+  }
+}
+
+/* ── Check box: square, the tick draws itself ───────────── */
+.check-box {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  flex: none;
+  border: 1.5px solid var(--color-control);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+.check-box svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  overflow: visible;
+}
+.check-box path {
+  fill: none;
+  stroke: var(--color-white);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 180ms var(--ease-out);
+}
+.check-box.is-checked {
+  border-color: var(--color-good-fill);
+  background: var(--color-good-fill);
+}
+.check-box.is-checked path {
+  stroke-dashoffset: 0;
+}
+
+/* ── Steps inside a task ────────────────────────────────── */
+.steps {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.step + .step {
+  border-top: 1px solid var(--color-line);
+}
+.step:first-child {
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+.step:last-child {
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+}
+.step:focus-visible {
+  outline-offset: -2px;
+}
+.step .check-box {
+  margin-top: 0.0625rem;
+}
+.step:active .check-box {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .step:hover {
+    background: var(--color-fill);
+  }
+  .tool-card:hover {
+    border-color: var(--color-control);
+  }
+}
+.tool-card {
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.done-toggle {
+  gap: 0.625rem;
+  padding-left: 0.875rem;
+}
+.done-toggle[aria-pressed="true"] {
+  border-color: var(--color-good-fill);
 }

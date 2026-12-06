@@ -1,122 +1,52 @@
-import { useEffect, useRef, useState } from 'react'
-import { Logo } from './ui'
+import { useEffect } from 'react'
 import { MiniLantern } from './Lantern'
 import { useT } from '../i18n'
 import { useCountUp } from '../lib/motion'
 
+/** The score card in small, pinned to the screen edge once the card itself
+ *  has scrolled away: the same number, bar and task count, nothing else.
+ *  While hidden it is inert, so it is never a tab stop you cannot see. */
 export function ProgressRail({
   visible,
   completed,
   total,
   earned,
   maxPoints,
-  threshold,
-  glow,
 }: {
-  glow?: number
   visible: boolean
   completed: number
   total: number
   earned: number
   maxPoints: number
-  threshold: number
 }) {
-  const { t, tp } = useT()
-  const unlocked = completed >= threshold || earned >= maxPoints
-  const shownScore = useCountUp(unlocked ? earned : 0)
-  const [bannerOpen, setBannerOpen] = useState(false)
-  const wasUnlocked = useRef(unlocked)
+  const { t } = useT()
+  const shownScore = useCountUp(earned)
 
+  // Lets toasts sit above the bar on phones, where it is at the bottom.
   useEffect(() => {
-    if (unlocked && !wasUnlocked.current) {
-      setBannerOpen(true)
-      wasUnlocked.current = true
-      const t = setTimeout(() => setBannerOpen(false), 5200)
-      return () => clearTimeout(t)
-    }
-    wasUnlocked.current = unlocked
-  }, [unlocked])
-
-  const remaining = total - completed
+    document.body.classList.toggle('has-bottom-bar', visible)
+    return () => document.body.classList.remove('has-bottom-bar')
+  }, [visible])
 
   return (
     <div
+      role="group"
       aria-label={t('rail.label')}
-      className={`no-print fixed inset-x-0 z-40 border-stone-200/70 bg-surface/90 text-ink shadow-[0_1px_12px_rgba(0,0,0,0.06)] backdrop-blur-md transition-transform duration-300 ease-out max-md:bottom-0 max-md:border-t md:top-0 md:border-b ${
-        visible ? 'translate-y-0' : 'max-md:translate-y-full md:-translate-y-full'
-      }`}
+      inert={!visible}
+      className={`rail glass no-print${visible ? ' is-visible' : ''}`}
     >
-      <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-2.5 sm:gap-4 md:px-6">
-        <span key={completed} className="flare relative shrink-0">
-          <MiniLantern earned={earned} max={maxPoints} glow={glow} />
-          <Logo className="h-6 w-6 max-[1139px]:hidden" />
-        </span>
-        <span
-          key={`count-${completed}`}
-          className="bump shrink-0 font-data text-sm font-semibold text-ink"
-        >
-          <b>{completed}</b>
-          <span className="text-muted">/{total}</span>
-        </span>
-        <span className="flex min-w-14 flex-1 gap-1" aria-hidden="true">
-          {Array.from({ length: total }, (_, i) => (
-            <span
-              key={i}
-              className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${i === completed - 1 ? 'pip-just' : ''} ${
-                i < completed
-                  ? 'bg-lantern-500'
-                  : 'bg-stone-200/70'
-              }`}
-            />
-          ))}
-        </span>
-        <span className="flex shrink-0 items-center gap-2.5 border-stone-200/70 pl-3 max-md:border-l md:min-w-36 md:pl-4">
-          {unlocked ? (
-            <span
-              key={`score-${earned}`}
-              className="bump font-data text-xl font-semibold leading-none text-ink"
-            >
-              {shownScore}
-              <span className="text-xs font-normal text-muted"> /{maxPoints}</span>
+      <div className="rail-in">
+        <MiniLantern />
+        <div className="min-w-0 flex-1">
+          <p className="flex items-baseline justify-between gap-3">
+            <span className="num text-meta text-muted">
+              <b className="text-body font-semibold text-ink">{shownScore}</b> {t('plan.score.of', { max: maxPoints })}
             </span>
-          ) : (
-            <>
-              <span className="flex gap-1" aria-hidden="true">
-                {Array.from({ length: threshold }, (_, i) => (
-                  <span
-                    key={i}
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      i < Math.min(completed, threshold) ? 'bg-lantern-500' : 'bg-stone-200'
-                    }`}
-                  />
-                ))}
-              </span>
-              <span className="font-data text-[10px] leading-tight tracking-wide text-muted max-sm:hidden">
-                {tp('rail.unlock', Math.max(threshold - completed, 0))}
-              </span>
-            </>
-          )}
-        </span>
-      </div>
-
-      <div
-        className={`overflow-hidden transition-all duration-500 ease-out border-stone-200/70 ${
-          bannerOpen ? 'max-h-24 border-t' : 'max-h-0'
-        }`}
-      >
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-6 py-3">
-          <div>
-            <p className="text-sm font-semibold">{t('rail.unlocked')}</p>
-            <p className="mt-0.5 text-xs text-muted">
-              {remaining > 0 ? t('rail.bannerPartial') : t('rail.bannerAll')}
-            </p>
+            <span className="num text-caption text-muted">{t('plan.score.tasks', { done: completed, total })}</span>
+          </p>
+          <div className="meter mt-1.5" aria-hidden="true">
+            <i style={{ transform: `scaleX(${Math.min(1, earned / maxPoints)})` }} />
           </div>
-          <button
-            onClick={() => setBannerOpen(false)}
-            className="-mr-3 min-h-11 shrink-0 px-3 text-xs font-medium text-muted hover:text-ink"
-          >
-            {t('rail.gotIt')}
-          </button>
         </div>
       </div>
     </div>

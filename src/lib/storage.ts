@@ -7,6 +7,8 @@ export const SCHEMA_VERSION = 2
 const KEY = 'risklantern.v1'
 const DRAFT_KEY = 'risklantern.assessment.v1'
 const FULL_KEY = 'risklantern.fullplan'
+const EDIT_KEY = 'risklantern.answers-draft.v1'
+const ALL_KEYS = [KEY, DRAFT_KEY, FULL_KEY, EDIT_KEY]
 
 interface Store {
   version: number
@@ -89,9 +91,35 @@ export function save(store: Pick<Store, 'answers' | 'done'>) {
 
 export function clear() {
   try {
-    localStorage.removeItem(KEY)
-    localStorage.removeItem(DRAFT_KEY)
-    localStorage.removeItem(FULL_KEY)
+    ALL_KEYS.forEach((k) => localStorage.removeItem(k))
+  } catch {
+    // ignore
+  }
+}
+
+/** Everything this app keeps in the browser, as it is stored. Held in memory
+ *  only (never written anywhere), so an erase can be undone for a few seconds. */
+export type Snapshot = Record<string, string>
+
+export function snapshot(): Snapshot {
+  const snap: Snapshot = {}
+  try {
+    for (const k of ALL_KEYS) {
+      const v = localStorage.getItem(k)
+      if (v !== null) snap[k] = v
+    }
+  } catch {
+    // unavailable storage: nothing to keep
+  }
+  return snap
+}
+
+export function restore(snap: Snapshot) {
+  try {
+    for (const k of ALL_KEYS) {
+      if (k in snap) localStorage.setItem(k, snap[k])
+      else localStorage.removeItem(k)
+    }
   } catch {
     // ignore
   }
@@ -147,6 +175,41 @@ export function loadDraft(): Answers {
 export function clearDraft() {
   try {
     localStorage.removeItem(DRAFT_KEY)
+  } catch {
+    // ignore
+  }
+}
+
+// Edits on the Answers page that were not saved yet. Kept the same way as the
+// assessment draft, so going back to the plan (or closing the tab) never
+// throws them away silently. Cleared on save, discard or erase.
+export function saveAnswersDraft(answers: Answers) {
+  try {
+    localStorage.setItem(
+      EDIT_KEY,
+      JSON.stringify({ version: SCHEMA_VERSION, answers: sanitizeAnswers(answers) }),
+    )
+  } catch {
+    // private mode etc., the page still works in-memory
+  }
+}
+
+export function loadAnswersDraft(): Answers | null {
+  try {
+    const raw = localStorage.getItem(EDIT_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw) as { version?: number; answers?: Answers }
+      if (parsed.version === SCHEMA_VERSION) return sanitizeAnswers(parsed.answers ?? {})
+    }
+  } catch {
+    // corrupted or unavailable storage
+  }
+  return null
+}
+
+export function clearAnswersDraft() {
+  try {
+    localStorage.removeItem(EDIT_KEY)
   } catch {
     // ignore
   }

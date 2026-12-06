@@ -1,188 +1,216 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { badgeMeta } from '../lib/badges'
-import { buildPlan, tierBasis, tierLevels, tierSummaries, unmetRequires } from '../lib/engine'
+import { buildPlan, tierBasis, tierLevels, tierSummaries } from '../lib/engine'
 import { MILESTONES } from '../lib/milestones'
 import { exportReport } from '../lib/export'
 import * as store from '../lib/storage'
-import type { Answers, PlannedAction } from '../lib/types'
-import { Button, Logo } from '../components/ui'
+import type { Answers, MilestoneId, PlannedAction } from '../lib/types'
+import { Brand, Button, ButtonLink, Fold, HelpLink, TagHint } from '../components/ui'
+import { Icon } from '../components/Icon'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { useT } from '../i18n'
 import { pickStarter } from '../lib/starter'
 import { usePageTitle } from '../lib/usePageTitle'
-import { burstFrom, toast, useCountUp } from '../lib/motion'
+import { prefersReducedMotion, useCountUp } from '../lib/motion'
+import { dismissToast, toast } from '../lib/toast'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import { ProgressRail } from '../components/ProgressRail'
 import { RiskDial } from '../components/RiskDial'
 import { HangingLantern, LanternMark } from '../components/Lantern'
-import { LANTERN_STAGES, litShare, stageIndex, visualLit } from '../lib/lantern'
-import { useLanternEffects } from '../lib/useLanternEffects'
-import { TaskSheet } from '../components/TaskSheet'
+import { litShare, visualLit } from '../lib/lantern'
+import { useLanternLit } from '../lib/useLanternEffects'
+import { PANEL_QUERY, TaskSheet } from '../components/TaskSheet'
+import { Check } from '../components/TaskDetail'
 import { Celebration } from '../components/Celebration'
 import { HoldToErase } from '../components/HoldToErase'
-import { CATEGORY_ICON, THREAT_ICON } from '../lib/icons'
+import { HelpSteps } from '../components/HelpSteps'
+import { THREAT_ICON } from '../lib/icons'
+import { formatDuration } from '../lib/duration'
 import {
   coveredThreats,
   earnedPoints,
   isActionDone,
-  scoreUnlockThreshold,
   setActionDone,
   setSubtaskDone,
+  subtaskKey,
   subtaskProgress,
 } from '../lib/progress'
 import '../styles/plan.css'
 
 const MAX_POINTS = 1000
-// How long a finished card stays in its section to play its exit before it
-// moves to the "Done" pile. Matches the task-leave animation in plan.css.
-const LEAVE_MS = 1300
+// A finished row stays in its list while it plays its exit, then moves to
+// "Done". Matches task-leave in plan.css: the tick draws (180ms), the row
+// fades (200ms), the list closes up (200ms).
+const LEAVE_MS = 580
+const ERASE_UNDO_MS = 10_000
 
-const RING_C = 2 * Math.PI * 11
+const step3 = (v: number) => Math.max(1, Math.min(3, Math.round(v))) as 1 | 2 | 3
 
-/** Progress ring on a task card: fills step by step, closes with a tick. */
-function Ring({ fraction, done }: { fraction: number; done: boolean }) {
-  return (
-    <svg viewBox="0 0 30 30" className={`task-ring${done ? ' full' : ''}`} aria-hidden="true">
-      <circle className="bg" cx="15" cy="15" r="11" />
-      <circle
-        className="fg"
-        cx="15"
-        cy="15"
-        r="11"
-        style={{ strokeDasharray: RING_C, strokeDashoffset: RING_C * (1 - (done ? 1 : fraction)) }}
-      />
-      <path className="tick" d="M9.5 15.4 13.4 19 20.5 11" />
-    </svg>
-  )
+const centreOf = (el: Element | null) => {
+  if (!el || el === document.body) return null
+  const r = el.getBoundingClientRect()
+  return r.width > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null
 }
 
-/** Three squares: how likely, how much harm. Rounded from the 0..3 score. */
-function Meter({ label, value, tone }: { label: string; value: number; tone?: 'bad' }) {
-  const filled = Math.max(1, Math.min(3, Math.round(value)))
-  return (
-    <span className={tone}>
-      {label}
-      <em>
-        {[0, 1, 2].map((i) => (
-          <i key={i} className={i < filled ? 'f' : undefined} />
-        ))}
-      </em>
-    </span>
-  )
-}
-
-function TaskCard({
+/** One task as a list row: tick box, title (opens the task), optional tag,
+ *  time and points. Everything else lives in the task detail. */
+function TaskRow({
   rec,
   done,
   leaving,
-  subProgress,
-  blockedBy,
+  current,
   onToggle,
   onOpen,
-  onJump,
 }: {
   rec: PlannedAction
   done: boolean
-  /** True while a just-finished card plays its exit before moving to "Done". */
+  /** True while a just-finished row plays its exit before moving to "Done". */
   leaving: boolean
-  subProgress: { completed: number; total: number }
-  blockedBy: PlannedAction[]
+  /** True while this task is open in the side panel. */
+  current: boolean
   onToggle: () => void
   onOpen: () => void
-  onJump: (id: string) => void
 }) {
   const { t } = useT()
-  const ringRef = useRef<HTMLButtonElement>(null)
+  const ref = useRef<HTMLLIElement>(null)
   const badge = rec.badges[0] ? badgeMeta(rec.badges[0]) : null
-  const fraction = subProgress.total > 0 ? subProgress.completed / subProgress.total : 0
 
-  useEffect(() => {
-    if (leaving) burstFrom(ringRef.current, 14, 70)
+  // The exit closes the row from its real height, measured as it starts.
+  useLayoutEffect(() => {
+    if (leaving && ref.current) ref.current.style.setProperty('--h', `${ref.current.offsetHeight}px`)
   }, [leaving])
 
   return (
-    <div id={`action-${rec.id}`} className={`task-card scroll-mt-24${leaving ? ' task-leaving' : ''}`}>
-      <div className="flex items-start gap-3 py-3.5 pl-3.5 pr-2">
-        <span className="task-cat" aria-hidden="true">
-          {CATEGORY_ICON[rec.category]}
-        </span>
-        <div className="min-w-0 flex-1">
-          {/* The card is the summary. Everything else (why, tools, steps, the
-              AI prompt) lives in the sheet this opens. */}
-          <button onClick={onOpen} className="task-open block w-full text-left">
-            <span className="block text-[15px] font-semibold leading-snug tracking-tight">{rec.title}</span>
-            <span className="mt-1.5 flex flex-wrap gap-1.5">
-              <span className="task-chip">⏱ {rec.time}</span>
-              <span className="task-chip pts">{t('export.pts', { points: rec.points })}</span>
-              {badge && (
-                <span className="task-chip badge" title={badge.hint}>
-                  {badge.label}
-                </span>
-              )}
-              {subProgress.total > 0 && (
-                <span className="task-chip">
-                  {t('card.steps', { done: subProgress.completed, total: subProgress.total })}
-                </span>
-              )}
-            </span>
-            <span className="no-print mt-2 block text-[12.5px] font-semibold text-lantern-700">
-              {t('card.open')}
-            </span>
-          </button>
-
-          {blockedBy.length > 0 && !done && (
-            <button
-              onClick={() => onJump(blockedBy[0].id)}
-              className="no-print mt-1 block min-h-8 text-left text-[13px] font-medium text-lantern-700 hover:underline"
-            >
-              {t('card.doFirst', { title: blockedBy[0].title })}
-            </button>
-          )}
-
-          {/* Paper and PDF only: the steps live in the task sheet on screen. */}
-          <div className="hidden print:block">
-            <p className="mt-2 text-sm leading-relaxed">{rec.why}</p>
-            {rec.need && (
-              <p className="mt-2 text-sm leading-relaxed">
-                <b>{t('task.need')}</b> {rec.need}
-              </p>
-            )}
-            {rec.warning && (
-              <p className="mt-2 text-sm leading-relaxed">
-                <b>{t('task.warning')}</b> {rec.warning}
-              </p>
-            )}
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed">
-              {(rec.subtasks?.length ? rec.subtasks : rec.steps).map((step, i) => (
-                <li key={i}>{step}</li>
-              ))}
-            </ol>
-          </div>
-        </div>
-
-        {/* 44px tap target around the ring; it doubles as the done checkbox. */}
-        <button
-          ref={ringRef}
-          onClick={onToggle}
-          role="checkbox"
-          aria-checked={done}
-          aria-label={t('card.doneLabel', { title: rec.title })}
-          className="task-ring-btn no-print"
-        >
-          <Ring fraction={fraction} done={done} />
-          <span aria-hidden="true" className="task-pts font-data">
-            +{rec.points}
-          </span>
+    <li
+      ref={ref}
+      id={`action-${rec.id}`}
+      className={`task-row${leaving ? ' is-leaving' : ''}${current ? ' is-current' : ''}`}
+    >
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={done}
+        aria-label={t('card.doneLabel', { title: rec.title })}
+        data-check={rec.id}
+        onClick={onToggle}
+        className="task-check no-print"
+      >
+        <Check checked={done} />
+      </button>
+      <div className="task-main">
+        <button type="button" data-title={rec.id} onClick={onOpen} className="task-title">
+          <span>{rec.title}</span>
         </button>
+        {badge && !done && <TagHint label={badge.label} hint={badge.hint} className="task-tag no-print" />}
       </div>
-    </div>
+      <span className="task-time">{rec.time}</span>
+      <span className="task-points num">
+        <span aria-hidden="true">{rec.points}</span>
+        <span className="visually-hidden">{t('points.count', { points: rec.points })}</span>
+      </span>
+
+      {/* Paper only: on screen the steps live in the task detail. */}
+      <div className="task-print print-only">
+        <p>{rec.why}</p>
+        {rec.need && (
+          <p>
+            <b>{t('task.need')}</b> {rec.need}
+          </p>
+        )}
+        {rec.warning && (
+          <p>
+            <b>{t('task.warning')}</b> {rec.warning}
+          </p>
+        )}
+        <ol>
+          {(rec.subtasks?.length ? rec.subtasks : rec.steps).map((step, i) => (
+            <li key={i}>{step}</li>
+          ))}
+        </ol>
+      </div>
+    </li>
+  )
+}
+
+/** Header actions. Wide screens show them in a row; phones fold them into one
+ *  Menu button so no label ever wraps, in any language. */
+function HeaderActions({ isDemo }: { isDemo: boolean }) {
+  const { t } = useT()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      setOpen(false)
+      ref.current?.querySelector('button')?.focus()
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const items = (
+    <>
+      {isDemo ? (
+        <Link to="/assessment" className="link">
+          {t('plan.startOwn')}
+        </Link>
+      ) : (
+        <Link to="/answers" className="link">
+          {t('plan.editAnswers')}
+        </Link>
+      )}
+      <button type="button" onClick={() => window.print()} className="link">
+        {t('plan.print')}
+      </button>
+    </>
+  )
+
+  return (
+    <>
+      <div className="hidden items-center gap-5 sm:flex">
+        {items}
+        <LanguagePicker />
+      </div>
+      <div ref={ref} className="relative sm:hidden">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-haspopup="true"
+          onClick={() => setOpen((v) => !v)}
+          className="btn btn-secondary px-3.5"
+        >
+          <Icon name="menu" className="icon-sm" />
+          {t('plan.menu')}
+        </button>
+        {open && (
+          <div className="menu-pop" onClick={(e) => (e.target as HTMLElement).closest('a,button') && setOpen(false)}>
+            {items}
+            <LanguagePicker full />
+          </div>
+        )}
+      </div>
+    </>
   )
 }
 
 export default function Plan({ demo }: { demo?: Answers }) {
   const { t, tp, locale } = useT()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [params] = useSearchParams()
   const isDemo = !!demo
+  const wide = useMediaQuery(PANEL_QUERY)
   // Answers come from storage only, never from router state: history entries
   // outlive an erase, so anything carried there would come back with Back.
   const [answers] = useState<Answers>(() => demo ?? store.load().answers)
@@ -198,6 +226,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
   const earned = earnedPoints(plan.actions, done)
   const completed = plan.actions.filter((r) => isActionDone(r, done)).length
   const total = plan.actions.length
+  const totalMinutes = plan.actions.reduce((sum, a) => sum + a.minutes, 0)
 
   // The flame also follows steps ticked inside unfinished tasks, so every
   // step is felt. The score itself still counts finished tasks only.
@@ -206,60 +235,150 @@ export default function Plan({ demo }: { demo?: Answers }) {
     const sub = subtaskProgress(a, done)
     return sum + (sub.total > 0 ? (a.points * sub.completed) / sub.total : 0)
   }, 0)
-  const lit = visualLit(litShare(glow, MAX_POINTS))
+  // Where the next spark starts: set by whatever the user just ticked.
+  const [shownGlow, sparkFrom] = useLanternLit(glow, MAX_POINTS)
+  const lit = visualLit(litShare(shownGlow, MAX_POINTS))
+  const shownScore = useCountUp(earned)
 
-  const unlockThreshold = scoreUnlockThreshold(plan.actions)
-  const scoreShown = completed >= unlockThreshold || earned >= MAX_POINTS
-  const shownScore = useCountUp(scoreShown ? earned : 0)
-  useLanternEffects(earned, MAX_POINTS)
-
-  const share = litShare(earned, MAX_POINTS)
-  const stage = LANTERN_STAGES[stageIndex(share)]
   const levels = tierLevels(locale)
-
   const startWith = useMemo(() => pickStarter(plan.actions, done), [plan, done])
-
-  const [leavingId, setLeavingId] = useState<string | null>(null)
-  const [sheetId, setSheetId] = useState<string | null>(null)
-  const [celebrating, setCelebrating] = useState(false)
-  const sheetAction = plan.actions.find((a) => a.id === sheetId) ?? null
-
-  // Every change to progress goes through here so the exit animation, the
-  // small milestone moments and the all-done celebration fire on the
-  // transition, never on page load.
-  function applyDone(rec: PlannedAction, next: Record<string, boolean>) {
-    const finished = !isActionDone(rec, done) && isActionDone(rec, next)
-    setDone(next)
-    if (!finished) return
-    setLeavingId(rec.id)
-    setTimeout(() => setLeavingId((id) => (id === rec.id ? null : id)), LEAVE_MS)
-    if (plan.actions.every((a) => isActionDone(a, next))) {
-      setTimeout(() => setCelebrating(true), 700)
-      return
-    }
-    const bucket = plan.actions.filter((a) => a.milestone === rec.milestone)
-    const stageBefore = stageIndex(litShare(earned, MAX_POINTS))
-    const stageAfter = stageIndex(litShare(earnedPoints(plan.actions, next), MAX_POINTS))
-    if (bucket.every((a) => isActionDone(a, next))) {
-      toast(t('plan.bucketCleared', { name: t(`milestone.${rec.milestone}`) }))
-    } else if (stageAfter > stageBefore) {
-      toast(t('plan.stageToast', { name: t(`lantern.stage.${LANTERN_STAGES[stageAfter].id}.name`) }))
-    }
-  }
-
-  const scrollToAction = (id: string) => {
-    const el = document.getElementById(`action-${id}`)
-    if (!el) return
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    el.classList.add('jump-flash')
-    setTimeout(() => el.classList.remove('jump-flash'), 1800)
-  }
-
-  const heroRef = useRef<HTMLElement>(null)
-  const [railVisible, setRailVisible] = useState(false)
-
   const coverage = useMemo(() => coveredThreats(plan, done, 3), [plan, done])
 
+  // ── The open task lives in the URL (?task=id), so Back closes it and a
+  //    link opens it. Ids only: never answers. ──
+  const taskParam = params.get('task')
+  const sheetAction = plan.actions.find((a) => a.id === taskParam) ?? null
+  const sheetId = sheetAction?.id ?? null
+  const lastSheetId = useRef<string | null>(sheetId)
+  useEffect(() => {
+    if (sheetId) lastSheetId.current = sheetId
+  }, [sheetId])
+  const pushed = (location.state as { task?: boolean } | null)?.task === true
+
+  const openTask = useCallback(
+    (id: string) => {
+      if (id === sheetId) return
+      // Switching from one task to another replaces the entry, so one Back
+      // always closes the panel.
+      navigate({ search: `?task=${encodeURIComponent(id)}` }, { replace: !!sheetId, state: { task: sheetId ? pushed : true } })
+    },
+    [navigate, sheetId, pushed],
+  )
+  const closeTask = useCallback(() => {
+    if (!sheetId) return
+    if (pushed) navigate(-1)
+    else navigate({ search: '' }, { replace: true })
+  }, [navigate, sheetId, pushed])
+
+  // ── Finishing a task ──
+  const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set())
+  const [celebrating, setCelebrating] = useState(false)
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>())
+  useEffect(() => {
+    const all = timers.current
+    return () => all.forEach(clearTimeout)
+  }, [])
+  const later = (fn: () => void, ms: number) => {
+    const id = setTimeout(() => {
+      timers.current.delete(id)
+      fn()
+    }, ms)
+    timers.current.add(id)
+  }
+  // An element to focus once React has rendered it (a restored row).
+  const focusNext = useRef<string | null>(null)
+  useEffect(() => {
+    if (!focusNext.current) return
+    const el = document.querySelector<HTMLElement>(focusNext.current)
+    if (el) {
+      focusNext.current = null
+      el.focus()
+    }
+  })
+
+  const bucketOf = (m: MilestoneId) => plan.actions.filter((a) => a.milestone === m)
+
+  /** Put one task back exactly as it was before it was finished. */
+  function undoFinish(rec: PlannedAction, before: Record<string, boolean>) {
+    setDone((cur) => {
+      const next = { ...cur }
+      const keys = [rec.id, ...(rec.subtasks ?? []).map((_s, i) => subtaskKey(rec.id, i))]
+      for (const k of keys) {
+        if (before[k]) next[k] = true
+        else delete next[k]
+      }
+      return next
+    })
+    setLeaving((s) => {
+      const n = new Set(s)
+      n.delete(rec.id)
+      return n
+    })
+    setCelebrating(false)
+    focusNext.current = `[data-check="${rec.id}"]`
+    toast(t('plan.toast.undone', { title: rec.title }))
+  }
+
+  // Every change to progress goes through here, so the exit, the toast and
+  // the all-done celebration fire on the action and never on page load.
+  function applyDone(rec: PlannedAction, next: Record<string, boolean>, from: 'row' | 'detail') {
+    const wasDone = isActionDone(rec, done)
+    const nowDone = isActionDone(rec, next)
+    const origin = document.activeElement
+    sparkFrom(centreOf(origin))
+    setDone(next)
+    if (wasDone && !nowDone) {
+      dismissToast()
+      return
+    }
+    if (wasDone || !nowDone) return
+
+    const quick = prefersReducedMotion()
+    setLeaving((s) => new Set(s).add(rec.id))
+    later(
+      () =>
+        setLeaving((s) => {
+          const n = new Set(s)
+          n.delete(rec.id)
+          return n
+        }),
+      quick ? 0 : LEAVE_MS,
+    )
+
+    const before = done
+    toast(t('plan.toast.done', { title: rec.title, points: rec.points }), {
+      action: { label: t('action.undo'), onClick: () => undoFinish(rec, before) },
+    })
+
+    // Keyboard and screen-reader users keep their place: focus goes to the
+    // next open task in the same list, or to the list's heading if none.
+    if (from === 'row' && origin instanceof HTMLElement && origin.dataset.check === rec.id) {
+      const open = bucketOf(rec.milestone).filter((a) => a.id !== rec.id && !isActionDone(a, next))
+      const order = plan.actions.map((a) => a.id)
+      const after = open.find((a) => order.indexOf(a.id) > order.indexOf(rec.id)) ?? open[0]
+      const target = after
+        ? document.querySelector<HTMLElement>(`[data-check="${after.id}"]`)
+        : document.getElementById(`bucket-${rec.milestone}`)
+      target?.focus({ preventScroll: true })
+    }
+
+    if (plan.actions.every((a) => isActionDone(a, next))) {
+      later(() => setCelebrating(true), quick ? 0 : LEAVE_MS)
+    }
+  }
+
+  const toggleRow = (rec: PlannedAction) =>
+    applyDone(rec, setActionDone(rec, done, !isActionDone(rec, done)), 'row')
+
+  function showDone() {
+    const el = document.getElementById('plan-done') as HTMLDetailsElement | null
+    if (!el) return
+    el.open = true
+    el.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+    el.querySelector('summary')?.focus({ preventScroll: true })
+  }
+
+  // ── Saving ──
   useEffect(() => {
     if (isDemo) return
     if (Object.keys(answers).length === 0) {
@@ -269,29 +388,18 @@ export default function Plan({ demo }: { demo?: Answers }) {
     store.save({ answers, done })
   }, [answers, done, navigate, isDemo])
 
-  // The page-wide glow follows the flame; reset it when leaving so other
-  // pages (e.g. the landing hero) keep their default glow.
+  // ── The small pinned score shows once the score card is out of view ──
+  const scoreRef = useRef<HTMLElement>(null)
+  const [railVisible, setRailVisible] = useState(false)
   useEffect(() => {
-    const root = document.documentElement
-    root.style.setProperty('--lit', String(lit))
-    return () => {
-      root.style.removeProperty('--lit')
-    }
-  }, [lit])
-
-  useEffect(() => {
-    const el = heroRef.current
-    if (!el) return
-    const io = new IntersectionObserver(([entry]) => setRailVisible(!entry.isIntersecting), {
-      threshold: 0.12,
-    })
+    const el = scoreRef.current
+    if (!el || typeof IntersectionObserver !== 'function') return
+    const io = new IntersectionObserver(([entry]) => setRailVisible(!entry.isIntersecting), { threshold: 0.12 })
     io.observe(el)
     return () => io.disconnect()
   }, [])
 
   if (Object.keys(answers).length === 0) return null
-
-  const finishedActions = plan.actions.filter((a) => isActionDone(a, done) && a.id !== leavingId)
 
   function toggleFull() {
     const next = !full
@@ -299,13 +407,37 @@ export default function Plan({ demo }: { demo?: Answers }) {
     if (!isDemo) store.saveFull(next)
   }
 
+  function erase() {
+    // The copy needed for Undo is held in memory only, for ten seconds.
+    const snap = store.snapshot()
+    store.clear()
+    navigate('/', { replace: true })
+    toast(t('erase.toast'), {
+      duration: ERASE_UNDO_MS,
+      action: {
+        label: t('action.undo'),
+        onClick: () => {
+          store.restore(snap)
+          window.location.hash = '#/plan'
+          toast(t('erase.restored'))
+        },
+      },
+    })
+  }
+
+  const finished = plan.actions.filter((a) => isActionDone(a, done) && !leaving.has(a.id))
+  const panelOpen = wide && !!sheetId
+
   return (
-    <div className="min-h-screen">
+    <div
+      className={`plan min-h-screen${panelOpen ? ' panel-open' : ''}`}
+      style={{ ['--lit' as string]: lit }}
+    >
       <HangingLantern
         earned={earned}
-        glow={glow}
         max={MAX_POINTS}
-        showPoints={scoreShown}
+        completed={completed}
+        total={total}
         threats={plan.threats.slice(0, 3).map(({ threat }) => ({
           id: threat.id,
           name: threat.name,
@@ -313,175 +445,131 @@ export default function Plan({ demo }: { demo?: Answers }) {
         }))}
       />
       <ProgressRail
-        visible={railVisible || completed > 0}
+        visible={railVisible}
         completed={completed}
         total={total}
         earned={earned}
-        glow={glow}
         maxPoints={MAX_POINTS}
-        threshold={unlockThreshold}
       />
-      <header className="no-print mx-auto flex max-w-2xl items-center justify-between px-6 py-6 md:pt-14">
-        <Link to="/" className="flex items-center gap-1.5">
-          <Logo className="h-6 w-6" />
-          <span className="font-display text-[17px] font-extrabold tracking-tight">
-            risk<span className="not-italic text-lantern-600">lantern</span>
-          </span>
-        </Link>
-        <div className="flex items-center gap-3 text-sm sm:gap-4">
-          <button
-            onClick={() =>
-              isDemo ? navigate('/assessment') : navigate('/answers')
-            }
-            className="inline-flex min-h-11 items-center font-medium text-muted hover:text-ink"
-          >
-            {isDemo ? t('plan.startOwn') : t('plan.editAnswers')}
-          </button>
-          <button
-            onClick={() => window.print()}
-            className="inline-flex min-h-11 items-center font-medium text-muted hover:text-ink"
-            aria-label={t('plan.pdfLabel')}
-          >
-            {t('plan.pdf')}
-          </button>
-          <LanguagePicker />
+      <header className="no-print mx-auto flex max-w-2xl items-center justify-between gap-3 px-5 py-4 sm:px-6 md:pt-6">
+        <Brand />
+        <div className="flex items-center gap-3 sm:gap-5">
+          <HelpLink />
+          <HeaderActions isDemo={isDemo} />
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl px-6 pb-24 max-md:pb-36">
+      <main className="mx-auto max-w-2xl px-5 pb-10 sm:px-6 max-md:pb-36">
         {isDemo && (
-          <div className="no-print mb-6 rounded-2xl border border-lantern-200 bg-lantern-50/60 px-5 py-4 text-center">
-            <p className="text-sm font-semibold">{t('plan.sampleBanner')}</p>
-            <div className="mt-1 flex flex-col items-center justify-center text-sm sm:flex-row sm:gap-4">
-              <Link to="/" className="inline-flex min-h-11 items-center font-medium text-muted hover:text-ink">
-                {t('plan.backHome')}
+          <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-x-5 rounded-card border border-accent-line bg-accent-bg px-4 pt-2.5 pb-0.5">
+            <p className="text-meta font-semibold">{t('plan.sampleBanner')}</p>
+            <div className="flex flex-wrap gap-x-5">
+              <Link to="/assessment" className="link link-accent">
+                {t('plan.startOwnAssessment')}
               </Link>
-              <Link
-                to="/assessment"
-                className="inline-flex min-h-11 items-center font-medium text-lantern-700 hover:underline"
-              >
-                {t('plan.startOwnAssessmentLink')}
+              <Link to="/" className="link">
+                {t('plan.backHome')}
               </Link>
             </div>
           </div>
         )}
 
-        {/* Summary: one compact panel for level, lantern and score. */}
-        <section ref={heroRef} className="scroll-mt-24 pt-2">
-          <div
-            className={`plan-hero night-panel${share >= 1 ? ' full' : ''}`}
-            style={{ ['--lit' as string]: lit }}
-          >
-            <div className="plan-hero-lamp no-print">
-              <LanternMark />
-            </div>
-            <div className="min-w-0">
-              <p className="plan-hero-level font-data">
-                <i aria-hidden="true" />
-                {t('plan.level', { level: levels[plan.tier] })}
-              </p>
-              <h2 key={stage.id} className="plan-hero-stage swap">
-                {t(`lantern.stage.${stage.id}.name`)}
-              </h2>
-              <p className="plan-hero-sub" aria-live="polite">
-                {t(`lantern.stage.${stage.id}.sub`)}
-              </p>
-              <p className="plan-hero-score font-data">
-                {scoreShown ? (
-                  <>
-                    <b>{shownScore}</b> {t('lantern.pointsSuffix', { max: MAX_POINTS })}
-                  </>
-                ) : (
-                  tp('rail.unlock', Math.max(unlockThreshold - completed, 0))
-                )}
-                <span> · {t('plan.tasksShort', { done: completed, total })}</span>
-              </p>
-              <div className="plan-hero-segs" aria-hidden="true">
-                {plan.actions.map((a, i) => (
-                  <i key={a.id} className={i < completed ? 'on' : undefined} />
-                ))}
-              </div>
-            </div>
+        <h1 className="text-h1 font-extrabold">{t('plan.h1')}</h1>
+        <p className="mt-2 text-muted">
+          {t('plan.summary', { level: levels[plan.tier] })}{' '}
+          {tp('plan.summaryTasks', total, { time: formatDuration(totalMinutes, locale) })}
+        </p>
+
+        {/* One score story: the number, its bar, tasks done, and what it means. */}
+        <section ref={scoreRef} aria-labelledby="score-label" className="score night-panel on-night mt-6">
+          <div className="score-lamp no-print">
+            <LanternMark />
           </div>
-
-          <details className="plan-fold group mt-3">
-            <summary>
-              {t('plan.levelWhy')}
-              <span aria-hidden="true" className="transition-transform group-open:rotate-180">↓</span>
-            </summary>
-            <div className="pb-4">
-              <RiskDial tier={plan.tier} levels={levels} summaries={tierSummaries(locale)} />
-              <p className="mt-3 max-w-[60ch] text-[13px] text-muted">{tierBasis(locale)}</p>
-              {plan.personas.length > 0 && (
-                <p className="mt-2 text-[13px] text-muted">{plan.personas.join(' · ')}</p>
-              )}
+          <div className="min-w-0">
+            <h2 id="score-label" className="font-sans text-meta font-semibold tracking-normal text-on-night-muted">
+              {t('plan.score.label')}
+            </h2>
+            <p className="mt-1 text-on-night-muted">
+              <b className="num font-display text-score font-extrabold text-on-night-accent">{shownScore}</b>{' '}
+              {t('plan.score.of', { max: MAX_POINTS })}
+            </p>
+            <div
+              className="meter on-night-meter mt-3"
+              role="meter"
+              aria-labelledby="score-label"
+              aria-valuemin={0}
+              aria-valuemax={MAX_POINTS}
+              aria-valuenow={earned}
+              aria-valuetext={t('plan.score.valueText', { points: earned, max: MAX_POINTS })}
+            >
+              <i style={{ transform: `scaleX(${Math.min(1, earned / MAX_POINTS)})` }} />
             </div>
-          </details>
+            <p className="mt-3 text-meta text-on-night-muted">
+              <span className="num font-semibold text-on-night">
+                {t('plan.score.tasks', { done: completed, total })}.
+              </span>{' '}
+              {t('plan.score.note')}
+            </p>
+          </div>
+        </section>
 
-          <h1 className="mt-8 text-3xl font-extrabold leading-[1.1] tracking-tight text-balance sm:text-4xl">
-            {t('plan.heading')}
-          </h1>
+        <div className="mt-4">
+          <Fold summary={t('plan.levelWhy')}>
+            <RiskDial tier={plan.tier} levels={levels} summaries={tierSummaries(locale)} />
+            <p className="mt-3 max-w-[60ch] text-meta text-muted">{tierBasis(locale)}</p>
+            {plan.personas.length > 0 && (
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {plan.personas.map((p) => (
+                  <li key={p} className="chip">
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Fold>
+        </div>
 
-          <ol className="mt-5 border-t border-stone-200/70">
+        {/* Risks */}
+        <section className="pt-8">
+          <h2 className="text-h2 font-extrabold">{t('plan.heading')}</h2>
+          <ol className="mt-4">
             {plan.threats.slice(0, 3).map(({ threat, likelihood, impact }) => {
               const covered = coverage[threat.id]
               const defenders = plan.actions.filter((a) => a.threats.includes(threat.id))
-              const l = Math.max(1, Math.min(3, Math.round(likelihood)))
-              const h = Math.max(1, Math.min(3, Math.round(impact)))
               return (
-                <li key={threat.id} className="border-b border-stone-200/70">
-                  <details className="group">
-                    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
-                      <span className="shrink-0 text-xl" aria-hidden="true">
-                        {THREAT_ICON[threat.id] ?? '•'}
+                <li key={threat.id}>
+                  <details className="fold fold-top risk">
+                    <summary>
+                      <Icon name={THREAT_ICON[threat.id] ?? 'alert'} className="text-muted" />
+                      <span className="risk-name">{threat.name}</span>
+                      <span className="risk-chips">
+                        {covered && <span className="chip chip-good">{t('plan.covered')}</span>}
+                        <span className="chip chip-likely">{t(`risk.likely.${step3(likelihood)}`)}</span>
+                        <span className="chip chip-harm">{t(`risk.harm.${step3(impact)}`)}</span>
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span
-                          className={`block text-[15px] font-semibold leading-snug tracking-tight ${covered ? 'text-muted line-through' : ''}`}
-                        >
-                          {threat.name}
-                        </span>
-                        {covered && (
-                          <span className="text-xs font-medium text-sage-600">{t('plan.covered')}</span>
-                        )}
-                      </span>
-                      <span
-                        className="risk-meter font-data"
-                        role="img"
-                        aria-label={t('plan.meterLabel', { l, h })}
-                      >
-                        <Meter label={t('plan.likely')} value={likelihood} />
-                        <Meter label={t('plan.harm')} value={impact} tone="bad" />
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="shrink-0 text-muted transition-transform group-open:rotate-180"
-                      >
-                        ↓
-                      </span>
+                      <Icon name="chevronRight" className="fold-chevron" />
                     </summary>
-                    <div className="pb-4 pl-8">
-                      <p className="max-w-[60ch] text-sm leading-relaxed text-muted">{threat.blurb}</p>
+                    <div className="fold-body">
+                      <p className="max-w-[60ch] text-meta text-muted">{threat.blurb}</p>
                       {defenders.length > 0 ? (
-                        <div className="no-print mt-3 flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-medium text-muted">{t('plan.addressedBy')}</span>
-                          {defenders.map((a) => (
-                            <button
-                              key={a.id}
-                              onClick={() => setSheetId(a.id)}
-                              className={`min-h-8 rounded-full px-3 py-1 text-left text-xs font-medium ring-1 ring-inset transition-colors ${
-                                isActionDone(a, done)
-                                  ? 'bg-sage-50 text-sage-700 ring-sage-100'
-                                  : 'bg-surface text-ink ring-stone-200 hover:ring-ink/40'
-                              }`}
-                            >
-                              {isActionDone(a, done) ? '✓ ' : ''}
-                              {a.title}
-                            </button>
-                          ))}
+                        <div className="no-print mt-3">
+                          <p className="text-caption font-semibold text-muted">{t('plan.addressedBy')}</p>
+                          <ul className="mt-1">
+                            {defenders.map((a) => (
+                              <li key={a.id}>
+                                <button type="button" onClick={() => openTask(a.id)} className="link gap-2 text-ink">
+                                  <Icon
+                                    name={isActionDone(a, done) ? 'checkCircle' : 'chevronRight'}
+                                    className={`icon-sm ${isActionDone(a, done) ? 'text-good' : 'text-muted'}`}
+                                  />
+                                  <span className="whitespace-normal text-left">{a.title}</span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                       ) : (
-                        <p className="mt-3 text-xs text-muted">{t('plan.noTask')}</p>
+                        <p className="mt-3 text-meta text-muted">{t('plan.noTask')}</p>
                       )}
                     </div>
                   </details>
@@ -491,108 +579,72 @@ export default function Plan({ demo }: { demo?: Answers }) {
           </ol>
 
           {plan.worries.length > 0 && (
-            <details className="plan-fold group mt-4">
-              <summary>
-                <span>
-                  {t('plan.worries.title')}
-                  <span className="ml-2 font-normal text-muted">
-                    {tp('plan.worries.count', plan.worries.length)}
-                  </span>
-                </span>
-                <span aria-hidden="true" className="transition-transform group-open:rotate-180">↓</span>
-              </summary>
-              <div className="space-y-2.5 pb-4">
+            <Fold summary={tp('plan.worries.title', plan.worries.length)}>
+              <dl className="space-y-2.5">
                 {plan.worries.map((w) => (
-                  <p key={w.worryId} className="text-sm leading-relaxed text-muted">
-                    <span className="font-semibold text-ink">{w.label}</span>
-                    {' — '}
-                    {t(`plan.worries.${w.verdict}`, { rank: w.rank })}
-                  </p>
+                  <div key={w.worryId} className="text-meta">
+                    <dt className="font-semibold">{w.label}</dt>
+                    <dd className="text-muted">{t(`plan.worries.${w.verdict}`, { rank: w.rank })}</dd>
+                  </div>
                 ))}
-              </div>
-            </details>
+              </dl>
+            </Fold>
           )}
         </section>
 
-        {/* Plan */}
-        <section className="pt-10">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-            <h2 className="whitespace-nowrap text-xl font-extrabold tracking-tight">{t('plan.yourPlan')}</h2>
-            <p className="text-[13px] text-muted">{t('plan.tasksDone', { done: completed, total })}</p>
-          </div>
+        {/* Tasks */}
+        <section className="pt-8">
+          <h2 className="text-h2 font-extrabold">{t('plan.tasks')}</h2>
 
           {startWith && (
-            <button
-              onClick={() => setSheetId(startWith.id)}
-              className="no-print mt-4 w-full rounded-2xl bg-ink px-5 py-3.5 text-left text-paper transition-opacity hover:opacity-90"
-            >
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-paper/70">
-                {t('plan.startWith')}
-              </span>
-              <span className="mt-0.5 block text-[15px] font-semibold">{startWith.title} →</span>
+            <button type="button" onClick={() => openTask(startWith.id)} className="start-card on-night no-print">
+              <span className="min-w-0 flex-1 font-semibold">{t('plan.startHere', { title: startWith.title })}</span>
+              <span className="start-pill">{t('plan.openSteps')}</span>
             </button>
           )}
 
           {MILESTONES.map((m) => {
-            const all = plan.actions.filter((a) => a.milestone === m.id)
+            const all = bucketOf(m.id)
             if (all.length === 0) return null
             const bucketDone = all.filter((a) => isActionDone(a, done)).length
-            // Finished tasks move to the "Done" pile, after their exit has played.
-            const open = all.filter((a) => !isActionDone(a, done) || a.id === leavingId)
+            // Finished tasks move to "Done", after their exit has played.
+            const open = all.filter((a) => !isActionDone(a, done) || leaving.has(a.id))
             return (
-              <div key={m.id}>
-                <div className="mb-3 mt-9 flex items-baseline justify-between gap-3">
-                  <h3 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">
+              <div key={m.id} className="bucket">
+                <div className="bucket-head">
+                  <h3 id={`bucket-${m.id}`} tabIndex={-1} className="text-h3 font-bold">
                     {t(`milestone.${m.id}`)}
                   </h3>
-                  <span
-                    className={`text-xs ${bucketDone === all.length ? 'font-semibold text-sage-600' : 'text-muted'}`}
-                  >
-                    {bucketDone === all.length ? '✓ ' : ''}
-                    {t('plan.bucketCount', { done: bucketDone, total: all.length })}
-                  </span>
+                  <p className="bucket-sub">{t(`milestone.${m.id}.sub`)}</p>
+                  <p className="bucket-count num">{t('plan.bucketCount', { done: bucketDone, total: all.length })}</p>
                 </div>
-                <div>
-                  {open.map((rec) => (
-                    <TaskCard
-                      key={rec.id}
-                      rec={rec}
-                      done={isActionDone(rec, done)}
-                      leaving={leavingId === rec.id}
-                      subProgress={subtaskProgress(rec, done)}
-                      blockedBy={unmetRequires(rec, plan.actions, done)}
-                      onToggle={() => applyDone(rec, setActionDone(rec, done, !isActionDone(rec, done)))}
-                      onOpen={() => setSheetId(rec.id)}
-                      onJump={scrollToAction}
-                    />
-                  ))}
-                </div>
+                {open.length > 0 ? (
+                  <ul className="task-list">
+                    {open.map((rec) => (
+                      <TaskRow
+                        key={rec.id}
+                        rec={rec}
+                        done={isActionDone(rec, done)}
+                        leaving={leaving.has(rec.id)}
+                        current={panelOpen && sheetId === rec.id}
+                        onToggle={() => toggleRow(rec)}
+                        onOpen={() => openTask(rec.id)}
+                      />
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="bucket-done">
+                    <b>{t('plan.bucketAllDone', { name: t(`milestone.${m.id}`), n: all.length })}</b>{' '}
+                    <BucketWhere onShow={showDone} />
+                  </p>
+                )}
               </div>
             )
           })}
 
-          {finishedActions.length > 0 && (
-            <details className="plan-fold done-pile group mt-8">
-              <summary>
-                {tp('plan.donePile', finishedActions.length)}
-                <span aria-hidden="true" className="transition-transform group-open:rotate-180">↓</span>
-              </summary>
-              <ul className="pb-2">
-                {finishedActions.map((a) => (
-                  <li key={a.id}>
-                    <button onClick={() => setSheetId(a.id)} className="done-row">
-                      <span className="line-through">{a.title}</span>
-                      <span className="font-data">+{a.points}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-
           {(plan.moreCount > 0 || (full && plan.tier === 0)) && (
-            <div className="no-print mt-6 text-center">
-              {!full && <p className="mx-auto max-w-sm text-[13px] text-muted">{t('plan.more.note')}</p>}
+            <div className="no-print mt-6">
+              {!full && <p className="max-w-[60ch] text-meta text-muted">{t('plan.more.note')}</p>}
               <Button variant="secondary" onClick={toggleFull} className="mt-3">
                 {full ? t('plan.more.hide') : tp('plan.more.show', plan.moreCount)}
               </Button>
@@ -600,32 +652,50 @@ export default function Plan({ demo }: { demo?: Answers }) {
           )}
         </section>
 
-        {/* What is not on the list, and why; plus first aid. */}
-        <section className="mt-12 space-y-3">
+        {/* Done, what is not on the list and why, and first aid. */}
+        <section className="mt-8">
+          {finished.length > 0 && (
+            <Fold
+              id="plan-done"
+              className="scroll-mt-20"
+              summary={
+                <>
+                  {t('plan.done.title')} <span className="num font-normal text-muted">({finished.length})</span>
+                </>
+              }
+            >
+              <ul className="task-list is-done">
+                {finished.map((rec) => (
+                  <TaskRow
+                    key={rec.id}
+                    rec={rec}
+                    done
+                    leaving={false}
+                    current={panelOpen && sheetId === rec.id}
+                    onToggle={() => toggleRow(rec)}
+                    onOpen={() => openTask(rec.id)}
+                  />
+                ))}
+              </ul>
+            </Fold>
+          )}
           {plan.covered.length > 0 && (
-            <details className="plan-fold good group">
-              <summary>
-                {t('plan.have.title')}
-                <span aria-hidden="true" className="transition-transform group-open:rotate-180">↓</span>
-              </summary>
-              <div className="pb-4 text-sm leading-relaxed text-muted">
+            <Fold summary={t('plan.have.title')}>
+              <div className="text-meta text-muted">
                 <p>{t('plan.have.intro')}</p>
-                <ul className="mt-2 space-y-1">
+                <ul className="mt-2 space-y-1.5">
                   {plan.covered.map((c) => (
-                    <li key={c.id}>
-                      <span className="text-sage-600">✓</span> {c.title}
+                    <li key={c.id} className="flex gap-2">
+                      <Icon name="check" className="icon-sm mt-0.5 text-good" />
+                      {c.title}
                     </li>
                   ))}
                 </ul>
               </div>
-            </details>
+            </Fold>
           )}
-          <details className="plan-fold group">
-            <summary>
-              {t('plan.skip.title')}
-              <span aria-hidden="true" className="transition-transform group-open:rotate-180">↓</span>
-            </summary>
-            <div className="pb-4 text-sm leading-relaxed text-muted">
+          <Fold summary={t('plan.skip.title')}>
+            <div className="text-meta text-muted">
               <p>{t('plan.skip.intro')}</p>
               <ul className="mt-2 list-disc space-y-1.5 pl-5">
                 <li>{t('plan.skip.antivirus')}</li>
@@ -643,45 +713,40 @@ export default function Plan({ demo }: { demo?: Answers }) {
                 </>
               )}
             </div>
-          </details>
-          <details className="plan-fold warn group">
-            <summary>
-              {t('plan.help.title')}
-              <span aria-hidden="true" className="transition-transform group-open:rotate-180">↓</span>
-            </summary>
-            <ol className="list-decimal space-y-1.5 pb-4 pl-5 text-sm leading-relaxed text-muted">
-              <li>{t('plan.help.1')}</li>
-              <li>{t('plan.help.2')}</li>
-              <li>{t('plan.help.3')}</li>
-              <li>{t('plan.help.4')}</li>
-            </ol>
-          </details>
+          </Fold>
+          <Fold summary={t('plan.help.title')}>
+            <HelpSteps />
+          </Fold>
         </section>
 
         {/* Footer */}
-        <section className="no-print mt-14 border-t border-stone-200/70 pt-8 text-center">
-          <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted">{t('plan.footer')}</p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-            <Button onClick={() => exportReport(plan, done, locale)}>{t('plan.save')}</Button>
+        <section className="no-print mt-8">
+          <p className="max-w-[60ch] text-meta text-muted">{t('plan.footer')}</p>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <Button onClick={() => exportReport(plan, done, locale)}>
+              <Icon name="download" className="icon-sm" />
+              {t('plan.save')}
+            </Button>
             {isDemo ? (
-              <Button variant="secondary" onClick={() => navigate('/assessment')}>
+              <ButtonLink to="/assessment" variant="secondary">
                 {t('plan.startOwnAssessment')}
-              </Button>
+              </ButtonLink>
             ) : (
-              <Button variant="secondary" onClick={() => navigate('/answers')}>
-                {t('plan.tweak')}
-              </Button>
+              <ButtonLink to="/answers" variant="secondary">
+                {t('plan.editAnswers')}
+              </ButtonLink>
             )}
           </div>
+          <p className="mt-2 text-caption text-muted">{t('plan.saveNote')}</p>
+
           {!isDemo && (
-            <HoldToErase
-              className="mt-6"
-              label={t('plan.erase')}
-              onConfirm={() => {
-                store.clear()
-                navigate('/', { replace: true })
-              }}
-            />
+            <div className="erase-row">
+              <div className="min-w-0 flex-1">
+                <p className="text-meta font-semibold">{t('erase.title')}</p>
+                <p className="text-caption text-muted">{t('erase.hint')}</p>
+              </div>
+              <HoldToErase onConfirm={erase} />
+            </div>
           )}
         </section>
       </main>
@@ -690,17 +755,39 @@ export default function Plan({ demo }: { demo?: Answers }) {
         action={sheetAction}
         actions={plan.actions}
         done={done}
-        onClose={() => setSheetId(null)}
-        onSetSubtask={(a, i, v) => applyDone(a, setSubtaskDone(a, done, i, v))}
-        onSetDone={(a, v) => applyDone(a, setActionDone(a, done, v))}
-        onOpenOther={(id) => setSheetId(id)}
+        onClose={closeTask}
+        onSetSubtask={(a, i, v) => applyDone(a, setSubtaskDone(a, done, i, v), 'detail')}
+        onSetDone={(a, v) => applyDone(a, setActionDone(a, done, v), 'detail')}
+        onOpenOther={openTask}
+        returnFocus={() =>
+          lastSheetId.current
+            ? document.querySelector<HTMLElement>(`[data-title="${lastSheetId.current}"]`)
+            : null
+        }
       />
       <Celebration
         open={celebrating}
         score={earned}
+        max={MAX_POINTS}
         onClose={() => setCelebrating(false)}
         onSave={() => exportReport(plan, done, locale)}
       />
     </div>
+  )
+}
+
+/** "They are in Done at the bottom of your plan." with Done as a link. */
+function BucketWhere({ onShow }: { onShow: () => void }) {
+  const { t } = useT()
+  const [before, after] = t('plan.bucketWhere', { link: '\u0000' }).split('\u0000')
+  return (
+    <>
+      {before}
+      <button type="button" onClick={onShow} className="text-link no-print">
+        {t('plan.done.title')}
+      </button>
+      <span className="print-only inline">{t('plan.done.title')}</span>
+      {after}
+    </>
   )
 }
