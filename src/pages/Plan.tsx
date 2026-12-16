@@ -161,6 +161,9 @@ function HeaderActions({ isDemo }: { isDemo: boolean }) {
 
   const items = (
     <>
+      <Link to="/learn" className="link">
+        {t('learn.nav')}
+      </Link>
       {isDemo ? (
         <Link to="/assessment" className="link">
           {t('plan.startOwn')}

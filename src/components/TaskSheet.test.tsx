@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { TaskSheet } from './TaskSheet'
 import { subtaskKey } from '../lib/progress'
 import type { PlannedAction } from '../lib/types'
@@ -40,7 +41,11 @@ function setup(overrides: Partial<Parameters<typeof TaskSheet>[0]> = {}) {
     onOpenOther: vi.fn(),
     ...overrides,
   }
-  render(<TaskSheet {...props} />)
+  render(
+    <MemoryRouter>
+      <TaskSheet {...props} />
+    </MemoryRouter>,
+  )
   return props
 }
 
@@ -79,6 +84,23 @@ describe('TaskSheet', () => {
 
   it('closes on Escape', () => {
     const p = setup()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(p.onClose).toHaveBeenCalled()
+  })
+
+  it('opens a quick explainer inside the sheet and closes only it on Escape', () => {
+    const p = setup({ action: { ...action, id: 'password-manager' }, actions: [{ ...action, id: 'password-manager' }] })
+    const chip = screen.getByRole('button', { name: 'What is Password manager?' })
+    fireEvent.click(chip)
+    expect(screen.getByRole('dialog', { name: 'Password manager' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Read the full explainer' }).getAttribute('href')).toBe(
+      '/learn/password-manager',
+    )
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Password manager' })).toBeNull()
+    expect(p.onClose).not.toHaveBeenCalled()
+
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(p.onClose).toHaveBeenCalled()
   })

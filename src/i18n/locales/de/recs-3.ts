@@ -310,6 +310,8 @@ export const recs3: Record<string, RecText> = {
       'Entscheide dich für den Mechanismus: persönlich einweihen, ein versiegelter Brief bei einem Notar/Anwalt oder ein zeitgesteuerter Dead-Man-Switch-E-Mail-Dienst.',
       'Bewahre den Brief dort auf, wo er bei Bedarf gefunden wird, und sag dieser Person, dass es ihn gibt.',
       'Setze dir eine wiederkehrende Erinnerung im Kalender, den Brief einmal im Jahr zu aktualisieren.',
+      'Notiere kurz, wie deine Vertrauensperson den Notfallzugang deines Passwortmanagers nutzt und wo der Erben-Kontakt deines Handys eingerichtet ist.',
+      'Prüfe zusammen mit dem Brief einmal im Jahr sowohl die Notfall- als auch die digitale Nachlass-Einstellungen.',
     ],
   },
   'travel-protocol': {

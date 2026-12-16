@@ -169,6 +169,8 @@ export const recs2: Record<string, RecText> = {
       'Décide du moyen : lettre scellée chez un notaire ou un avocat, coffre à la maison ou exécuteur de confiance.',
       'Range la lettre là où elle sera retrouvée et dis à cette personne qu’elle existe.',
       'Mets un rappel annuel dans ton agenda pour la mettre à jour.',
+      'Ouvre ton gestionnaire de mots de passe et configure un accès d’urgence ou un contact héritier pour la personne que tu as choisie.',
+      'Sur ton téléphone, ajoute un contact Héritage numérique (iPhone) ou Inactive Account Manager (Google) si c’est disponible.',
     ],
   },
   'get-hww': {

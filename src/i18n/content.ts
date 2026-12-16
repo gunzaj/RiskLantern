@@ -1,4 +1,5 @@
 import type { Question, Rec, Threat } from '../lib/types'
+import type { LearnTopic } from '../content/learn'
 import { getContent } from './index'
 import type { Locale } from './locales'
 
@@ -38,10 +39,29 @@ export interface RecText {
   builtIn?: { name: string; note?: string; tags?: string[] }[]
 }
 
+export interface LearnText {
+  name: string
+  oneLine: string
+  lead: string
+  /** Same length and order as the English paragraphs. */
+  simple: string[]
+  analogy?: string
+  howTitle?: string
+  /** Same length and order as the English steps. */
+  how: string[]
+  helps?: string[]
+  doesnt?: string[]
+  /** Same length and order as the English glossary. */
+  words?: { term: string; def: string }[]
+  /** Same order as the English tools. Names and urls are not translated. */
+  tools?: { note?: string }[]
+}
+
 export interface ContentPack {
   questions: Record<string, QuestionText>
   threats: Record<string, ThreatText>
   recs: Record<string, RecText>
+  learn?: Record<string, LearnText>
 }
 
 export function localizeQuestion(q: Question, locale?: Locale): Question {
@@ -93,6 +113,31 @@ export function localizeRec(rec: Rec, locale?: Locale): Rec {
       name: tx.builtIn?.[i]?.name ?? b.name,
       note: b.note === undefined ? undefined : (tx.builtIn?.[i]?.note ?? b.note),
       tags: b.tags?.map((g, j) => tx.builtIn?.[i]?.tags?.[j] ?? g),
+    })),
+  }
+}
+
+export function localizeLearnTopic(topic: LearnTopic, locale?: Locale): LearnTopic {
+  const tx = getContent(locale)?.learn?.[topic.id]
+  if (!tx) return topic
+  return {
+    ...topic,
+    name: tx.name ?? topic.name,
+    oneLine: tx.oneLine ?? topic.oneLine,
+    lead: tx.lead ?? topic.lead,
+    simple: tx.simple ?? topic.simple,
+    analogy: topic.analogy === undefined ? undefined : (tx.analogy ?? topic.analogy),
+    howTitle: topic.howTitle === undefined ? undefined : (tx.howTitle ?? topic.howTitle),
+    how: tx.how ?? topic.how,
+    helps: topic.helps?.map((x, i) => tx.helps?.[i] ?? x),
+    doesnt: topic.doesnt?.map((x, i) => tx.doesnt?.[i] ?? x),
+    words: topic.words.map((w, i) => ({
+      term: tx.words?.[i]?.term ?? w.term,
+      def: tx.words?.[i]?.def ?? w.def,
+    })),
+    tools: topic.tools?.map((tool, i) => ({
+      ...tool,
+      note: tool.note === undefined ? undefined : (tx.tools?.[i]?.note ?? tool.note),
     })),
   }
 }

@@ -186,6 +186,8 @@ export const recs3: Record<string, RecText> = {
       'Decidi il meccanismo: dirglielo di persona, una lettera sigillata presso un notaio/avvocato, o un servizio di email a tempo.',
       'Conserva la lettera dove verrà trovata al momento giusto, e di’ a quella persona che esiste.',
       'Metti un promemoria ricorrente nel calendario per aggiornare la lettera una volta all’anno.',
+      'Aggiungi una breve nota che spieghi alla tua persona come usare l’accesso di emergenza del gestore di password e dove è impostato il contatto per l’eredità del telefono.',
+      'Controlla una volta l’anno, insieme a questa lettera, sia il contatto di emergenza sia le impostazioni di eredità digitale.',
     ],
   },
   'travel-protocol': {

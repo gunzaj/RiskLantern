@@ -324,6 +324,7 @@ export const recs1: Record<string, RecText> = {
       'Attiva «Dov’è» (iPhone: Impostazioni → [il tuo nome] → Dov’è) o «Trova il mio dispositivo» (Android).',
       'Controlla che la cancellazione da remoto sia disponibile per quel dispositivo (lo è, una volta attivato «Dov’è»).',
       'Portatile: impostalo per richiedere la password subito dopo la sospensione o il salvaschermo.',
+      'Portatile: attiva FileVault (Mac) o BitLocker (Windows) e conserva la chiave di recupero offline.',
     ],
   },
   'lockdown-mode': {

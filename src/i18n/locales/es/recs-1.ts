@@ -349,6 +349,7 @@ export const recs1: Record<string, RecText> = {
       'Activa Buscar o Encontrar (Find My) en iPhone, en Ajustes (o Configuración) → [tu nombre], o Encontrar mi dispositivo (Find My Device) en Android.',
       'Comprueba que el borrado remoto está disponible para ese dispositivo (lo está, una vez activada esa función).',
       'Computadora portátil: configúrala para que pida la contraseña inmediatamente después de suspenderse o del salvapantallas.',
+      'Computadora portátil: activa FileVault (Mac) o BitLocker (Windows) y guarda la clave de recuperación en un lugar sin conexión.',
     ],
   },
   'lockdown-mode': {

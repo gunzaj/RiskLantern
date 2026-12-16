@@ -212,6 +212,8 @@ export const recs2: Record<string, RecText> = {
       'Entscheide dich für den Mechanismus: versiegelter Brief bei einem Anwalt, Tresor zu Hause oder eine vertraute Person als Testamentsvollstrecker.',
       'Bewahre den Brief dort auf, wo er gefunden wird, und sag dieser Person, dass es ihn gibt.',
       'Setze dir eine jährliche Erinnerung im Kalender, ihn zu aktualisieren.',
+      'Öffne deinen Passwortmanager und richte für die gewählte Person einen Notfallzugang oder einen Erben-Kontakt ein.',
+      'Auf deinem Handy: Füge einen Digital-Legacy-Kontakt (iPhone) oder den Inactive Account Manager (Google) hinzu, falls verfügbar.',
     ],
     learn: [
       {

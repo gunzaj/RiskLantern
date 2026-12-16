@@ -204,6 +204,8 @@ export const recs2: Record<string, RecText> = {
       'Decida o mecanismo: carta lacrada com um advogado, cofre em casa ou inventariante de confiança.',
       'Guarde a carta onde ela será encontrada e avise essa pessoa de que ela existe.',
       'Coloque um lembrete anual na sua agenda para atualizá-la.',
+      'Abra o seu gerenciador de senhas e configure um acesso de emergência ou contato de legado para a pessoa que você escolheu.',
+      'No celular, adicione um contato de Legado Digital (iPhone) ou o Inactive Account Manager (Google), se disponível.',
     ],
   },
 }

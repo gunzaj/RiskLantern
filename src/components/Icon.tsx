@@ -12,6 +12,12 @@ const PATHS = {
     </>
   ),
   arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  book: (
+    <>
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+      <path d="M4 5.5v15M8 7.5h8M8 11h6" />
+    </>
+  ),
   bag: (
     <>
       <path d="M6 10a6 6 0 0 1 12 0v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" />
@@ -252,6 +258,12 @@ const PATHS = {
     <>
       <rect x="8" y="9" width="8" height="12" rx="2" />
       <path d="M10 9V3.5h4V9M12 13.5v3" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-4.2-4.2" />
     </>
   ),
   user: (

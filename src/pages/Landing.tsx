@@ -38,15 +38,20 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-4 sm:px-6">
+      <header className="land-header mx-auto flex max-w-5xl items-center justify-between gap-2 px-5 py-4 sm:gap-3 sm:px-6">
         <Brand />
-        <div className="flex items-center gap-3 sm:gap-5">
+        <nav className="flex items-center gap-2 sm:gap-5">
+          <Link to="/learn" className="link">
+            {t('learn.nav')}
+          </Link>
           <HelpLink />
           <LanguagePicker />
-          <Link to={hasPlan ? '/plan' : '/assessment'} className="link max-sm:hidden">
-            {hasPlan ? t('plan.pageTitle') : t('landing.start')}
-          </Link>
-        </div>
+          <span className="max-sm:hidden">
+            <Link to={hasPlan ? '/plan' : '/assessment'} className="link">
+              {hasPlan ? t('plan.pageTitle') : t('landing.start')}
+            </Link>
+          </span>
+        </nav>
       </header>
 
       <main className="mx-auto max-w-5xl px-5 pb-20 sm:px-6">

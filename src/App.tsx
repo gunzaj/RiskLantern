@@ -5,6 +5,8 @@ import Assessment from './pages/Assessment'
 import Plan from './pages/Plan'
 import Answers from './pages/Answers'
 import Help from './pages/Help'
+import Learn from './pages/Learn'
+import LearnTopic from './pages/LearnTopic'
 import NotFound from './pages/NotFound'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { Toaster } from './components/Toaster'
@@ -34,6 +36,8 @@ export default function App() {
           <Route path="/answers" element={<Answers />} />
           <Route path="/sample" element={<Plan demo={DEMO_ANSWERS} />} />
           <Route path="/help" element={<Help />} />
+          <Route path="/learn" element={<Learn />} />
+          <Route path="/learn/:id" element={<LearnTopic />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         <Toaster />

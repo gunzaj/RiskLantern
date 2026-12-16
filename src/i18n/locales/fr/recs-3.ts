@@ -117,6 +117,8 @@ export const recs3: Record<string, RecText> = {
       'Décide du moyen : l’en informer en personne, une lettre scellée chez un notaire ou un avocat, ou un service d’e-mail programmé de type « dead man’s switch ».',
       'Range la lettre là où elle sera retrouvée le moment venu, et dis à cette personne qu’elle existe.',
       'Mets un rappel récurrent dans ton agenda pour mettre la lettre à jour une fois par an.',
+      'Ajoute une courte note expliquant à ta personne comment utiliser l’accès d’urgence de ton gestionnaire de mots de passe et où se trouve le contact héritier réglé sur ton téléphone.',
+      'Vérifie une fois par an, en même temps que cette lettre, les réglages d’accès d’urgence et d’héritage numérique.',
     ],
   },
   'travel-protocol': {
