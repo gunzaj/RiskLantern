@@ -88,6 +88,8 @@ export const recs3: Record<string, RecText> = {
       'Decide el mecanismo: decírselo en persona, una carta sellada con un notario/abogado, o un servicio de correo programado «de hombre muerto».',
       'Guarda la carta donde se vaya a encontrar cuando haga falta, y dile a esa persona que existe.',
       'Pon en tu calendario un recordatorio recurrente para actualizar la carta una vez al año.',
+      'Añade una nota breve que explique a tu persona cómo usar el acceso de emergencia de tu gestor de contraseñas y dónde está configurado el contacto de legado de tu teléfono.',
+      'Revisa una vez al año, junto con esta carta, tanto el contacto de emergencia como los ajustes de legado digital.',
     ],
   },
   'travel-protocol': {

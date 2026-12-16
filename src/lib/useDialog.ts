@@ -9,6 +9,11 @@ function focusable(root: HTMLElement): HTMLElement[] {
   )
 }
 
+// Open layers in the order they opened, so Esc and Tab only act on the
+// topmost one. A quick explainer opened inside the task sheet therefore
+// closes itself without closing the sheet underneath.
+const layers: symbol[] = []
+
 /** Keyboard behaviour shared by every layer that opens over the page.
  *  - Esc closes it.
  *  - When closed, focus goes back to whatever opened it.
@@ -39,10 +44,13 @@ export function useDialog(
   useEffect(() => {
     onCloseRef.current = onClose
   })
+  const layer = useRef<symbol>(Symbol())
 
   useEffect(() => {
     if (!open) return
     const root = ref.current
+    const mine = layer.current
+    layers.push(mine)
     const opener = document.activeElement as HTMLElement | null
     const prevOverflow = document.body.style.overflow
     if (modal) {
@@ -50,6 +58,7 @@ export function useDialog(
       ;(initialFocus?.current ?? root)?.focus({ preventScroll: true })
     }
     const onKey = (e: KeyboardEvent) => {
+      if (layers[layers.length - 1] !== mine) return
       if (e.key === 'Escape') {
         if (e.defaultPrevented) return
         // The topmost layer handles Esc; anything under it stays open.
@@ -80,6 +89,8 @@ export function useDialog(
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
+      const at = layers.lastIndexOf(mine)
+      if (at >= 0) layers.splice(at, 1)
       if (modal) document.body.style.overflow = prevOverflow
       // Only pull focus back if it is still inside the layer (or lost): if the
       // user clicked somewhere else on the page, leave it where they put it.

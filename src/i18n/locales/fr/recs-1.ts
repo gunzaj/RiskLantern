@@ -298,6 +298,7 @@ export const recs1: Record<string, RecText> = {
       'Active Localiser (iPhone : Réglages → [ton nom] → Localiser) ou Localiser mon appareil (Android).',
       'Vérifie que l’effacement à distance est disponible pour cet appareil (il l’est dès que Localiser est activé).',
       'Ordinateur portable : règle-le pour exiger un mot de passe immédiatement après la mise en veille ou l’économiseur d’écran.',
+      'Ordinateur portable : active FileVault (Mac) ou BitLocker (Windows) et conserve la clé de récupération hors ligne.',
     ],
   },
 }

@@ -178,6 +178,8 @@ export const recs2: Record<string, RecText> = {
       'Decidi il meccanismo: lettera sigillata presso un avvocato, cassaforte di casa o esecutore testamentario di fiducia.',
       'Conserva la lettera dove verrà trovata e di’ a quella persona che esiste.',
       'Metti un promemoria annuale nel calendario per aggiornarla.',
+      'Apri il tuo gestore di password e imposta un accesso di emergenza o un contatto per l’eredità per la persona che hai scelto.',
+      'Sul telefono, aggiungi un contatto Eredità digitale (iPhone) o Inactive Account Manager (Google), se disponibile.',
     ],
   },
   'get-hww': {

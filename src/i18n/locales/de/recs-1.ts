@@ -379,6 +379,7 @@ export const recs1: Record<string, RecText> = {
       'Aktiviere „Wo ist?“ (Find My; iPhone: Einstellungen → [dein Name] → Wo ist?) bzw. „Mein Gerät finden“ (Find My Device; Android).',
       'Prüfe, ob die Fernlöschung für dieses Gerät verfügbar ist (das ist sie, sobald „Wo ist?“ an ist).',
       'Notebook: Stelle ein, dass nach dem Ruhezustand oder Bildschirmschoner sofort ein Passwort verlangt wird.',
+      'Notebook: Aktiviere FileVault (Mac) oder BitLocker (Windows) und bewahre den Wiederherstellungsschlüssel offline auf.',
     ],
   },
 }

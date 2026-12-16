@@ -1,10 +1,14 @@
+import { useMemo, useState } from 'react'
 import { badgeMeta } from '../lib/badges'
 import { threatNames } from '../lib/prompt'
 import { useT } from '../i18n'
+import { localizeLearnTopic } from '../i18n/content'
 import { linkify } from '../lib/linkify'
 import { subtaskKey, subtaskProgress, isActionDone } from '../lib/progress'
+import { LEARN_TOPICS, topicsForAction } from '../lib/learn'
 import type { PlannedAction, ToolLink } from '../lib/types'
 import { Icon } from './Icon'
+import { LearnQuick } from './LearnQuick'
 import { PromptBox } from './PromptBox'
 import '../styles/sheet.css'
 
@@ -120,6 +124,12 @@ export function TaskDetail({
   const Heading = `h${headingLevel}` as 'h1' | 'h2'
   const hasTools = (action.tools?.length ?? 0) > 0
   const hasBuiltIn = (action.builtIn?.length ?? 0) > 0
+  const [quick, setQuick] = useState<string | null>(null)
+  const topics = useMemo(() => {
+    const all = LEARN_TOPICS.map((topic) => localizeLearnTopic(topic, locale))
+    return topicsForAction(action.id, all)
+  }, [action.id, locale])
+  const hasLearn = (action.learn?.length ?? 0) > 0
 
   return (
     <div>
@@ -167,19 +177,41 @@ export function TaskDetail({
         )}
       </Section>
 
-      {action.learn && action.learn.length > 0 && (
+      {(hasLearn || topics.length > 0) && (
         <Section title={t('task.new')}>
-          <div>
-            {action.learn.map((l, i) => (
-              <details key={i} className="fold">
-                <summary>
-                  <span className="min-w-0 flex-1">{l.q}</span>
-                  <Icon name="chevronRight" className="fold-chevron" />
-                </summary>
-                <p className="pb-3.5 text-meta text-muted">{l.a}</p>
-              </details>
-            ))}
-          </div>
+          {action.learn && action.learn.length > 0 && (
+            <div>
+              {action.learn.map((l, i) => (
+                <details key={i} className="fold">
+                  <summary>
+                    <span className="min-w-0 flex-1">{l.q}</span>
+                    <Icon name="chevronRight" className="fold-chevron" />
+                  </summary>
+                  <p className="pb-3.5 text-meta text-muted">{l.a}</p>
+                </details>
+              ))}
+            </div>
+          )}
+          {topics.length > 0 && (
+            <div className={`rounded-card border border-line bg-surface px-4 py-3${hasLearn ? ' mt-3.5' : ''}`}>
+              <p className="learn-eyebrow">{t('learn.quick.title')}</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {topics.map((topic) => (
+                  <button
+                    key={topic.id}
+                    type="button"
+                    onClick={() => setQuick(topic.id)}
+                    aria-label={t('task.explainTopic', { topic: topic.name })}
+                    className="learn-chip"
+                  >
+                    <Icon name="info" className="icon-sm" />
+                    {topic.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {quick && <LearnQuick topicId={quick} onClose={() => setQuick(null)} />}
         </Section>
       )}
 

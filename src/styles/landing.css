@@ -64,3 +64,10 @@
   line-height: 1.25;
   color: var(--color-accent-text);
 }
+
+/* Keep the header readable on the narrowest phones. */
+@media (max-width: 359px) {
+  .land-header .wordmark {
+    display: none;
+  }
+}

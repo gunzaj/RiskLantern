@@ -60,6 +60,49 @@ describe('content integrity', () => {
     expect(rec.show!(flags)).toBe(true)
   })
 
+  it('only recommends salting passwords to people who use a password manager', () => {
+    const rec = RECS.find((r) => r.id === 'password-salt')!
+    expect(rec.show!(computeFlags({ pm: ['all'] }))).toBe(true)
+    expect(rec.show!(computeFlags({ pm: ['some'] }))).toBe(true)
+    expect(rec.show!(computeFlags({ pm: ['none'] }))).toBe(false)
+  })
+
+  it('offers each incident playbook only when that incident happened', () => {
+    const shows = (id: string, incident: string) =>
+      RECS.find((r) => r.id === id)!.show!(computeFlags({ past_incidents: [incident] }))
+    expect(shows('account-hacked', 'hacked')).toBe(true)
+    expect(shows('account-hacked', 'nothing')).toBe(false)
+    expect(shows('lost-phone', 'stolen')).toBe(true)
+    expect(shows('lost-phone', 'nothing')).toBe(false)
+    expect(shows('money-taken', 'phished')).toBe(true)
+    expect(shows('money-taken', 'nothing')).toBe(false)
+  })
+
+  it('offers the travel device task to frequent travellers with or without crypto', () => {
+    const rec = RECS.find((r) => r.id === 'travel-devices')!
+    expect(rec.show!(computeFlags({ travel: ['often'] }))).toBe(true)
+    expect(rec.show!(computeFlags({ travel: ['often'], money_accounts: ['bank'] }))).toBe(true)
+    expect(rec.show!(computeFlags({ travel: ['no'] }))).toBe(false)
+  })
+
+  it('folds disk encryption and digital legacy into existing tasks', () => {
+    const rec = (id: string) => RECS.find((r) => r.id === id)!
+    expect(rec('screen-lock').subtasks!.some((s) => /FileVault|BitLocker/.test(s))).toBe(true)
+
+    const inheritance = rec('money-inheritance')
+    expect(inheritance.subtasks!.some((s) => /emergency access|legacy contact/i.test(s))).toBe(true)
+    const flags = computeFlags({
+      family: ['yes'],
+      money_accounts: ['bank', 'crypto'],
+      crypto_holdings: ['medium'],
+    })
+    expect(inheritance.show!(flags)).toBe(true)
+
+    const letter = rec('inheritance-letter')
+    expect(letter.subtasks!.some((s) => /emergency access|legacy contact/i.test(s))).toBe(true)
+    expect(letter.show!(flags)).toBe(true)
+  })
+
   it('only offers SLIP-39 to someone who can use a hardware wallet', () => {
     const rec = RECS.find((r) => r.id === 'slip39')!
     const flags = (where: string) =>

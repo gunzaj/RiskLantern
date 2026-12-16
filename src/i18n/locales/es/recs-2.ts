@@ -179,6 +179,8 @@ export const recs2: Record<string, RecText> = {
       'Decide el mecanismo: carta sellada con un abogado, caja fuerte en casa o albacea de confianza.',
       'Guarda la carta donde se vaya a encontrar y dile a esa persona que existe.',
       'Pon en tu calendario un recordatorio anual para actualizarla.',
+      'Abre tu gestor de contraseñas y configura un acceso de emergencia o un contacto de legado para la persona que elegiste.',
+      'En tu teléfono, añade un contacto de Legado Digital (iPhone) o el Inactive Account Manager (Google) si está disponible.',
     ],
   },
   'get-hww': {

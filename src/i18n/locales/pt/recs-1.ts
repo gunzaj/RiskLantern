@@ -353,6 +353,7 @@ export const recs1: Record<string, RecText> = {
       'Ative o Buscar (iPhone: Ajustes → [seu nome] → Buscar) ou o Encontre meu dispositivo (Android).',
       'Confira se o apagamento remoto está disponível para esse aparelho (está, assim que o Buscar estiver ligado).',
       'Notebook: configure para exigir a senha imediatamente após a suspensão ou o protetor de tela.',
+      'Notebook: ative o FileVault (Mac) ou o BitLocker (Windows) e guarde a chave de recuperação offline.',
     ],
   },
   'lockdown-mode': {

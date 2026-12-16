@@ -310,6 +310,8 @@ export const recs3: Record<string, RecText> = {
       'Decida o mecanismo: contar pessoalmente, uma carta lacrada com um tabelião/advogado ou um serviço de e-mail programado para o caso de você não dar sinal de vida.',
       'Guarde a carta onde ela será encontrada quando for preciso e avise essa pessoa de que ela existe.',
       'Coloque um lembrete recorrente na sua agenda para atualizar a carta uma vez por ano.',
+      'Acrescente uma nota curta explicando à sua pessoa como usar o acesso de emergência do gerenciador de senhas e onde está configurado o contato de legado do celular.',
+      'Confira uma vez por ano, junto com esta carta, tanto o contato de emergência quanto as configurações de legado digital.',
     ],
   },
   'travel-protocol': {
