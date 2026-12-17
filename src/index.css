@@ -113,7 +113,7 @@
 /* Dark mode: redefine the palette, not the components. Screen only, so
    printing stays light. Text is AA or better on every surface. */
 @media screen and (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --color-paper: #14120f;
     --color-surface: #1e1b17;
@@ -129,6 +129,37 @@
     --color-accent-line: #5a4316;
 
     /* Lifted off the page colour and outlined, so the card has an edge. */
+    --color-night: #262019;
+    --color-night-edge: #4a3a1c;
+
+    --color-harm: #f0a58f;
+    --color-harm-bg: #3a1f17;
+    --color-likely: #ffd88a;
+    --color-likely-bg: #33270f;
+    --color-good: #9bd0aa;
+    --color-good-bg: #1f3326;
+
+    --color-focus: #ffc954;
+    --color-scrim: rgb(0 0 0 / 0.6);
+    --shadow-float: 0 12px 40px rgb(0 0 0 / 0.5);
+  }
+}
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-paper: #14120f;
+    --color-surface: #1e1b17;
+    --color-ink: #f2efe9;
+    --color-muted: #aaa49c;
+    --color-line: #34302a;
+    --color-line-strong: #4a453e;
+    --color-control: #8a847c;
+    --color-fill: #26231e;
+
+    --color-accent-text: #ffc954;
+    --color-accent-bg: #2a2114;
+    --color-accent-line: #5a4316;
+
     --color-night: #262019;
     --color-night-edge: #4a3a1c;
 
@@ -337,6 +368,31 @@ figcaption {
 }
 .wordmark span {
   color: var(--color-accent-text);
+}
+
+/* Compact 44px theme toggle button in headers. */
+.theme-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  border-radius: 999px;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.theme-btn:active {
+  transform: scale(0.94);
+}
+@media (hover: hover) {
+  .theme-btn:hover {
+    background: var(--color-fill);
+    color: var(--color-ink);
+  }
 }
 
 /* ── Chips ──────────────────────────────────────────────── */

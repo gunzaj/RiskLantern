@@ -148,6 +148,7 @@
     width: 216px;
     text-align: center;
     color: var(--color-ink);
+    pointer-events: none;
   }
   .hang-wash {
     display: block;

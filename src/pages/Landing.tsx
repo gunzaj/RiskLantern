@@ -1,12 +1,16 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Brand, ButtonLink, HelpLink } from '../components/ui'
 import { Icon } from '../components/Icon'
-import { Check } from '../components/TaskDetail'
+import { Check } from '../components/Check'
+import { LanternMark } from '../components/Lantern'
 import { LanguagePicker } from '../components/LanguagePicker'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { useT } from '../i18n'
 import { DEMO_ANSWERS } from '../content/demo'
 import { buildPlan } from '../lib/engine'
+import { litShare, visualLit } from '../lib/lantern'
+import { burstFrom, useCountUp } from '../lib/motion'
 import { load, loadDraft } from '../lib/storage'
 import '../styles/plan.css'
 import '../styles/landing.css'
@@ -17,13 +21,13 @@ const STEPS = [
   { title: 'landing.step3.title', text: 'landing.step3.text' },
 ] as const
 
-// How many rows of the preview are shown as finished.
+// How many rows of the preview start checked so visitors immediately see progress.
 const PREVIEW_DONE = 2
 
 export default function Landing() {
   const { t, locale } = useT()
   // The preview is the first list of the real sample plan, drawn with the
-  // plan's own styles, so the page shows the product instead of describing it.
+  // plan's own styles and live lantern, so visitors can feel how it works.
   const preview = useMemo(
     () =>
       buildPlan(DEMO_ANSWERS, locale)
@@ -31,6 +35,23 @@ export default function Landing() {
         .slice(0, 4),
     [locale],
   )
+  const [previewDone, setPreviewDone] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(preview.slice(0, PREVIEW_DONE).map((rec) => [rec.id, true])),
+  )
+
+  const doneCount = preview.filter((rec) => !!previewDone[rec.id]).length
+  const totalPreviewPts = preview.reduce((sum, rec) => sum + rec.points, 0) || 1
+  const earnedPreviewPts = preview.reduce((sum, rec) => sum + (previewDone[rec.id] ? rec.points : 0), 0)
+  const scaledScore = Math.round((earnedPreviewPts / totalPreviewPts) * 1000)
+  const shownScore = useCountUp(scaledScore, 450)
+  const lit = visualLit(litShare(scaledScore, 1000))
+
+  function togglePreview(id: string, el: HTMLElement | null) {
+    const turningOn = !previewDone[id]
+    setPreviewDone((cur) => ({ ...cur, [id]: turningOn }))
+    if (turningOn) burstFrom(el, 8, 52)
+  }
+
   const hasDraft = Object.keys(loadDraft()).length > 0
   // A finished plan clears the draft, so check the plan store too: returning
   // visitors should land back on their plan, not on a blank assessment.
@@ -40,12 +61,13 @@ export default function Landing() {
     <div className="min-h-screen">
       <header className="land-header mx-auto flex max-w-5xl items-center justify-between gap-2 px-5 py-4 sm:gap-3 sm:px-6">
         <Brand />
-        <nav className="flex items-center gap-2 sm:gap-5">
+        <nav className="flex items-center gap-1.5 sm:gap-4">
           <Link to="/learn" className="link">
             {t('learn.nav')}
           </Link>
           <HelpLink />
           <LanguagePicker />
+          <ThemeToggle />
           <span className="max-sm:hidden">
             <Link to={hasPlan ? '/plan' : '/assessment'} className="link">
               {hasPlan ? t('plan.pageTitle') : t('landing.start')}
@@ -55,14 +77,19 @@ export default function Landing() {
       </header>
 
       <main className="mx-auto max-w-5xl px-5 pb-20 sm:px-6">
-        {/* First screen: what it is on one side, what you get on the other. */}
+        {/* First screen: what it is on one side, live interactive lantern preview on the other. */}
         <section className="land-hero">
           <div>
-            <h1 className="text-display font-extrabold">{t('landing.title')}</h1>
+            <p className="land-pill">
+              <span className="land-pill-dot" aria-hidden="true" />
+              <span>{t('landing.promise')}</span>
+            </p>
+            <h1 className="mt-4 text-display font-extrabold">{t('landing.title')}</h1>
             <p className="mt-5 max-w-[46ch] text-muted">{t('landing.lead')}</p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-1">
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
               <ButtonLink to={hasPlan ? '/plan' : '/assessment'} className="px-7">
                 {hasPlan ? t('landing.ctaPlan') : hasDraft ? t('landing.ctaResume') : t('landing.ctaStart')}
+                <Icon name="arrowRight" className="icon-sm" />
               </ButtonLink>
               {hasPlan && (
                 <Link to="/assessment" className="link">
@@ -73,64 +100,106 @@ export default function Landing() {
                 {t('landing.sample')}
               </Link>
             </div>
-            <p className="mt-5 flex max-w-[46ch] gap-2 text-meta text-muted">
-              <Icon name="shield" className="mt-0.5 text-good" />
-              {t('landing.promise')}
+            <p className="mt-5 flex max-w-[46ch] items-center gap-2 text-meta text-muted">
+              <Icon name="book" className="icon-sm text-accent-text" />
+              <span>
+                <Link to="/learn" className="text-link">
+                  {t('learn.nav')}
+                </Link>{' '}
+                — {t('learn.eyebrow')}
+              </span>
             </p>
           </div>
 
-          <figure className="land-preview" aria-label={t('landing.previewLabel')}>
-            <div className="bucket-head">
-              <p className="font-display text-h3 font-bold">{t('milestone.today')}</p>
-              <p className="bucket-sub">{t('milestone.today.sub')}</p>
-              <p className="bucket-count num">
-                {t('plan.bucketCount', { done: Math.min(PREVIEW_DONE, preview.length), total: preview.length })}
-              </p>
+          <figure
+            className="land-preview"
+            aria-label={t('landing.previewLabel')}
+            style={{ ['--lit' as string]: lit }}
+          >
+            <div className="land-preview-head night-panel on-night">
+              <div className="land-preview-lamp" aria-hidden="true">
+                <LanternMark />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="font-display text-body font-bold text-on-night">{t('milestone.today')}</p>
+                  <p className="num text-caption text-on-night-muted">
+                    <b className="font-display text-body font-extrabold text-on-night-accent">{shownScore}</b> / 1000
+                  </p>
+                </div>
+                <div className="meter on-night-meter mt-2" aria-hidden="true">
+                  <i style={{ transform: `scaleX(${Math.min(1, scaledScore / 1000)})` }} />
+                </div>
+                <p className="num mt-1.5 text-caption text-on-night-muted">
+                  {t('plan.bucketCount', { done: doneCount, total: preview.length })}
+                </p>
+              </div>
             </div>
-            <ul className="task-list">
-              {preview.map((rec, i) => (
-                <li key={rec.id} className={`task-row land-row${i < PREVIEW_DONE ? ' is-done' : ''}`}>
-                  <Check checked={i < PREVIEW_DONE} />
-                  <span className="task-main">
-                    <span className="task-title">
-                      <span>{rec.title}</span>
-                    </span>
-                  </span>
-                  <span className="task-time">{rec.time}</span>
-                  <span className="task-points num">{rec.points}</span>
-                </li>
-              ))}
+
+            <ul className="task-list land-preview-list">
+              {preview.map((rec) => {
+                const checked = !!previewDone[rec.id]
+                return (
+                  <li key={rec.id} className={`task-row land-row${checked ? ' is-done' : ''}`}>
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={checked}
+                      aria-label={t('card.doneLabel', { title: rec.title })}
+                      onClick={(e) => togglePreview(rec.id, e.currentTarget)}
+                      className="land-row-btn"
+                    >
+                      <Check checked={checked} />
+                      <span className="task-main">
+                        <span className="task-title">
+                          <span>{rec.title}</span>
+                        </span>
+                      </span>
+                      <span className="task-time">{rec.time}</span>
+                      <span className="task-points num">{rec.points}</span>
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
           </figure>
         </section>
 
         {/* How it works: plain content, on the page without scripts or scrolling. */}
-        <section aria-labelledby="how-title" className="mt-16">
+        <section aria-labelledby="how-title" className="mt-20">
           <h2 id="how-title" className="text-h2 font-extrabold">
             {t('landing.stepsLabel')}
           </h2>
           <ol className="land-steps">
             {STEPS.map((s, i) => (
-              <li key={s.title}>
+              <li key={s.title} className="land-step-card">
                 <span className="land-n num" aria-hidden="true">
-                  {i + 1}
+                  0{i + 1}
                 </span>
                 <h3 className="text-h3 font-bold">{t(s.title)}</h3>
-                <p className="mt-1 text-meta text-muted">{t(s.text)}</p>
+                <p className="mt-2 text-meta text-muted">{t(s.text)}</p>
               </li>
             ))}
           </ol>
         </section>
 
         {/* Why */}
-        <section className="night-panel on-night mt-16 px-6 py-8 sm:px-10 sm:py-10">
-          <div className="max-w-[62ch]">
-            <h2 className="text-h2 font-extrabold">{t('landing.why.title')}</h2>
-            <p className="mt-3 text-on-night-muted">{t('landing.why.text')}</p>
-            <figure className="mt-6 border-l-2 border-accent pl-4">
-              <blockquote className="italic">{t('landing.why.quote')}</blockquote>
-              <figcaption className="mt-2 text-meta text-on-night-muted">{t('landing.why.cite')}</figcaption>
-            </figure>
+        <section
+          className="land-why night-panel on-night mt-16 px-6 py-8 sm:px-10 sm:py-10"
+          style={{ ['--lit' as string]: 0.85 }}
+        >
+          <div className="land-why-grid">
+            <div className="max-w-[60ch]">
+              <h2 className="text-h2 font-extrabold">{t('landing.why.title')}</h2>
+              <p className="mt-3 text-on-night-muted">{t('landing.why.text')}</p>
+              <figure className="mt-6 border-l-2 border-accent pl-4">
+                <blockquote className="italic">{t('landing.why.quote')}</blockquote>
+                <figcaption className="mt-2 text-meta text-on-night-muted">{t('landing.why.cite')}</figcaption>
+              </figure>
+            </div>
+            <div className="land-why-lamp max-md:hidden" aria-hidden="true">
+              <LanternMark />
+            </div>
           </div>
         </section>
       </main>

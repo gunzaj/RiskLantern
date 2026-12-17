@@ -285,4 +285,21 @@ describe('Assessment', () => {
     })
     expect(screen.getByTestId('plan')).toBeTruthy()
   })
+
+  it('does not write a draft when opening edit mode without making changes', () => {
+    store.save({ answers: BEFORE_CRYPTO, done: {} })
+    renderAssessment({ edit: true })
+    expect(store.loadDraft()).toEqual({})
+  })
+
+  it('opens an inline plain-words explainer without leaving the question', () => {
+    renderAssessment()
+    const chip = screen.getByRole('button', { name: /What is Password manager\?/i })
+    fireEvent.click(chip)
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(screen.getByText('Quick explainer')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(heading()).toBe('Where do you keep your passwords?')
+  })
 })

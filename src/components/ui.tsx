@@ -32,7 +32,7 @@ export function Logo({ className = 'h-8 w-8', live = false }: { className?: stri
 export function Brand({ compact = false }: { compact?: boolean }) {
   const { t } = useT()
   return (
-    <Link to="/" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5" aria-label={t('brand.home')}>
+    <Link to="/" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5" aria-label={t('brand.home')}>
       <Logo className="h-6 w-6" />
       <span className={`wordmark${compact ? ' max-sm:hidden' : ''}`}>
         risk<span>lantern</span>
@@ -41,14 +41,20 @@ export function Brand({ compact = false }: { compact?: boolean }) {
   )
 }
 
-/** The one urgent case, reachable from every header. Short label on phones. */
-export function HelpLink() {
+/** The one urgent case, reachable from every header. Short label on phones (or when compact). */
+export function HelpLink({ compact = false }: { compact?: boolean }) {
   const { t } = useT()
   return (
     <Link to="/help" className="link link-harm" aria-label={t('help.link')}>
       <Icon name="lifebuoy" className="icon-sm" />
-      <span className="min-[480px]:hidden">{t('help.linkShort')}</span>
-      <span className="max-[479px]:hidden">{t('help.link')}</span>
+      {compact ? (
+        <span>{t('help.linkShort')}</span>
+      ) : (
+        <>
+          <span className="min-[480px]:hidden">{t('help.linkShort')}</span>
+          <span className="max-[479px]:hidden">{t('help.link')}</span>
+        </>
+      )}
     </Link>
   )
 }

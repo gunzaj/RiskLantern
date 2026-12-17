@@ -6,17 +6,41 @@ import { clearDraft, load, loadDraft, loadFull, save, saveDraft } from '../lib/s
 import { usePageTitle } from '../lib/usePageTitle'
 import { Brand, Button, HelpLink } from '../components/ui'
 import { Icon } from '../components/Icon'
-import { Check } from '../components/TaskDetail'
+import { Check } from '../components/Check'
 import { LanguagePicker } from '../components/LanguagePicker'
+import { LearnQuick } from '../components/LearnQuick'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { useT } from '../i18n'
+import { localizeLearnTopic } from '../i18n/content'
 import { BuildScreen, type BuildFacts } from '../components/BuildScreen'
 import { buildPlan } from '../lib/engine'
+import { LEARN_TOPICS, topicById } from '../lib/learn'
 import { prefersReducedMotion } from '../lib/motion'
 import { onRovingKeys, rovingStart } from '../lib/useRoving'
 import '../styles/assessment.css'
 
 // Single-choice answers advance on their own; this beat lets the pick register.
 const ADVANCE_MS = 380
+
+// Plain-words explainers matched to questions where newcomers most often meet
+// unfamiliar security terms. Opening one never leaves the assessment.
+const QUESTION_TOPICS: Record<string, string[]> = {
+  pm: ['password-manager', 'password-reuse'],
+  email_mfa: ['two-factor', 'authenticator-app', 'passkeys'],
+  sms_money: ['sim-swap'],
+  updates: ['updates'],
+  device_backup: ['device-backup'],
+  money_mfa: ['two-factor', 'sim-swap'],
+  money_alerts: ['money-alerts'],
+  worries: ['phishing', 'threat-modeling'],
+  crypto_where: ['self-custody', 'hardware-wallet', 'exchange-security'],
+  backup: ['seed-phrase', 'metal-backup'],
+  seed_handling: ['seed-phrase', 'backup-testing'],
+  verify: ['address-verification'],
+  passphrase: ['passphrase'],
+  travel: ['travel-protocol'],
+  public_profile: ['low-profile'],
+}
 
 interface NavState {
   /** Came from the plan to change answers. */
@@ -83,11 +107,15 @@ export default function Assessment() {
   })
   const [answers, setAnswers] = useState<Answers>(initial.answers)
   const [building, setBuilding] = useState<BuildFacts | null>(null)
+  const [quickTopic, setQuickTopic] = useState<string | null>(null)
   // Shown above the first question of a new section: what was just finished.
   const [sectionNote, setSectionNote] = useState<{ forId: string; group: string; minutes: number } | null>(null)
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  // Avoid writing a spurious draft when opening edit mode and leaving untouched.
+  const dirty = useRef(false)
 
   useEffect(() => {
+    if (!dirty.current) return
     saveDraft(answers)
   }, [answers])
 
@@ -158,6 +186,7 @@ export default function Assessment() {
       next = normalizeSelection(question, candidate)
     }
     const nextAnswers: Answers = { ...answers, [question.id]: next }
+    dirty.current = true
     setAnswers(nextAnswers)
     // Single-choice answers are complete by definition — move on immediately.
     if (mode === 'single') {
@@ -207,6 +236,10 @@ export default function Assessment() {
   const canContinue = mustAnswer ? currentValues.length > 0 : true
   const previous = safeStep > 0 ? questions[safeStep - 1] : null
   const tabStop = rovingStart(question.options.map((o) => currentValues.includes(o.value)))
+  const helpTopics = (QUESTION_TOPICS[question.id] ?? [])
+    .map((id) => topicById(id, LEARN_TOPICS))
+    .filter((topic): topic is NonNullable<typeof topic> => !!topic)
+    .map((topic) => localizeLearnTopic(topic, locale))
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -231,18 +264,19 @@ export default function Assessment() {
             <Icon name="arrowLeft" className="icon-sm" />
             {t('assessment.back')}
           </Link>
-          <div className="flex items-center gap-3 sm:gap-5">
+          <div className="flex items-center gap-2 sm:gap-4">
             <HelpLink />
             <LanguagePicker />
+            <ThemeToggle />
             <Brand compact />
           </div>
         </div>
-        <ol className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-caption" aria-label={t('assessment.sections')}>
+        <ol className="mb-3 flex flex-wrap gap-1.5 text-caption" aria-label={t('assessment.sections')}>
           {groups.map((g, i) => (
             <li
               key={g.id}
               aria-current={i === groupIndex ? 'step' : undefined}
-              className={`inline-flex items-center gap-1 ${i === groupIndex ? 'font-semibold text-ink' : 'text-muted'}`}
+              className={`step-pill${i === groupIndex ? ' is-active' : i < groupIndex ? ' is-done' : ''}`}
             >
               {i < groupIndex && <Icon name="check" className="icon-sm text-good" />}
               {g.label}
@@ -278,6 +312,22 @@ export default function Assessment() {
           )}
           <h1 className="text-h1 font-extrabold">{question.title}</h1>
           {question.help && <p className="mt-2 text-muted">{question.help}</p>}
+          {helpTopics.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              {helpTopics.map((topic) => (
+                <button
+                  key={topic.id}
+                  type="button"
+                  onClick={() => setQuickTopic(topic.id)}
+                  aria-label={t('task.explainTopic', { topic: topic.name })}
+                  className="q-help-chip"
+                >
+                  <Icon name="info" className="icon-sm text-accent-text" />
+                  <span>{topic.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           <div
             className={`mt-6 grid gap-3 ${question.type === 'multi' ? 'sm:grid-cols-2' : 'grid-cols-1'}`}
@@ -345,6 +395,7 @@ export default function Assessment() {
           </div>
         </div>
       </main>
+      {quickTopic && <LearnQuick topicId={quickTopic} onClose={() => setQuickTopic(null)} />}
     </div>
   )
 }
