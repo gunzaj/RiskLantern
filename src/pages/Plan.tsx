@@ -3,12 +3,12 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { badgeMeta } from '../lib/badges'
 import { buildPlan, tierBasis, tierLevels, tierSummaries } from '../lib/engine'
 import { MILESTONES } from '../lib/milestones'
-import { exportReport } from '../lib/export'
 import * as store from '../lib/storage'
 import type { Answers, MilestoneId, PlannedAction } from '../lib/types'
 import { Brand, Button, ButtonLink, Fold, HelpLink, TagHint } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { LanguagePicker } from '../components/LanguagePicker'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { useT } from '../i18n'
 import { pickStarter } from '../lib/starter'
 import { usePageTitle } from '../lib/usePageTitle'
@@ -58,6 +58,7 @@ const centreOf = (el: Element | null) => {
 function TaskRow({
   rec,
   done,
+  subProgress,
   leaving,
   current,
   onToggle,
@@ -65,16 +66,17 @@ function TaskRow({
 }: {
   rec: PlannedAction
   done: boolean
+  subProgress: { completed: number; total: number }
   /** True while a just-finished row plays its exit before moving to "Done". */
   leaving: boolean
   /** True while this task is open in the side panel. */
   current: boolean
-  onToggle: () => void
+  onToggle: (origin: HTMLElement) => void
   onOpen: () => void
 }) {
-  const { t } = useT()
+  const { t, locale } = useT()
   const ref = useRef<HTMLLIElement>(null)
-  const badge = rec.badges[0] ? badgeMeta(rec.badges[0]) : null
+  const badge = rec.badges[0] ? badgeMeta(rec.badges[0], locale) : null
 
   // The exit closes the row from its real height, measured as it starts.
   useLayoutEffect(() => {
@@ -93,7 +95,7 @@ function TaskRow({
         aria-checked={done}
         aria-label={t('card.doneLabel', { title: rec.title })}
         data-check={rec.id}
-        onClick={onToggle}
+        onClick={(e) => onToggle(e.currentTarget)}
         className="task-check no-print"
       >
         <Check checked={done} />
@@ -102,6 +104,11 @@ function TaskRow({
         <button type="button" data-title={rec.id} onClick={onOpen} className="task-title">
           <span>{rec.title}</span>
         </button>
+        {!done && subProgress.completed > 0 && subProgress.total > 0 && (
+          <span className="chip chip-good num no-print">
+            {subProgress.completed}/{subProgress.total}
+          </span>
+        )}
         {badge && !done && <TagHint label={badge.label} hint={badge.hint} className="task-tag no-print" />}
       </div>
       <span className="task-time">{rec.time}</span>
@@ -181,7 +188,7 @@ function HeaderActions({ isDemo }: { isDemo: boolean }) {
 
   return (
     <>
-      <div className="hidden items-center gap-5 sm:flex">
+      <div className="hidden items-center gap-3.5 sm:flex">
         {items}
         <LanguagePicker />
       </div>
@@ -230,6 +237,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
   const completed = plan.actions.filter((r) => isActionDone(r, done)).length
   const total = plan.actions.length
   const totalMinutes = plan.actions.reduce((sum, a) => sum + a.minutes, 0)
+  const remainingMinutes = plan.actions.reduce((sum, a) => sum + (isActionDone(a, done) ? 0 : a.minutes), 0)
 
   // The flame also follows steps ticked inside unfinished tasks, so every
   // step is felt. The score itself still counts finished tasks only.
@@ -299,7 +307,16 @@ export default function Plan({ demo }: { demo?: Answers }) {
     }
   })
 
-  const bucketOf = (m: MilestoneId) => plan.actions.filter((a) => a.milestone === m)
+  const buckets = useMemo(() => {
+    const map: Record<MilestoneId, PlannedAction[]> = { today: [], week: [], later: [] }
+    for (const a of plan.actions) map[a.milestone].push(a)
+    return map
+  }, [plan.actions])
+  const bucketOf = (m: MilestoneId) => buckets[m]
+
+  const handleExport = useCallback(() => {
+    void import('../lib/export').then(({ exportReport }) => exportReport(plan, done, locale))
+  }, [plan, done, locale])
 
   /** Put one task back exactly as it was before it was finished. */
   function undoFinish(rec: PlannedAction, before: Record<string, boolean>) {
@@ -324,10 +341,15 @@ export default function Plan({ demo }: { demo?: Answers }) {
 
   // Every change to progress goes through here, so the exit, the toast and
   // the all-done celebration fire on the action and never on page load.
-  function applyDone(rec: PlannedAction, next: Record<string, boolean>, from: 'row' | 'detail') {
+  function applyDone(
+    rec: PlannedAction,
+    next: Record<string, boolean>,
+    from: 'row' | 'detail',
+    originEl?: Element | null,
+  ) {
     const wasDone = isActionDone(rec, done)
     const nowDone = isActionDone(rec, next)
-    const origin = document.activeElement
+    const origin = originEl ?? document.activeElement
     sparkFrom(centreOf(origin))
     setDone(next)
     if (wasDone && !nowDone) {
@@ -370,8 +392,8 @@ export default function Plan({ demo }: { demo?: Answers }) {
     }
   }
 
-  const toggleRow = (rec: PlannedAction) =>
-    applyDone(rec, setActionDone(rec, done, !isActionDone(rec, done)), 'row')
+  const toggleRow = (rec: PlannedAction, origin?: HTMLElement) =>
+    applyDone(rec, setActionDone(rec, done, !isActionDone(rec, done)), 'row', origin)
 
   function showDone() {
     const el = document.getElementById('plan-done') as HTMLDetailsElement | null
@@ -454,11 +476,12 @@ export default function Plan({ demo }: { demo?: Answers }) {
         earned={earned}
         maxPoints={MAX_POINTS}
       />
-      <header className="no-print mx-auto flex max-w-2xl items-center justify-between gap-3 px-5 py-4 sm:px-6 md:pt-6">
+      <header className="no-print mx-auto flex max-w-2xl items-center justify-between gap-2 px-5 py-4 sm:px-6 md:pt-6">
         <Brand />
-        <div className="flex items-center gap-3 sm:gap-5">
-          <HelpLink />
+        <div className="flex items-center gap-2 sm:gap-3.5">
+          <HelpLink compact />
           <HeaderActions isDemo={isDemo} />
+          <ThemeToggle />
         </div>
       </header>
 
@@ -509,7 +532,11 @@ export default function Plan({ demo }: { demo?: Answers }) {
             </div>
             <p className="mt-3 text-meta text-on-night-muted">
               <span className="num font-semibold text-on-night">
-                {t('plan.score.tasks', { done: completed, total })}.
+                {t('plan.score.tasks', { done: completed, total })}
+                {completed > 0 && remainingMinutes > 0 && (
+                  <> · {t('plan.timeLeft', { time: formatDuration(remainingMinutes, locale) })}</>
+                )}
+                .
               </span>{' '}
               {t('plan.score.note')}
             </p>
@@ -602,7 +629,10 @@ export default function Plan({ demo }: { demo?: Answers }) {
           {startWith && (
             <button type="button" onClick={() => openTask(startWith.id)} className="start-card on-night no-print">
               <span className="min-w-0 flex-1 font-semibold">{t('plan.startHere', { title: startWith.title })}</span>
-              <span className="start-pill">{t('plan.openSteps')}</span>
+              <span className="start-pill">
+                {t('plan.openSteps')}
+                <Icon name="arrowRight" className="icon-sm" />
+              </span>
             </button>
           )}
 
@@ -610,6 +640,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
             const all = bucketOf(m.id)
             if (all.length === 0) return null
             const bucketDone = all.filter((a) => isActionDone(a, done)).length
+            const bucketLeftMinutes = all.reduce((sum, a) => sum + (isActionDone(a, done) ? 0 : a.minutes), 0)
             // Finished tasks move to "Done", after their exit has played.
             const open = all.filter((a) => !isActionDone(a, done) || leaving.has(a.id))
             return (
@@ -619,7 +650,12 @@ export default function Plan({ demo }: { demo?: Answers }) {
                     {t(`milestone.${m.id}`)}
                   </h3>
                   <p className="bucket-sub">{t(`milestone.${m.id}.sub`)}</p>
-                  <p className="bucket-count num">{t('plan.bucketCount', { done: bucketDone, total: all.length })}</p>
+                  <p className="bucket-count num">
+                    {t('plan.bucketCount', { done: bucketDone, total: all.length })}
+                    {bucketLeftMinutes > 0 && (
+                      <> · {t('plan.timeLeft', { time: formatDuration(bucketLeftMinutes, locale) })}</>
+                    )}
+                  </p>
                 </div>
                 {open.length > 0 ? (
                   <ul className="task-list">
@@ -628,9 +664,10 @@ export default function Plan({ demo }: { demo?: Answers }) {
                         key={rec.id}
                         rec={rec}
                         done={isActionDone(rec, done)}
+                        subProgress={subtaskProgress(rec, done)}
                         leaving={leaving.has(rec.id)}
                         current={panelOpen && sheetId === rec.id}
-                        onToggle={() => toggleRow(rec)}
+                        onToggle={(el) => toggleRow(rec, el)}
                         onOpen={() => openTask(rec.id)}
                       />
                     ))}
@@ -673,9 +710,10 @@ export default function Plan({ demo }: { demo?: Answers }) {
                     key={rec.id}
                     rec={rec}
                     done
+                    subProgress={subtaskProgress(rec, done)}
                     leaving={false}
                     current={panelOpen && sheetId === rec.id}
-                    onToggle={() => toggleRow(rec)}
+                    onToggle={(el) => toggleRow(rec, el)}
                     onOpen={() => openTask(rec.id)}
                   />
                 ))}
@@ -726,7 +764,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
         <section className="no-print mt-8">
           <p className="max-w-[60ch] text-meta text-muted">{t('plan.footer')}</p>
           <div className="mt-4 flex flex-wrap gap-2.5">
-            <Button onClick={() => exportReport(plan, done, locale)}>
+            <Button onClick={handleExport}>
               <Icon name="download" className="icon-sm" />
               {t('plan.save')}
             </Button>
@@ -773,7 +811,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
         score={earned}
         max={MAX_POINTS}
         onClose={() => setCelebrating(false)}
-        onSave={() => exportReport(plan, done, locale)}
+        onSave={handleExport}
       />
     </div>
   )

@@ -120,4 +120,12 @@ describe('TaskSheet', () => {
     fireEvent.click(toggle)
     expect(p.onSetDone).toHaveBeenCalledWith(action, false)
   })
+
+  it('offers a Next task button that steps to the next unfinished task', () => {
+    const second: PlannedAction = { ...action, id: 'second', title: 'Second task' }
+    const p = setup({ actions: [action, second] })
+    const next = screen.getByRole('button', { name: 'Next task' })
+    fireEvent.click(next)
+    expect(p.onOpenOther).toHaveBeenCalledWith('second')
+  })
 })

@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { Brand, ButtonLink, HelpLink } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { LanguagePicker } from '../components/LanguagePicker'
+import { ScamSpotter } from '../components/ScamSpotter'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { useT, type UiKey } from '../i18n'
 import { localizeLearnTopic } from '../i18n/content'
 import { buildPlan } from '../lib/engine'
@@ -39,6 +41,7 @@ function LearnHeader() {
         </Link>
         <HelpLink />
         <LanguagePicker />
+        <ThemeToggle />
       </nav>
     </header>
   )
@@ -137,6 +140,8 @@ function TopicBody({ topic, inPlan }: { topic: Topic; inPlan: boolean }) {
           )}
         </section>
       )}
+
+      {(topic.id === 'phishing' || topic.id === 'fake-support') && <ScamSpotter />}
 
       {topic.words.length > 0 && (
         <section className="learn-section">

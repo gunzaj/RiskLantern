@@ -128,6 +128,19 @@ export function TaskSheet({
   }, [open])
 
   const complete = a ? isActionDone(a, done) : false
+  // Next unfinished task to step into, preferring the same milestone bucket.
+  const nextOpen = (() => {
+    if (!a) return null
+    const others = actions.filter((x) => x.id !== a.id && !isActionDone(x, done))
+    if (others.length === 0) return null
+    const idx = actions.findIndex((x) => x.id === a.id)
+    return (
+      others.find((x) => x.milestone === a.milestone && actions.indexOf(x) > idx) ??
+      others.find((x) => x.milestone === a.milestone) ??
+      others.find((x) => actions.indexOf(x) > idx) ??
+      others[0]
+    )
+  })()
 
   return (
     <>
@@ -189,6 +202,16 @@ export function TaskSheet({
               <Check checked={complete} />
               {t('task.done')}
             </button>
+            {nextOpen && (
+              <button
+                type="button"
+                onClick={() => onOpenOther(nextOpen.id)}
+                className={`btn ml-auto ${complete ? 'btn-accent' : 'btn-ghost'}`}
+              >
+                {t('task.next')}
+                <Icon name="arrowRight" className="icon-sm" />
+              </button>
+            )}
           </div>
         )}
       </div>

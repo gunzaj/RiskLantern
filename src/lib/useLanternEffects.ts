@@ -34,6 +34,14 @@ export function useLanternLit(
   }, [])
   const latest = useRef(glow)
   const prev = useRef(glow)
+  const mounted = useRef(true)
+
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
 
   useEffect(() => {
     const before = prev.current
@@ -70,11 +78,13 @@ export function useLanternLit(
     // next change arrives, and shows whatever the progress is by then.
     anim.onfinish = () => {
       el.remove()
+      if (!mounted.current) return
       setShown(latest.current)
       burst(tx, ty, 8, 60)
     }
     anim.oncancel = () => {
       el.remove()
+      if (!mounted.current) return
       setShown(latest.current)
     }
   }, [glow, max])

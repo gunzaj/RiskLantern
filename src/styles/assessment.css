@@ -19,6 +19,59 @@
   font-weight: 600;
 }
 
+.step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1875rem 0.5625rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--color-muted);
+  font-weight: 500;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.step-pill.is-active {
+  background: var(--color-accent-bg);
+  border-color: var(--color-accent-line);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.step-pill.is-done {
+  color: var(--color-good);
+}
+
+/* Inline "Explain this term" chip for newcomers during assessment. */
+.q-help-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.6875rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.q-help-chip:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .q-help-chip:hover {
+    border-color: var(--color-accent-strong);
+    background: var(--color-accent-bg);
+  }
+}
+
 /* ── Answer cards ───────────────────────────────────────── */
 .opt {
   display: flex;
@@ -28,15 +81,19 @@
   background: var(--color-surface);
   transition:
     border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 .opt.is-on {
   border-color: var(--color-accent-strong);
   background: var(--color-accent-bg);
+  box-shadow: 0 0 0 1px var(--color-accent-strong);
 }
 @media (hover: hover) {
   .opt:not(.is-on):hover {
     border-color: var(--color-control);
+    transform: translateY(-1px);
   }
 }
 .opt-btn {
