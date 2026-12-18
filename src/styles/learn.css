@@ -319,3 +319,81 @@
     display: none;
   }
 }
+
+/* ── Interactive scam spotter drill ─────────────────────── */
+.scam-card {
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.scam-card.is-right {
+  border-color: var(--color-good-fill);
+}
+.scam-card.is-wrong {
+  border-color: var(--color-harm);
+}
+.scam-from {
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.scam-msg {
+  margin-top: 0.375rem;
+  font-size: var(--text-meta);
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+.scam-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.375rem;
+  padding: 0.3125rem 0.875rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.scam-btn.is-picked {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+@media (hover: hover) {
+  .scam-btn:not(.is-picked):hover {
+    border-color: var(--color-control);
+    background: var(--color-fill);
+  }
+}
+.scam-feedback {
+  margin-top: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--radius-control);
+  font-size: var(--text-meta);
+  line-height: 1.45;
+}
+.scam-feedback.is-right {
+  background: var(--color-good-bg);
+  color: var(--color-ink);
+}
+.scam-feedback.is-right b {
+  color: var(--color-good);
+}
+.scam-feedback.is-wrong {
+  background: var(--color-harm-bg);
+  color: var(--color-ink);
+}
+.scam-feedback.is-wrong b {
+  color: var(--color-harm);
+}

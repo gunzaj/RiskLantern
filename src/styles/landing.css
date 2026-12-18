@@ -188,6 +188,56 @@
   justify-self: center;
 }
 
+/* Beginner 3-basics quick-start cards. */
+.land-basics {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 720px) {
+  .land-basics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+.land-basic-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: inherit;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .land-basic-card:hover {
+    border-color: var(--color-accent-strong);
+    transform: translateY(-2px);
+  }
+}
+.land-basic-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-control);
+  background: var(--color-accent-bg);
+  color: var(--color-accent-text);
+}
+.land-basic-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--color-accent-text);
+}
+
 /* Keep the header readable on the narrowest phones. */
 @media (max-width: 359px) {
   .land-header .wordmark {

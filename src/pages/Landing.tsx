@@ -21,6 +21,12 @@ const STEPS = [
   { title: 'landing.step3.title', text: 'landing.step3.text' },
 ] as const
 
+const BASICS = [
+  { id: 'password-manager', icon: 'lock', title: 'landing.basics.pm.title', text: 'landing.basics.pm.text' },
+  { id: 'two-factor', icon: 'key', title: 'landing.basics.mfa.title', text: 'landing.basics.mfa.text' },
+  { id: 'phishing', icon: 'hook', title: 'landing.basics.phish.title', text: 'landing.basics.phish.text' },
+] as const
+
 // How many rows of the preview start checked so visitors immediately see progress.
 const PREVIEW_DONE = 2
 
@@ -181,6 +187,39 @@ export default function Landing() {
               </li>
             ))}
           </ol>
+        </section>
+
+        {/* Beginner quick-start: 3 plain-English basics without needing a full assessment. */}
+        <section aria-labelledby="basics-title" className="mt-16">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <div>
+              <h2 id="basics-title" className="text-h2 font-extrabold">
+                {t('landing.basics.title')}
+              </h2>
+              <p className="mt-1.5 max-w-[58ch] text-meta text-muted">{t('landing.basics.lead')}</p>
+            </div>
+            <Link to="/learn" className="link link-accent">
+              {t('learn.allExplainers')}
+              <Icon name="arrowRight" className="icon-sm" />
+            </Link>
+          </div>
+          <ul className="land-basics mt-5">
+            {BASICS.map((b) => (
+              <li key={b.id}>
+                <Link to={`/learn/${b.id}`} className="land-basic-card">
+                  <span className="land-basic-ico" aria-hidden="true">
+                    <Icon name={b.icon} className="icon-sm" />
+                  </span>
+                  <h3 className="mt-3 text-body font-bold">{t(b.title)}</h3>
+                  <p className="mt-1 text-meta text-muted">{t(b.text)}</p>
+                  <span className="land-basic-more mt-3">
+                    {t('learn.open')}
+                    <Icon name="arrowRight" className="icon-sm" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* Why */}

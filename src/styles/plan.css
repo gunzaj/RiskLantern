@@ -12,6 +12,9 @@
   .plan.panel-open .rail {
     right: 460px;
   }
+  body:has(.plan.panel-open) .toaster {
+    right: 460px;
+  }
 }
 
 /* ── Score card ─────────────────────────────────────────── */

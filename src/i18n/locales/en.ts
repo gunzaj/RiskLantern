@@ -402,6 +402,37 @@ export const en = {
   'learn.quick.more': "Read the full explainer",
   'task.explain': "New to this? Explain in plain words",
   'task.explainTopic': "What is {topic}?",
+  'task.next': "Next task",
+  'plan.timeLeft': "{time} left",
+
+  // ── Beginner quick-start on Landing ────────────────────────
+  'landing.basics.title': "New to online security? Start with 3 basics",
+  'landing.basics.lead': "Not ready for the full check yet? Read these three 2-minute explainers first — zero jargon.",
+  'landing.basics.pm.title': "Password manager",
+  'landing.basics.pm.text': "One app remembers unique passwords for every account so you never have to.",
+  'landing.basics.mfa.title': "Two-factor sign-in",
+  'landing.basics.mfa.text': "Add a second lock so a stolen password alone can’t get anyone in.",
+  'landing.basics.phish.title': "Spotting scams & phishing",
+  'landing.basics.phish.text': "Learn the exact tricks fake login pages and urgent messages use.",
+
+  // ── Interactive scam spotter practice in Learn ─────────────
+  'scam.title': "Practice: spot the scam",
+  'scam.lead': "Real attackers rely on panic and lookalike links. Pick Scam or Safe for each message.",
+  'scam.scam': "Scam",
+  'scam.safe': "Safe",
+  'scam.correct': "Spot on.",
+  'scam.wrong': "Watch out.",
+  'scam.score': "{right} of {total} spotted",
+  'scam.reset': "Try again",
+  'scam.q1.from': "SMS · BankAlert",
+  'scam.q1.msg': "Urgent: unusual card charge of $489. Verify your identity within 15 minutes at secure-bank-verify.co/login or your account will be frozen.",
+  'scam.q1.why': "Urgency + a lookalike web address is classic phishing. Real banks never force you through a random link — open your bank’s own app or call the number on the back of your card.",
+  'scam.q2.from': "Direct message · Wallet Support",
+  'scam.q2.msg': "Hi! I saw your comment about a stuck transfer. Send me your 12 recovery words or the 6-digit code we just texted you so I can resync your account.",
+  'scam.q2.why': "Real support will never ask for your recovery words, password, or a login code. Anyone asking for those is trying to take over your account.",
+  'scam.q3.from': "App notification · Your bank",
+  'scam.q3.msg': "Your monthly statement is ready. Open the app from your home screen whenever you’d like to view it.",
+  'scam.q3.why': "No rush, no suspicious link, and no request for codes or passwords — it simply tells you to open the official app yourself.",
 } as const
 
 export type UiKey = keyof typeof en

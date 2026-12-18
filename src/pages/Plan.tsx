@@ -237,6 +237,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
   const completed = plan.actions.filter((r) => isActionDone(r, done)).length
   const total = plan.actions.length
   const totalMinutes = plan.actions.reduce((sum, a) => sum + a.minutes, 0)
+  const remainingMinutes = plan.actions.reduce((sum, a) => sum + (isActionDone(a, done) ? 0 : a.minutes), 0)
 
   // The flame also follows steps ticked inside unfinished tasks, so every
   // step is felt. The score itself still counts finished tasks only.
@@ -531,7 +532,11 @@ export default function Plan({ demo }: { demo?: Answers }) {
             </div>
             <p className="mt-3 text-meta text-on-night-muted">
               <span className="num font-semibold text-on-night">
-                {t('plan.score.tasks', { done: completed, total })}.
+                {t('plan.score.tasks', { done: completed, total })}
+                {completed > 0 && remainingMinutes > 0 && (
+                  <> · {t('plan.timeLeft', { time: formatDuration(remainingMinutes, locale) })}</>
+                )}
+                .
               </span>{' '}
               {t('plan.score.note')}
             </p>
@@ -635,6 +640,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
             const all = bucketOf(m.id)
             if (all.length === 0) return null
             const bucketDone = all.filter((a) => isActionDone(a, done)).length
+            const bucketLeftMinutes = all.reduce((sum, a) => sum + (isActionDone(a, done) ? 0 : a.minutes), 0)
             // Finished tasks move to "Done", after their exit has played.
             const open = all.filter((a) => !isActionDone(a, done) || leaving.has(a.id))
             return (
@@ -644,7 +650,12 @@ export default function Plan({ demo }: { demo?: Answers }) {
                     {t(`milestone.${m.id}`)}
                   </h3>
                   <p className="bucket-sub">{t(`milestone.${m.id}.sub`)}</p>
-                  <p className="bucket-count num">{t('plan.bucketCount', { done: bucketDone, total: all.length })}</p>
+                  <p className="bucket-count num">
+                    {t('plan.bucketCount', { done: bucketDone, total: all.length })}
+                    {bucketLeftMinutes > 0 && (
+                      <> · {t('plan.timeLeft', { time: formatDuration(bucketLeftMinutes, locale) })}</>
+                    )}
+                  </p>
                 </div>
                 {open.length > 0 ? (
                   <ul className="task-list">
