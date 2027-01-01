@@ -64,8 +64,13 @@ npm run preview  # serve the production build locally
 
 ## Deploy
 
-Any static host works. For Netlify or Vercel: import the repo, build command `npm run build`,
-publish directory `dist`. No redirects needed (hash routing).
+To host the site on Cloudflare Pages at https://risklantern.pages.dev/, connect the repository
+with production branch `main`, build command `npm run build`, and build output directory `dist`.
+The security and cache headers are in `public/_headers`. Cloudflare Pages provides automatic SPA
+fallback, and the app uses hash routing (see `public/_redirects`).
+
+The legacy `netlify.toml` and `vercel.json` remain for other static hosts with the same build
+command and publish directory.
 
 ---
 
