@@ -104,7 +104,7 @@ function recValue(rec: Rec): number {
 
 // Milestones by real duration, not by effort tier. The old version bucketed by
 // count of the highest-ranked items, so a 30-minute task could land in "Do today"
-// while 10-minute ones sat in "Later" — the label promised a time horizon the code
+// while 10-minute ones sat in "Later" - the label promised a time horizon the code
 // did not deliver. Now the buckets mean what they say.
 const TODAY_MAX_MINUTES = 15
 const WEEK_MAX_MINUTES = 60
@@ -187,7 +187,7 @@ const WORRY_TO_THREAT: Record<string, { threatId: string; label: Parameters<type
 }
 
 /** Answer the user's worries with the real ranking. "Not sure" is not a worry to
- *  check — it is a request to be shown what matters, which the ranked list already
+ *  check - it is a request to be shown what matters, which the ranked list already
  *  does. */
 export function checkWorries(
   f: Flags,
@@ -226,7 +226,20 @@ export function buildPlan(
   const tier = computeTier(f)
   const threats = scoreThreats(f, locale)
 
+  const urgentActions: PlannedAction[] = RECS.filter((rec) => {
+    if (!rec.urgent) return false
+    if (rec.show && !rec.show(f)) return false
+    if (rec.hide && rec.hide(f)) return false
+    return true
+  }).map((rec) => ({
+    ...localizeRec(rec, locale),
+    milestone: 'today' as MilestoneId,
+    points: 0,
+    badges: [],
+  }))
+
   const ranked = RECS.filter((rec) => {
+    if (rec.urgent) return false
     if (rec.minTier !== undefined && tier < rec.minTier) return false
     if (rec.show && !rec.show(f)) return false
     if (rec.hide && rec.hide(f)) return false
@@ -280,7 +293,7 @@ export function buildPlan(
   }))
   holdBackBlocked(actions)
 
-  // Within each bucket, shortest first — so "Do today" opens with the genuinely
+  // Within each bucket, shortest first - so "Do today" opens with the genuinely
   // quickest win and the reader builds momentum. Points are unaffected.
   const order: Record<MilestoneId, number> = { today: 0, week: 1, later: 2 }
   actions.sort(
@@ -299,6 +312,7 @@ export function buildPlan(
     personas: computePersonas(f, locale),
     threats,
     actions: ordered,
+    urgentActions,
     worries: checkWorries(f, threats, locale),
     covered,
     skipped,
@@ -378,4 +392,15 @@ export function unmetRequires(
       const required = byId.get(r)
       return required && !isActionDone(required, done) ? [required] : []
     })
+}
+
+/** Return all urgent incident response actions localized, for the Plan page's
+ *  on-demand "Active emergency" toggle when none were picked in Assess. */
+export function getAllUrgentActions(locale: Locale = getLocale()): PlannedAction[] {
+  return RECS.filter((rec) => rec.urgent).map((rec) => ({
+    ...localizeRec(rec, locale),
+    milestone: 'today' as MilestoneId,
+    points: 0,
+    badges: [],
+  }))
 }

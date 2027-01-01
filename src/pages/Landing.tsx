@@ -5,12 +5,14 @@ import { Icon } from '../components/Icon'
 import { Check } from '../components/Check'
 import { LanternMark } from '../components/Lantern'
 import { LanguagePicker } from '../components/LanguagePicker'
-import { ThemeToggle } from '../components/ThemeToggle'
+import { MotionControl } from '../components/MotionControl'
+import { ScoreArc } from '../components/ScoreArc'
+import { Odometer } from '../components/Odometer'
 import { useT } from '../i18n'
 import { DEMO_ANSWERS } from '../content/demo'
 import { buildPlan } from '../lib/engine'
 import { litShare, visualLit } from '../lib/lantern'
-import { burstFrom, useCountUp } from '../lib/motion'
+import { burstFrom } from '../lib/motion'
 import { load, loadDraft } from '../lib/storage'
 import '../styles/plan.css'
 import '../styles/landing.css'
@@ -49,8 +51,7 @@ export default function Landing() {
   const totalPreviewPts = preview.reduce((sum, rec) => sum + rec.points, 0) || 1
   const earnedPreviewPts = preview.reduce((sum, rec) => sum + (previewDone[rec.id] ? rec.points : 0), 0)
   const scaledScore = Math.round((earnedPreviewPts / totalPreviewPts) * 1000)
-  const shownScore = useCountUp(scaledScore, 450)
-  const lit = visualLit(litShare(scaledScore, 1000))
+    const lit = visualLit(litShare(scaledScore, 1000))
 
   function togglePreview(id: string, el: HTMLElement | null) {
     const turningOn = !previewDone[id]
@@ -73,7 +74,7 @@ export default function Landing() {
           </Link>
           <HelpLink />
           <LanguagePicker />
-          <ThemeToggle />
+          <MotionControl />
           <span className="max-sm:hidden">
             <Link to={hasPlan ? '/plan' : '/assessment'} className="link">
               {hasPlan ? t('plan.pageTitle') : t('landing.start')}
@@ -112,7 +113,7 @@ export default function Landing() {
                 <Link to="/learn" className="text-link">
                   {t('learn.nav')}
                 </Link>{' '}
-                — {t('learn.eyebrow')}
+               · {t('learn.eyebrow')}
               </span>
             </p>
           </div>
@@ -124,13 +125,13 @@ export default function Landing() {
           >
             <div className="land-preview-head night-panel on-night">
               <div className="land-preview-lamp" aria-hidden="true">
-                <LanternMark />
+                <ScoreArc score={scaledScore} maxPoints={1000} compact />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="font-display text-body font-bold text-on-night">{t('milestone.today')}</p>
                   <p className="num text-caption text-on-night-muted">
-                    <b className="font-display text-body font-extrabold text-on-night-accent">{shownScore}</b> / 1000
+                    <b className="font-display text-body font-extrabold text-on-night-accent"><Odometer value={scaledScore} /></b> / 1000
                   </p>
                 </div>
                 <div className="meter on-night-meter mt-2" aria-hidden="true">
@@ -146,7 +147,7 @@ export default function Landing() {
               {preview.map((rec) => {
                 const checked = !!previewDone[rec.id]
                 return (
-                  <li key={rec.id} className={`task-row land-row${checked ? ' is-done' : ''}`}>
+                  <li key={rec.id} className={`task-row land-row ${rec.badges[0] === 'do-first' ? 'cat-foundation' : rec.badges[0] === 'best-value' ? 'cat-value' : rec.badges[0] === 'biggest-shield' ? 'cat-shield' : rec.badges[0] === 'easiest' ? 'cat-easy' : 'cat-plain'}${checked ? ' is-done' : ''}`}>
                     <button
                       type="button"
                       role="checkbox"
@@ -162,7 +163,12 @@ export default function Landing() {
                         </span>
                       </span>
                       <span className="task-time">{rec.time}</span>
-                      <span className="task-points num">{rec.points}</span>
+                      <span className="task-points num">
+                        <span className="task-points-short" aria-hidden="true">
+                          {rec.points}
+                        </span>
+                        <span className="task-points-full">{t('points.count', { points: rec.points })}</span>
+                      </span>
                     </button>
                   </li>
                 )

@@ -1,3 +1,4 @@
+import type { ThreatStatus } from './types'
 import type { PlanResult, PlannedAction } from './types'
 
 // Progress state lives in one flat map: the action id marks the main task done,
@@ -82,4 +83,41 @@ export function coveredThreats(
     map[t.threat.id] = defenders.length > 0 && defenders.every((a) => isActionDone(a, done))
   }
   return map
+}
+
+/** Compute Exposed / Improving / Covered status for one threat based on its
+ *  defending tasks in the plan. */
+export function threatStatus(
+  plan: PlanResult,
+  threatId: string,
+  done: Record<string, boolean>,
+): { done: number; total: number; status: ThreatStatus } {
+  const defenders = plan.actions.filter((a) => a.threats.includes(threatId))
+  const total = defenders.length
+  const completed = defenders.filter((a) => isActionDone(a, done)).length
+  if (total === 0) return { done: 0, total: 0, status: 'exposed' }
+  if (completed === total) return { done: completed, total, status: 'covered' }
+  if (completed > 0) return { done: completed, total, status: 'improving' }
+  return { done: 0, total, status: 'exposed' }
+}
+
+/** 15-minute sprint filter: keeps only tasks taking 15 minutes or less. */
+export function filterSprintActions(actions: PlannedAction[], sprintMode: boolean): PlannedAction[] {
+  return sprintMode ? actions.filter((a) => a.minutes <= 15) : actions
+}
+
+export function sprintStats(actions: PlannedAction[], done: Record<string, boolean>) {
+  const quick = actions.filter((a) => a.minutes <= 15)
+  let completed = 0
+  let minutesLeft = 0
+  let pointsLeft = 0
+  for (const a of quick) {
+    if (isActionDone(a, done)) {
+      completed++
+    } else {
+      minutesLeft += a.minutes
+      pointsLeft += a.points
+    }
+  }
+  return { total: quick.length, completed, minutesLeft, pointsLeft }
 }

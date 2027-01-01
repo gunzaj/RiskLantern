@@ -8,7 +8,6 @@ import { Button, Logo } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { Check } from '../components/Check'
 import { LanguagePicker } from '../components/LanguagePicker'
-import { ThemeToggle } from '../components/ThemeToggle'
 import { useT } from '../i18n'
 import { prefersReducedMotion } from '../lib/motion'
 import { toast } from '../lib/toast'
@@ -103,7 +102,6 @@ export default function Answers() {
         </Link>
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguagePicker />
-          <ThemeToggle />
           <Logo className="h-6 w-6" />
         </div>
       </header>

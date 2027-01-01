@@ -96,7 +96,7 @@ describe('buildPlan', () => {
 
 // These lock in the fixes made on 22 September 2026. Each one guards a bug that
 // was real and observable, so a regression is caught rather than shipped.
-describe('buildPlan — milestone buckets mean what they say', () => {
+describe('buildPlan, milestone buckets mean what they say', () => {
   const answers: Answers = {
     pm: ['all'],
     email_mfa: ['app'],
@@ -144,7 +144,7 @@ describe('buildPlan — milestone buckets mean what they say', () => {
   })
 })
 
-describe('buildPlan — worries are answered, not swallowed', () => {
+describe('buildPlan, worries are answered, not swallowed', () => {
   const base: Answers = {
     pm: ['all'],
     email_mfa: ['app'],
@@ -196,7 +196,7 @@ describe('buildPlan — worries are answered, not swallowed', () => {
   })
 })
 
-describe('buildPlan — the passphrase question is not inert', () => {  const big: Answers = {
+describe('buildPlan, the passphrase question is not inert', () => {  const big: Answers = {
     pm: ['all'],
     email_mfa: ['key'],
     sms_money: ['no'],
@@ -224,7 +224,7 @@ describe('buildPlan — the passphrase question is not inert', () => {  const bi
   })
 })
 
-describe('buildPlan — task dependencies', () => {
+describe('buildPlan, task dependencies', () => {
   const cryptoBase: Answers = {
     pm: ['all'],
     email_mfa: ['key'],
@@ -316,7 +316,7 @@ describe('buildPlan — task dependencies', () => {
   })
 })
 
-describe('buildPlan — general audience branches', () => {
+describe('buildPlan, general audience branches', () => {
   const saver: Answers = {
     pm: ['some'],
     email_mfa: ['app'],
@@ -400,7 +400,7 @@ describe('tierLevels', () => {
   })
 })
 
-describe('buildPlan — several sign-in protections at once', () => {
+describe('buildPlan, several sign-in protections at once', () => {
   const base: Answers = {
     pm: ['all'],
     sms_money: ['no'],
@@ -433,7 +433,7 @@ describe('buildPlan — several sign-in protections at once', () => {
   })
 })
 
-describe('buildPlan — exchange, wallet app and hardware wallet are different risks', () => {
+describe('buildPlan, exchange, wallet app and hardware wallet are different risks', () => {
   const holder = (where: string[], extra: Answers = {}): Answers => ({
     pm: ['all'],
     email_mfa: ['key'],
@@ -479,7 +479,7 @@ describe('buildPlan — exchange, wallet app and hardware wallet are different r
   })
 })
 
-describe('buildPlan — updates on only one device', () => {
+describe('buildPlan, updates on only one device', () => {
   const malware = (updates: string) =>
     buildPlan({ pm: ['all'], updates: [updates] }).threats.find((s) => s.threat.id === 'malware')!.likelihood
   const ids = (updates: string) => buildPlan({ pm: ['all'], updates: [updates] }).actions.map((x) => x.id)
@@ -497,7 +497,7 @@ describe('buildPlan — updates on only one device', () => {
   })
 })
 
-describe('buildPlan — short plans and what is left out', () => {
+describe('buildPlan, short plans and what is left out', () => {
   const everyday: Answers = {
     pm: ['all'],
     email_mfa: ['sms'],

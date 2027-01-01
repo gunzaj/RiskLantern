@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { Brand, ButtonLink, HelpLink } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { LanguagePicker } from '../components/LanguagePicker'
-import { ThemeToggle } from '../components/ThemeToggle'
 import { useT, type UiKey } from '../i18n'
 import { localizeLearnTopic } from '../i18n/content'
 import { buildPlan } from '../lib/engine'
@@ -74,7 +73,6 @@ export default function Learn() {
           </Link>
           <HelpLink />
           <LanguagePicker />
-          <ThemeToggle />
         </nav>
       </header>
 

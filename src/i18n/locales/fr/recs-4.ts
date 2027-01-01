@@ -76,7 +76,7 @@ export const recs4: Record<string, RecText> = {
     why: 'Même un coffre chiffré peut être exposé par un mot de passe maître volé ou un logiciel malveillant sur ton appareil. Un complément secret qui n’existe que dans ta tête fait qu’une copie du coffre ne suffit pas pour se connecter : l’attaquant n’a que la première partie, pas le mot de passe entier. C’est un verrou supplémentaire peu coûteux pour les comptes qui ouvrent tous les autres.',
     steps: [
       'Choisis un court secret que toi seul connais : 4 à 6 caractères ou un mot. Ne l’enregistre jamais dans le gestionnaire.',
-      'Dans le gestionnaire, n’enregistre que la première partie de chaque mot de passe clé — e-mail, banque et plateformes d’échange d’abord — et tape le secret à la suite après le remplissage automatique.',
+      'Dans le gestionnaire, n’enregistre que la première partie de chaque mot de passe clé, e-mail, banque et plateformes d’échange d’abord, et tape le secret à la suite après le remplissage automatique.',
       'Teste chaque connexion une fois après le changement pour vérifier que le mot de passe complet avec sel fonctionne.',
       'Garde une copie papier du secret chez toi, comme ton mot de passe maître, et change-le sur tous les comptes salés s’il est un jour divulgué.',
     ],
@@ -91,7 +91,7 @@ export const recs4: Record<string, RecText> = {
     ],
     learn: [
       { q: 'Qu’est-ce que saler un mot de passe ?', a: 'Tu enregistres la première partie du mot de passe dans le gestionnaire et tu ajoutes une courte queue secrète au moment de le taper. Une copie du coffre ne contient alors que la moitié du mot de passe ; le reste n’existe que dans ta tête.' },
-      { q: 'Quatre chiffres suffisent-ils ?', a: 'Cela aide face à quelqu’un qui n’a que ton coffre et essaie les mots de passe enregistrés tels quels. Mais 4 chiffres ne représentent que 10 000 possibilités, et si un site fuit pendant que ton coffre est exposé, la queue peut être retrouvée. Un secret un peu plus long ou un mot est plus sûr.' },
+      { q: 'Quatre chiffres suffisent-ils ?', a: 'Cela aide face à quelqu’un qui n’a que ton coffre et essaie les mots de passe enregistres tels quels. Mais 4 chiffres ne représentent que 10 000 possibilités, et si un site fuit pendant que ton coffre est exposé, la queue peut être retrouvée. Un secret un peu plus long ou un mot est plus sûr.' },
     ],
   },
   'account-hacked': {
@@ -189,6 +189,69 @@ export const recs4: Record<string, RecText> = {
     learn: [
       { q: "Ai-je besoin d’un téléphone dédié au voyage ?", a: "Seulement si tu transportes des données sensibles ou que tu peux être ciblé. Pour la plupart des voyages, te déconnecter des comptes inutiles et laisser les sauvegardes à la maison suffit." },
       { q: "Le Wi-Fi public est-il sûr pour la banque ?", a: "Évite la banque et les connexions à ta messagerie sur le Wi-Fi d’hôtel ou d’aéroport. Utilise plutôt le partage de connexion de ton téléphone ou attends d’être chez toi." },
+    ],
+  },
+  'hw-clear-signing': {
+    title: 'Vérifier la signature claire sur votre portefeuille matériel',
+    time: '~10 minutes',
+    need: 'Votre portefeuille matériel et son application officielle.',
+    warning: 'Si l’écran n’affiche qu’une suite hexadécimale illisible sans montrer le destinataire, refusez la transaction.',
+    why: 'Les voleurs récents n’ont plus besoin de votre phrase de récupération : ils vous poussent à signer à l’aveugle une autorisation malveillante. Activer la signature claire sur l’appareil bloque cette attaque.',
+    steps: [
+      'Mettez à jour le micrologiciel et l’application officielle de votre portefeuille matériel.',
+      'Activez la signature claire ou l’affichage lisible des transactions dans les réglages.',
+      'Règle stricte : n’approuvez jamais une transaction dont le destinataire, le montant ou la permission restent illisibles sur l’écran.',
+    ],
+    subtasks: [
+      'Ouvrez l’application officielle de votre portefeuille matériel et installez la dernière mise à jour.',
+      'Activez la signature claire ou les aperçus lisibles sur l’appareil et l’application.',
+      'Désactivez la signature à l’aveugle par défaut pour bloquer les autorisations inattendues.',
+      'Entraînez-vous à vérifier destinataire, montant et réseau sur l’écran matériel avant de valider.',
+    ],
+    learn: [
+      { q: 'Qu’est-ce que la signature à l’aveugle ?', a: 'Valider une transaction alors que le portefeuille matériel ne peut pas afficher en clair le destinataire ou la permission. Les attaquants en profitent pour vider les fonds.' },
+      { q: 'En quoi la signature claire aide-t-elle ?', a: 'Elle décode l’action directement sur l’écran de l’appareil afin que vous puissiez vérifier destinataire, montant et limites.' },
+    ],
+  },
+  'separate-browser-profile': {
+    title: 'Utiliser un profil de navigateur séparé pour la banque et la crypto',
+    time: '~10 minutes',
+    need: 'Votre navigateur sur ordinateur (Chrome, Brave, Firefox ou Safari).',
+    why: 'Les logiciels voleurs de cookies et les extensions compromises détournent vos sessions actives pour contourner la double authentification. Isoler vos comptes financiers dans un profil propre coupe cet accès.',
+    steps: [
+      'Créez un profil de navigateur dédié nommé Finances ou Banque avec une couleur distincte.',
+      'N’installez aucune extension superflue et mettez en favoris les vraies adresses de votre banque et plateforme.',
+      'Utilisez ce profil uniquement pour vos comptes financiers puis déconnectez-vous.',
+    ],
+    subtasks: [
+      'Ouvrez le menu des profils du navigateur et créez un nouveau profil réservé à la banque et la crypto.',
+      'Ne gardez aucune extension non essentielle dans ce profil.',
+      'Saisissez manuellement et ajoutez en favoris les adresses officielles de votre banque, courtier et plateforme.',
+      'Réservez ce profil aux connexions financières, jamais à la navigation courante ni aux téléchargements.',
+    ],
+    learn: [
+      { q: 'Pourquoi un profil séparé est-il utile ?', a: 'Les extensions et la navigation quotidienne partagent cookies et droits dans un même profil. Un profil propre tient les voleurs de session à distance.' },
+      { q: 'Puis-je garder mon gestionnaire de mots de passe ?', a: 'Oui. Gardez uniquement votre gestionnaire de mots de passe et rien d’autre.' },
+    ],
+  },
+  'ai-voice-safeword': {
+    title: 'Choisir un mot de passe familial contre les arnaques par voix IA et phishing',
+    time: '~5 minutes',
+    need: 'Cinq minutes en personne avec votre conjoint ou vos proches.',
+    why: 'Les escrocs associent des voix clonées par IA et de faux numéros d’appelant à des urgences inventées. Un mot secret partagé et la règle de raccrocher pour rappeler bloquent immédiatement l’arnaque.',
+    steps: [
+      'Choisissez ensemble en personne un mot secret familial simple, jamais par message ni e-mail.',
+      'Convenez que toute demande urgente d’argent ou de codes exige ce mot secret et un rappel sur un numéro enregistré.',
+      'Rappelez aux parents et proches âgés que le numéro affiché et une voix familière peuvent être imitées.',
+    ],
+    subtasks: [
+      'Choisissez en personne un mot secret familial facile à retenir.',
+      'Adoptez la règle du rappel : en cas de demande urgente d’argent ou de code, raccrochez et rappelez le numéro enregistré.',
+      'Partagez cette même règle avec vos parents ou proches âgés.',
+    ],
+    learn: [
+      { q: 'Les arnaques par voix IA sont-elles vraiment crédibles ?', a: 'Quelques secondes d’audio prises sur une vidéo ou une messagerie suffisent pour imiter la voix d’un proche.' },
+      { q: 'Qu’est-ce qu’un bon mot secret ?', a: 'Un mot ordinaire facile à retenir qui n’apparaît jamais dans des discussions publiques ou sur les réseaux sociaux.' },
     ],
   },
 }

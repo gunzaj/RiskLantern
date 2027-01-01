@@ -4,7 +4,6 @@ import { Brand, ButtonLink, HelpLink } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { ScamSpotter } from '../components/ScamSpotter'
-import { ThemeToggle } from '../components/ThemeToggle'
 import { useT, type UiKey } from '../i18n'
 import { localizeLearnTopic } from '../i18n/content'
 import { buildPlan } from '../lib/engine'
@@ -41,7 +40,6 @@ function LearnHeader() {
         </Link>
         <HelpLink />
         <LanguagePicker />
-        <ThemeToggle />
       </nav>
     </header>
   )

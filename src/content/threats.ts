@@ -99,7 +99,7 @@ export const THREATS: Threat[] = [
     id: 'data-loss',
     name: "Losing photos, files and logins",
     blurb:
-      'A dead phone, ransomware, or a forgotten password with no recovery path. No attacker needed — and for most people this is more likely than any targeted hack.',
+      'A dead phone, ransomware, or a forgotten password with no recovery path. No attacker needed, and for most people this is more likely than any targeted hack.',
     likelihood: (f) =>
       Math.min(
         3,

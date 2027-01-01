@@ -9,7 +9,6 @@ import { Icon } from '../components/Icon'
 import { Check } from '../components/Check'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { LearnQuick } from '../components/LearnQuick'
-import { ThemeToggle } from '../components/ThemeToggle'
 import { useT } from '../i18n'
 import { localizeLearnTopic } from '../i18n/content'
 import { BuildScreen, type BuildFacts } from '../components/BuildScreen'
@@ -188,7 +187,7 @@ export default function Assessment() {
     const nextAnswers: Answers = { ...answers, [question.id]: next }
     dirty.current = true
     setAnswers(nextAnswers)
-    // Single-choice answers are complete by definition — move on immediately.
+    // Single-choice answers are complete by definition, move on immediately.
     if (mode === 'single') {
       clearTimeout(advanceTimer.current)
       advanceTimer.current = setTimeout(
@@ -244,7 +243,7 @@ export default function Assessment() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="mx-auto w-full max-w-3xl px-5 pt-4 sm:px-6">
-        <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           {/* A real link to the previous question. When that question is also
               the previous history entry, it uses the browser's Back instead,
               so the history does not grow in both directions. */}
@@ -267,7 +266,6 @@ export default function Assessment() {
           <div className="flex items-center gap-2 sm:gap-4">
             <HelpLink />
             <LanguagePicker />
-            <ThemeToggle />
             <Brand compact />
           </div>
         </div>

@@ -20,8 +20,10 @@ import './index.css'
 import App from './App.tsx'
 import { initLocale } from './i18n'
 import { initTheme } from './lib/theme'
+import { initMotionMode } from './lib/motionMode'
 
 initTheme()
+initMotionMode()
 
 // Load the visitor's language first so the page never flashes English before
 // switching. A failed load falls back to English inside initLocale.
