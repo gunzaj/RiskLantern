@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { RECS, backupNeeded, bigCrypto, migrateNeeded, seedExposed, selfCustody } from '../content/recommendations'
 import { MAX_ACTIONS, TOP_RISKS, buildPlan, computeFlags, computeTier } from './engine'
 import { randomProfile, rng } from './profiles'
@@ -9,6 +9,11 @@ import type { Answers, PlanResult } from './types'
 // The release gate: the plan rules checked across 10,000 generated profiles.
 // Each check must hold for every single profile (0% failures).
 const PROFILES = 10_000
+// Ten thousand plans per check take seconds, more on a slow CI runner. The
+// default five-second limit is for ordinary unit tests, not for these. Inside
+// the loops, failures are collected and asserted once: an assertion per
+// profile would cost more time than the plan rules being checked.
+vi.setConfig({ testTimeout: 120_000 })
 const profiles: { seed: number; answers: Answers; plan: PlanResult }[] = []
 for (let seed = 1; seed <= PROFILES; seed++) {
   const answers = randomProfile(seed)
@@ -48,24 +53,29 @@ describe(`plan rules across ${PROFILES.toLocaleString('en')} generated profiles`
   })
 
   it('marks required tasks and keeps the plan at twelve tasks or fewer', () => {
+    const wrong: string[] = []
+    const recById = new Map(RECS.map((r) => [r.id, r]))
     for (const { seed, answers, plan } of profiles) {
-      expect(plan.actions.length, `#${seed}`).toBeLessThanOrEqual(MAX_ACTIONS)
-      expect(plan.actions.reduce((sum, a) => sum + a.points, 0), `#${seed}`).toBe(plan.actions.length > 0 ? 1000 : 0)
+      if (plan.actions.length > MAX_ACTIONS) wrong.push(`#${seed}: ${plan.actions.length} tasks`)
+      const points = plan.actions.reduce((sum, a) => sum + a.points, 0)
+      if (points !== (plan.actions.length > 0 ? 1000 : 0)) wrong.push(`#${seed}: ${points} points`)
       const f = computeFlags(answers)
       for (const a of plan.actions) {
-        const rec = RECS.find((r) => r.id === a.id)!
-        expect(!!a.isRequired, `#${seed} ${a.id}`).toBe(!!rec.mandatory?.(f))
+        if (!!a.isRequired !== !!recById.get(a.id)!.mandatory?.(f)) wrong.push(`#${seed}: ${a.id} required flag`)
       }
     }
+    expect(wrong).toEqual([])
   })
 
   it('never folds an urgent move into a task that waits for a delivery', () => {
+    const wrong: string[] = []
     for (const { seed, answers, plan } of profiles) {
       if (!seedExposed(computeFlags(answers))) continue
       const urgent = plan.urgentActions.find((a) => a.id === 'seed-compromised')
-      expect(urgent, `#${seed}`).toBeDefined()
-      expect(urgent!.requires ?? [], `#${seed}`).toEqual([])
+      if (!urgent) wrong.push(`#${seed}: no urgent move`)
+      else if ((urgent.requires ?? []).length > 0) wrong.push(`#${seed}: urgent move waits on ${urgent.requires}`)
     }
+    expect(wrong).toEqual([])
   })
 
   it('gives every top risk a linked task whenever a task that fits exists', () => {
@@ -87,20 +97,23 @@ describe(`plan rules across ${PROFILES.toLocaleString('en')} generated profiles`
             !r.hide?.(f),
         )
         if (fitting) bare.push(`#${seed}: ${threat.id} has a fitting task outside the plan`)
-        expect(plan.noStep[threat.id], `#${seed} ${threat.id}`).toBeDefined()
+        if (!plan.noStep[threat.id]) bare.push(`#${seed}: ${threat.id} has no task and no reason why`)
       }
     }
     expect(bare).toEqual([])
   })
 
   it('leaves no top risk on "Needs work" or "Partly covered" once every task is done', () => {
+    const left: string[] = []
     for (const { seed, plan } of profiles) {
       let done: Record<string, boolean> = {}
       for (const a of plan.actions) done = setActionDone(a, done, true)
       for (const { threat } of plan.threats.slice(0, TOP_RISKS)) {
-        expect(['covered', 'no-step'], `#${seed} ${threat.id}`).toContain(threatStatus(plan, threat.id, done).status)
+        const { status } = threatStatus(plan, threat.id, done)
+        if (status !== 'covered' && status !== 'no-step') left.push(`#${seed}: ${threat.id} is ${status}`)
       }
     }
+    expect(left).toEqual([])
   })
 
   it('puts no short task under "Later" unless it waits on a longer one', () => {
@@ -203,7 +216,7 @@ describe(`answer updates across ${PROFILES.toLocaleString('en')} generated profi
         else if (kept.points < a.points) lost.push(`#${seed}: ${a.id} lost points`)
       }
       // The answers the person sees are the new ones, exactly as given.
-      expect(state.answers, `#${seed}`).toEqual(updated)
+      if (JSON.stringify(state.answers) !== JSON.stringify(updated)) lost.push(`#${seed}: the new answers were not stored as given`)
 
       // Saying it again later (an unrelated save) changes nothing either.
       const again = applyAnswers(state, updated, 'en')
@@ -212,7 +225,7 @@ describe(`answer updates across ${PROFILES.toLocaleString('en')} generated profi
     }
     expect(updates).toBeGreaterThan(PROFILES / 2)
     expect(lost).toEqual([])
-  }, 120_000)
+  })
 })
 
 describe('answer updates', () => {
