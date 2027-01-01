@@ -573,41 +573,6 @@ label:has(.lang-select:focus-visible) {
   background: var(--color-fill);
 }
 
-/* ── Motion control segmented pill ──────────────────────── */
-.motion-ctrl {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.125rem;
-  padding: 0.1875rem;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background: var(--color-surface);
-}
-.motion-ctrl-label {
-  padding: 0 0.5rem 0 0.625rem;
-  font-size: var(--text-caption);
-  font-weight: 600;
-  color: var(--color-muted);
-}
-.motion-ctrl-btn {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  padding: 0 0.625rem;
-  border-radius: 999px;
-  font-size: var(--text-caption);
-  font-weight: 600;
-  color: var(--color-muted);
-  cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-}
-.motion-ctrl-btn:hover {
-  color: var(--color-ink);
-}
-.motion-ctrl-btn[aria-pressed="true"] {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
 /* ── Rolling odometer digits ────────────────────────────── */
 .odo {
   display: inline-flex;
@@ -627,8 +592,10 @@ label:has(.lang-select:focus-visible) {
   transition: transform 420ms var(--ease-out);
   will-change: transform;
 }
-:root[data-motion="reduced"] .odo-strip {
-  transition: none;
+@media (prefers-reduced-motion: reduce) {
+  .odo-strip {
+    transition: none;
+  }
 }
 .odo-strip > span {
   display: block;
@@ -776,4 +743,30 @@ label:has(.lang-select:focus-visible) {
   body.printing-emergency-sheet .emergency-sheet .no-print {
     display: none !important;
   }
+}
+
+/* Keep every page header's navigation easy to tap and free of overflow. */
+header a,
+header button,
+header label:has(.lang-select) {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+header a.link,
+header label.link {
+  justify-content: center;
+  max-width: 100%;
+}
+@media (max-width: 639.98px) {
+  header a.link {
+    white-space: normal;
+  }
+}
+
+header .lang-select {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+.menu-pop > label:has(.lang-select) {
+  min-height: 2.8125rem;
 }

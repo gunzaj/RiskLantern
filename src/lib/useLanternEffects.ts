@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { burst, prefersReducedMotion } from './motion'
-import { isReducedMotion } from './motionMode'
 
 const SPARK_MS = 400
 
@@ -18,7 +17,7 @@ export function visibleLantern(): DOMRect | null {
 
 /** Fire an extra ember burst from the visible lantern (e.g. when a bucket clears). */
 export function lanternEmberBurst(count = 16, spread = 84) {
-  if (prefersReducedMotion() || isReducedMotion()) return
+  if (prefersReducedMotion()) return
   const target = visibleLantern()
   if (!target) return
   burst(target.left + target.width / 2, target.top + target.height * 0.55, count, spread)
@@ -52,7 +51,7 @@ export function useLanternLit(
     if (glow === before) return
     const from = origin.current
     origin.current = null
-    const reduced = prefersReducedMotion() || isReducedMotion()
+    const reduced = prefersReducedMotion()
     const target = glow > before && from && !reduced ? visibleLantern() : null
     if (!target || !from || !document.body.animate) {
       const raf = requestAnimationFrame(() => setShown(glow))

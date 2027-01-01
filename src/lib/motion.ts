@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
-/** True when the user asked the OS (or the app) for less motion. Read at call
- *  time, not module load, so toggling the setting takes effect immediately. */
+/** True when the browser prefers reduced motion. Read at call time so changes
+ *  to the browser or OS preference take effect immediately. */
 export function prefersReducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 }

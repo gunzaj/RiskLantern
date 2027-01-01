@@ -238,72 +238,41 @@
   color: var(--color-accent-text);
 }
 
-/* On phones, keep navigation on the first row and preferences on the second. */
+/* On phones, keep all navigation together beside the logo or on the next line. */
 @media (max-width: 639.98px) {
   .land-header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-start;
-    column-gap: 0.5rem;
-    row-gap: 0.5rem;
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
   }
   .land-header > nav {
-    display: contents;
+    display: flex;
+    flex: 0 1 auto;
+    margin-left: auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem 0.75rem;
+    min-width: 0;
+    max-width: 100%;
   }
-  .land-header > a {
-    order: 0;
-  }
-  .land-header > nav > a {
-    order: 0;
+  .land-header > nav > a,
+  .land-header > nav > label {
     flex: none;
     min-width: 2.75rem;
     min-height: 2.75rem;
     justify-content: center;
+    white-space: normal;
   }
-  /* Use the short emergency label across all phone widths. */
   .land-header > nav > .link-harm > span:nth-of-type(1) {
     display: inline;
   }
   .land-header > nav > .link-harm > span:nth-of-type(2) {
     display: none;
-  }
-  .land-header > nav > a:first-child {
-    margin-left: auto;
-  }
-  .land-header::after {
-    content: "";
-    order: 1;
-    flex: 0 0 100%;
-    height: 0;
-    margin-top: -0.5rem;
-  }
-  .land-header > nav > label {
-    order: 2;
-    flex: none;
-    justify-content: center;
-    min-width: 3.25rem;
-    min-height: 3.25rem;
-    padding: 0 0.5rem;
-    border: 1px solid var(--color-line);
-    border-radius: 999px;
-    background: var(--color-surface);
-  }
-  .land-header > nav > .motion-ctrl {
-    order: 2;
-    flex: 1 1 0;
-    min-width: 0;
-    max-width: 100%;
-  }
-  .land-header > nav > .motion-ctrl .motion-ctrl-btn {
-    flex: 1 1 auto;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    padding: 0.25rem 0.25rem;
-    white-space: normal;
-    line-height: 1.2;
   }
 }
 
