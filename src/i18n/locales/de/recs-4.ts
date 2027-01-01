@@ -191,4 +191,67 @@ export const recs4: Record<string, RecText> = {
       { q: "Ist öffentliches WLAN sicher für Banking?", a: "Vermeide Banking und E-Mail-Logins in Hotel- oder Flughafen-WLAN. Nutze stattdessen den Hotspot deines Handys oder warte, bis du zu Hause bist." },
     ],
   },
+  'hw-clear-signing': {
+    title: 'Clear-Signing auf deiner Hardware-Wallet pruefen',
+    time: '~10 Minuten',
+    need: 'Deine Hardware-Wallet und die zugehoerige App.',
+    warning: 'Wenn der Bildschirm nur rohen Hex-Code zeigt und du Empfaenger oder Berechtigung nicht erkennst, lehne die Transaktion ab.',
+    why: 'Moderne Wallet-Drainer brauchen keine Wiederherstellungswoerter mehr: Sie verleiten dich dazu, auf einer manipulierten Webseite blind zu signieren. Clear-Signing zeigt dir direkt auf dem Geraet, was du wirklich freigibst.',
+    steps: [
+      'Aktualisiere Firmware und Begleit-App deiner Hardware-Wallet auf die neueste offizielle Version.',
+      'Aktiviere Clear-Signing oder lesbare Transaktionsvorschauen in den Einstellungen.',
+      'Mach es zur festen Regel: Genehmige nie etwas, dessen Empfaenger, Betrag oder Berechtigung du auf dem Geraet nicht lesen kannst.',
+    ],
+    subtasks: [
+      'Oeffne die offizielle App deiner Hardware-Wallet und installiere das neueste Firmware-Update.',
+      'Aktiviere Clear-Signing oder lesbare Transaktionsvorschauen auf Geraet und App.',
+      'Deaktiviere Blind-Signing standardmaessig, damit unerwartete Vertragsfreigaben blockiert werden.',
+      'Uebe, Empfaenger, Betrag und Netzwerk direkt auf dem Hardware-Bildschirm zu pruefen, bevor du bestaetigst.',
+    ],
+    learn: [
+      { q: 'Was ist Blind-Signing?', a: 'Eine Transaktion zu bestaetigen, obwohl die Hardware-Wallet Empfaenger, Token oder Berechtigung nicht im Klartext anzeigt. Angreifer nutzen das, um Wallets trotz Offline-Schluessel zu leeren.' },
+      { q: 'Wie hilft Clear-Signing?', a: 'Clear-Signing uebersetzt die Aktion direkt auf dem Geraetebildschirm in Klartext, damit du Empfaenger, Betrag und Limits pruefen kannst.' },
+    ],
+  },
+  'separate-browser-profile': {
+    title: 'Nutze ein eigenes Browser-Profil fuer Banking und Krypto',
+    time: '~10 Minuten',
+    need: 'Dein Computer-Browser (Chrome, Brave, Firefox oder Safari).',
+    why: 'Infostealer-Malware und uebernommene Browser-Erweiterungen greifen aktive Login-Cookies ab und umgehen so Zwei-Faktor-Anmeldungen. Ein sauberes Profil ohne ueberfluessige Erweiterungen schliesst diesen Weg.',
+    steps: [
+      'Erstelle ein eigenes Browser-Profil namens Finanzen oder Banking in einer auffaelligen Farbe.',
+      'Lass alle unnoetigen Erweiterungen weg und speichere die echten Adressen deiner Bank und Boerse als Lesezeichen.',
+      'Nutze dieses Profil nur fuer Geldkonten und melde dich danach wieder ab.',
+    ],
+    subtasks: [
+      'Oeffne das Profil-Menue deines Browsers und erstelle ein neues Profil nur fuer Banking und Krypto.',
+      'Installiere in diesem Profil keine ueberfluessigen Browser-Erweiterungen.',
+      'Tippe die offiziellen Adressen von Bank, Broker und Boerse selbst ein und speichere sie als Lesezeichen.',
+      'Nutze dieses saubere Profil ausschliesslich fuer Geldkonten und nie fuer normales Surfen oder Downloads.',
+    ],
+    learn: [
+      { q: 'Warum ist ein eigenes Profil wichtig?', a: 'Erweiterungen und normales Surfen teilen sich Cookies und Rechte innerhalb eines Profils. Ein eigenes Profil haelt Sitzungsdiebe von deinen Geldkonten fern.' },
+      { q: 'Darf mein Passwortmanager dort laufen?', a: 'Ja. Behalte nur deinen Passwortmanager (oder falls noetig die Hardware-Wallet-Bruecke) und sonst nichts.' },
+    ],
+  },
+  'ai-voice-safeword': {
+    title: 'Vereinbare ein Familien-Codewort gegen KI-Stimmen- und Phishing-Betrug',
+    time: '~5 Minuten',
+    need: 'Fuenf Minuten persoenlich mit Partner oder enger Familie.',
+    why: 'Betrueger kombinieren heute KI-geklonte Stimmen und gefaelschte Rufnummern mit dringenden Notfallgeschichten. Ein gemeinsames Codewort und die Regel "Auflegen und zurueckrufen" stoppen den Trick sofort.',
+    steps: [
+      'Waehlt persoenlich ein einfaches Familien-Codewort, niemals per Chat oder E-Mail.',
+      'Vereinbart: Bei jeder dringenden Bitte um Geld, Codes oder Passwoerter gilt Codewort plus Rueckruf auf der gespeicherten Nummer.',
+      'Erinnere Eltern und aeltere Angehoerige daran, dass Anrufernummer und vertraute Stimme beide gefaelscht sein koennen.',
+    ],
+    subtasks: [
+      'Waehlt gemeinsam persoenlich ein leicht zu merkendes Familien-Codewort.',
+      'Vereinbart die Auflegen-Regel: Bei dringenden Geld- oder Code-Anfragen auflegen und selbst die gespeicherte Nummer anrufen.',
+      'Teilt diese Regel auch mit Eltern oder aelteren Verwandten.',
+    ],
+    learn: [
+      { q: 'Wie echt klingen KI-Stimmenbetruegereien heute?', a: 'Wenige Sekunden Ton aus einem Video oder einer Mailbox reichen, um die Stimme eines Verwandten ueberzeugend nachzuahmen.' },
+      { q: 'Was ist ein gutes Codewort?', a: 'Ein gewoehnliches, leicht zu merkendes Wort oder ein Insider-Begriff, der nirgendwo oeffentlich steht.' },
+    ],
+  },
 }

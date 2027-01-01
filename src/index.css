@@ -15,35 +15,35 @@
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  --color-paper: #f5f4f0;
+  --color-paper: #f8f6f0;
   --color-surface: #ffffff;
-  --color-ink: #191714;
+  --color-ink: #1c1915;
   /* Secondary text: at least 4.5:1 on paper, surface and fill. */
-  --color-muted: #625c56;
+  --color-muted: #5e574e;
   /* Hairlines and dividers. */
-  --color-line: #e2dfd8;
-  --color-line-strong: #cbc6bd;
+  --color-line: #e6e0d3;
+  --color-line-strong: #d3cabb;
   /* Unchecked checkbox and radio outlines: at least 3:1 on surface. */
   --color-control: #8a8580;
   /* Quiet neutral fill: chips, code, hover rows. */
-  --color-fill: #eeece6;
+  --color-fill: #f1ede4;
 
   /* Amber. `accent` is a fill and never carries text of its own colour;
      `accent-text` is the amber that is safe to read. */
   --color-accent: #ffb627;
   --color-accent-strong: #f09d12;
-  --color-on-accent: #191714;
+  --color-on-accent: #1c1915;
   --color-accent-text: #8a5a0c;
   --color-accent-bg: #fff6e3;
   --color-accent-line: #f0d9a6;
 
   /* The dark score card, in both themes. */
-  --color-night: #16120e;
-  --color-night-edge: #16120e;
-  --color-night-track: #3a342d;
-  --color-on-night: #efe9e1;
-  --color-on-night-muted: #cfc6ba;
-  --color-on-night-accent: #ffc954;
+  --color-night: #fffaf0;
+  --color-night-edge: #f0d9a6;
+  --color-night-track: #eadec5;
+  --color-on-night: #1c1915;
+  --color-on-night-muted: #5e574e;
+  --color-on-night-accent: #8a5a0c;
 
   --color-harm: #9a3412;
   --color-harm-bg: #fbe6e0;
@@ -110,78 +110,16 @@
   color-scheme: light;
 }
 
-/* Dark mode: redefine the palette, not the components. Screen only, so
-   printing stays light. Text is AA or better on every surface. */
-@media screen and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --color-paper: #14120f;
-    --color-surface: #1e1b17;
-    --color-ink: #f2efe9;
-    --color-muted: #aaa49c;
-    --color-line: #34302a;
-    --color-line-strong: #4a453e;
-    --color-control: #8a847c;
-    --color-fill: #26231e;
-
-    --color-accent-text: #ffc954;
-    --color-accent-bg: #2a2114;
-    --color-accent-line: #5a4316;
-
-    /* Lifted off the page colour and outlined, so the card has an edge. */
-    --color-night: #262019;
-    --color-night-edge: #4a3a1c;
-
-    --color-harm: #f0a58f;
-    --color-harm-bg: #3a1f17;
-    --color-likely: #ffd88a;
-    --color-likely-bg: #33270f;
-    --color-good: #9bd0aa;
-    --color-good-bg: #1f3326;
-
-    --color-focus: #ffc954;
-    --color-scrim: rgb(0 0 0 / 0.6);
-    --shadow-float: 0 12px 40px rgb(0 0 0 / 0.5);
-  }
-}
-@media screen {
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --color-paper: #14120f;
-    --color-surface: #1e1b17;
-    --color-ink: #f2efe9;
-    --color-muted: #aaa49c;
-    --color-line: #34302a;
-    --color-line-strong: #4a453e;
-    --color-control: #8a847c;
-    --color-fill: #26231e;
-
-    --color-accent-text: #ffc954;
-    --color-accent-bg: #2a2114;
-    --color-accent-line: #5a4316;
-
-    --color-night: #262019;
-    --color-night-edge: #4a3a1c;
-
-    --color-harm: #f0a58f;
-    --color-harm-bg: #3a1f17;
-    --color-likely: #ffd88a;
-    --color-likely-bg: #33270f;
-    --color-good: #9bd0aa;
-    --color-good-bg: #1f3326;
-
-    --color-focus: #ffc954;
-    --color-scrim: rgb(0 0 0 / 0.6);
-    --shadow-float: 0 12px 40px rgb(0 0 0 / 0.5);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
 }
 
+html,
+body {
+  overflow-x: clip;
+}
 body {
   background: var(--color-paper);
   color: var(--color-ink);
@@ -468,8 +406,9 @@ details[open] > summary .fold-chevron {
   overflow: hidden;
   border: 1px solid var(--color-night-edge);
   border-radius: var(--radius-panel);
-  background: var(--color-night);
+  background: linear-gradient(180deg, #fffdf8 0%, #fff6e3 100%);
   color: var(--color-on-night);
+  box-shadow: 0 6px 24px rgb(138 90 12 / 0.07);
 }
 .night-panel::before {
   content: "";
@@ -587,4 +526,248 @@ label:has(.lang-select:focus-visible) {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
   border-radius: var(--radius-control);
+}
+
+/* ── V2 Arc category colours & daylight craft tokens ────── */
+:root {
+  --cat-foundation: #8a5a0c;
+  --cat-foundation-bg: #fff1d6;
+  --cat-foundation-line: #ecc98a;
+  --cat-value: #1f5f5b;
+  --cat-value-bg: #e0f0ee;
+  --cat-value-line: #a9d3ce;
+  --cat-shield: #9a3412;
+  --cat-shield-bg: #fbe6e0;
+  --cat-shield-line: #efb9a8;
+  --cat-easy: #2f5a3e;
+  --cat-easy-bg: #e1ece3;
+  --cat-easy-line: #b3d4bc;
+  --cat-plain: #5e574e;
+  --cat-plain-bg: #f1ede4;
+  --cat-plain-line: #d3cabb;
+  --cat-urgent: #b42318;
+  --cat-urgent-bg: #fdecea;
+  --cat-urgent-line: #f2b8b1;
+  --shadow-soft: 0 6px 24px rgb(138 90 12 / 0.07);
+}
+
+/* ── Primary button daylight style (no dark slab) ───────── */
+.btn-primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-accent-strong);
+}
+.btn-primary:hover {
+  background: var(--color-accent-strong);
+}
+.btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-line-strong);
+}
+.btn-secondary:hover {
+  background: var(--color-fill);
+}
+
+/* ── Motion control segmented pill ──────────────────────── */
+.motion-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+.motion-ctrl-label {
+  padding: 0 0.5rem 0 0.625rem;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.motion-ctrl-btn {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.motion-ctrl-btn:hover {
+  color: var(--color-ink);
+}
+.motion-ctrl-btn[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* ── Rolling odometer digits ────────────────────────────── */
+.odo {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+.odo-digit {
+  display: inline-block;
+  height: 1.05em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 420ms var(--ease-out);
+  will-change: transform;
+}
+:root[data-motion="reduced"] .odo-strip {
+  transition: none;
+}
+.odo-strip > span {
+  display: block;
+  height: 1.05em;
+  line-height: 1.05em;
+  text-align: center;
+}
+
+/* ── Semicircular Score Arc + Living Canvas Lantern ─────── */
+.score-arc-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 240px;
+  margin: 0 auto;
+  aspect-ratio: 240 / 160;
+}
+.score-arc-wrap.is-compact {
+  width: 104px;
+  max-width: 104px;
+  margin: 0;
+  flex: none;
+}
+.score-arc-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.score-arc-track {
+  fill: none;
+  stroke: var(--color-night-track);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+.score-arc-fill {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 480ms var(--ease-out);
+}
+.score-arc-preview {
+  fill: none;
+  stroke: var(--color-good-fill);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  opacity: 0.9;
+  transition: stroke-dashoffset 220ms var(--ease-out), opacity 180ms var(--ease-out);
+}
+.score-arc-tick {
+  fill: var(--color-line-strong);
+}
+.score-arc-label {
+  fill: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.score-arc-knob {
+  fill: var(--color-surface);
+  stroke: var(--color-accent-strong);
+  stroke-width: 3.5;
+  transition: transform 480ms var(--ease-out);
+}
+.score-arc-lantern {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 42%;
+  height: 62%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.score-arc-wrap.is-compact .score-arc-lantern {
+  width: 46%;
+  height: 66%;
+  top: 58%;
+}
+.lantern-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Emergency Sheet (1-page print-only mode) ───────────── */
+.emergency-sheet {
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  padding: 1.5rem;
+  color: var(--color-ink);
+}
+.emergency-sheet-warn {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--cat-urgent);
+  border-radius: var(--radius-card);
+  background: var(--cat-urgent-bg);
+  color: var(--cat-urgent);
+  font-size: var(--text-meta);
+  font-weight: 700;
+}
+.emergency-sheet-grid {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+@media (min-width: 640px) {
+  .emergency-sheet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.emergency-sheet-box {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  padding: 0.625rem 0.75rem;
+  background: #fffdf9;
+}
+.emergency-sheet-line {
+  margin-top: 0.75rem;
+  height: 1.35rem;
+  border-bottom: 1px dashed var(--color-line-strong);
+}
+
+@media print {
+  body.printing-emergency-sheet * {
+    visibility: hidden !important;
+  }
+  body.printing-emergency-sheet .emergency-sheet,
+  body.printing-emergency-sheet .emergency-sheet * {
+    visibility: visible !important;
+  }
+  body.printing-emergency-sheet .emergency-sheet {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    padding: 0.5in;
+    border: 0;
+    border-radius: 0;
+    background: white;
+    box-shadow: none;
+    page-break-after: avoid;
+  }
+  body.printing-emergency-sheet .emergency-sheet .no-print {
+    display: none !important;
+  }
 }

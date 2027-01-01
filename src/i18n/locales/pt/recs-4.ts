@@ -76,7 +76,7 @@ export const recs4: Record<string, RecText> = {
     why: 'Mesmo um cofre criptografado pode ficar exposto por uma senha-mestra roubada ou por malware no seu aparelho. Uma cauda secreta que existe só na sua cabeça faz com que uma cópia do cofre não baste para entrar: o atacante tem a primeira parte, não a senha inteira. É uma camada extra barata para as contas que abrem todas as outras.',
     steps: [
       'Escolha um segredo curto que só você conhece: 4–6 caracteres ou uma palavra. Nunca o salve dentro do gerenciador de senhas.',
-      'No gerenciador, salve só a primeira parte de cada senha principal — e-mail, banco e corretoras primeiro — e digite o segredo depois do preenchimento automático.',
+      'No gerenciador, salve só a primeira parte de cada senha principal, e-mail, banco e corretoras primeiro, e digite o segredo depois do preenchimento automático.',
       'Teste cada login uma vez depois de mudar, para ter certeza de que a senha completa com sal funciona.',
       'Guarde uma cópia em papel do segredo em casa, como a senha-mestra, e troque o sal em todas as contas com sal se ele algum dia vazar.',
     ],
@@ -189,6 +189,69 @@ export const recs4: Record<string, RecText> = {
     learn: [
       { q: "Preciso de um celular só para viagem?", a: "Só se você carrega dados sensíveis ou pode ser alvo. Para a maioria das viagens, sair das contas desnecessárias e deixar backups em casa basta." },
       { q: "Wi-Fi público é seguro para banco?", a: "Evite banco e login de e-mail em Wi-Fi de hotel ou aeroporto. Use o hotspot do celular ou espere chegar em casa." },
+    ],
+  },
+  'hw-clear-signing': {
+    title: 'Ativar assinatura clara na sua carteira hardware',
+    time: '~10 minutos',
+    need: 'Sua carteira hardware e o aplicativo oficial.',
+    warning: 'Se a tela mostrar apenas codigo hexadecimal e voce nao conseguir ver quem recebe os fundos, recuse a transacao.',
+    why: 'Golpistas atuais nao precisam das suas palavras de recuperacao: eles enganam voce para assinar as cegas uma aprovacao maliciosa. Ativar a assinatura clara no dispositivo fecha essa brecha.',
+    steps: [
+      'Atualize o firmware e o app oficial da sua carteira hardware para a versao mais recente.',
+      'Ative a assinatura clara ou previas legiveis de transacoes nas configuracoes.',
+      'Adote uma regra fixa: nunca aprove uma transacao cujo destinatario, valor ou permissao voce nao consiga ler na tela do aparelho.',
+    ],
+    subtasks: [
+      'Abra o app oficial da sua carteira hardware e instale a atualizacao mais recente de firmware.',
+      'Ative a assinatura clara ou previas legiveis nas configuracoes do aparelho e do app.',
+      'Desative a assinatura as cegas por padrao para bloquear aprovacoes inesperadas.',
+      'Pratique ler destinatario, valor e rede na tela do dispositivo antes de confirmar.',
+    ],
+    learn: [
+      { q: 'O que e assinatura as cegas?', a: 'Aprovar uma transacao quando a carteira hardware nao mostra destinatario, token ou permissao em texto claro. Invasores usam isso para esvaziar carteiras.' },
+      { q: 'Como a assinatura clara ajuda?', a: 'Ela decodifica a acao direto na tela do aparelho para voce conferir destinatario, valor e limites antes de confirmar.' },
+    ],
+  },
+  'separate-browser-profile': {
+    title: 'Usar um perfil de navegador separado para bancos e cripto',
+    time: '~10 minutos',
+    need: 'O navegador do seu computador (Chrome, Brave, Firefox ou Safari).',
+    why: 'Malwares ladrões de cookies e extensoes invadidas sequestram sessoes ativas e passam direto pelo segundo fator. Isolar bancos e cripto em um perfil limpo sem extensoes corta esse caminho.',
+    steps: [
+      'Crie um perfil de navegador exclusivo chamado Financas ou Banco com uma cor diferente.',
+      'Nao instale extensoes desnecessarias e salve nos favoritos os enderecos reais do banco e da corretora.',
+      'Use esse perfil somente para contas financeiras e saia da conta ao terminar.',
+    ],
+    subtasks: [
+      'Abra o menu de perfis do navegador e crie um novo perfil dedicado a bancos e cripto.',
+      'Deixe todas as extensoes nao essenciais desinstaladas nesse perfil.',
+      'Digite manualmente e salve nos favoritos os enderecos oficiais do banco, corretora e exchange.',
+      'Use este perfil limpo apenas para acessos financeiros, nunca para navegacao comum ou downloads.',
+    ],
+    learn: [
+      { q: 'Por que um perfil separado importa?', a: 'Extensoes e navegacao diaria compartilham cookies e permissoes no mesmo perfil. Um perfil limpo mantem sequestradores de sessao longe do seu dinheiro.' },
+      { q: 'Posso usar meu gerenciador de senhas nele?', a: 'Sim. Mantenha apenas o gerenciador de senhas (ou ponte da carteira hardware se precisar) e nada mais.' },
+    ],
+  },
+  'ai-voice-safeword': {
+    title: 'Combinar uma palavra-chave familiar contra golpes de voz com IA e phishing',
+    time: '~5 minutos',
+    need: 'Cinco minutos pessoalmente com seu parceiro ou familia proxima.',
+    why: 'Golpistas combinam vozes clonadas por IA e numeros falsificados com pedidos urgentes. Uma palavra-chave combinada e a regra de desligar e ligar de volta param o golpe na hora.',
+    steps: [
+      'Escolham pessoalmente uma palavra-chave familiar simples, nunca por mensagem ou e-mail.',
+      'Combinem que qualquer pedido urgente de dinheiro ou codigos exige a palavra-chave e ligacao de volta no numero salvo.',
+      'Lembre pais e parentes mais velhos de que tanto o numero na tela quanto a voz podem ser falsos.',
+    ],
+    subtasks: [
+      'Escolham juntos pessoalmente uma palavra-chave facil de lembrar.',
+      'Combinem a regra de desligar: diante de pedidos urgentes de dinheiro ou codigos, desligue e ligue para o numero salvo.',
+      'Compartilhem essa mesma regra com pais ou familiares mais velhos.',
+    ],
+    learn: [
+      { q: 'Quao reais sao os golpes de voz com IA hoje?', a: 'Poucos segundos de audio de um video ou caixa postal ja bastam para clonar a voz de um parente de forma convincente.' },
+      { q: 'O que faz uma boa palavra-chave?', a: 'Uma palavra comum e facil de lembrar que nunca apareca em grupos publicos ou redes sociais.' },
     ],
   },
 }

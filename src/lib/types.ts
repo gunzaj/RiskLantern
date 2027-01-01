@@ -105,6 +105,8 @@ export interface Rec {
   show?: (f: Flags) => boolean
   hide?: (f: Flags) => boolean
   minTier?: 0 | 1 | 2
+  urgent?: boolean
+  is2026?: boolean
 }
 
 export type ActionBadge = 'do-first' | 'best-value' | 'biggest-shield' | 'easiest'
@@ -144,6 +146,8 @@ export interface PlanNote {
   title: string
 }
 
+export type ThreatStatus = 'exposed' | 'improving' | 'covered'
+
 export interface PlanResult {
   tier: 0 | 1 | 2
   tierName: string
@@ -151,6 +155,7 @@ export interface PlanResult {
   personas: string[]
   threats: ScoredThreat[]
   actions: PlannedAction[]
+  urgentActions: PlannedAction[]
   worries: WorryCheck[]
   /** Tasks left out because the answers show the user already does them. */
   covered: PlanNote[]

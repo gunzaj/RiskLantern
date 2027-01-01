@@ -450,7 +450,7 @@ export const LEARN_TOPICS: LearnTopic[] = [
       { term: 'Supply-chain attack', def: 'When an attacker slips malicious code into an app, update or service you already trust.' },
       { term: 'Tampered device', def: 'Hardware that someone opened or altered before it reached you.' },
     ],
-    actions: ['official-apps'],
+    actions: ['official-apps', 'separate-browser-profile'],
     related: ['malware', 'updates', 'phishing', 'browser-extensions'],
   },
   {
@@ -753,7 +753,7 @@ export const LEARN_TOPICS: LearnTopic[] = [
       { name: 'Blockstream Jade', url: 'https://blockstream.com/jade', note: 'Open source and beginner-friendly.' },
       { name: 'Foundation Passport', url: 'https://foundation.xyz/passport', note: 'Open source with a clear on-device screen.' },
     ],
-    actions: ['get-hww', 'split-hot-cold', 'verify-device-screen'],
+    actions: ['get-hww', 'split-hot-cold', 'verify-device-screen', 'hw-clear-signing'],
     related: ['self-custody', 'seed-phrase', 'address-verification'],
   },
   {
@@ -1151,7 +1151,7 @@ export const LEARN_TOPICS: LearnTopic[] = [
     oneLine: 'Adding a short secret only you know to passwords saved in your password manager.',
     lead: 'Salting a password here means storing the main part of a password in your password manager and adding a few extra characters that stay only in your head. Even if someone gets into your vault, they still do not have the whole password.',
     simple: [
-      'Let your password manager create a long random password, but save only the first part of it. When you sign in, let autofill type that part and then add your own short secret at the end—for example, 4 extra digits you keep only in your head and never write down.',
+      'Let your password manager create a long random password, but save only the first part of it. When you sign in, let autofill type that part and then add your own short secret at the end-for example, 4 extra digits you keep only in your head and never write down.',
       'A copied vault then shows only the first part. Someone who steals it still has to know your secret tail before any of those passwords will work.',
       'Be honest about the limits: one tail shared on every account is still a single secret. If one salted website leaks its passwords while your vault is exposed, comparing the two can reveal the tail. Four digits alone is only 10,000 possibilities, so a slightly longer secret or a word is safer on the accounts that matter most.',
     ],
@@ -1202,7 +1202,7 @@ export const LEARN_TOPICS: LearnTopic[] = [
       'Use a password manager so no two sites share a password.',
       'Change the password on any account that appears in a breach, starting with email, bank and exchanges.',
       'Turn on two-factor authentication, ideally an app code or passkey, so a stolen password is not enough.',
-      'Check your main email addresses at haveibeenpwned.com — and never type a real password into a breach checker.',
+      'Check your main email addresses at haveibeenpwned.com, and never type a real password into a breach checker.',
     ],
     helps: [
       'A leaked password from one site opening your other accounts',
@@ -1232,11 +1232,11 @@ export const LEARN_TOPICS: LearnTopic[] = [
     type: 'concept',
     category: 'accounts',
     oneLine: 'Letting a computer guess passwords over and over until one works.',
-    lead: 'Brute forcing breaks a password by trying guesses systematically: common words, birth dates, or every possible combination of characters. No trick or fake website is needed—just guesses at scale.',
+    lead: 'Brute forcing breaks a password by trying guesses systematically: common words, birth dates, or every possible combination of characters. No trick or fake website is needed-just guesses at scale.',
     simple: [
       'Short passwords and passwords people already use in breaches fall fastest. Attackers try leaked lists first, then common words and patterns, then huge numbers of random combinations.',
       'Online guessing against a website is slow because servers lock or delay repeated attempts. It gets far more dangerous after a website breach leaks its stored password hashes, because attackers can test billions of guesses offline without being blocked.',
-      'Length and uniqueness matter most. A long random password from a password manager—or a passphrase of several unrelated words—defeats brute force. Adding a second factor means a guessed password still is not enough.',
+      'Length and uniqueness matter most. A long random password from a password manager-or a passphrase of several unrelated words-defeats brute force. Adding a second factor means a guessed password still is not enough.',
     ],
     analogy: 'A thief with a machine trying every key on a ring of ten thousand keys, one after another, until the lock clicks open.',
     howTitle: 'How to make guessing hopeless',
@@ -1837,7 +1837,7 @@ export const LEARN_TOPICS: LearnTopic[] = [
       { term: 'Spoofing', def: 'Making a call, text or address look like it comes from someone else.' },
       { term: 'Safe word', def: 'A word or question agreed with family to confirm identity.' },
     ],
-    actions: ['spot-scams', 'scam-rules'],
+    actions: ['spot-scams', 'scam-rules', 'ai-voice-safeword'],
     related: ['phishing', 'investment-scams', 'fake-support', 'job-scams', 'money-taken'],
   },
   {

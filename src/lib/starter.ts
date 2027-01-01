@@ -15,7 +15,7 @@ function badgeRank(a: PlannedAction): number {
 
 // Pick the "Start with this" task. Badges are assigned by impact score before
 // bucketing, so a high-impact 90-minute task can carry a badge yet sit at the
-// bottom of "Later" — pointing the starter button at the end of the page.
+// bottom of "Later", pointing the starter button at the end of the page.
 // To stay coherent, the starter always comes from the earliest milestone that
 // still has unfinished work, so the button scrolls a short distance to a task
 // the user can actually do now. Within that bucket, badge priority wins.
@@ -25,7 +25,7 @@ export function pickStarter(
 ): PlannedAction | undefined {
   const open = actions.filter((a) => !isActionDone(a, done))
   if (open.length === 0) return undefined
-  // Never suggest a task whose requirements are still unfinished — suggest
+  // Never suggest a task whose requirements are still unfinished, suggest
   // the requirement instead. Falls back to all open tasks if everything
   // remaining is blocked (e.g. a dependency cycle).
   const unblocked = open.filter((a) => unmetRequires(a, actions, done).length === 0)

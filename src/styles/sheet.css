@@ -209,3 +209,19 @@
 .done-toggle[aria-pressed="true"] {
   border-color: var(--color-good-fill);
 }
+
+/* Color-coded checkboxes inherit --cat-color from their task row */
+.task-row .check-box {
+  border-color: var(--cat-color, var(--color-control));
+  border-width: 1.75px;
+}
+.task-row .check-box.is-checked {
+  border-color: var(--cat-color, var(--color-good-fill));
+  background: var(--cat-color, var(--color-good-fill));
+}
+.subtask-check {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: grid;
+  place-items: center;
+}

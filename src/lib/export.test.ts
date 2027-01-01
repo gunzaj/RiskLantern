@@ -28,6 +28,7 @@ const plan: PlanResult = {
     covered: [],
     skipped: [],
     moreCount: 0,
+      urgentActions: [],
   threats: [
     {
       threat: {

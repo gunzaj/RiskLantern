@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { burst, prefersReducedMotion } from './motion'
+import { isReducedMotion } from './motionMode'
 
 const SPARK_MS = 400
 
@@ -7,7 +8,7 @@ const inView = (r: DOMRect) =>
   r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth
 
 /** The lantern the user can actually see right now. */
-function visibleLantern(): DOMRect | null {
+export function visibleLantern(): DOMRect | null {
   for (const el of document.querySelectorAll('[data-lantern-mark]')) {
     const r = el.getBoundingClientRect()
     if (inView(r)) return r
@@ -15,14 +16,15 @@ function visibleLantern(): DOMRect | null {
   return null
 }
 
-/** The amount of light the lanterns should show.
- *
- *  When progress goes up, one spark flies from where the user just ticked
- *  (set with the returned `sparkFrom`) into the lantern they can see, and the light changes when it
- *  lands, with one small burst. Without a spark (reduced motion, nothing
- *  ticked, no lantern on screen) and whenever progress goes down, the light
- *  follows at once. Lives in one place so several lanterns on screen never
- *  fire several sparks. */
+/** Fire an extra ember burst from the visible lantern (e.g. when a bucket clears). */
+export function lanternEmberBurst(count = 16, spread = 84) {
+  if (prefersReducedMotion() || isReducedMotion()) return
+  const target = visibleLantern()
+  if (!target) return
+  burst(target.left + target.width / 2, target.top + target.height * 0.55, count, spread)
+}
+
+/** The amount of light the lanterns should show. */
 export function useLanternLit(
   glow: number,
   max: number,
@@ -50,9 +52,9 @@ export function useLanternLit(
     if (glow === before) return
     const from = origin.current
     origin.current = null
-    const target = glow > before && from && !prefersReducedMotion() ? visibleLantern() : null
+    const reduced = prefersReducedMotion() || isReducedMotion()
+    const target = glow > before && from && !reduced ? visibleLantern() : null
     if (!target || !from || !document.body.animate) {
-      // Nothing to fly: show the new light on the next frame.
       const raf = requestAnimationFrame(() => setShown(glow))
       return () => cancelAnimationFrame(raf)
     }
@@ -74,8 +76,6 @@ export function useLanternLit(
       ],
       { duration: SPARK_MS, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
     )
-    // No cleanup on purpose: a spark already in flight still lands when the
-    // next change arrives, and shows whatever the progress is by then.
     anim.onfinish = () => {
       el.remove()
       if (!mounted.current) return

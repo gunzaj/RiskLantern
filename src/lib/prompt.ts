@@ -12,7 +12,7 @@ export function threatNames(ids: string[], locale: Locale = getLocale()): string
 }
 
 // One high-quality, platform-neutral prompt per task. Generated from the task
-// itself so it stays in sync with content edits — no per-task copy to maintain.
+// itself so it stays in sync with content edits, no per-task copy to maintain.
 // Designed to work pasted into ChatGPT, Claude, Gemini, or any local model.
 // The wording comes from the UI dictionary, so the prompt is written in the
 // reader's language and the AI answers in it. `rec` should already be localized

@@ -225,23 +225,14 @@ ${plan.worries
   /* Mirrors the app's tokens (src/index.css): same colours, rem type scale,
      three radii. Change both together. */
   :root {
-    --paper:#f5f4f0; --surface:#ffffff; --ink:#191714; --muted:#625c56; --line:#e2dfd8; --line-strong:#cbc6bd;
-    --control:#8a8580; --fill:#eeece6; --accent:#ffb627; --accent-strong:#f09d12; --on-accent:#191714;
-    --accent-text:#8a5a0c; --accent-bg:#fff6e3; --night:#16120e; --night-edge:#16120e; --night-track:#3a342d;
-    --on-night:#efe9e1; --on-night-muted:#cfc6ba; --on-night-accent:#ffc954;
+    --paper:#f5f4f0; --surface:#ffffff; --ink:#1c1915; --muted:#625c56; --line:#e2dfd8; --line-strong:#cbc6bd;
+    --control:#8a8580; --fill:#eeece6; --accent:#ffb627; --accent-strong:#f09d12; --on-accent:#1c1915;
+    --accent-text:#8a5a0c; --accent-bg:#fff6e3; --night:#fffaf0; --night-edge:#f0d9a6; --night-track:#eadec5;
+    --on-night:#1c1915; --on-night-muted:#5e574e; --on-night-accent:#8a5a0c;
     --harm:#9a3412; --harm-bg:#fbe6e0; --likely:#7a4f0a; --likely-bg:#fff1d6;
     --good:#2f5a3e; --good-bg:#e1ece3; --good-fill:#3f6f4f; --focus:#8a5a0c;
   }
-  @media screen and (prefers-color-scheme: dark) {
-    :root {
-      color-scheme:dark;
-      --paper:#14120f; --surface:#1e1b17; --ink:#f2efe9; --muted:#aaa49c; --line:#34302a; --line-strong:#4a453e;
-      --control:#8a847c; --fill:#26231e; --accent-text:#ffc954; --accent-bg:#2a2114;
-      --night:#262019; --night-edge:#4a3a1c;
-      --harm:#f0a58f; --harm-bg:#3a1f17; --likely:#ffd88a; --likely-bg:#33270f;
-      --good:#9bd0aa; --good-bg:#1f3326; --focus:#ffc954;
-    }
-  }
+  
   * { box-sizing:border-box; }
   body { margin:0 auto; max-width:45rem; padding:2rem 1.25rem 6rem; font:1rem/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--paper); }
   :focus-visible { outline:2px solid var(--focus); outline-offset:2px; }

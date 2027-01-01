@@ -76,7 +76,7 @@ export const recs4: Record<string, RecText> = {
     why: 'Anche una cassaforte cifrata può essere esposta da una password principale rubata o da malware sul dispositivo. Una coda segreta che esiste solo nella tua testa fa sì che una copia della cassaforte non basti per entrare: l’attaccante ha la prima parte, non la password intera. È un lucchetto extra economico per i conti che sbloccano tutti gli altri.',
     steps: [
       'Scegli un segreto breve che conosci solo tu: 4–6 caratteri o una parola. Non salvarlo mai nel gestore di password.',
-      'Nel gestore salva solo la prima parte di ogni password importante — prima email, banca ed exchange — e digita il segreto dopo il riempimento automatico.',
+      'Nel gestore salva solo la prima parte di ogni password importante, prima email, banca ed exchange, e digita il segreto dopo il riempimento automatico.',
       'Prova ogni accesso una volta dopo la modifica, per essere sicuro che la password completa con sale funzioni.',
       'Tieni una copia cartacea del segreto a casa, come la password principale, e cambialo su tutti i conti con sale se dovesse trapelare.',
     ],
@@ -189,6 +189,69 @@ export const recs4: Record<string, RecText> = {
     learn: [
       { q: "Serve un telefono dedicato ai viaggi?", a: "Solo se porti dati sensibili o rischi di essere preso di mira. Per la maggior parte dei viaggi basta disconnettersi dagli account inutili e lasciare i backup a casa." },
       { q: "Il Wi-Fi pubblico è sicuro per la banca?", a: "Evita banca e accessi all'email su Wi-Fi di hotel o aeroporti. Usa l'hotspot del telefono o aspetta di essere a casa." },
+    ],
+  },
+  'hw-clear-signing': {
+    title: 'Verifica la firma chiara sul tuo hardware wallet',
+    time: '~10 minuti',
+    need: 'Il tuo hardware wallet e la sua app ufficiale.',
+    warning: 'Se lo schermo mostra solo codice esadecimale e non riesci a leggere destinatario o permesso, rifiuta la transazione.',
+    why: 'I truffatori moderni non hanno piu bisogno delle parole di recupero: ti ingannano per firmare alla cieca un permesso malevolo. Attivare la firma chiara sul dispositivo chiude questa falla.',
+    steps: [
+      'Aggiorna il firmware e l app ufficiale del tuo hardware wallet all ultima versione.',
+      'Attiva la firma chiara o le anteprime leggibili delle transazioni nelle impostazioni.',
+      'Segui una regola fissa: non approvare mai una transazione di cui non leggi destinatario, importo o permesso sullo schermo del dispositivo.',
+    ],
+    subtasks: [
+      'Apri l app ufficiale del tuo hardware wallet e installa l ultimo aggiornamento firmware.',
+      'Attiva la firma chiara o le anteprime leggibili nelle impostazioni del dispositivo e dell app.',
+      'Disattiva la firma alla cieca di default per bloccare approvazioni impreviste.',
+      'Allenati a leggere destinatario, importo e rete sullo schermo hardware prima di confermare.',
+    ],
+    learn: [
+      { q: 'Cos e la firma alla cieca?', a: 'Approvare una transazione quando l hardware wallet non mostra destinatario, token o permesso in parole chiare. Gli aggressori la usano per svuotare i wallet.' },
+      { q: 'Come aiuta la firma chiara?', a: 'Decodifica l operazione direttamente sullo schermo del dispositivo cosi verifichi destinatario, importo e limiti prima di confermare.' },
+    ],
+  },
+  'separate-browser-profile': {
+    title: 'Usa un profilo browser separato per banca e crypto',
+    time: '~10 minuti',
+    need: 'Il browser sul tuo computer (Chrome, Brave, Firefox o Safari).',
+    why: 'Malware infostealer ed estensioni compromesse rubano i cookie di sessione attivi per aggirare il secondo fattore. Isolare banca e crypto in un profilo pulito senza estensioni blocca questo rischio.',
+    steps: [
+      'Crea un profilo browser dedicato chiamato Finanza o Banca con un colore distinto.',
+      'Non installare estensioni inutili e salva nei preferiti gli indirizzi reali della tua banca ed exchange.',
+      'Usa quel profilo solo per i conti finanziari ed esci al termine.',
+    ],
+    subtasks: [
+      'Apri il menu profili del browser e crea un nuovo profilo dedicato a banca e crypto.',
+      'Lascia disinstallate tutte le estensioni non essenziali in quel profilo.',
+      'Digita manualmente e salva nei preferiti gli indirizzi ufficiali di banca, broker ed exchange.',
+      'Usa questo profilo pulito solo per la finanza, mai per la navigazione normale o i download.',
+    ],
+    learn: [
+      { q: 'Perche un profilo separato e importante?', a: 'Estensioni e navigazione quotidiana condividono cookie e permessi nello stesso profilo. Un profilo pulito tiene lontani i ladri di sessione.' },
+      { q: 'Posso usare il mio gestore password li?', a: 'Si. Tieni solo il gestore password (o il bridge del wallet se serve) e nient altro.' },
+    ],
+  },
+  'ai-voice-safeword': {
+    title: 'Concorda una parola d ordine di famiglia contro truffe con voce IA e phishing',
+    time: '~5 minuti',
+    need: 'Cinque minuti di persona con il partner o i familiari stretti.',
+    why: 'I truffatori uniscono voci clonate con IA e numeri falsificati a storie urgenti. Una parola d ordine condivisa e la regola di riagganciare e richiamare fermano subito la truffa.',
+    steps: [
+      'Scegliete di persona una parola d ordine familiare semplice, mai via chat o email.',
+      'Concordate che ogni richiesta urgente di denaro o codici richiede la parola d ordine e una richiamata al numero salvato.',
+      'Ricorda a genitori e parenti anziani che sia il numero sul display sia una voce nota possono essere falsificati.',
+    ],
+    subtasks: [
+      'Scegliete insieme di persona una parola d ordine facile da ricordare.',
+      'Concordate la regola di riagganciare: se qualcuno chiama chiedendo soldi o codici con urgenza, riaggancia e richiama il numero salvato.',
+      'Condividi la stessa regola con genitori o parenti anziani.',
+    ],
+    learn: [
+      { q: 'Quanto sono realistiche oggi le truffe con voce IA?', a: 'Bastano pochi secondi di audio da un video o una segreteria per clonare in modo convincente la voce di un familiare.' },
+      { q: 'Cosa rende efficace una parola d ordine?', a: 'Una parola comune e facile da ricordare che non compaia mai in chat pubbliche o social.' },
     ],
   },
 }

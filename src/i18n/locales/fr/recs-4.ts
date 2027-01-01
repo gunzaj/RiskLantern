@@ -76,7 +76,7 @@ export const recs4: Record<string, RecText> = {
     why: 'Même un coffre chiffré peut être exposé par un mot de passe maître volé ou un logiciel malveillant sur ton appareil. Un complément secret qui n’existe que dans ta tête fait qu’une copie du coffre ne suffit pas pour se connecter : l’attaquant n’a que la première partie, pas le mot de passe entier. C’est un verrou supplémentaire peu coûteux pour les comptes qui ouvrent tous les autres.',
     steps: [
       'Choisis un court secret que toi seul connais : 4 à 6 caractères ou un mot. Ne l’enregistre jamais dans le gestionnaire.',
-      'Dans le gestionnaire, n’enregistre que la première partie de chaque mot de passe clé — e-mail, banque et plateformes d’échange d’abord — et tape le secret à la suite après le remplissage automatique.',
+      'Dans le gestionnaire, n’enregistre que la première partie de chaque mot de passe clé, e-mail, banque et plateformes d’échange d’abord, et tape le secret à la suite après le remplissage automatique.',
       'Teste chaque connexion une fois après le changement pour vérifier que le mot de passe complet avec sel fonctionne.',
       'Garde une copie papier du secret chez toi, comme ton mot de passe maître, et change-le sur tous les comptes salés s’il est un jour divulgué.',
     ],
@@ -189,6 +189,69 @@ export const recs4: Record<string, RecText> = {
     learn: [
       { q: "Ai-je besoin d’un téléphone dédié au voyage ?", a: "Seulement si tu transportes des données sensibles ou que tu peux être ciblé. Pour la plupart des voyages, te déconnecter des comptes inutiles et laisser les sauvegardes à la maison suffit." },
       { q: "Le Wi-Fi public est-il sûr pour la banque ?", a: "Évite la banque et les connexions à ta messagerie sur le Wi-Fi d’hôtel ou d’aéroport. Utilise plutôt le partage de connexion de ton téléphone ou attends d’être chez toi." },
+    ],
+  },
+  'hw-clear-signing': {
+    title: 'Verifier la signature claire sur votre portefeuille materiel',
+    time: '~10 minutes',
+    need: 'Votre portefeuille materiel et son application officielle.',
+    warning: 'Si l ecran n affiche qu une suite hexadecimale illisible sans montrer le destinataire, refusez la transaction.',
+    why: 'Les voleurs recents n ont plus besoin de votre phrase de recuperation : ils vous poussent a signer a l aveugle une autorisation malveillante. Activer la signature claire sur l appareil bloque cette attaque.',
+    steps: [
+      'Mettez a jour le micrologiciel et l application officielle de votre portefeuille materiel.',
+      'Activez la signature claire ou l affichage lisible des transactions dans les reglages.',
+      'Regle stricte : n approuvez jamais une transaction dont le destinataire, le montant ou la permission restent illisibles sur l ecran.',
+    ],
+    subtasks: [
+      'Ouvrez l application officielle de votre portefeuille materiel et installez la derniere mise a jour.',
+      'Activez la signature claire ou les apercus lisibles sur l appareil et l application.',
+      'Desactivez la signature a l aveugle par defaut pour bloquer les autorisations inattendues.',
+      'Entrainez-vous a verifier destinataire, montant et reseau sur l ecran materiel avant de valider.',
+    ],
+    learn: [
+      { q: 'Qu est-ce que la signature a l aveugle ?', a: 'Valider une transaction alors que le portefeuille materiel ne peut pas afficher en clair le destinataire ou la permission. Les attaquants en profitent pour vider les fonds.' },
+      { q: 'En quoi la signature claire aide-t-elle ?', a: 'Elle decode l action directement sur l ecran de l appareil afin que vous puissiez verifier destinataire, montant et limites.' },
+    ],
+  },
+  'separate-browser-profile': {
+    title: 'Utiliser un profil de navigateur separe pour la banque et la crypto',
+    time: '~10 minutes',
+    need: 'Votre navigateur sur ordinateur (Chrome, Brave, Firefox ou Safari).',
+    why: 'Les logiciels voleurs de cookies et les extensions compromises detournent vos sessions actives pour contourner la double authentification. Isoler vos comptes financiers dans un profil propre coupe cet acces.',
+    steps: [
+      'Creez un profil de navigateur dedie nomme Finances ou Banque avec une couleur distincte.',
+      'N installez aucune extension superflue et mettez en favoris les vraies adresses de votre banque et plateforme.',
+      'Utilisez ce profil uniquement pour vos comptes financiers puis deconnectez-vous.',
+    ],
+    subtasks: [
+      'Ouvrez le menu des profils du navigateur et creez un nouveau profil reserve a la banque et la crypto.',
+      'Ne gardez aucune extension non essentielle dans ce profil.',
+      'Saisissez manuellement et ajoutez en favoris les adresses officielles de votre banque, courtier et plateforme.',
+      'Reservez ce profil aux connexions financieres, jamais a la navigation courante ni aux telechargements.',
+    ],
+    learn: [
+      { q: 'Pourquoi un profil separe est-il utile ?', a: 'Les extensions et la navigation quotidienne partagent cookies et droits dans un meme profil. Un profil propre tient les voleurs de session a distance.' },
+      { q: 'Puis-je garder mon gestionnaire de mots de passe ?', a: 'Oui. Gardez uniquement votre gestionnaire de mots de passe et rien d autre.' },
+    ],
+  },
+  'ai-voice-safeword': {
+    title: 'Choisir un mot de passe familial contre les arnaques par voix IA et phishing',
+    time: '~5 minutes',
+    need: 'Cinq minutes en personne avec votre conjoint ou vos proches.',
+    why: 'Les escrocs associent des voix clonees par IA et de faux numeros d appelant a des urgences inventees. Un mot secret partage et la regle de raccrocher pour rappeler bloquent immediatement l arnaque.',
+    steps: [
+      'Choisissez ensemble en personne un mot secret familial simple, jamais par message ni e-mail.',
+      'Convenez que toute demande urgente d argent ou de codes exige ce mot secret et un rappel sur un numero enregistre.',
+      'Rappelez aux parents et proches ages que le numero affiche et une voix familiere peuvent etre imites.',
+    ],
+    subtasks: [
+      'Choisissez en personne un mot secret familial facile a retenir.',
+      'Adoptez la regle du rappel : en cas de demande urgente d argent ou de code, raccrochez et rappelez le numero enregistre.',
+      'Partagez cette meme regle avec vos parents ou proches ages.',
+    ],
+    learn: [
+      { q: 'Les arnaques par voix IA sont-elles vraiment credibles ?', a: 'Quelques secondes d audio prises sur une video ou une messagerie suffisent pour imiter la voix d un proche.' },
+      { q: 'Qu est-ce qu un bon mot secret ?', a: 'Un mot ordinaire facile a retenir qui n apparait jamais dans des discussions publiques ou sur les reseaux sociaux.' },
     ],
   },
 }

@@ -8,7 +8,7 @@
   place-items: center;
   padding: 1.5rem;
   overflow-y: auto;
-  background: rgb(12 9 6 / 0.96);
+  background: rgb(248 246 240 / 0.97);
   color: var(--color-on-night);
   text-align: center;
   animation: fade-in var(--dur-base) var(--ease-out);

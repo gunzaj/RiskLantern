@@ -76,7 +76,7 @@ export const recs4: Record<string, RecText> = {
     why: 'Incluso una caja fuerte cifrada puede quedar expuesta si te roban la contraseña maestra o si hay malware en tu dispositivo. Un sufijo secreto que solo está en tu cabeza hace que una copia de la caja fuerte no baste para entrar: el atacante tiene la primera parte, no la contraseña entera. Es una capa extra barata para las cuentas que lo desbloquean todo.',
     steps: [
       'Elige un secreto corto que solo tú conozcas: 4–6 caracteres o una palabra, y no lo guardes nunca en el gestor.',
-      'Guarda en el gestor solo la primera parte de cada contraseña importante —primero correo, banco y exchanges— y escribe el secreto justo después al rellenar el autocompletado.',
+      'Guarda en el gestor solo la primera parte de cada contraseña importante -primero correo, banco y exchanges- y escribe el secreto justo después al rellenar el autocompletado.',
       'Prueba cada inicio de sesión una vez tras cambiarlo para confirmar que la contraseña completa con sal funciona.',
       'Guarda una copia en papel del secreto en casa, como tu contraseña maestra, y cámbialo en todas las cuentas con sal si alguna vez se filtra.',
     ],
@@ -189,6 +189,69 @@ export const recs4: Record<string, RecText> = {
     learn: [
       { q: "¿Necesito un teléfono solo para viajar?", a: "Solo si llevas datos sensibles o pueden visarte. Para la mayoría de viajes basta con cerrar sesión en cuentas que no necesitas y dejar las copias en casa." },
       { q: "¿Es seguro hacer banca por Wi-Fi público?", a: "Evita la banca y los inicios de sesión de correo en Wi-Fi de hotel o aeropuerto. Usa el punto de acceso de tu teléfono o espera a estar en casa." },
+    ],
+  },
+  'hw-clear-signing': {
+    title: 'Activa la firma clara en tu cartera hardware',
+    time: '~10 minutos',
+    need: 'Tu cartera hardware y su aplicacion oficial.',
+    warning: 'Si la pantalla solo muestra codigo hexadecimal y no puedes ver quien recibe los fondos, rechaza la transaccion.',
+    why: 'Los ladrones modernos ya no necesitan tus palabras de recuperacion: te enganan para firmar a ciegas un permiso malicioso en una web comprometida. Activar la firma clara en el dispositivo cierra ese hueco.',
+    steps: [
+      'Actualiza el firmware y la app oficial de tu cartera hardware a la ultima version.',
+      'Activa la firma clara o vistas legibles de transacciones en los ajustes.',
+      'Aplica una regla fija: nunca apruebes una transaccion cuyo destinatario, importe o permiso no puedas leer en la pantalla del dispositivo.',
+    ],
+    subtasks: [
+      'Abre la aplicacion oficial de tu cartera hardware e instala la ultima actualizacion de firmware.',
+      'Activa la firma clara o vistas legibles en los ajustes del dispositivo y la app.',
+      'Desactiva la firma a ciegas por defecto para bloquear aprobaciones inesperadas.',
+      'Practica leyendo destinatario, importe y red en la pantalla del dispositivo antes de confirmar.',
+    ],
+    learn: [
+      { q: 'Que es la firma a ciegas?', a: 'Aprobar una transaccion cuando tu cartera hardware no muestra el destinatario, token o permiso en lenguaje claro. Los atacantes lo usan para vaciar carteras.' },
+      { q: 'Como ayuda la firma clara?', a: 'Traduce la operacion directamente en la pantalla del dispositivo para que verifiques destinatario, importe y limites antes de pulsar aprobar.' },
+    ],
+  },
+  'separate-browser-profile': {
+    title: 'Usa un perfil de navegador separado para banca y cripto',
+    time: '~10 minutos',
+    need: 'Tu navegador de ordenador (Chrome, Brave, Firefox o Safari).',
+    why: 'El malware infostealer y las extensiones comprometidas roban cookies de sesion activas para saltarse el doble factor. Aislar banca y cripto en un perfil limpio sin extensiones corta ese ataque.',
+    steps: [
+      'Crea un perfil de navegador dedicado llamado Finanzas o Banca con un color distinto.',
+      'No instales extensiones innecesarias y guarda como marcadores las direcciones reales de tu banco y exchange.',
+      'Usa ese perfil solo para cuentas de dinero y cierra sesion al terminar.',
+    ],
+    subtasks: [
+      'Abre el menu de perfiles de tu navegador y crea uno nuevo exclusivo para banca y cripto.',
+      'Deja sin instalar todas las extensiones no esenciales en ese perfil.',
+      'Escribe manualmente y guarda en marcadores las webs oficiales de tu banco, broker y exchange.',
+      'Usa este perfil limpio solo para finanzas, nunca para navegar ni descargar archivos.',
+    ],
+    learn: [
+      { q: 'Por que importa un perfil separado?', a: 'Las extensiones y la navegacion diaria comparten cookies y permisos dentro del mismo perfil. Un perfil limpio mantiene a los ladrones de sesion lejos de tu dinero.' },
+      { q: 'Puedo usar mi gestor de contrasenas ahi?', a: 'Si. Deja solo tu gestor de contrasenas (o puente de cartera hardware si hace falta) y nada mas.' },
+    ],
+  },
+  'ai-voice-safeword': {
+    title: 'Acuerda una palabra clave familiar contra estafas de voz con IA y phishing',
+    time: '~5 minutos',
+    need: 'Cinco minutos en persona con tu pareja o familia cercana.',
+    why: 'Los estafadores combinan voces clonadas con IA y numeros falsificados con historias urgentes. Una palabra clave compartida y la regla de colgar y devolver la llamada detienen la estafa al instante.',
+    steps: [
+      'Elegid en persona una palabra clave familiar sencilla, nunca por mensaje ni correo.',
+      'Acordad que cualquier peticion urgente de dinero o codigos exige la palabra clave y devolver la llamada a un numero guardado.',
+      'Recuerda a padres y familiares mayores que tanto el numero en pantalla como la voz pueden ser falsos.',
+    ],
+    subtasks: [
+      'Elegid juntos en persona una palabra clave facil de recordar.',
+      'Acordad la regla de colgar: ante cualquier llamada urgente pidiendo dinero o codigos, colgar y llamar al numero guardado.',
+      'Compartid la misma regla con padres o familiares mayores.',
+    ],
+    learn: [
+      { q: 'Que tan reales son las estafas de voz con IA?', a: 'Unos segundos de audio de un video o buzon de voz bastan para clonar de forma convincente la voz de un familiar.' },
+      { q: 'Que hace buena una palabra clave?', a: 'Una palabra comun y facil de recordar que nunca aparezca en chats publicos ni redes sociales.' },
     ],
   },
 }
