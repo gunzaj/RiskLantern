@@ -161,6 +161,7 @@ export const en = {
   'task.tools': 'Tools',
   'task.builtIn': 'Built-in options',
   'task.goodPick': 'Good first pick',
+  'task.trezorDisclosure': 'Note: the maker of RiskLantern works at Trezor.',
   'task.lookFor': 'How to spot a trustworthy one',
   'task.stepByStep': 'Step by step',
   'task.howTo': 'How to do it',

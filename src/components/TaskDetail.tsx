@@ -208,6 +208,7 @@ export function TaskDetail({
 
       {(hasTools || hasBuiltIn) && (
         <Section title={action.toolsTitle ?? (hasTools ? t('task.tools') : t('task.builtIn'))}>
+          {action.id === 'get-hww' && <p className="mb-2.5 text-meta text-muted">{t('task.trezorDisclosure')}</p>}
           <div className="grid gap-2.5">
             {action.tools?.map((tool) => <ToolCard key={tool.url} tool={tool} />)}
             {action.builtIn?.map((b) => (
