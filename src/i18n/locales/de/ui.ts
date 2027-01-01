@@ -187,7 +187,7 @@ export const ui: Record<UiKey, string> = {
   'prompt.ask.pick':
     'Hilf mir, aus der Liste das passende Tool zu wählen (frag mich zuerst nach meinen Geräten, meinem Budget und meinen Must-have-Funktionen).',
   'prompt.ask.walk': 'Führe mich Schritt für Schritt durch die Aufgabe und geh davon aus, dass ich völliger Anfänger bin.',
-  'prompt.ask.mistakes': 'Warne mich vor den 2–3 häufigsten Fehlern, die Leute dabei machen.',
+  'prompt.ask.mistakes': 'Warne mich vor den 2 bis 3 häufigsten Fehlern, die Leute dabei machen.',
   'prompt.ask.verify': 'Sag mir, wie ich am Ende überprüfe, dass ich alles richtig gemacht habe.',
   'prompt.outro':
     'Verzichte auf Fachjargon, sei ermutigend und bleib unter ca. 400 Wörtern. Stell mir zuerst eine Rückfrage, wenn mein Gerät oder meine Situation die Anleitung verändert (z. B. iPhone oder Android, Mac oder Windows).',
@@ -234,11 +234,11 @@ export const ui: Record<UiKey, string> = {
   'export.wtag.mid': 'real',
   'export.wtag.low': 'geringer',
   'export.worry.high': 'Ja, das ist Platz {rank} von {total} für dich. Die Sorge ist berechtigt.',
-  'export.worry.mid': 'Real, aber für dich nur Platz {rank} von {total} – hinter wahrscheinlicheren Dingen.',
+  'export.worry.mid': 'Real, aber für dich nur Platz {rank} von {total}, hinter wahrscheinlicheren Dingen.',
   'export.worry.low':
-    'Weniger wichtig, als die meisten annehmen – Platz {rank} von {total}. Dein Plan konzentriert sich zuerst auf anderes.',
+    'Weniger wichtig, als die meisten annehmen: Platz {rank} von {total}. Dein Plan konzentriert sich zuerst auf anderes.',
   'export.progressNote':
-    'Nur abgeschlossene Aufgaben zählen für den Score – einzelne Schritte abzuhaken bringt nichts, bis jeder Schritt der Aufgabe erledigt ist. Dein Fortschritt wird im Browser-Speicher dieser Datei gesichert.',
+    'Nur abgeschlossene Aufgaben zählen für den Score. Einzelne Schritte abzuhaken bringt nichts, bis jeder Schritt der Aufgabe erledigt ist. Dein Fortschritt wird im Browser-Speicher dieser Datei gesichert.',
   'export.reset': 'Alle Häkchen entfernen',
   'export.footer':
     'Nur Bildungszwecke, keine Finanz- oder professionelle Sicherheitsberatung. Erstellt mit RiskLantern.',
@@ -444,9 +444,9 @@ export const ui: Record<UiKey, string> = {
   "plan.exports.heading": "Offline-Werkzeuge und Exporte",
   "plan.exports.lead": "Alles entsteht direkt auf deinem Gerät ohne externe Anfragen.",
   "plan.exports.sheetBtn": "1-Seiten-Notfallblatt drucken",
-  "plan.exports.icsBtn": "6-Monats-Check (.ics)",
+  "plan.exports.icsBtn": "90-Tage-Check (.ics)",
   "plan.exports.cardBtn": "Teilbare Punktekarte (PNG)",
-  "plan.exports.icsToast": "Kalendererinnerung für den 6-Monats-Check gespeichert.",
+  "plan.exports.icsToast": "Kalendererinnerung für den 90-Tage-Check gespeichert.",
   "plan.exports.cardToast": "Anonymisierte Punktekarte (1200x630 PNG) gespeichert.",
   "sheet.title": "1-Seiten-Notfall- und Familienblatt",
   "sheet.subtitle": "Bewahre einen Ausdruck sicher zu Hause auf, damit du oder eine Vertrauensperson schnell handeln können.",
@@ -466,7 +466,7 @@ export const ui: Record<UiKey, string> = {
   "sheet.step2": "Rufe Bank und Mobilfunkanbieter nur über offizielle Nummern an. Ignoriere unaufgeforderte Anrufe.",
   "sheet.step3": "Teile niemals Einmalcodes oder Wiederherstellungswörter mit angeblichen Helfern.",
   "sheet.footer": "Lokal erstellt mit RiskLantern. Keine persönlichen Daten übertragen.",
-  "export.ics.summary": "RiskLantern 6-Monats-Sicherheitscheck",
+  "export.ics.summary": "RiskLantern 90-Tage-Sicherheitscheck",
   "export.ics.descIntro": "Zeit für einen 30-minütigen Sicherheitscheck ({count} Schritte im gespeicherten Plan). Keine persönlichen Daten enthalten.",
   "export.ics.item1": "1. Prüfen, ob Geräte und Browser aktuell sind.",
   "export.ics.item2": "2. Aktive Sitzungen und Wiederherstellungsdaten der Haupt-E-Mail prüfen.",
@@ -596,6 +596,7 @@ export const ui: Record<UiKey, string> = {
   "whatif.lock.habit": "Deine Bildschirmsperre hält den Dieb draußen. Ein gesperrtes Handy wird meist gelöscht und weiterverkauft und gibt sonst nichts preis.",
   "whatif.lock.task": "Ohne Bildschirmsperre steht alles auf dem Handy jedem offen, der es in der Hand hält. Eine einzurichten dauert ein paar Minuten.",
   "whatif.lock.open": "Wähle oben eine Antwort, um zu sehen, wie dieser Moment für dich ausgeht.",
+  "whatif.unlocked": "Ein Handy ohne Bildschirmsperre ist schon angemeldet und zeigt die Anmeldecodes selbst an. Das bleibt offen, bis das Handy eine Sperre hat.",
   "whatif.email.title": "Der Dieb öffnet deine E-Mail, um deine Passwörter zurückzusetzen",
   "whatif.email.habit": "Deine E-Mail verlangt einen zweiten Nachweis, bevor sie ein neues Gerät hineinlässt. Das Zurücksetzen der Passwörter endet dort.",
   "whatif.email.task": "Deine E-Mail ist nur durch ein Passwort geschützt. Ein zweites Schloss dafür steht auf deiner Liste.",

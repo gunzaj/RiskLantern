@@ -128,7 +128,7 @@ export const recs2: Record<string, RecText> = {
   'scam-rules': {
     title: 'Lege persönliche Regeln für Geldtransfers fest',
     time: '~15 Minuten',
-    why: 'Anlagebetrug bricht nicht ein – er überredet dich, das Geld selbst zu schicken, oft über Tage freundlicher Chats. Ein paar im Voraus festgelegte Regeln (dich nie hetzen lassen, immer über einen zweiten Kanal prüfen) blockieren die ganze Kategorie, denn jede Variante des Betrugs setzt voraus, dass du sie übergehst.',
+    why: 'Anlagebetrug bricht nicht ein. Er überredet dich, das Geld selbst zu schicken, oft über Tage freundlicher Chats. Ein paar im Voraus festgelegte Regeln (dich nie hetzen lassen, immer über einen zweiten Kanal prüfen) blockieren die ganze Kategorie, denn jede Variante des Betrugs setzt voraus, dass du sie übergehst.',
     steps: [
       'Führe eine 24-Stunden-Regel für jede unerwartete Geldanlage oder dringende Überweisung ein.',
       'Prüfe jeden neuen Empfänger über einen zweiten Kanal, dem du vertraust.',
@@ -155,7 +155,7 @@ export const recs2: Record<string, RecText> = {
     ],
     subtasks: [
       'Auf deinem Handy: Öffne die Backup-Einstellungen und prüfe, dass das automatische Backup AN ist.',
-      'Schau nach dem Datum des letzten erfolgreichen Backups – ist es alt oder fehlt es, starte jetzt eines.',
+      'Schau nach dem Datum des letzten erfolgreichen Backups. Ist es alt oder fehlt es, starte jetzt eines.',
       'Auf deinem Computer: Schalte das eingebaute Backup ein (Time Machine auf dem Mac, Dateiversionsverlauf oder OneDrive unter Windows).',
       'Prüfe, dass dein wichtigster Ordner (Fotos, Dokumente) im Backup liegt und nicht außerhalb.',
       'Schreib auf, wo das Backup liegt und wie du es wiederherstellen würdest.',
@@ -199,7 +199,7 @@ export const recs2: Record<string, RecText> = {
     need: 'Ein leeres Dokument oder ein Blatt Papier und eine Vertrauensperson, an die du dabei denkst.',
     warning:
       'Schreib nie Passwörter, PINs oder vollständige Kontonummern in diesen Brief. Er sagt nur, was existiert und wen man anrufen soll.',
-    why: 'Ohne Landkarte erben deine Erben eine Schnitzeljagd: unbekannte Konten, unbekannte Zugänge, unbekannte Berater. Ein Brief in einfacher Sprache, der auflistet, was es gibt und wen man anrufen soll – ohne Passwörter –, macht aus Konten ein Erbe.',
+    why: 'Ohne Landkarte erben deine Erben eine Schnitzeljagd: unbekannte Konten, unbekannte Zugänge, unbekannte Berater. Ein Brief in einfacher Sprache, der ohne Passwörter auflistet, was es gibt und wen man anrufen soll, macht aus Konten ein Erbe.',
     steps: [
       'Liste jedes Bank-, Broker- und Altersvorsorgekonto nur mit dem Namen des Instituts auf.',
       'Nenne deine Vertrauensperson und wo der Brief liegt (Anwalt, Tresor, versiegelter Umschlag).',

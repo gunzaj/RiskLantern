@@ -42,7 +42,7 @@ export const recs4: Record<string, RecText> = {
       "Avisa a tu familia: si «tú» pides dinero alguna vez por mensaje, que te llamen primero.",
     ],
     learn: [
-      { q: "¿Para qué querría alguien mi cuenta de chat?", a: "Para escribir a tus contactos haciéndose pasar por ti. «Hola mamá, he perdido el móvil, ¿me puedes enviar dinero?» funciona mucho mejor si llega desde tu cuenta real." },
+      { q: "¿Para qué querría alguien mi cuenta de chat?", a: "Para escribir a tus contactos haciéndose pasar por ti. «Hola mamá, he perdido el teléfono, ¿me puedes enviar dinero?» funciona mucho mejor si llega desde tu cuenta real." },
     ],
   },
   'recovery-options': {
@@ -54,7 +54,7 @@ export const recs4: Record<string, RecText> = {
       "Abre los ajustes de seguridad de tu correo y mira el teléfono y el correo de recuperación.",
       "Quita lo que ya no uses y añade algo que sí uses.",
       "Imprime o apunta los códigos de respaldo y guárdalos en casa.",
-      "Revisa las sesiones activas y las apps conectadas, y cierra sesión o quita lo que no reconozcas.",
+      "Revisa las sesiones activas y las aplicaciones conectadas, y cierra sesión o quita lo que no reconozcas.",
     ],
     subtasks: [
       "Abre los ajustes de seguridad de tu proveedor de correo y busca «Recuperación» o «Formas de verificar tu identidad».",
@@ -62,7 +62,7 @@ export const recs4: Record<string, RecText> = {
       "Revisa el correo de recuperación. Debe ser una cuenta que sigas usando y en la que puedas entrar.",
       "Crea códigos de respaldo si tu proveedor los ofrece y apúntalos en papel.",
       "Mira la lista de dispositivos con la sesión iniciada y cierra la sesión en los que no reconozcas.",
-      "Abre «Apps conectadas» o «Acceso de terceros» y quita cualquier app que no uses o en la que no confíes.",
+      "Abre «Apps conectadas» o «Acceso de terceros» y quita cualquier aplicación que no uses o en la que no confíes.",
     ],
     learn: [
       { q: "¿Qué son los códigos de respaldo?", a: "Códigos de un solo uso que te permiten entrar si pierdes o se te rompe el teléfono. Cada uno sirve una vez, así que guarda la hoja en un lugar seguro de casa." },
@@ -102,40 +102,40 @@ export const recs4: Record<string, RecText> = {
     why: "Un atacante suele dejar una puerta abierta: un correo de recuperación, una regla de reenvío, una sesión activa o una contraseña de aplicación. Cerrar esas puertas lleva minutos y evita la segunda toma de control antes de que empiece.",
     steps: [
       "Cambia la contraseña de la cuenta afectada y de tu correo desde un dispositivo de confianza.",
-      "Cierra todas las demás sesiones y quita correos o teléfonos de recuperación, reenvíos, filtros y apps conectadas desconocidas.",
-      "Activa la verificación en dos pasos con app o passkey, revisa las cuentas de dinero y avisa a tus contactos.",
+      "Cierra todas las demás sesiones y quita correos o teléfonos de recuperación, reenvíos, filtros y aplicaciones conectadas desconocidas.",
+      "Activa la verificación en dos pasos con aplicación o passkey, revisa las cuentas de dinero y avisa a tus contactos.",
     ],
     subtasks: [
       "Desde un dispositivo de confianza, cambia la contraseña de tu correo y la de la cuenta que fue hackeada. Usa contraseñas nuevas y únicas.",
       "Cierra la sesión en todos los demás dispositivos o sesiones de ambas cuentas.",
       "Revisa correo y teléfono de recuperación, reglas de reenvío, filtros y contraseñas de aplicación. Quita lo que no hayas añadido tú.",
-      "Activa la verificación en dos pasos con una app de autenticación o passkey y guarda nuevos códigos de respaldo en papel.",
+      "Activa la verificación en dos pasos con una aplicación de autenticación o passkey y guarda nuevos códigos de respaldo en papel.",
       "Revisa cuentas de banco, tarjetas, bróker y exchange por pagos que no reconozcas. Llama al número oficial si algo va mal.",
       "Avisa a amigos y familiares de que tu cuenta fue comprometida para que desconfíen de mensajes o peticiones de dinero inesperadas.",
       "Denuncia la intrusión al servicio si tiene esa opción e ignora a cualquiera que ofrezca recuperar la cuenta por una tarifa.",
     ],
     learn: [
       { q: "¿Qué cuenta arreglo primero?", a: "Tu correo. Quien lo controla puede restablecer casi cualquier otra cuenta. Si no puedes entrar, usa el proceso oficial de recuperación." },
-      { q: "¿Basta con cambiar la contraseña?", a: "No. Cierra también las sesiones, quita datos de recuperación y contraseñas de aplicación desconocidas y activa una app de autenticación o una passkey." },
+      { q: "¿Basta con cambiar la contraseña?", a: "No. Cierra también las sesiones, quita datos de recuperación y contraseñas de aplicación desconocidas y activa una aplicación de autenticación o una passkey." },
     ],
   },
   'lost-phone': {
     title: "Teléfono o computadora perdidos o robados: actúa ahora",
     time: "~20 minutos",
     need: "Otro teléfono o computadora para iniciar sesión y el número de soporte de tu operadora.",
-    why: "Un teléfono perdido aún puede guardar tu correo, la app de autenticación y sesiones abiertas. Bloquearlo y cortar tu número rápido hace que el aparato sea mucho menos útil para un ladrón.",
+    why: "Un teléfono perdido aún puede guardar tu correo, la aplicación de autenticación y sesiones abiertas. Bloquearlo y cortar tu número rápido hace que el aparato sea mucho menos útil para un ladrón.",
     steps: [
       "Usa Buscar o Encontrar mi dispositivo desde otro aparato para bloquear o borrar el teléfono, y llama a tu operadora para congelar la línea.",
       "Cambia la contraseña de tu correo principal y cierra las demás sesiones.",
-      "Revisa apps conectadas, ajustes de recuperación y alertas de dinero, y cancela las tarjetas si también te robaron la cartera.",
+      "Revisa aplicaciones conectadas, ajustes de recuperación y alertas de dinero, y cancela las tarjetas si también te robaron la cartera.",
     ],
     subtasks: [
       "Desde otro dispositivo abre Buscar (iCloud.com/find) o Encontrar mi dispositivo (google.com/android/find) e inicia sesión.",
       "Bloquea el dispositivo y muestra un número de contacto en la pantalla. Bórralo si no aparece y tienes copia de seguridad.",
       "Llama a tu operadora y pide que congelen o suspendan la línea, usando tu PIN de bloqueo de portabilidad si lo pusiste.",
       "Cambia la contraseña de tu correo y cierra las demás sesiones.",
-      "Revisa apps conectadas, correos de recuperación y reenvíos, y mira las alertas del banco por actividad inesperada.",
-      "Si también robaron tu cartera, bloquea las tarjetas en la app del banco o llama al número de tu tarjeta.",
+      "Revisa aplicaciones conectadas, correos de recuperación y reenvíos, y mira las alertas del banco por actividad inesperada.",
+      "Si también robaron tu cartera, bloquea las tarjetas en la aplicación del banco o llama al número de tu tarjeta.",
       "Cuenta lo ocurrido a familiares y amigos, y presenta denuncia policial si la necesitas para el seguro.",
     ],
     learn: [
@@ -146,7 +146,7 @@ export const recs4: Record<string, RecText> = {
   'money-taken': {
     title: "Caíste en una estafa: asegura ya tus cuentas y tu dinero",
     time: "~30 minutos",
-    need: "El teléfono de tu tarjeta o app bancaria y detalles de lo que enviaste o compartiste.",
+    need: "El teléfono de tu tarjeta o aplicación bancaria y detalles de lo que enviaste o compartiste.",
     warning: "Nunca pagues una tarifa para recuperar dinero ni envíes más dinero para desbloquear un retiro. Llama a tu banco al número oficial.",
     why: "Las primeras horas deciden si una tarjeta se puede bloquear, una transferencia detener o una cuenta bloquear. Actuar por números oficiales también te protege de estafadores de «recuperación».",
     steps: [
@@ -155,10 +155,10 @@ export const recs4: Record<string, RecText> = {
       "Denuncia la estafa a la policía o al servicio nacional de ciberseguridad y guarda capturas y datos de la transacción.",
     ],
     subtasks: [
-      "Busca el número oficial de fraudes o soporte en tu tarjeta, extracto o app bancaria.",
+      "Busca el número oficial de fraudes o soporte en tu tarjeta, extracto o aplicación bancaria.",
       "Llama de inmediato y denuncia un pago no autorizado o una estafa. Pide que bloqueen la tarjeta o la cuenta y apunta el número de referencia.",
-      "Si enviaste cripto o una transferencia, contacta al exchange o app de pagos por su app oficial y pregunta si pueden pausarla o bloquear la cuenta.",
-      "Cambia la contraseña de la cuenta afectada y de tu correo, cierra otras sesiones y activa una app de autenticación o passkey.",
+      "Si enviaste cripto o una transferencia, contacta al exchange o aplicación de pagos por su aplicación oficial y pregunta si pueden pausarla o bloquear la cuenta.",
+      "Cambia la contraseña de la cuenta afectada y de tu correo, cierra otras sesiones y activa una aplicación de autenticación o passkey.",
       "Denúncialo a la policía o al portal nacional de cibercrimen y guarda mensajes, direcciones y datos de la transacción.",
       "Avisa a tu banco si compartiste identificación o datos personales, e ignora a quien ofrezca recuperar tu dinero por una tarifa.",
     ],
@@ -174,12 +174,12 @@ export const recs4: Record<string, RecText> = {
     why: "Viajar añade robos, controles fronterizos y redes Wi-Fi desconocidas. Unos minutos de preparación sacan las cuentas sensibles de los aparatos que llevas y limitan lo que puede revelar un dispositivo perdido o inspeccionado.",
     steps: [
       "Haz copias de seguridad de tus aparatos y cierra sesión en cuentas y sesiones que no necesites durante el viaje.",
-      "Activa un bloqueo de pantalla fuerte y el cifrado del disco, y quita archivos y apps innecesarios.",
+      "Activa un bloqueo de pantalla fuerte y el cifrado del disco, y quita archivos y aplicaciones innecesarios.",
       "Usa el punto de acceso de tu teléfono para inicios de sesión sensibles y revisa tus cuentas al volver.",
     ],
     subtasks: [
       "Haz copia de seguridad de tu teléfono y computadora y comprueba que puedes restaurar tus archivos importantes.",
-      "Cierra sesiones y quita apps o documentos que no necesites para el viaje.",
+      "Cierra sesiones y quita aplicaciones o documentos que no necesites para el viaje.",
       "Activa un código fuerte y el cifrado del disco (FileVault en Mac, BitLocker en Windows).",
       "Borra descargas, historial del navegador y tarjetas guardadas de los aparatos que lleves.",
       "Acuerda con tu familia o una persona de confianza cómo te localizarán si un aparato se pierde o es inspeccionado.",
@@ -198,13 +198,13 @@ export const recs4: Record<string, RecText> = {
     warning: 'Si la pantalla solo muestra código hexadecimal y no puedes ver quién recibe los fondos, rechaza la transacción.',
     why: 'Los ladrones modernos ya no necesitan tus palabras de recuperación: te engañan para firmar a ciegas un permiso malicioso en una web comprometida. Activar la firma clara en el dispositivo cierra ese hueco.',
     steps: [
-      'Actualiza el firmware y la app oficial de tu cartera hardware a la última versión.',
+      'Actualiza el firmware y la aplicación oficial de tu cartera hardware a la última versión.',
       'Activa la firma clara o vistas legibles de transacciones en los ajustes.',
       'Aplica una regla fija: nunca apruebes una transacción cuyo destinatario, importe o permiso no puedas leer en la pantalla del dispositivo.',
     ],
     subtasks: [
       'Abre la aplicación oficial de tu cartera hardware e instala la última actualización de firmware.',
-      'Activa la firma clara o vistas legibles en los ajustes del dispositivo y la app.',
+      'Activa la firma clara o vistas legibles en los ajustes del dispositivo y la aplicación.',
       'Desactiva la firma a ciegas por defecto para bloquear aprobaciones inesperadas.',
       'Practica leyendo destinatario, importe y red en la pantalla del dispositivo antes de confirmar.',
     ],
@@ -216,7 +216,7 @@ export const recs4: Record<string, RecText> = {
   'separate-browser-profile': {
     title: 'Usa un perfil de navegador separado para banca y cripto',
     time: '~10 minutos',
-    need: 'Tu navegador de ordenador (Chrome, Brave, Firefox o Safari).',
+    need: 'Tu navegador de computadora (Chrome, Brave, Firefox o Safari).',
     why: 'El malware infostealer y las extensiones comprometidas roban cookies de sesión activas para saltarse el doble factor. Aislar banca y cripto en un perfil limpio sin extensiones corta ese ataque.',
     steps: [
       'Crea un perfil de navegador dedicado llamado Finanzas o Banca con un color distinto.',

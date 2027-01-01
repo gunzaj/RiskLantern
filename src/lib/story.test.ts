@@ -53,11 +53,36 @@ describe('"Your phone is stolen tonight"', () => {
     })
     const ids = (id: string) => moments.find((m) => m.id === id)!.tasks.map((a) => a.id)
     expect(ids('lock')).toEqual(['screen-lock'])
-    expect(ids('email')).toEqual(['mfa-email'])
+    // With the phone open, the lock comes first for email and money too.
+    expect(ids('email')).toEqual(['screen-lock', 'mfa-email'])
     expect(ids('sms')).toContain('kill-sms-2fa')
-    expect(ids('money')).toEqual(['money-mfa', 'money-alerts'])
+    expect(ids('money')).toEqual(['screen-lock', 'money-mfa', 'money-alerts'])
     expect(ids('photos')).toEqual(['device-backup'])
     expect(nextStoryStep(moments)!.id).toBe('screen-lock')
+  })
+
+  it('never calls email or money "stopped" while the phone itself has no lock', () => {
+    // Every habit in place, except the one the story asks about.
+    const plan = buildPlan(careful, 'en')
+    const open = storyMoments(plan, {}, 'no')
+    const of = (id: string, list = open) => list.find((m) => m.id === id)!
+    expect(of('lock').outcome).toBe('task')
+    for (const id of ['email', 'money']) {
+      expect(of(id).outcome, id).toBe('task')
+      expect(of(id).unlocked, id).toBe(true)
+      expect(of(id).tasks.map((a) => a.id), id).toEqual(['screen-lock'])
+    }
+    // Nothing is sent by text message, and the photos are backed up either way.
+    expect(of('sms').outcome).toBe('habit')
+    expect(of('photos').outcome).toBe('habit')
+    expect(nextStoryStep(open)!.id).toBe('screen-lock')
+
+    // Once the lock task is finished, the habits behind it count again.
+    const lock = [...plan.actions, ...plan.extras].find((a) => a.id === 'screen-lock')!
+    const locked = storyMoments(plan, setActionDone(lock, {}, true), 'no')
+    expect(locked.map((m) => m.outcome)).toEqual(['habit', 'habit', 'habit', 'habit', 'habit'])
+    // Without a plan there is no task to link, so it stays open.
+    expect(of('email', storyMoments(null, {}, 'no')).outcome).toBe('open')
   })
 
   it('updates once a linked task is finished', () => {
@@ -87,6 +112,11 @@ describe('lantern start glow', () => {
       expect(lanternLit(p, 1000, 1000)).toBeCloseTo(1)
       expect(lanternLit(p, 500, 1000)).toBeGreaterThan(lanternLit(p, 0, 1000))
     }
+    // An email with only a password sends no codes by text message, but that
+    // is not a protection.
+    const bare = buildPlan({ ...careful, email_mfa: ['none'] }, 'en').protections
+    expect(bare.find((p) => p.id === 'no-sms')!.inPlace).toBe(false)
+    expect(all.find((p) => p.id === 'no-sms')!.inPlace).toBe(true)
     // "Not sure" and partial answers are not protections.
     const unsure = buildPlan({ ...careful, updates: ['unsure'], device_backup: ['partial'], pm: ['some'] }, 'en').protections
     expect(unsure.filter((p) => p.inPlace).map((p) => p.id)).not.toEqual(expect.arrayContaining(['updates', 'device-backup', 'pm']))

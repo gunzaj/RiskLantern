@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildPlan, getAllUrgentActions } from './engine'
 import { filterSprintActions, setActionDone, sprintStats, threatStatus } from './progress'
 import { buildCheckupIcs } from './offlineExports'
+import { CHECKUP_AFTER_DAYS } from './checkupRhythm'
 import { RECS } from '../content/recommendations'
 import { DEMO_ANSWERS } from '../content/demo'
 import { LOCALES } from '../i18n/locales'
@@ -88,14 +89,18 @@ describe('V2 Arc: Before/After threat status transitions', () => {
   })
 })
 
-describe('V2 Arc: 6-month checkup .ics offline generator', () => {
-  it('produces a valid RFC 5545 VCALENDAR 6 months ahead with VALARM and zero em-dashes', () => {
+describe('V2 Arc: 90-day checkup .ics offline generator', () => {
+  it('produces a valid RFC 5545 VCALENDAR 90 days ahead, the same rhythm as the in-app check-up', () => {
     const plan = buildPlan(DEMO_ANSWERS)
     const fixedNow = new Date('2027-01-01T08:00:00Z')
     const ics = buildCheckupIcs(plan, 'en', fixedNow)
     expect(ics).toContain('BEGIN:VCALENDAR')
     expect(ics).toContain('BEGIN:VEVENT')
-    expect(ics).toContain('DTSTART:20270701T100000Z')
+    // 1 January plus 90 days.
+    expect(ics).toContain('DTSTART:20270401T100000Z')
+    expect(CHECKUP_AFTER_DAYS).toBe(90)
+    expect(ics).toContain('90-day')
+    expect(ics).not.toMatch(/6.month/i)
     expect(ics).toContain('BEGIN:VALARM')
     expect(ics).toContain('END:VCALENDAR')
     expect(ics).not.toContain('\u2014')

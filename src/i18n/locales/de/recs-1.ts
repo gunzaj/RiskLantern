@@ -6,9 +6,9 @@ export const recs1: Record<string, RecText> = {
     time: 'ein bis zwei Stunden',
     need: 'Stift und Papier, dein Handy und dein Computer und ein bis zwei Stunden Zeit. Versuch nicht, alles auf einmal umzuziehen.',
     warning:
-      'Schreib dein Master-Passwort auf Papier, bevor du es irgendwo eintippst. Die meisten Passwortmanager können es nicht für dich zurücksetzen – das ist Absicht.',
+      'Schreib dein Master-Passwort auf Papier, bevor du es irgendwo eintippst. Die meisten Passwortmanager können es nicht für dich zurücksetzen. Das ist Absicht.',
     toolsTitle: 'Wähle einen Passwortmanager',
-    why: 'Wiederverwendete Passwörter sind der Grund, warum aus einer geleakten Datenbank zehn geknackte Konten werden. Ein Passwortmanager erstellt und merkt sich für jede Website ein eigenes Passwort, und seine Autofill-Funktion füllt auf Phishing-Seiten mit täuschend ähnlicher Adresse nichts aus – er ist also auch ein Schutz gegen Phishing. Fairerweise gesagt: Der Umstieg ist echte Arbeit. Rechne mit ein bis zwei Stunden, um ihn zu installieren, deine wichtigsten Passwörter zu ändern und dich ans Autofill zu gewöhnen.',
+    why: 'Wiederverwendete Passwörter sind der Grund, warum aus einer geleakten Datenbank zehn geknackte Konten werden. Ein Passwortmanager erstellt und merkt sich für jede Website ein eigenes Passwort, und seine Autofill-Funktion füllt auf Phishing-Seiten mit täuschend ähnlicher Adresse nichts aus. Er ist also auch ein Schutz gegen Phishing. Fairerweise gesagt: Der Umstieg ist echte Arbeit. Rechne mit ein bis zwei Stunden, um ihn zu installieren, deine wichtigsten Passwörter zu ändern und dich ans Autofill zu gewöhnen.',
     steps: [
       'Wähle einen aus: Bitwarden, Proton Pass, 1Password oder Heylogin.',
       'Installiere die Browser-Erweiterung und die Handy-App und lege deinen Tresor an.',
@@ -37,7 +37,7 @@ export const recs1: Record<string, RecText> = {
       },
       {
         q: 'Was, wenn ich das Master-Passwort vergesse?',
-        a: 'Die meisten Passwortmanager können es nicht wiederherstellen – genau das hält den Tresor sicher. Deshalb schreibst du es auf Papier und bewahrst es zu Hause an einem sicheren Ort auf.',
+        a: 'Die meisten Passwortmanager können es nicht wiederherstellen. Genau das hält den Tresor sicher. Deshalb schreibst du es auf Papier und bewahrst es zu Hause an einem sicheren Ort auf.',
       },
     ],
     lookFor: [
@@ -211,7 +211,7 @@ export const recs1: Record<string, RecText> = {
     title: "Schütze deine Handynummer mit einer PIN bei deinem Mobilfunkanbieter",
     time: '~10 Minuten',
     need: 'Die App oder Servicenummer deines Mobilfunkanbieters und deine Anmeldedaten oder dein Ausweis.',
-    why: 'Ein Kundenkennwort beim Mobilfunkanbieter (bzw. eine Portierungssperre) macht es einem Betrüger viel schwerer, deine Nummer auf seine SIM-Karte zu übertragen – der Mechanismus hinter SIM-Swapping-Angriffen. Das ist ein fünfminütiger Anruf oder eine Einstellung in der App.',
+    why: 'Ein Kundenkennwort beim Mobilfunkanbieter (bzw. eine Portierungssperre) macht es einem Betrüger viel schwerer, deine Nummer auf seine SIM-Karte zu übertragen, und genau das ist der Mechanismus hinter SIM-Swapping-Angriffen. Das ist ein fünfminütiger Anruf oder eine Einstellung in der App.',
     steps: [
       'Such nach „[dein Anbieter] Kundenkennwort“ oder „Portierungssperre“.',
       'Lege über die App oder die Service-Hotline ein starkes Kundenkennwort fest.',

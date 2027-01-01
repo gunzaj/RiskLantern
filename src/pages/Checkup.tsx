@@ -2,7 +2,16 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import type { Answers as AnswerMap, Question } from '../lib/types'
 import { normalizeSelection, visibleQuestions } from '../lib/questions'
-import { clearChange, commitAnswers, load, markChecked } from '../lib/storage'
+import {
+  clearChange,
+  clearCheckupDraft,
+  commitAnswers,
+  load,
+  loadCheckupDraft,
+  markChecked,
+  saveCheckupDraft,
+} from '../lib/storage'
+import { toast } from '../lib/toast'
 import { isEmptyChange, type PlanChange } from '../lib/update'
 import { usePageTitle } from '../lib/usePageTitle'
 import { AnswerQuestion } from '../components/AnswerQuestion'
@@ -41,10 +50,24 @@ export default function Checkup() {
   const { t, locale } = useT()
   usePageTitle(t('checkup.title'))
   const [saved] = useState(() => load().answers)
-  const [answers, setAnswers] = useState<AnswerMap>(saved)
-  const [step, setStep] = useState(0)
-  const [choice, setChoice] = useState<Partial<Record<TopicId, 'same' | 'changed'>>>({})
+  // A check-up left midway is picked up where it stopped, edits included.
+  const [draft] = useState(() => loadCheckupDraft())
+  const [answers, setAnswers] = useState<AnswerMap>(draft?.answers ?? saved)
+  const [step, setStep] = useState(draft?.step ?? 0)
+  const [choice, setChoice] = useState<Partial<Record<TopicId, 'same' | 'changed'>>>(draft?.choice ?? {})
   const [result, setResult] = useState<PlanChange | null>(null)
+
+  useEffect(() => {
+    if (draft && (draft.step > 0 || Object.keys(draft.choice).length > 0)) toast(t('answers.restored'))
+    // Once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const started = step > 0 || Object.keys(choice).length > 0 || answers !== (draft?.answers ?? saved)
+  useEffect(() => {
+    if (result) clearCheckupDraft()
+    else if (started) saveCheckupDraft({ answers, step, choice })
+  }, [answers, step, choice, result, started])
 
   const visible = useMemo(() => visibleQuestions(answers, locale), [answers, locale])
   const savedVisible = useMemo(() => new Set(visibleQuestions(saved, locale).map((q) => q.id)), [saved, locale])

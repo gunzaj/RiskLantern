@@ -1,4 +1,5 @@
 import type { PlanResult } from './types'
+import { CHECKUP_AFTER_DAYS } from './checkupRhythm'
 import { SITE_HOST } from './site'
 import { getLocale, t, type Locale } from '../i18n'
 import { visualLit } from './lantern'
@@ -28,7 +29,7 @@ function escapeIcsText(text: string): string {
     .replace(/,/g, '\\,')
 }
 
-/** Generate a pure client-side RFC 5545 .ics calendar reminder for a 6-month
+/** Generate a pure client-side RFC 5545 .ics calendar reminder for the 90-day
  *  security checkup. Contains zero personal answers or sensitive data. */
 export function buildCheckupIcs(
   plan: PlanResult,
@@ -36,7 +37,8 @@ export function buildCheckupIcs(
   now: Date = new Date(),
 ): string {
   const start = new Date(now.getTime())
-  start.setUTCMonth(start.getUTCMonth() + 6)
+  // The same rhythm as the check-up the app offers.
+  start.setUTCDate(start.getUTCDate() + CHECKUP_AFTER_DAYS)
   start.setUTCHours(10, 0, 0, 0)
   const end = new Date(start.getTime() + 30 * 60 * 1000)
 
@@ -234,9 +236,12 @@ export function renderScoreCardCanvas(opts: ScoreCardOptions): HTMLCanvasElement
     ctx.fillText(text, rx, top + index * 38)
   })
   // The same risk statuses and protections the plan page shows, as counts.
+  // Longer translations shrink to fit the column instead of running into the margin.
   ctx.fillStyle = '#5e574e'
-  ctx.font = '500 24px system-ui, -apple-system, sans-serif'
   ;(opts.statusLines ?? []).slice(0, 2).forEach((text, index) => {
+    let size = 24
+    do ctx.font = `500 ${size}px system-ui, -apple-system, sans-serif`
+    while (ctx.measureText(text).width > W - 76 - rx && --size > 16)
     ctx.fillText(text, rx, top + lines.length * 38 + 2 + index * 32)
   })
 

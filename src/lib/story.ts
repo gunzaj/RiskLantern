@@ -19,6 +19,9 @@ export interface Moment {
   tasks: PlannedAction[]
   /** Nothing to take here (no money accounts). */
   notApplicable?: boolean
+  /** Open only because the phone itself is unlocked: a phone in the thief's
+   *  hand is already signed in to email and the bank, and shows the codes. */
+  unlocked?: boolean
 }
 
 export function storyMoments(
@@ -63,7 +66,18 @@ export function storyMoments(
 
   const photos = decide('photos', inPlace('device-backup') || finished('device-backup'), open('device-backup'))
 
-  return [lock, email, sms, money, photos]
+  // With no screen lock, the thief holds a phone that is already signed in and
+  // that receives the login codes itself. A second lock on email or on a money
+  // account cannot stop them from there, so those moments stay open until the
+  // phone has a lock, whatever else is in place.
+  const phoneOpen = screenLock === 'no' && !finished('screen-lock')
+  const behindLock = (m: Moment): Moment => {
+    if (!phoneOpen || m.notApplicable) return m
+    const tasks = [...lock.tasks, ...m.tasks.filter((a) => !lock.tasks.includes(a))]
+    return { ...m, outcome: tasks.length > 0 ? 'task' : 'open', tasks, unlocked: true }
+  }
+
+  return [lock, behindLock(email), sms, behindLock(money), photos]
 }
 
 /** The one thing to do next: the first task that stops a moment. */

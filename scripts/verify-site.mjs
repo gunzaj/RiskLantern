@@ -1096,6 +1096,11 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
       check('C', 'No extra step needed says why', layout.statuses.every((r) => r.status !== 'no-step' || r.why),
         label + ': ' + JSON.stringify(layout.statuses.filter((r) => r.status === 'no-step')))
 
+      if (viewport.width >= 960) {
+        const sidePills = await page.locator('[data-desktop-arc-panel] .risk-status-pill').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)))
+        check('C', 'Side panel status labels stay on one line', sidePills.length === 5 && sidePills.every((h) => h > 0 && h <= 28), label + ': heights ' + JSON.stringify(sidePills))
+      }
+
       stage = 'protections and more steps'
       await page.locator('[data-protections] > summary').click()
       await inspect(page, lang, label + ' protections open')
@@ -1189,6 +1194,10 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
           await page.waitForSelector('.task-check')
         }
         const has = (sel) => page.locator(sel).count().then((n) => n > 0)
+        const download = async (sel) => {
+          const [file] = await Promise.all([page.waitForEvent('download'), page.locator(sel).click()])
+          return fs.readFileSync(await file.path(), 'utf8')
+        }
 
         // A plan saved before the follow-up questions existed: an old incident
         // is not an emergency, and a calm prompt asks where the words were typed.
@@ -1205,6 +1214,15 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
         check('C', 'Old incidents are not emergencies', !(await has('[data-act-now-strip] [data-check="account-hacked"]')), label + ': an incident older than 30 days is in "Act right now"')
         check('C', 'Typed recovery words get a calm follow-up prompt', !(await has('[data-seed-prompt]')), label + ': prompt shown although the follow-up is answered')
         await inspect(page, lang, label + ' urgent crypto plan')
+        const savedFile = await download('[data-save-plan="true"]')
+        check('C', 'Saved file carries the urgent steps', savedFile.includes('data-id="seed-compromised"') && savedFile.includes('class="urgent"'),
+          label + ': the saved plan leaves out the urgent wallet move')
+        check('C', 'Saved file carries the urgent steps', savedFile.includes('id="risklantern-plan-data"') && !savedFile.includes('\u2014'),
+          label + ': the saved plan has no restore data, or contains an em-dash')
+        const ics = await download('[data-export-ics="true"]')
+        const start = /DTSTART:(\d{4})(\d{2})(\d{2})T/.exec(ics)
+        const days = start ? (Date.UTC(+start[1], +start[2] - 1, +start[3]) - Date.now()) / 864e5 : -1
+        check('C', 'Calendar reminder and in-app check-up share the 90-day rhythm', days > 88 && days < 91, label + ': reminder is ' + Math.round(days) + ' days ahead')
 
         stage = 'saved plan with a recent incident'
         await openPlan('recent', { answers: { ...DEMO, past_incidents: ['hacked', 'breach'], incident_recent: ['hacked'] } })
@@ -1218,6 +1236,11 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
         const kept = await requireKnob('finished task with matching answer')
         check('C', 'Honest answers keep earned points', kept > 0, label + ': score is ' + kept + ' after the answer was updated to match a finished task')
 
+        stage = 'protections that count'
+        await openPlan('bare-email', { answers: { ...DEMO, email_mfa: ['none'] } })
+        check('C', 'No-text-codes credit needs a second lock on email', await has('[data-protection="no-sms"][data-in-place="false"]'), label + ': an email with only a password is credited for "no text-message codes"')
+        await openPlan('honest', { answers: { ...DEMO, pm: ['all'] }, done: pmDone })
+
         // The story with a real plan behind it: open moments link to their task.
         stage = 'what if story with a plan'
         await navigate(page, lang, 'whatif')
@@ -1229,6 +1252,12 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
         check('C', 'What-if story links open moments to their task',
           linked.length > 0 && linked.every((href) => /#\/plan\?task=/.test(href)) && linked[0].endsWith('screen-lock'),
           label + ': ' + JSON.stringify(linked))
+        // This plan has a second lock on email. With no screen lock on the
+        // phone, that moment must still not read as "stopped".
+        const emailMoment = await page.locator('[data-moment="email"]').evaluate((el) => ({
+          outcome: el.getAttribute('data-outcome'), first: el.querySelector('[data-story-task]')?.getAttribute('href') || '',
+        }))
+        check('C', 'An unlocked phone leaves email open in the story', emailMoment.outcome === 'task' && emailMoment.first.endsWith('screen-lock'), label + ': ' + JSON.stringify(emailMoment))
         await inspect(page, lang, label + ' what if story with tasks')
         await page.evaluate(() => localStorage.removeItem('risklantern.whatif.v1'))
 
@@ -1246,6 +1275,15 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
           }
           await page.locator('[data-checkup-choice="same"]').click()
           await page.locator('[data-checkup-next="true"]').click()
+          if (asked === 0) {
+            // Leaving midway and coming back picks up at the same question.
+            const reached = await page.locator('[data-checkup-topic]').getAttribute('data-checkup-topic')
+            await navigate(page, lang, 'help')
+            await navigate(page, lang, 'checkup')
+            await page.waitForSelector('[data-checkup-topic]')
+            const resumed = await page.locator('[data-checkup-topic]').getAttribute('data-checkup-topic')
+            check('C', 'A check-up left midway is kept', reached === 'devices' && resumed === reached, label + ': left at ' + reached + ', came back to ' + resumed)
+          }
         }
         const outcome = await page.locator('[data-checkup-result]').getAttribute('data-checkup-result').catch(() => null)
         check('C', 'Check-up asks at most six questions and ends with a result', asked <= 6 && outcome === 'nothing', label + ': ' + asked + ' questions, result ' + outcome)
@@ -1265,7 +1303,8 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
         const refused = await page.evaluate(() => ({ stored: localStorage.getItem('risklantern.v1'), ran: window.__pwned, hash: location.hash }))
         check('C', 'Foreign files are refused safely', refused.stored === null && refused.ran === undefined && !refused.hash.startsWith('#/plan'), label + ': ' + JSON.stringify(refused))
         await inspect(page, lang, label + ' restore refused')
-        const payload = { app: 'risklantern', schema: 2, savedAt: 1, answers: { ...DEMO, bogus: ['x'] }, basis: DEMO, done: { ...pmDone, 'no-such-task': true } }
+        const builtAt = Date.now() - 100 * 864e5
+        const payload = { app: 'risklantern', schema: 2, savedAt: 1, createdAt: builtAt, answers: { ...DEMO, bogus: ['x'] }, basis: DEMO, done: { ...pmDone, 'no-such-task': true } }
         const saved = '<!doctype html><title>RiskLantern</title><script type="application/json" id="risklantern-plan-data">' + JSON.stringify(payload) + '</' + 'script>'
         await page.setInputFiles('[data-restore-input="true"]', fileOf('risklantern-plan.html', saved))
         await page.waitForFunction(() => location.hash.startsWith('#/plan') && !!document.querySelector('.task-check'))
@@ -1273,6 +1312,7 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
         check('C', 'A saved plan file restores answers and progress',
           !!restored && restored.answers.pm[0] === 'some' && !('bogus' in restored.answers) && restored.done['password-manager'] === true && !('no-such-task' in restored.done),
           label + ': ' + JSON.stringify(restored && { answers: Object.keys(restored.answers).length, done: Object.keys(restored.done).length }))
+        check('C', 'A restored plan keeps its dates', !!restored && restored.createdAt === builtAt, label + ': createdAt ' + (restored && restored.createdAt) + ', expected ' + builtAt)
         await page.setInputFiles('[data-restore-input="true"]', fileOf('risklantern-plan.html', saved))
         await page.waitForSelector('[role="alertdialog"]')
         check('C', 'Restoring over a plan asks first', true)

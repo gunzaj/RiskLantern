@@ -433,16 +433,21 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
 
   const handleExportHtml = useCallback(() => {
     void import('../lib/export').then(({ exportReport }) =>
-      exportReport(plan, done, locale, isDemo ? undefined : { answers, basis }),
+      exportReport(
+        plan,
+        done,
+        locale,
+        isDemo ? undefined : { answers, basis, createdAt: saved.createdAt, checkedAt: saved.checkedAt },
+      ),
     )
-  }, [plan, done, locale, answers, basis, isDemo])
+  }, [plan, done, locale, answers, basis, isDemo, saved])
 
   const topThreats = plan.threats.slice(0, TOP_RISKS)
   const coveredCount = topThreats.filter(({ threat }) => threatStatus(plan, threat.id, done).status === 'covered').length
 
   const handleDownloadIcs = useCallback(() => {
     const ics = buildCheckupIcs(plan, locale)
-    downloadBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'risklantern-6-month-checkup.ics')
+    downloadBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'risklantern-90-day-checkup.ics')
     toast(t('plan.exports.icsToast'))
   }, [plan, locale, t])
 
@@ -1215,7 +1220,7 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
 
               <section className="no-print mt-8 border-t border-line pt-6">
                 <div className="flex flex-wrap gap-3">
-                  <Button variant="secondary" onClick={handleExportHtml}>
+                  <Button variant="secondary" onClick={handleExportHtml} data-save-plan="true">
                     <Icon name="download" className="icon-sm" />
                     {t('plan.save')}
                   </Button>
@@ -1301,7 +1306,7 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
                 return (
                   <li
                     key={threat.id}
-                    className={`flex items-center justify-between gap-2 rounded-control px-1.5 py-1 text-caption${isPreview ? ' bg-good-bg' : ''}`}
+                    className={`risk-side-row rounded-control px-1.5 py-1 text-caption${isPreview ? ' bg-good-bg' : ''}`}
                   >
                     <span className="risk-side-name min-w-0 font-medium text-ink">{threat.name}</span>
                     <StatusPill status={st.status} />

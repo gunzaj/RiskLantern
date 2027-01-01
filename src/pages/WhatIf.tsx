@@ -59,6 +59,7 @@ export default function WhatIf() {
 
   const text = (m: Moment): string => {
     if (m.notApplicable) return t('whatif.money.na')
+    if (m.unlocked) return t('whatif.unlocked')
     if (m.id === 'lock' && m.outcome !== 'habit') {
       return story.screenLock === 'no' ? t('whatif.lock.task') : t('whatif.lock.open')
     }
