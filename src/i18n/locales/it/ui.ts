@@ -156,6 +156,7 @@ export const ui: Record<UiKey, string> = {
   'task.tools': 'Strumenti',
   'task.builtIn': 'Opzioni già integrate',
   'task.goodPick': 'Buona prima scelta',
+  'task.trezorDisclosure': 'Nota: il creatore di RiskLantern lavora in Trezor.',
   'task.lookFor': 'Come riconoscerne uno affidabile',
   'task.stepByStep': 'Passo dopo passo',
   'task.howTo': 'Come si fa',
