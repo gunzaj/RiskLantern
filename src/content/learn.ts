@@ -786,7 +786,7 @@ export const LEARN_TOPICS: LearnTopic[] = [
       { name: 'Cryptosteel', url: 'https://cryptosteel.com', note: 'Stamped metal backup plate.' },
       { name: 'Billfodl', url: 'https://billfodl.com', note: 'Another durable metal backup.' },
     ],
-    actions: ['backup-fix', 'test-recovery', 'metal-backup', 'get-hww', 'passphrase', 'slip39'],
+    actions: ['backup-fix', 'test-recovery', 'metal-backup', 'get-hww', 'passphrase', 'slip39', 'wallet-migrate', 'seed-compromised'],
     related: ['hardware-wallet', 'backup-testing', 'passphrase'],
   },
   {

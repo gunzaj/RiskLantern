@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   coveredThreats,
+  threatStatus,
   earnedPoints,
   isActionDone,
   setActionDone,
@@ -119,6 +120,12 @@ describe('coveredThreats', () => {
     covered: [],
     skipped: [],
     moreCount: 0,
+  extras: [],
+  protections: [],
+  skipAdvice: [],
+  reveal: { kind: 'top', risk: '' },
+  seedFollowUp: false,
+  noStep: {},
       urgentActions: [],
     threats: [
       {
@@ -147,5 +154,52 @@ describe('coveredThreats', () => {
   it('does not mark a threat with no defenders', () => {
     const noDefenders: PlanResult = { ...plan, actions: [] }
     expect(coveredThreats(noDefenders, {})).toEqual({ phishing: false })
+  })
+})
+
+describe('threatStatus', () => {
+  const a: PlannedAction = { ...noSubs, id: 'a', threats: ['phishing'], points: 50 }
+  const b: PlannedAction = { ...noSubs, id: 'b', threats: ['phishing'], points: 50 }
+  const base: PlanResult = {
+    tier: 0,
+    tierName: '',
+    tierSummary: '',
+    personas: [],
+    worries: [],
+    covered: [],
+    skipped: [],
+    moreCount: 0,
+    extras: [],
+    protections: [],
+    skipAdvice: [],
+    reveal: { kind: 'top', risk: '' },
+    seedFollowUp: false,
+    noStep: {},
+    urgentActions: [],
+    threats: [],
+    actions: [a, b],
+  }
+  const habit = { id: 'pm' as const, inPlace: true, threats: ['phishing'] }
+
+  it('needs work while no habit is in place and no linked task is done', () => {
+    expect(threatStatus(base, 'phishing', {}).status).toBe('needs-work')
+  })
+
+  it('is partly covered once a task is done or a habit is in place, with steps remaining', () => {
+    expect(threatStatus(base, 'phishing', { a: true }).status).toBe('partly')
+    expect(threatStatus({ ...base, protections: [habit] }, 'phishing', {}).status).toBe('partly')
+  })
+
+  it('is covered when no steps remain and something protects', () => {
+    expect(threatStatus(base, 'phishing', { a: true, b: true }).status).toBe('covered')
+    expect(threatStatus({ ...base, actions: [], protections: [habit] }, 'phishing', {}).status).toBe('covered')
+  })
+
+  it('says no step is needed when nothing fits and nothing is in place', () => {
+    expect(threatStatus({ ...base, actions: [] }, 'phishing', {}).status).toBe('no-step')
+    // A habit that is not in place does not count.
+    expect(
+      threatStatus({ ...base, actions: [], protections: [{ ...habit, inPlace: false }] }, 'phishing', {}).status,
+    ).toBe('no-step')
   })
 })

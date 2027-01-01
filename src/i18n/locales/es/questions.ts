@@ -65,6 +65,16 @@ export const questions: Record<string, QuestionText> = {
       nothing: { label: 'No, nada de esto' },
     },
   },
+  incident_recent: {
+    title: '¿Cuáles de estas cosas pasaron en los últimos 30 días?',
+    help: 'Lo reciente pone pasos urgentes al principio de tu plan. Los incidentes más antiguos siguen contando para tus riesgos.',
+    options: {
+      phished: { label: 'Me engañaron con una estafa o un mensaje falso' },
+      hacked: { label: 'Alguien entró en una de mis cuentas' },
+      stolen: { label: 'Me robaron el teléfono, la computadora o la cartera' },
+      none: { label: 'Ninguna, fue hace más tiempo' },
+    },
+  },
   family: {
     title: 'Si te pasara algo, ¿otra persona tendría que poder acceder a tu dinero o a tus cuentas?',
     help: 'Por ejemplo tu pareja, tus hijos u otros familiares.',
@@ -199,6 +209,17 @@ export const questions: Record<string, QuestionText> = {
     options: {
       never: { label: 'No, nunca' },
       typed: { label: 'Sí, al menos una vez' },
+      unsure: { label: 'No lo sé' },
+    },
+  },
+  seed_where: {
+    title: '¿Dónde las tecleaste?',
+    help: 'Marca todos los sitios que correspondan. Si no sabes con seguridad si alguna vez las tecleaste, marca dónde pudo haber pasado. Configurar una aplicación de cartera con sus propias palabras es normal. En cualquier otro sitio, no lo es.',
+    options: {
+      'hot-app': { label: 'En la aplicación de cartera a la que pertenecen esas palabras', hint: 'Para configurar o restaurar una cartera en una aplicación: MetaMask, Trust Wallet, Phantom…' },
+      'hw-device': { label: 'Las palabras de mi cartera de hardware, en un teléfono o una computadora', hint: 'Por ejemplo, para «importarla» o «sincronizarla» en una aplicación' },
+      site: { label: 'En un sitio web, un formulario o un chat', hint: 'También un chat de «soporte», un correo o una ventana emergente' },
+      shared: { label: 'Se las di o se las envié a alguien', hint: 'También al «personal de soporte» o a alguien que se ofreció a ayudar' },
       unsure: { label: 'No lo sé' },
     },
   },

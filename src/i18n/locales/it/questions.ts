@@ -65,6 +65,16 @@ export const questions: Record<string, QuestionText> = {
       nothing: { label: 'No, nessuna di queste' },
     },
   },
+  incident_recent: {
+    title: 'Quali di queste cose sono successe negli ultimi 30 giorni?',
+    help: 'Se è successo di recente, il tuo piano mette in cima dei passi urgenti. Anche gli episodi più vecchi contano comunque per i tuoi rischi.',
+    options: {
+      phished: { label: 'Sono caduto in una truffa o in un messaggio falso' },
+      hacked: { label: 'Qualcuno è entrato in un mio account' },
+      stolen: { label: 'Mi hanno rubato il telefono, il computer o il portafoglio' },
+      none: { label: 'Nessuna, è successo più tempo fa' },
+    },
+  },
   family: {
     title: 'Se ti succedesse qualcosa, qualcun altro avrebbe bisogno di arrivare ai tuoi soldi o ai tuoi account?',
     help: 'Per esempio il partner, i figli o altri familiari.',
@@ -199,6 +209,17 @@ export const questions: Record<string, QuestionText> = {
     options: {
       never: { label: 'No, mai' },
       typed: { label: 'Sì, almeno una volta' },
+      unsure: { label: 'Non lo so' },
+    },
+  },
+  seed_where: {
+    title: 'Dove le hai scritte?',
+    help: 'Seleziona tutti i posti che corrispondono. Se non sai con certezza di averle mai digitate, seleziona dove potrebbe essere successo. Configurare un’app wallet con le sue parole è normale. Scriverle in qualsiasi altro posto non lo è.',
+    options: {
+      'hot-app': { label: 'Nell’app wallet a cui appartengono quelle parole', hint: 'Per configurare o ripristinare un’app wallet: MetaMask, Trust Wallet, Phantom…' },
+      'hw-device': { label: 'Le parole del mio hardware wallet, su un telefono o un computer', hint: 'Per esempio per «importarlo» o «sincronizzarlo» in un’app' },
+      site: { label: 'In un sito web, un modulo o una chat', hint: 'Anche una chat di «assistenza», un’email o una finestra pop-up' },
+      shared: { label: 'Le ho date o inviate a qualcuno', hint: 'Anche a un «addetto dell’assistenza» o a qualcuno che mi aiutava' },
       unsure: { label: 'Non lo so' },
     },
   },

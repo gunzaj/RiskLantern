@@ -68,14 +68,20 @@ describe('content integrity', () => {
   })
 
   it('offers each incident playbook only when that incident happened', () => {
-    const shows = (id: string, incident: string) =>
-      RECS.find((r) => r.id === id)!.show!(computeFlags({ past_incidents: [incident] }))
+    const shows = (id: string, incident: string, recent: string[] = [incident]) =>
+      RECS.find((r) => r.id === id)!.show!(computeFlags({ past_incidents: [incident], incident_recent: recent }))
     expect(shows('account-hacked', 'hacked')).toBe(true)
     expect(shows('account-hacked', 'nothing')).toBe(false)
     expect(shows('lost-phone', 'stolen')).toBe(true)
     expect(shows('lost-phone', 'nothing')).toBe(false)
     expect(shows('money-taken', 'phished')).toBe(true)
     expect(shows('money-taken', 'nothing')).toBe(false)
+    // Only a recent incident is an emergency: an old one, or a saved plan
+    // that was never asked, gets no urgent playbook.
+    for (const [id, incident] of [['account-hacked', 'hacked'], ['lost-phone', 'stolen'], ['money-taken', 'phished']]) {
+      expect(shows(id, incident, ['none']), id).toBe(false)
+      expect(shows(id, incident, []), id).toBe(false)
+    }
   })
 
   it('offers the travel device task to frequent travellers with or without crypto', () => {

@@ -10,6 +10,8 @@ const Assessment = lazy(() => import('./pages/Assessment'))
 const Plan = lazy(() => import('./pages/Plan'))
 const Answers = lazy(() => import('./pages/Answers'))
 const Help = lazy(() => import('./pages/Help'))
+const Checkup = lazy(() => import('./pages/Checkup'))
+const WhatIf = lazy(() => import('./pages/WhatIf'))
 const Learn = lazy(() => import('./pages/Learn'))
 const LearnTopic = lazy(() => import('./pages/LearnTopic'))
 const NotFound = lazy(() => import('./pages/NotFound'))
@@ -42,6 +44,8 @@ export default function App() {
             <Route path="/answers" element={<Answers />} />
             <Route path="/sample" element={<Plan key="sample" demo={DEMO_ANSWERS} />} />
             <Route path="/help" element={<Help />} />
+            <Route path="/checkup" element={<Checkup />} />
+            <Route path="/whatif" element={<WhatIf />} />
             <Route path="/learn" element={<Learn />} />
             <Route path="/learn/:id" element={<LearnTopic />} />
             <Route path="*" element={<NotFound />} />

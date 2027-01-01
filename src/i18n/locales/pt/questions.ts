@@ -65,6 +65,16 @@ export const questions: Record<string, QuestionText> = {
       nothing: { label: 'Não, nada disso' },
     },
   },
+  incident_recent: {
+    title: 'Quais destas coisas aconteceram nos últimos 30 dias?',
+    help: 'Algo recente coloca passos urgentes no topo do seu plano. O que aconteceu há mais tempo continua contando para os seus riscos.',
+    options: {
+      phished: { label: 'Caí em um golpe ou em uma mensagem falsa' },
+      hacked: { label: 'Alguém entrou em uma das minhas contas' },
+      stolen: { label: 'Roubaram meu celular, meu computador ou minha carteira' },
+      none: { label: 'Nenhuma delas, foi há mais tempo' },
+    },
+  },
   family: {
     title: 'Se algo acontecesse com você, outra pessoa precisaria ter acesso ao seu dinheiro ou às suas contas?',
     help: 'Por exemplo, seu companheiro ou companheira, seus filhos ou outros familiares.',
@@ -199,6 +209,17 @@ export const questions: Record<string, QuestionText> = {
     options: {
       never: { label: 'Não, nunca' },
       typed: { label: 'Sim, pelo menos uma vez' },
+      unsure: { label: 'Não tenho certeza' },
+    },
+  },
+  seed_where: {
+    title: 'Onde você digitou as palavras?',
+    help: 'Marque todos os lugares que se aplicam. Se você não tem certeza de já ter digitado, marque onde isso pode ter acontecido. Configurar um aplicativo de carteira com as palavras dele mesmo é normal. Em qualquer outro lugar, não é.',
+    options: {
+      'hot-app': { label: 'No aplicativo de carteira ao qual essas palavras pertencem', hint: 'Para configurar ou restaurar uma carteira em aplicativo: MetaMask, Trust Wallet, Phantom…' },
+      'hw-device': { label: 'As palavras da minha carteira de hardware, em um celular ou computador', hint: 'Por exemplo, para “importar” ou “sincronizar” a carteira em um aplicativo' },
+      site: { label: 'Em um site, em um formulário ou em um chat', hint: 'Vale também para um chat de “suporte”, um e-mail ou uma janela pop-up' },
+      shared: { label: 'Eu entreguei ou enviei as palavras para alguém', hint: 'Vale também para “atendentes de suporte” ou alguém que ofereceu ajuda' },
       unsure: { label: 'Não tenho certeza' },
     },
   },

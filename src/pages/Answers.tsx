@@ -1,17 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { Answers as AnswerMap, Question } from '../lib/types'
 import { normalizeSelection, relevantAnswers, visibleGroups } from '../lib/questions'
-import { clearAnswersDraft, load, loadAnswersDraft, save, saveAnswersDraft } from '../lib/storage'
+import { clearAnswersDraft, commitAnswers, load, loadAnswersDraft, saveAnswersDraft } from '../lib/storage'
 import { usePageTitle } from '../lib/usePageTitle'
 import { Button, Logo } from '../components/ui'
 import { Icon } from '../components/Icon'
-import { Check } from '../components/Check'
+import { AnswerQuestion } from '../components/AnswerQuestion'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { useT } from '../i18n'
 import { prefersReducedMotion } from '../lib/motion'
 import { toast } from '../lib/toast'
-import { onRovingKeys, rovingStart } from '../lib/useRoving'
 import '../styles/assessment.css'
 import '../styles/answers.css'
 
@@ -35,6 +34,7 @@ const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((
 export default function Answers() {
   const { t, locale } = useT()
   const navigate = useNavigate()
+  const location = useLocation()
   const [saved] = useState(() => load().answers)
   const [draft] = useState(() => loadAnswersDraft())
   const [answers, setAnswers] = useState<AnswerMap>(draft ?? saved)
@@ -63,6 +63,16 @@ export default function Answers() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Arriving for one question (the plan asks "where did you type them?"):
+  // bring it into view.
+  const focus = (location.state as { focus?: string } | null)?.focus
+  useEffect(() => {
+    if (!focus) return
+    const el = document.getElementById(`q-${focus}`)
+    el?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' })
+    el?.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true })
+  }, [focus])
+
   useEffect(() => {
     if (changed > 0) saveAnswersDraft(answers)
     else clearAnswersDraft()
@@ -85,7 +95,8 @@ export default function Answers() {
   function saveAll() {
     const cleaned = { ...answers }
     for (const q of questions) cleaned[q.id] = picked(q, answers)
-    save({ answers: cleaned, done: load().done })
+    // Finished tasks keep their points; the plan page says what changed.
+    commitAnswers(cleaned, locale)
     clearAnswersDraft()
     navigate('/plan')
   }
@@ -119,57 +130,15 @@ export default function Answers() {
               const values = picked(q, answers)
               const isMissing = mustAnswer(q) && values.length === 0
               const isNew = !before.has(q.id)
-              const tabStop = rovingStart(q.options.map((o) => values.includes(o.value)))
               return (
-                <div key={q.id} id={`q-${q.id}`} className={`ans-q${isMissing ? ' missing' : ''}${isNew ? ' new' : ''}`}>
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="font-sans text-body font-semibold tracking-normal">{q.title}</h3>
-                    {isNew && <span className="chip chip-accent">{t('answers.new')}</span>}
-                  </div>
-                  <p className={`mt-0.5 text-meta ${isMissing ? 'font-semibold text-accent-text' : 'text-muted'}`}>
-                    {isMissing
-                      ? t('answers.pick')
-                      : q.type === 'multi'
-                        ? t('assessment.hintMulti')
-                        : q.required
-                          ? t('assessment.hintRequired')
-                          : t('assessment.hintSingle')}
-                  </p>
-                  {/* One tab stop for the whole question; arrows move inside it. */}
-                  <div
-                    className="mt-3 grid gap-2 sm:grid-cols-2"
-                    role={q.type === 'multi' ? 'group' : 'radiogroup'}
-                    aria-label={q.title}
-                    onKeyDown={onRovingKeys}
-                  >
-                    {q.options.map((opt, oi) => {
-                      const on = values.includes(opt.value)
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          role={q.type === 'multi' ? 'checkbox' : 'radio'}
-                          aria-checked={on}
-                          data-roving
-                          tabIndex={oi === tabStop ? 0 : -1}
-                          onClick={() => toggle(q, opt.value)}
-                          className={`ans-opt${on ? ' is-on' : ''}`}
-                        >
-                          {opt.icon && <Icon name={opt.icon} className="ans-icon" />}
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-meta font-medium">{opt.label}</span>
-                            {opt.hint && <span className="block text-caption text-muted">{opt.hint}</span>}
-                          </span>
-                          {q.type === 'multi' ? (
-                            <Check checked={on} />
-                          ) : (
-                            <span aria-hidden="true" className={`radio-dot${on ? ' is-checked' : ''}`} />
-                          )}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
+                <AnswerQuestion
+                  key={q.id}
+                  q={q}
+                  values={values}
+                  missing={isMissing}
+                  isNew={isNew}
+                  onToggle={(value) => toggle(q, value)}
+                />
               )
             })}
           </section>

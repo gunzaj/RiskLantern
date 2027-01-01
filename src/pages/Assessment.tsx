@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { Answers } from '../lib/types'
 import { normalizeSelection, visibleGroups, visibleQuestions } from '../lib/questions'
-import { clearDraft, load, loadDraft, loadFull, save, saveDraft } from '../lib/storage'
+import { clearDraft, commitAnswers, load, loadDraft, saveDraft } from '../lib/storage'
 import { usePageTitle } from '../lib/usePageTitle'
 import { Brand, Button, HelpLink } from '../components/ui'
 import { Icon } from '../components/Icon'
@@ -12,7 +12,7 @@ import { LearnQuick } from '../components/LearnQuick'
 import { useT } from '../i18n'
 import { localizeLearnTopic } from '../i18n/content'
 import { BuildScreen, type BuildFacts } from '../components/BuildScreen'
-import { buildPlan } from '../lib/engine'
+import { TOP_RISKS, buildPlan } from '../lib/engine'
 import { LEARN_TOPICS, topicById } from '../lib/learn'
 import { prefersReducedMotion } from '../lib/motion'
 import { onRovingKeys, rovingStart } from '../lib/useRoving'
@@ -201,14 +201,15 @@ export default function Assessment() {
   // already made), so the plan page never depends on what the router carries.
   function startBuild(final: Answers) {
     clearDraft()
-    save({ answers: final, done: load().done })
+    commitAnswers(final, locale)
     // The build screen shows what the plan really holds.
-    const plan = buildPlan(final, locale, { full: loadFull() })
+    const stored = load()
+    const plan = buildPlan(stored.basis, locale, { done: stored.done, current: stored.answers })
     setBuilding({
-      risks: Math.min(3, plan.threats.length),
+      risks: Math.min(TOP_RISKS, plan.threats.length),
       steps: plan.actions.length,
-      // Three pieces of common advice are always on the skip list.
-      skips: 3 + plan.skipped.length,
+      // Exactly what the plan page lists under "What you can skip".
+      skips: plan.skipAdvice.length + plan.skipped.length,
     })
   }
 

@@ -1,0 +1,126 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { DEMO_ANSWERS } from '../content/demo'
+import { buildPlan } from './engine'
+import { buildReportHtml } from './export'
+import { setActionDone, threatStatus } from './progress'
+import { lanternLit } from './protections'
+import { FILE_MARKER, parsePlanFile } from './restore'
+
+describe('saved plan file', () => {
+  const plan = buildPlan(DEMO_ANSWERS, 'en')
+  const done = setActionDone(plan.actions[0], {}, true)
+  const html = buildReportHtml(plan, done, 1_800_000_000_000, 'en', { answers: DEMO_ANSWERS, basis: DEMO_ANSWERS })
+
+  it('restores answers, finished tasks and score from the file it saved', () => {
+    const result = parsePlanFile(html)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.plan.answers).toEqual(DEMO_ANSWERS)
+    expect(result.plan.basis).toEqual(DEMO_ANSWERS)
+    expect(result.plan.done).toEqual(done)
+    expect(result.skipped).toBe(0)
+    // Same answers and ticks give the same plan and the same score.
+    const again = buildPlan(result.plan.basis, 'en', { done: result.plan.done })
+    expect(again.actions.map((a) => a.id)).toEqual(plan.actions.map((a) => a.id))
+  })
+
+  it('says before saving what the file holds, and shows the lantern, protections and risk statuses', () => {
+    expect(html).toContain('This file holds your answers')
+    expect(html).toContain(`--lit:${lanternLit(plan.protections, plan.actions[0].points, 1000).toFixed(3)}`)
+    const inPlace = plan.protections.filter((p) => p.inPlace).length
+    expect(html).toContain(`${inPlace} of ${plan.protections.length} protections already in place`)
+    for (const { threat } of plan.threats.slice(0, 5)) {
+      expect(html).toContain(`data-risk="${threat.id}" data-status="${threatStatus(plan, threat.id, done).status}"`)
+    }
+    // The sample plan has no answers of the reader's to put in a file.
+    expect(buildReportHtml(plan, done, 1, 'en')).not.toContain(FILE_MARKER)
+  })
+
+  it('keeps only question ids, answer values and task ids it knows', () => {
+    const payload = {
+      app: 'risklantern',
+      schema: 1,
+      answers: { pm: ['all', '<img src=x onerror=alert(1)>'], nope: ['x'], email_mfa: 'app', updates: ['yes'] },
+      done: { 'password-manager': true, 'evil:0': true, 'updates-on': 'yes', __proto__: { polluted: true } },
+      basis: 7,
+    }
+    const result = parsePlanFile(JSON.stringify(payload))
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.plan.answers).toEqual({ pm: ['all'], updates: ['yes'] })
+    expect(result.plan.basis).toEqual(result.plan.answers)
+    expect(result.plan.done).toEqual({ 'password-manager': true })
+    // An older file: what no longer applies is counted, not silently dropped.
+    expect(result.skipped).toBe(3)
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+  })
+
+  it('fails safely, with a reason, on files that are damaged or not ours', () => {
+    const error = (text: string) => {
+      const r = parsePlanFile(text)
+      return r.ok ? 'ok' : r.error
+    }
+    expect(error('<html><body>My holiday photos</body></html>')).toBe('notOurs')
+    expect(error('{"app":"other","schema":2,"answers":{"pm":["all"]}}')).toBe('notOurs')
+    expect(error('not json at all')).toBe('notOurs')
+    // A plan saved before answers were stored in the file.
+    expect(error(buildReportHtml(plan, done, 1, 'en'))).toBe('old')
+    expect(error(html.replace('"answers":{', '"answers":{{'))).toBe('damaged')
+    expect(error('{"app":"risklantern","answers":{"pm":["all"]}}')).toBe('damaged')
+    expect(error('{"app":"risklantern","schema":2,"answers":{"zzz":["a"]}}')).toBe('empty')
+    expect(error('{"app":"risklantern","schema":2,"answers":[1,2]}')).toBe('empty')
+    expect(error('x'.repeat(5 * 1024 * 1024))).toBe('tooBig')
+  })
+
+  it('never reads script text from the file as data to run', () => {
+    const hostile = html.replace('</footer>', '</footer><script>window.pwned = true</script>')
+    const result = parsePlanFile(hostile)
+    expect(result.ok).toBe(true)
+    expect((globalThis as Record<string, unknown>).pwned).toBeUndefined()
+  })
+})
+
+describe('check-up timing', () => {
+  const memory = new Map<string, string>()
+  beforeEach(() => {
+    memory.clear()
+    ;(globalThis as Record<string, unknown>).localStorage = {
+      getItem: (k: string) => memory.get(k) ?? null,
+      setItem: (k: string, v: string) => memory.set(k, v),
+      removeItem: (k: string) => memory.delete(k),
+    }
+  })
+  const DAY = 24 * 60 * 60 * 1000
+
+  it('is offered 90 days after the plan was built or last checked, never before', async () => {
+    const store = await import('./storage')
+    const t0 = 1_800_000_000_000
+    store.save({ answers: DEMO_ANSWERS, done: {} }, t0)
+    expect(store.load().createdAt).toBe(t0)
+    expect(store.checkupDue(store.load(), t0 + 89 * DAY)).toBe(false)
+    expect(store.checkupDue(store.load(), t0 + 90 * DAY)).toBe(true)
+    // "Not now" holds for a week, and is kept through ordinary saves.
+    store.snoozeCheckup(t0 + 90 * DAY)
+    store.save({ answers: DEMO_ANSWERS, done: { 'password-manager': true } }, t0 + 91 * DAY)
+    expect(store.checkupDue(store.load(), t0 + 92 * DAY)).toBe(false)
+    expect(store.checkupDue(store.load(), t0 + 98 * DAY)).toBe(true)
+    store.markChecked(t0 + 100 * DAY)
+    expect(store.checkupDue(store.load(), t0 + 150 * DAY)).toBe(false)
+    expect(store.checkupDue(store.load(), t0 + 190 * DAY)).toBe(true)
+    // The date lives in this browser only, and goes with everything else.
+    store.clear()
+    expect(store.load().checkedAt).toBeUndefined()
+    expect(store.checkupDue(store.load(), t0 + 400 * DAY)).toBe(false)
+  })
+
+  it('reads a plan saved before this release without losing answers or progress', async () => {
+    const store = await import('./storage')
+    memory.set('risklantern.v1', JSON.stringify({ version: 2, answers: DEMO_ANSWERS, done: { 'money-alerts': true } }))
+    const loaded = store.load()
+    expect(loaded.answers).toEqual(DEMO_ANSWERS)
+    expect(loaded.basis).toEqual(DEMO_ANSWERS)
+    expect(loaded.done).toEqual({ 'money-alerts': true })
+    // No date yet: the check-up is not sprung on an old plan at once.
+    expect(store.checkupDue(loaded)).toBe(false)
+  })
+})

@@ -122,6 +122,7 @@ const PATHS = {
     </>
   ),
   download: <path d="M12 4v11M7 10.5l5 5 5-5M4.5 20h15" />,
+  upload: <path d="M12 15.5v-11M7 9l5-5 5 5M4.5 20h15" />,
   external: (
     <>
       <path d="M14 4h6v6M20 4l-9 9" />

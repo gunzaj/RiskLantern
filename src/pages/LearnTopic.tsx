@@ -6,7 +6,7 @@ import { LanguagePicker } from '../components/LanguagePicker'
 import { ScamSpotter } from '../components/ScamSpotter'
 import { useT, type UiKey } from '../i18n'
 import { localizeLearnTopic } from '../i18n/content'
-import { buildPlan } from '../lib/engine'
+import { savedPlanSteps } from '../lib/engine'
 import { load } from '../lib/storage'
 import { usePageTitle } from '../lib/usePageTitle'
 import {
@@ -51,11 +51,8 @@ function TopicBody({ topic, inPlan }: { topic: Topic; inPlan: boolean }) {
   const related = relatedTopics(topic, topics)
 
   const planActions = useMemo(() => {
-    const { answers } = load()
-    if (Object.keys(answers).length === 0) return []
-    const plan = buildPlan(answers, locale)
     const wanted = new Set(topic.actions ?? [])
-    return plan.actions.filter((a) => wanted.has(a.id))
+    return savedPlanSteps(load(), locale).filter((a) => wanted.has(a.id))
   }, [topic, locale])
 
   return (
@@ -229,9 +226,7 @@ export default function LearnTopic() {
   usePageTitle(topic ? topic.name : t('learn.notFoundTitle'))
 
   const inPlan = useMemo(() => {
-    const { answers } = load()
-    if (Object.keys(answers).length === 0) return false
-    const actions = buildPlan(answers, locale).actions.map((a) => a.id)
+    const actions = savedPlanSteps(load(), locale).map((a) => a.id)
     return topicIdsInPlan(actions).has(id)
   }, [id, locale])
 

@@ -4,7 +4,11 @@ import { milestoneLabel } from './milestones'
 import { buildLearnPrompt, threatNames } from './prompt'
 import { getLocale, t, tp, type Locale } from '../i18n'
 import { formatDuration } from './duration'
-import { earnedPoints, isActionDone } from './progress'
+import { earnedPoints, isActionDone, threatStatus } from './progress'
+import { lanternLit, startGlow } from './protections'
+import { FILE_MARKER, filePayload } from './restore'
+import { TOP_RISKS } from './engine'
+import type { Answers, ThreatStatus } from './types'
 
 function tierLevelName(plan: PlanResult, locale: Locale): string {
   return t(`tier.level.${plan.tier}`, undefined, locale)
@@ -136,6 +140,9 @@ export function buildReportHtml(
   done: Record<string, boolean>,
   exportedAt: number = Date.now(),
   locale: Locale = getLocale(),
+  /** The answers behind the plan. With them the file can be loaded back into
+   *  the app; without them (the sample plan) it is a checklist only. */
+  saved?: { answers: Answers; basis: Answers },
 ): string {
   const tr = (key: Parameters<typeof t>[0], vars?: Record<string, string | number>) => t(key, vars, locale)
   const date = new Date(exportedAt).toLocaleDateString(locale, {
@@ -144,13 +151,30 @@ export function buildReportHtml(
     day: 'numeric',
   })
 
-  const threats = plan.threats
-    .slice(0, 3)
+  const relevantKeys = new Set<string>()
+  plan.actions.forEach((a) => {
+    relevantKeys.add(a.id)
+    a.subtasks?.forEach((_s, i) => relevantKeys.add(`${a.id}:${i}`))
+  })
+  const carried = Object.fromEntries(
+    Object.entries(done).filter(([k, v]) => relevantKeys.has(k) && v),
+  )
+
+  // The same ranked risks and statuses as the plan page. The script in the
+  // file keeps the status in step as tasks are ticked.
+  const STATUSES: ThreatStatus[] = ['needs-work', 'partly', 'covered', 'no-step']
+  const topThreats = plan.threats.slice(0, TOP_RISKS)
+  const riskData = topThreats.map(({ threat }) => ({
+    id: threat.id,
+    habits: threatStatus(plan, threat.id, carried).habits,
+    actions: plan.actions.filter((a) => a.threats.includes(threat.id)).map((a) => a.id),
+  }))
+  const threats = topThreats
     .map(
       ({ threat, likelihood, impact }) => `
       <li>
         <strong>${esc(threat.name)}</strong>
-        <span class="chips"><span class="chip likely">${esc(tr(`risk.likely.${step3(likelihood)}` as Parameters<typeof t>[0]))}</span><span class="chip harm">${esc(tr(`risk.harm.${step3(impact)}` as Parameters<typeof t>[0]))}</span></span>
+        <span class="chips"><span class="chip status" data-risk="${esc(threat.id)}" data-status="${threatStatus(plan, threat.id, carried).status}">${esc(tr(`plan.threat.${threatStatus(plan, threat.id, carried).status}`))}</span><span class="chip likely">${esc(tr(`risk.likely.${step3(likelihood)}` as Parameters<typeof t>[0]))}</span><span class="chip harm">${esc(tr(`risk.harm.${step3(impact)}` as Parameters<typeof t>[0]))}</span></span>
       </li>`,
     )
     .join('')
@@ -184,15 +208,6 @@ ${plan.worries
 </details>`
     : ''
 
-  const relevantKeys = new Set<string>()
-  plan.actions.forEach((a) => {
-    relevantKeys.add(a.id)
-    a.subtasks?.forEach((_s, i) => relevantKeys.add(`${a.id}:${i}`))
-  })
-  const carried = Object.fromEntries(
-    Object.entries(done).filter(([k, v]) => relevantKeys.has(k) && v),
-  )
-
   // The score is written into the page itself, so the file never opens on a
   // made-up zero, even before its script has run or when it is only printed.
   const earned0 = earnedPoints(plan.actions, carried)
@@ -213,7 +228,25 @@ ${plan.worries
     stepsComplete: tr('task.progressDone', { done: '{done}', total: '{total}' }),
     valueText: tr('plan.score.valueText', { points: '{points}', max: MAX_POINTS }),
     reset: tr('export.js.reset'),
+    status: Object.fromEntries(STATUSES.map((st) => [st, tr(`plan.threat.${st}`)])),
   }
+  // Lantern brightness, as on the plan page: habits already in place light
+  // part of it, finished tasks light the rest.
+  const start = startGlow(plan.protections)
+  const lit0 = lanternLit(plan.protections, earned0, MAX_POINTS)
+  const inPlace = plan.protections.filter((p) => p.inPlace).length
+  const protectionsLine =
+    plan.protections.length > 0
+      ? `<p class="protections">${esc(tr('export.protections', { n: inPlace, total: plan.protections.length }))}</p>`
+      : ''
+  // What "Load a saved plan" reads back. Progress ticked in this file later
+  // stays in this file.
+  const dataBlock = saved
+    ? `<script type="application/json" id="${FILE_MARKER}">${scriptJson(
+        filePayload({ answers: saved.answers, basis: saved.basis, done: { ...done } }, exportedAt),
+      )}</script>`
+    : ''
+  const restoreNote = saved ? `<p class="note">${esc(tr('export.restoreNote'))}</p>` : ''
 
   const html = `<!doctype html>
 <html lang="${locale}">
@@ -257,6 +290,16 @@ ${plan.worries
   .personas { margin-top:0.75rem; }
   .scorecard { margin:1.5rem 0; padding:1.25rem; border:1px solid var(--night-edge); border-radius:20px; background:var(--night); color:var(--on-night-muted); }
   .scorecard h2 { margin:0; font-size:0.875rem; letter-spacing:0; color:var(--on-night-muted); }
+  .scorehead { display:flex; align-items:center; gap:0.875rem; }
+  .lamp { position:relative; flex:none; width:3.5rem; height:3.5rem; }
+  .lamp svg { position:relative; width:100%; height:100%; }
+  .lamp .glow { position:absolute; inset:-35%; border-radius:50%; background:radial-gradient(circle, rgb(255 182 39 / 0.75), rgb(255 182 39 / 0) 68%); opacity:var(--lit, 0); transition:opacity 220ms ease-out; }
+  .lamp .flame { opacity:calc(0.25 + 0.75 * var(--lit, 0)); transform-origin:50% 72%; transform:scale(calc(0.55 + 0.45 * var(--lit, 0))); }
+  .protections { font-weight:600; color:var(--on-night); }
+  .chip.status { border:1px solid currentColor; }
+  .chip.status[data-status="needs-work"] { background:var(--harm-bg); color:var(--harm); }
+  .chip.status[data-status="partly"] { background:var(--likely-bg); color:var(--likely); }
+  .chip.status[data-status="covered"] { background:var(--good-bg); color:var(--good); }
   .score { margin:0.25rem 0 0; }
   .score b { font-size:2.4375rem; line-height:1; font-weight:800; letter-spacing:-0.02em; color:var(--on-night-accent); font-variant-numeric:tabular-nums; }
   .bar { height:0.5rem; margin:0.75rem 0; border-radius:999px; overflow:hidden; background:var(--night-track); }
@@ -337,11 +380,18 @@ ${plan.worries
 ${personas}
 
 <section class="scorecard" aria-labelledby="score-label">
-  <h2 id="score-label">${esc(tr('plan.score.label'))}</h2>
-  <p class="score"><b id="earned">${earned0}</b> ${esc(tr('plan.score.of', { max: MAX_POINTS }))}</p>
+  <div class="scorehead">
+    <div class="lamp" id="lamp" style="--lit:${lit0.toFixed(3)}" aria-hidden="true"><span class="glow"></span><svg viewBox="0 0 64 64"><path d="M23 17c0-6.6 4-10.5 9-10.5S41 10.4 41 17" fill="none" stroke="#b4690e" stroke-width="4" stroke-linecap="round"/><rect x="16" y="15" width="32" height="7" rx="3.5" fill="#9a6318"/><path d="M20 25h24l-2.6 21.5a5 5 0 0 1-4.97 4.5h-8.86a5 5 0 0 1-4.97-4.5L20 25z" fill="#fef3c7" stroke="#9a6318" stroke-width="2.5"/><g class="flame"><path d="M32 30.5c3.4 4 5.5 7 5.5 10.1a5.5 5.5 0 1 1-11 0c0-3.1 2.1-6.1 5.5-10.1z" fill="#fb923c"/><path d="M32 36.5c1.8 2.2 2.9 3.8 2.9 5.5a2.9 2.9 0 1 1-5.8 0c0-1.7 1.1-3.3 2.9-5.5z" fill="#fde047"/></g><rect x="18" y="52.5" width="28" height="6" rx="3" fill="#9a6318"/></svg></div>
+    <div>
+      <h2 id="score-label">${esc(tr('plan.score.label'))}</h2>
+      <p class="score"><b id="earned">${earned0}</b> ${esc(tr('plan.score.of', { max: MAX_POINTS }))}</p>
+    </div>
+  </div>
   <div class="bar" id="bar" role="meter" aria-labelledby="score-label" aria-valuemin="0" aria-valuemax="${MAX_POINTS}" aria-valuenow="${earned0}" aria-valuetext="${esc(tr('plan.score.valueText', { points: earned0, max: MAX_POINTS }))}"><div id="fill" style="width:${Math.min(100, (earned0 / MAX_POINTS) * 100)}%"></div></div>
   <p><span id="progress">${esc(tr('export.js.tasksDone', { done: count0, total: plan.actions.length }))}</span> ${esc(tr('plan.score.note'))}</p>
+  ${protectionsLine}
   <p>${esc(tr('export.progressNote'))}</p>
+  ${restoreNote}
   <button type="button" class="reset" id="reset">${esc(tr('export.reset'))}</button>
 </section>
 
@@ -363,6 +413,7 @@ ${milestones}
 </ol>
 
 <footer>${esc(tr('export.footer'))}</footer>
+${dataBlock}
 
 <div class="toast" id="toast" hidden>
   <p role="status" id="toast-msg"></p>
@@ -375,6 +426,8 @@ ${milestones}
   var TEXT = ${scriptJson(TEXT)};
   function fmt(s, vars) { return s.replace(/\\{(\\w+)\\}/g, function (m, k) { return k in vars ? vars[k] : m; }); }
   var ACTIONS = ${scriptJson(plan.actions.map((a) => ({ id: a.id, points: a.points, subs: a.subtasks?.length ?? 0 })))};
+  var RISKS = ${scriptJson(riskData)};
+  var START = ${start.toFixed(4)};
   var done = ${scriptJson(carried)};
   // One storage slot per plan. Progress saved from this file (or a later
   // export of the same plan) wins; progress from an older export does not.
@@ -425,6 +478,20 @@ ${milestones}
     document.getElementById('fill').style.width = Math.min(100, (earned / MAX) * 100) + '%';
     bar.setAttribute('aria-valuenow', earned);
     bar.setAttribute('aria-valuetext', fmt(TEXT.valueText, { points: earned }));
+    // Lantern and risk statuses follow the ticks, as on the plan page.
+    var share = Math.min(1, Math.max(0, earned / MAX));
+    document.getElementById('lamp').style.setProperty('--lit', (START + (1 - START) * Math.pow(share, 0.6)).toFixed(3));
+    RISKS.forEach(function (r) {
+      var finished = 0;
+      r.actions.forEach(function (id) {
+        var a = ACTIONS.find(function (x) { return x.id === id; });
+        if (a && isDone(a)) finished++;
+      });
+      var guarded = r.habits > 0 || finished > 0;
+      var status = finished < r.actions.length ? (guarded ? 'partly' : 'needs-work') : (guarded ? 'covered' : 'no-step');
+      var chip = document.querySelector('[data-risk="' + r.id + '"]');
+      if (chip) { chip.setAttribute('data-status', status); chip.textContent = TEXT.status[status]; }
+    });
   }
 
   document.querySelectorAll('.action').forEach(function (el) {
@@ -486,8 +553,9 @@ export function exportReport(
   plan: PlanResult,
   done: Record<string, boolean>,
   locale: Locale = getLocale(),
+  saved?: { answers: Answers; basis: Answers },
 ): void {
-  const html = buildReportHtml(plan, done, Date.now(), locale)
+  const html = buildReportHtml(plan, done, Date.now(), locale, saved)
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')

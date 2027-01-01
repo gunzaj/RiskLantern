@@ -70,8 +70,8 @@ export function earnedPoints(actions: PlannedAction[], done: Record<string, bool
   return actions.reduce((sum, a) => sum + (isActionDone(a, done) ? a.points : 0), 0)
 }
 
-// A top threat is "covered" once every action defending it is done. The plan
-// page shows the top three, so callers can pass a smaller limit.
+// A top threat is "covered" once every action defending it is done. Used by
+// the landing preview.
 export function coveredThreats(
   plan: PlanResult,
   done: Record<string, boolean>,
@@ -79,26 +79,33 @@ export function coveredThreats(
 ): Record<string, boolean> {
   const map: Record<string, boolean> = {}
   for (const t of plan.threats.slice(0, limit)) {
-    const defenders = plan.actions.filter((a) => a.threats.includes(t.threat.id))
-    map[t.threat.id] = defenders.length > 0 && defenders.every((a) => isActionDone(a, done))
+    map[t.threat.id] = threatStatus(plan, t.threat.id, done).status === 'covered'
   }
   return map
 }
 
-/** Compute Exposed / Improving / Covered status for one threat based on its
- *  defending tasks in the plan. */
+/** Where one risk stands, from the habits already in place and the plan tasks
+ *  against it.
+ *
+ *  needs-work  no habit in place and no linked task done
+ *  partly      a habit or a finished task protects, with steps remaining
+ *  covered     no steps remaining, and a habit or a finished task protects.
+ *              This means "every recommended step is in place", never "this
+ *              cannot happen".
+ *  no-step     nothing on the list fits this user, and nothing is in place */
 export function threatStatus(
   plan: PlanResult,
   threatId: string,
   done: Record<string, boolean>,
-): { done: number; total: number; status: ThreatStatus } {
+): { done: number; total: number; habits: number; status: ThreatStatus } {
   const defenders = plan.actions.filter((a) => a.threats.includes(threatId))
   const total = defenders.length
   const completed = defenders.filter((a) => isActionDone(a, done)).length
-  if (total === 0) return { done: 0, total: 0, status: 'exposed' }
-  if (completed === total) return { done: completed, total, status: 'covered' }
-  if (completed > 0) return { done: completed, total, status: 'improving' }
-  return { done: 0, total, status: 'exposed' }
+  const habits = plan.protections.filter((p) => p.inPlace && p.threats.includes(threatId)).length
+  const protectedNow = habits > 0 || completed > 0
+  const status: ThreatStatus =
+    completed < total ? (protectedNow ? 'partly' : 'needs-work') : protectedNow ? 'covered' : 'no-step'
+  return { done: completed, total, habits, status }
 }
 
 /** 15-minute sprint filter: keeps only tasks taking 15 minutes or less. */

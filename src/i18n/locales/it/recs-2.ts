@@ -1,5 +1,5 @@
 import type { RecText } from '../../content'
-import { authAppLearn, authAppLookFor, authAppTools, cryptoLearn } from './recs-shared'
+import { authAppLearn, authAppLookFor, authAppTools, cryptoLearn, newWalletLearn } from './recs-shared'
 
 export const recs2: Record<string, RecText> = {
   'money-mfa': {
@@ -199,7 +199,7 @@ export const recs2: Record<string, RecText> = {
     why: 'Su un telefono, su un computer o su un exchange, le tue crypto sono al sicuro solo quanto lo è quel dispositivo o quell’azienda. Un hardware wallet tiene le chiavi segrete dentro un dispositivo a parte che un virus non può raggiungere, nemmeno se il tuo computer è infetto. Per le crypto che tieni tu, è il passo avanti più grande che puoi fare in sicurezza.',
     steps: [
       'Compralo sul sito del produttore. Mai su un marketplace o da un rivenditore.',
-      'Configuralo tu come dispositivo nuovo. Se quando arriva le parole di recupero sono già compilate, qualcun altro le conosce: rimandalo indietro.',
+      'Configuralo tu come dispositivo nuovo, con parole di recupero del tutto nuove. Non ripristinare mai le tue vecchie parole su questo dispositivo. Se quando arriva le parole sono già compilate, qualcun altro le conosce: rimandalo indietro.',
       'Invia prima una piccola cifra di prova, poi il resto.',
       'Nelle app sul telefono o sul computer tieni solo i soldi da spendere.',
     ],
@@ -211,7 +211,7 @@ export const recs2: Record<string, RecText> = {
       'Durante la configurazione il dispositivo ti mostra le parole di recupero. Scrivile a mano su carta. Non fotografarle e non digitarle mai.',
       'Installa l’app del produttore sul computer o sul telefono.',
       'Invia una piccola cifra di prova (diciamo 20 €) al nuovo wallet e controlla che arrivi.',
-      'Sposta il resto dei tuoi risparmi. Nelle app sul telefono o sul computer tieni solo i soldi da spendere.',
+      'Sposta il resto dei tuoi risparmi. Conserva il vecchio wallet e le sue parole di recupero finché tutto non è arrivato al sicuro, poi elimina ogni copia digitale delle vecchie parole.',
     ],
     toolsTitle: "Scegli un hardware wallet",
     tools: [
@@ -277,5 +277,56 @@ export const recs2: Record<string, RecText> = {
     ],
     warning:
       'Chiunque veda queste parole può prendersi le tue crypto. Lavora da solo e metti via tutto subito dopo. Le parole stanno solo su carta o su metallo. Non scriverle mai su un dispositivo o su un sito web: nessuna azienda seria te le chiederà mai.',
+  },
+  'wallet-migrate': {
+    title: 'Sposta le tue crypto in un nuovo wallet con nuove parole di recupero',
+    time: 'circa un’ora',
+    need: 'Carta e penna, il tuo wallet attuale e un secondo dispositivo da configurare come nuovo wallet.',
+    warning:
+      'Genera parole di recupero del tutto nuove. Non ripristinare mai quelle vecchie nel nuovo wallet. Conserva le vecchie parole finché tutti i fondi non sono arrivati al sicuro.',
+    learn: newWalletLearn,
+    why: 'Le parole di recupero che sono state digitate su un telefono o un computer, o che esistono in una foto o in un file, potrebbero essere già state copiate da un virus o da qualcuno che è entrato in quell’account. Non hai modo di verificare se è successo. Un nuovo wallet, con parole che non hanno mai toccato uno schermo, chiude la questione.',
+    steps: [
+      'Configura un nuovo wallet che generi parole di recupero del tutto nuove. Non ripristinare mai quelle vecchie.',
+      'Scrivi le nuove parole solo su carta. Niente foto, niente file.',
+      'Invia una piccola cifra di prova dal vecchio wallet a quello nuovo, poi il resto.',
+      'Conserva le vecchie parole di recupero finché tutti i fondi non sono arrivati al sicuro. Poi elimina ogni copia digitale delle vecchie parole.',
+    ],
+    subtasks: [
+      'Procurati un secondo hardware wallet che faccia da nuovo wallet. Se hai un solo dispositivo: fattene prestare o comprane un secondo, oppure parcheggia le crypto su un account exchange che hai già, reimposta il dispositivo come nuovo wallet e rimanda lì le crypto.',
+      'Scegli «crea nuovo wallet». Mai «ripristina», e non inserire mai le vecchie parole.',
+      'Scrivi le nuove parole di recupero a mano su carta. Non fotografarle e non digitarle.',
+      'Fai mostrare al nuovo wallet un indirizzo di ricezione sul suo schermo.',
+      'Invia una piccola cifra di prova dal vecchio wallet e aspetta che arrivi.',
+      'Sposta il resto e controlla che sia arrivato tutto.',
+      'Conserva le vecchie parole di recupero finché tutti i fondi non sono arrivati al sicuro.',
+      'Poi elimina ogni foto, file, nota e voce del gestore di password che contiene le vecchie parole, e svuota il cestino.',
+    ],
+  },
+  'seed-compromised': {
+    title: 'Sposta subito le tue crypto in un nuovo wallet',
+    time: '~30 minuti',
+    need: 'Il telefono o il computer, carta e penna, e il wallet che contiene le tue crypto.',
+    warning:
+      'Non aspettare che arrivi un hardware wallet. Usa oggi stesso una nuova app wallet e sposta di nuovo tutto più avanti. Non ripristinare mai le tue vecchie parole nel nuovo wallet: copieresti anche il problema.',
+    learn: newWalletLearn,
+    why: 'Le parole di recupero che sono state digitate in un sito web, in un modulo o in una chat, o date a un’altra persona, non sono più segrete. Chi le ha può prendersi tutto in qualsiasi momento, e niente può farlo tornare indietro. L’unico rimedio è un nuovo wallet con nuove parole.',
+    steps: [
+      'Crea oggi stesso un wallet del tutto nuovo. Per ora va bene una nuova app wallet.',
+      'Fagli generare parole di recupero del tutto nuove. Non ripristinare mai quelle vecchie.',
+      'Scrivi le nuove parole su carta. Niente foto, niente file, niente messaggi.',
+      'Invia tutto dal vecchio wallet a quello nuovo: prima una piccola cifra di prova, poi il resto.',
+      'Conserva le vecchie parole di recupero finché tutti i fondi non sono arrivati al sicuro. Dopo, non usare mai più il vecchio wallet.',
+    ],
+    subtasks: [
+      'Installa un’app wallet conosciuta dall’app store ufficiale, oppure prendi un secondo hardware wallet se ne hai già uno.',
+      'Scegli «crea nuovo wallet». Mai «ripristina» o «importa», e non digitare mai le vecchie parole.',
+      'Scrivi le nuove parole di recupero a mano su carta e controllale una volta.',
+      'Nel nuovo wallet scegli «ricevi» e copia l’indirizzo.',
+      'Dal vecchio wallet invia una piccola cifra di prova a quell’indirizzo e aspetta che arrivi.',
+      'Invia il resto, una moneta alla volta, e controlla che ognuna sia arrivata.',
+      'Conserva le vecchie parole di recupero finché tutto non è arrivato al sicuro. Poi smetti per sempre di usare il vecchio wallet.',
+      'Elimina ogni foto, nota o messaggio che contiene le vecchie parole.',
+    ],
   },
 }

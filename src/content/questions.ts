@@ -15,6 +15,14 @@ const holdsOwnKeys = (a: Record<string, string[]>) =>
 const mayUseHardwareWallet = (a: Record<string, string[]>) =>
   cryptoHolder(a) && (whereValues(a).length === 0 || whereValues(a).includes('cold'))
 
+// Only incidents with a step-by-step guide get the "was this recent?" follow-up.
+const GUIDED_INCIDENTS = ['phished', 'hacked', 'stolen']
+const pastIncident = (a: Record<string, string[]>, value: string) => (a.past_incidents ?? []).includes(value)
+const hasGuidedIncident = (a: Record<string, string[]>) => GUIDED_INCIDENTS.some((v) => pastIncident(a, v))
+// "Where did you type them?" only makes sense after "yes" or "not sure".
+const typedOrUnsure = (a: Record<string, string[]>) =>
+  (a.seed_handling ?? []).some((v) => v === 'typed' || v === 'unsure')
+
 const moneyValues = (a: Record<string, string[]>) => a.money_accounts ?? []
 const hasMoney = (a: Record<string, string[]>, ...values: string[]) =>
   values.some((v) => moneyValues(a).includes(v))
@@ -144,6 +152,24 @@ export const QUESTIONS: Question[] = [
       { value: 'breach', label: 'A company I use had my data stolen or leaked', hint: 'Called a data breach', flags: ['incident.breach'] },
       { value: 'stolen', label: 'My phone, computer, or wallet was stolen', flags: ['incident.theft'] },
       { value: 'nothing', label: 'No, none of these', flags: ['incident.none'], exclusive: true },
+    ],
+  },
+  {
+    // Only a recent incident is an emergency. An old one still raises the
+    // related risk, but it must not pin "Act right now" to the plan for years.
+    // Saved plans from before this question have no answer, which reads as
+    // "none of them were recent".
+    id: 'incident_recent',
+    section: 'about',
+    type: 'multi',
+    title: 'Which of these happened in the last 30 days?',
+    help: 'Something recent gets urgent steps at the top of your plan. Older incidents still count toward your risks.',
+    showIf: hasGuidedIncident,
+    options: [
+      { value: 'phished', label: 'I was tricked by a scam or a fake message', icon: 'hook', flags: ['recent.phishing'], showIf: (a) => pastIncident(a, 'phished') },
+      { value: 'hacked', label: 'Someone got into one of my accounts', icon: 'unlock', flags: ['recent.hack'], showIf: (a) => pastIncident(a, 'hacked') },
+      { value: 'stolen', label: 'My phone, computer, or wallet was stolen', icon: 'bag', flags: ['recent.theft'], showIf: (a) => pastIncident(a, 'stolen') },
+      { value: 'none', label: 'None of them, it was longer ago', icon: 'calendar', flags: ['recent.none'], exclusive: true },
     ],
   },
   {
@@ -342,6 +368,23 @@ export const QUESTIONS: Question[] = [
       { value: 'never', label: 'No, never', icon: 'shield', flags: ['seed.never'] },
       { value: 'typed', label: 'Yes, at least once', icon: 'alert', flags: ['seed.typed'] },
       { value: 'unsure', label: 'Not sure', icon: 'help', flags: ['seed.unsure'] },
+    ],
+  },
+  {
+    // Where the words went decides everything: typing them into the wallet app
+    // they belong to is how those apps work, typing them anywhere else is not.
+    id: 'seed_where',
+    section: 'setup',
+    type: 'multi',
+    title: 'Where did you type them?',
+    help: 'Tick every place that fits. If you are not sure you ever typed them, tick where it could have happened. Setting up a wallet app with its own words is normal. Anywhere else is not.',
+    showIf: (a) => holdsOwnKeys(a) && typedOrUnsure(a),
+    options: [
+      { value: 'hot-app', label: 'Into the wallet app those words belong to', hint: 'To set up or restore an app wallet: MetaMask, Trust Wallet, Phantom…', examples: WALLET_APPS, icon: 'smartphone', flags: ['seedtyped.hotapp'] },
+      { value: 'hw-device', label: 'My hardware wallet\'s words, into a phone or computer', hint: 'For example to "import" or "sync" it in an app', icon: 'laptop', flags: ['seedtyped.hwdevice'], showIf: (a) => whereValues(a).length === 0 || whereValues(a).includes('cold') },
+      { value: 'site', label: 'Into a website, a form, or a chat', hint: 'Also a "support" chat, an email, or a pop-up', icon: 'globe', flags: ['seedtyped.exposed'] },
+      { value: 'shared', label: 'I gave or sent them to someone', hint: 'Also to "support staff" or a helper', icon: 'users', flags: ['seedtyped.exposed'] },
+      { value: 'unsure', label: 'Not sure', icon: 'help', flags: ['seedtyped.unsure'], exclusive: true },
     ],
   },
   {

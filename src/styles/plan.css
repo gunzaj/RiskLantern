@@ -777,11 +777,135 @@
   white-space: nowrap;
 }
 
-/* Legend strip of category chips */
+/* Legend: each label with its meaning written out beside it, so nothing
+   depends on hovering. */
 .cat-legend {
+  display: grid;
+  gap: 0.375rem;
+  margin-block: 0;
+  padding: 0;
+  list-style: none;
+}
+.cat-legend li {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.375rem;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+}
+.cat-legend-hint {
+  min-width: 0;
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+}
+.cat-required {
+  --cat-color: var(--cat-urgent);
+  --cat-bg: var(--cat-urgent-bg);
+  --cat-line: var(--cat-urgent-line);
+}
+.cat-optional {
+  --cat-color: var(--color-muted);
+  --cat-bg: var(--color-fill);
+  --cat-line: var(--color-line);
+}
+
+/* The opening line: the reader's worry against the real ranking. */
+.plan-reveal {
+  max-width: 62ch;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--color-ink);
+  text-wrap: pretty;
+}
+
+/* Protections already in place: a summary row that opens into the list. */
+.protect-card {
+  margin-top: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.protect-card > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.875rem;
+  cursor: pointer;
+  list-style: none;
+}
+.protect-card > summary::-webkit-details-marker {
+  display: none;
+}
+.protect-mark {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-good);
+}
+.protect-body {
+  padding: 0 0.875rem 0.875rem;
+}
+.protect-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: var(--text-meta);
+}
+.protect-row > .icon-sm {
+  flex: none;
+  margin-top: 0.1875rem;
+}
+.protect-row > span:last-child {
+  flex: none;
+}
+
+/* A calm one-off note on the plan: what changed, a question still open, the
+   check-up offer. */
+.plan-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1rem;
+  margin-top: 1rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--color-accent-line);
+  border-radius: var(--radius-card);
+  background: var(--color-accent-bg);
+  font-size: var(--text-meta);
+}
+
+/* What you can skip: its own card, apart from what is already in place. */
+.skip-card {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.skip-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.skip-row > .icon-sm {
+  flex: none;
+  margin-top: 0.1875rem;
+}
+
+/* Links to the "What if?" story and the check-up. */
+.story-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.story-link:hover {
+  border-color: var(--color-accent-strong);
 }
 
 /* Threat status pills (Exposed / Improving / Covered) + hover preview highlight */
@@ -794,13 +918,25 @@
   font-weight: 700;
   white-space: nowrap;
 }
-.risk-status-pill.is-exposed {
+.risk-status-pill {
+  gap: 0.25rem;
+}
+.status-icon {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.risk-status-pill.is-needs-work {
   background: var(--color-harm-bg);
   color: var(--color-harm);
 }
-.risk-status-pill.is-improving {
+.risk-status-pill.is-partly {
   background: var(--color-likely-bg);
   color: var(--color-likely);
+}
+.risk-status-pill.is-no-step {
+  background: var(--color-fill);
+  color: var(--color-muted);
 }
 .risk-status-pill.is-covered {
   background: var(--color-good-bg);
