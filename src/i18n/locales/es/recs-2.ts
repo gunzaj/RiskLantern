@@ -204,7 +204,7 @@ export const recs2: Record<string, RecText> = {
     why: 'En un teléfono, una computadora o un exchange, tus criptomonedas están tan seguras como ese dispositivo o esa empresa, y no más. Una cartera de hardware guarda las claves secretas dentro de un dispositivo aparte al que un virus no puede llegar, aunque tu computadora esté infectada. Es la mejora de seguridad más grande para las criptomonedas que guardas tú.',
     steps: [
       'Cómprala en el sitio web del propio fabricante. Nunca en una tienda en línea de terceros ni a un revendedor.',
-      'Configúrala tú como dispositivo nuevo. Si llega con las palabras de recuperación ya puestas, otra persona las conoce: devuélvela.',
+      'Configúrala tú como dispositivo nuevo, con palabras de recuperación totalmente nuevas. Nunca restaures en ella tus palabras antiguas. Si llega con las palabras ya puestas, otra persona las conoce: devuélvela.',
       'Envía primero una pequeña cantidad de prueba y luego el resto.',
       'Deja solo dinero para gastar en las aplicaciones de tu teléfono o computadora.',
     ],
@@ -216,7 +216,7 @@ export const recs2: Record<string, RecText> = {
       'Durante la configuración, el dispositivo te muestra tus palabras de recuperación. Escríbelas a mano en papel. No las fotografíes ni las teclees nunca.',
       'Instala la aplicación del fabricante en tu computadora o teléfono.',
       'Envía una pequeña cantidad de prueba (por ejemplo, 20 USD) a la cartera nueva y comprueba que llega.',
-      'Pasa el resto de tus ahorros. Deja solo dinero para gastar en las aplicaciones de tu teléfono o computadora.',
+      'Pasa el resto de tus ahorros. Conserva la cartera antigua y sus palabras de recuperación hasta que todo haya llegado bien, y después borra todas las copias digitales de las palabras antiguas.',
     ],
     toolsTitle: "Elige una cartera de hardware",
     tools: [
@@ -287,6 +287,75 @@ export const recs2: Record<string, RecText> = {
     ],
     warning:
       'Cualquiera que vea estas palabras puede llevarse tus criptomonedas. Trabaja en privado y guárdalo todo en cuanto termines. Las palabras van solo en papel o en metal. Nunca las teclees en un dispositivo ni en un sitio web: ninguna empresa de verdad te las pedirá jamás.',
+  },
+  'wallet-migrate': {
+    title: 'Pasa tus criptomonedas a una cartera nueva con palabras de recuperación nuevas',
+    time: 'cerca de una hora',
+    need: 'Papel y bolígrafo, tu cartera actual y un segundo dispositivo para configurarlo como la cartera nueva.',
+    learn: [
+      {
+        q: '¿Por qué no puedo simplemente cambiar una contraseña?',
+        a: 'Una cartera no tiene una contraseña que se pueda cambiar. Las palabras de recuperación son la llave misma. Si otra persona pudo haberlas visto, la única salida segura es una cartera nueva con palabras nuevas.',
+      },
+      {
+        q: '¿Por qué no restaurar mis palabras antiguas en la cartera nueva?',
+        a: 'Restaurar reconstruye la misma cartera con la misma llave. Quien tenga tus palabras antiguas seguiría teniendo acceso total.',
+      },
+    ],
+    why: 'Unas palabras de recuperación que se teclearon en un teléfono o una computadora, o que existen como foto o archivo, pueden haber sido copiadas ya por un virus o por alguien que entró en esa cuenta. No puedes comprobar si pasó. Una cartera nueva, con palabras que nunca tocaron una pantalla, resuelve la duda.',
+    steps: [
+      'Configura una cartera nueva que genere palabras de recuperación totalmente nuevas. Nunca restaures las antiguas.',
+      'Escribe las palabras nuevas solo en papel. Ni foto ni archivo.',
+      'Envía una pequeña cantidad de prueba de la cartera antigua a la nueva y luego el resto.',
+      'Conserva las palabras de recuperación antiguas hasta que todas tus criptomonedas hayan llegado bien. Después borra todas las copias digitales de las palabras antiguas.',
+    ],
+    subtasks: [
+      'Consigue una segunda cartera de hardware para que sea la cartera nueva. Si solo tienes un dispositivo: pide prestado o compra otro, o deja un tiempo las criptomonedas en una cuenta de exchange que ya tengas, restablece el dispositivo como cartera nueva y envíalas de vuelta.',
+      'Elige «crear cartera nueva». Nunca «restaurar», y nunca introduzcas las palabras antiguas.',
+      'Escribe a mano en papel las nuevas palabras de recuperación. No las fotografíes ni las teclees.',
+      'Haz que la cartera nueva muestre una dirección de recepción en su propia pantalla.',
+      'Envía una pequeña cantidad de prueba desde la cartera antigua y espera a que llegue.',
+      'Pasa el resto y comprueba que ha llegado todo.',
+      'Conserva las palabras de recuperación antiguas hasta que todas tus criptomonedas hayan llegado bien.',
+      'Después borra todas las fotos, archivos, notas y entradas del gestor de contraseñas que contengan las palabras antiguas, y vacía la papelera.',
+    ],
+    warning:
+      'Genera palabras de recuperación totalmente nuevas. Nunca restaures las antiguas en la cartera nueva. Conserva las palabras antiguas hasta que todas tus criptomonedas hayan llegado bien.',
+  },
+  'seed-compromised': {
+    title: 'Pasa tus criptomonedas a una cartera nueva ahora',
+    time: '~30 minutos',
+    need: 'Tu teléfono o computadora, papel y bolígrafo, y la cartera que guarda tus criptomonedas.',
+    learn: [
+      {
+        q: '¿Por qué no puedo simplemente cambiar una contraseña?',
+        a: 'Una cartera no tiene una contraseña que se pueda cambiar. Las palabras de recuperación son la llave misma. Si otra persona pudo haberlas visto, la única salida segura es una cartera nueva con palabras nuevas.',
+      },
+      {
+        q: '¿Por qué no restaurar mis palabras antiguas en la cartera nueva?',
+        a: 'Restaurar reconstruye la misma cartera con la misma llave. Quien tenga tus palabras antiguas seguiría teniendo acceso total.',
+      },
+    ],
+    why: 'Unas palabras de recuperación que se teclearon en un sitio web, un formulario o un chat, o que se le dieron a otra persona, ya no son secretas. Quien las tenga puede llevárselo todo en cualquier momento, y no hay forma de recuperarlo. La única solución es una cartera nueva con palabras nuevas.',
+    steps: [
+      'Crea hoy mismo una cartera totalmente nueva. De momento vale una aplicación de cartera nueva.',
+      'Deja que genere palabras de recuperación totalmente nuevas. Nunca restaures las antiguas.',
+      'Escribe las palabras nuevas en papel. Ni foto, ni archivo, ni mensaje.',
+      'Envía todo de la cartera antigua a la nueva: primero una pequeña prueba y luego el resto.',
+      'Conserva las palabras de recuperación antiguas hasta que todas tus criptomonedas hayan llegado bien. Después, no vuelvas a usar nunca la cartera antigua.',
+    ],
+    subtasks: [
+      'Instala una aplicación de cartera conocida desde la tienda oficial de aplicaciones, o usa una segunda cartera de hardware si ya tienes una.',
+      'Elige «crear cartera nueva». Nunca «restaurar» ni «importar», y nunca teclees las palabras antiguas.',
+      'Escribe a mano en papel las nuevas palabras de recuperación y compruébalas una vez.',
+      'En la cartera nueva, elige «recibir» y copia la dirección.',
+      'Desde la cartera antigua, envía una pequeña cantidad de prueba a esa dirección y espera a que llegue.',
+      'Envía el resto, moneda por moneda, y comprueba que ha llegado cada una.',
+      'Conserva las palabras de recuperación antiguas hasta que todo haya llegado bien. Después deja de usar la cartera antigua para siempre.',
+      'Borra todas las fotos, notas o mensajes que contengan las palabras antiguas.',
+    ],
+    warning:
+      'No esperes a que llegue una cartera de hardware. Usa hoy una aplicación de cartera nueva y vuelve a pasarlo todo más adelante. Nunca restaures tus palabras antiguas en la cartera nueva: eso copiaría el problema.',
   },
   'test-recovery': {
     title: 'Comprueba que tus palabras de recuperación funcionan de verdad',

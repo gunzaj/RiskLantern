@@ -4,12 +4,12 @@
 
 RiskLantern is a free, private web app that guides you through identifying your *personal* threat
 model and hands you a scored, time-estimated action plan bucketed into milestones. Tick items
-off to climb from 0 to a full 1000-point security score, and export the whole plan as a
-standalone HTML checklist you can keep.
+off to climb to a full 1000-point security score, and save the whole plan as a standalone HTML
+checklist you can keep and load back in later.
 
 It is built for **everyone**: it starts with the everyday basics (passwords,
 two-factor, updates, backups) and then branches into bank accounts, brokerage and
-retirement, and crypto self-custody — only asking about what you actually hold.
+retirement, and crypto self-custody, only asking about what you actually hold.
 Crypto self-custody is where the depth is greatest, but investors, savers, and
 everyday users each get a plan matched to their own risks rather than a short
 version of someone else's.
@@ -25,20 +25,42 @@ industry practice (default / elevated / targeted).
 ## How it works
 
 1. **Assess** (~3 min): an adaptive questionnaire covering holdings, public exposure, worries,
-   current setup, and past incidents. It answers your worries too — each one you pick is checked
-   against where that threat actually ranks for someone in your position, so you are told plainly
-   which fears are justified and which are lower than people assume.
-2. **Score**: each threat gets a likelihood × impact score for someone in your position.
-3. **Plan**: actions bucketed into "do today / this week / later" by how long they actually take
-   (under 15 minutes, up to an hour, or longer), each with a time estimate, step-by-step
-   instructions, and a point value. The full plan always sums to 1000 points — read that as a
-   completion meter rather than a measure of absolute safety, since two people at 1000 have done
-   very different amounts of work. Export the plan as a standalone interactive HTML checklist that
-   works offline.
+   current setup, and past incidents. Two follow-ups keep the plan honest: whether an incident
+   happened in the last 30 days (only recent ones are emergencies), and where recovery words were
+   typed (into the wallet app they belong to is normal; anywhere else is not).
+2. **Score**: each threat gets a likelihood × impact score for someone in your position. Habits you
+   already have lower the likelihood of the risks they protect against.
+3. **Plan**: up to 12 tasks bucketed by how long they really take: "Do today" (up to four tasks of
+   15 minutes or less), "This week" (everything else of an hour or less), "Later" (longer than an
+   hour, or waiting on a task that is). The plan always sums to 1000 points; read that as a
+   completion meter rather than a measure of absolute safety.
+
+### Rules the plan keeps
+
+These are checked across 10,000 generated profiles in `src/lib/plan-properties.test.ts`:
+
+- **Dangerous crypto answers always get their task.** Exposed recovery words are urgent; a digital
+  copy or hardware-wallet words typed into a device put a required task in the plan before ranking
+  starts (`mandatory` in `src/content/recommendations.ts`).
+- **Every top-5 risk has an answer.** Each gets a linked task whenever one fits, and shows one of
+  four statuses: Needs work, Partly covered, Covered, No extra step needed.
+- **Good habits get credit.** Up to 11 counted protections (`src/lib/protections.ts`) light up to
+  40% of the lantern before any task is done. The score stays plan progress only.
+- **Honest answers never cost points.** Updating an answer to match a finished task keeps the task
+  done and the plan unchanged (`src/lib/update.ts`).
+
+### Beyond the plan
+
+- **Saved file**: a standalone HTML checklist that works offline, and can be loaded back in to
+  restore answers, finished tasks, and score. The file is treated as untrusted input
+  (`src/lib/restore.ts`).
+- **90-day check-up**: at most six questions, ending in a plain diff of what changed in the plan.
+- **"What if?" story**: "Your phone is stolen tonight", five moments decided by your own answers.
+- **Hacked?**: every incident guide, reachable without a plan.
 
 ## Privacy
 
-No backend. No account. No analytics. No cookies. No third-party requests of any kind —
+No backend. No account. No analytics. No cookies. No third-party requests of any kind:
 the fonts are self-hosted, so nothing about a visit leaves the browser. Everything runs client-side;
 answers persist only in your browser's `localStorage` and can be erased with one click.
 

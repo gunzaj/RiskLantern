@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { RestorePlan } from '../components/RestorePlan'
 import { Brand, ButtonLink, HelpLink } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { Check } from '../components/Check'
@@ -33,6 +34,7 @@ const PREVIEW_DONE = 2
 
 export default function Landing() {
   const { t, locale } = useT()
+  const navigate = useNavigate()
   // The preview is the first list of the real sample plan, drawn with the
   // plan's own styles and live lantern, so visitors can feel how it works.
   const preview = useMemo(
@@ -104,6 +106,7 @@ export default function Landing() {
               <Link to="/sample" className="link link-accent">
                 {t('landing.sample')}
               </Link>
+              <RestorePlan className="link" onRestored={() => navigate('/plan')} />
             </div>
             <p className="mt-5 flex max-w-[46ch] items-center gap-2 text-meta text-muted">
               <Icon name="book" className="icon-sm text-accent-text" />

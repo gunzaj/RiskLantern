@@ -1,0 +1,93 @@
+/* "What if?" story and the check-up: a calm column of cards. */
+
+.story {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.story-moment,
+.story-end,
+.checkup-card {
+  margin-top: 0.875rem;
+  padding: 1rem 1.125rem 1.125rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.story-moment h2:focus-visible,
+.story-end h2:focus-visible,
+.checkup-card h2:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.story-end {
+  margin-top: 1.25rem;
+  border-color: var(--color-accent-line);
+  background: var(--color-accent-bg);
+}
+.story-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.75rem;
+  padding: 0.1875rem 0.625rem;
+  border-radius: 999px;
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+.story-outcome.is-habit {
+  background: var(--color-good-bg);
+  color: var(--color-good);
+}
+.story-outcome.is-task {
+  background: var(--color-likely-bg);
+  color: var(--color-likely);
+}
+.story-outcome.is-open {
+  background: var(--color-harm-bg);
+  color: var(--color-harm);
+}
+
+.checkup-list {
+  margin: 0.375rem 0 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+  font-size: var(--text-meta);
+}
+
+.story-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.375rem 0.9375rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.story-choice.is-active {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-bg);
+  color: var(--color-accent-text);
+}
+
+/* A link to the task that stops a moment. Long task titles wrap. */
+.story-task {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.story-task > .icon-sm {
+  flex: none;
+}

@@ -65,6 +65,16 @@ export const questions: Record<string, QuestionText> = {
       nothing: { label: 'Non, rien de tout ça' },
     },
   },
+  incident_recent: {
+    title: 'Lesquelles de ces choses sont arrivées au cours des 30 derniers jours ?',
+    help: 'Un incident récent place des étapes urgentes tout en haut de ton plan. Les incidents plus anciens comptent toujours dans tes risques.',
+    options: {
+      phished: { label: 'Je me suis fait piéger par une arnaque ou un faux message' },
+      hacked: { label: 'Quelqu’un est entré dans l’un de mes comptes' },
+      stolen: { label: 'On m’a volé mon téléphone, mon ordinateur ou mon portefeuille' },
+      none: { label: 'Aucune, c’était il y a plus longtemps' },
+    },
+  },
   family: {
     title: 'S’il t’arrivait quelque chose, quelqu’un d’autre aurait-il besoin d’accéder à ton argent ou à tes comptes ?',
     help: 'Par exemple ton conjoint, tes enfants ou d’autres proches.',
@@ -199,6 +209,17 @@ export const questions: Record<string, QuestionText> = {
     options: {
       never: { label: 'Non, jamais' },
       typed: { label: 'Oui, au moins une fois' },
+      unsure: { label: 'Je ne sais pas' },
+    },
+  },
+  seed_where: {
+    title: 'Où les as-tu tapés ?',
+    help: 'Coche tous les endroits qui correspondent. Si tu n’es pas sûr de les avoir déjà tapés, coche les endroits où cela a pu arriver. Installer une appli de portefeuille avec ses propres mots est normal. Partout ailleurs, ça ne l’est pas.',
+    options: {
+      'hot-app': { label: 'Dans l’appli de portefeuille à laquelle ces mots appartiennent', hint: 'Pour installer ou restaurer un portefeuille sur une appli : MetaMask, Trust Wallet, Phantom…' },
+      'hw-device': { label: 'Les mots de mon portefeuille matériel, sur un téléphone ou un ordinateur', hint: 'Par exemple pour l’« importer » ou le « synchroniser » dans une appli' },
+      site: { label: 'Sur un site web, dans un formulaire ou dans un chat', hint: 'Y compris un chat de « support », un e-mail ou une fenêtre pop-up' },
+      shared: { label: 'Je les ai donnés ou envoyés à quelqu’un', hint: 'Y compris à un « agent du support » ou à quelqu’un qui proposait son aide' },
       unsure: { label: 'Je ne sais pas' },
     },
   },

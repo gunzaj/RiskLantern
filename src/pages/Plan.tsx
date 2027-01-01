@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { badgeMeta } from '../lib/badges'
-import { buildPlan, getAllUrgentActions, tierBasis, tierLevels, tierSummaries } from '../lib/engine'
+import { TOP_RISKS, buildPlan, tierBasis, tierLevels, tierSummaries } from '../lib/engine'
 import { MILESTONES } from '../lib/milestones'
 import * as store from '../lib/storage'
 import type { ActionBadge, Answers, MilestoneId, PlannedAction, ThreatStatus } from '../lib/types'
+import type { PlanChange } from '../lib/update'
+import { isEmptyChange } from '../lib/update'
+import { lanternLit } from '../lib/protections'
+import { RestorePlan } from '../components/RestorePlan'
 import { Brand, Button, ButtonLink, Fold, HelpLink } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { LanguagePicker } from '../components/LanguagePicker'
@@ -18,7 +22,6 @@ import { prefersReducedMotion } from '../lib/motion'
 import { dismissToast, toast } from '../lib/toast'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { RiskDial } from '../components/RiskDial'
-import { litShare, visualLit } from '../lib/lantern'
 import { lanternEmberBurst, useLanternLit } from '../lib/useLanternEffects'
 import { PANEL_QUERY, TaskSheet } from '../components/TaskSheet'
 import { Check } from '../components/TaskDetail'
@@ -72,10 +75,49 @@ function scoreTierKey(score: number): 'plan.tier.dim' | 'plan.tier.warming' | 'p
   return 'plan.tier.dim'
 }
 
-function statusKey(s: ThreatStatus): 'plan.threat.exposed' | 'plan.threat.improving' | 'plan.threat.covered' {
-  if (s === 'covered') return 'plan.threat.covered'
-  if (s === 'improving') return 'plan.threat.improving'
-  return 'plan.threat.exposed'
+const statusKey = (s: ThreatStatus) => `plan.threat.${s}` as const
+
+// Status is never shown by colour alone: each pill carries its words and its
+// own mark.
+const STATUS_ICON: Record<ThreatStatus, 'alert' | 'half' | 'checkCircle' | 'minus'> = {
+  'needs-work': 'alert',
+  partly: 'half',
+  covered: 'checkCircle',
+  'no-step': 'minus',
+}
+
+function StatusPill({ status, marked = false }: { status: ThreatStatus; marked?: boolean }) {
+  const { t } = useT()
+  return (
+    <span className={`risk-status-pill is-${status}`} {...(marked ? { 'data-threat-status': status } : {})}>
+      <Icon name={STATUS_ICON[status]} className="status-icon" />
+      {t(statusKey(status))}
+    </span>
+  )
+}
+
+/** What the four task labels mean, written out: nothing depends on hovering. */
+function Legend({ className = '' }: { className?: string }) {
+  const { locale } = useT()
+  const rows: [ActionBadge, string][] = [
+    ['do-first', 'cat-foundation'],
+    ['best-value', 'cat-value'],
+    ['biggest-shield', 'cat-shield'],
+    ['easiest', 'cat-easy'],
+  ]
+  return (
+    <ul className={`cat-legend ${className}`} data-legend="true">
+      {rows.map(([badge, cls]) => {
+        const meta = badgeMeta(badge, locale)
+        return (
+          <li key={badge}>
+            <span className={`cat-pill ${cls}`}>{meta.label}</span>
+            <span className="cat-legend-hint">{meta.hint}</span>
+          </li>
+        )
+      })}
+    </ul>
+  )
 }
 
 /** One task as a color-coded list row with >=44x44px checkbox, hover/focus preview,
@@ -86,10 +128,13 @@ function TaskRow({
   subProgress,
   leaving,
   current,
+  waitsFor,
   onToggle,
   onOpen,
   onPreview,
 }: {
+  /** Title of the longer task this one waits for, while that is still open. */
+  waitsFor?: string
   rec: PlannedAction
   done: boolean
   subProgress: { completed: number; total: number }
@@ -139,6 +184,12 @@ function TaskRow({
           {rec.urgent && (
             <span className="cat-pill">{t('plan.emergency.urgentBadge')}</span>
           )}
+          {rec.isRequired && (
+            <span className="cat-pill cat-required" data-required={rec.id}>
+              {t('plan.required')}
+            </span>
+          )}
+          {rec.optional && <span className="cat-pill cat-optional">{t('plan.optional')}</span>}
           {!rec.urgent && badge && (
             <span className="cat-pill" title={badge.hint}>
               {badge.label}
@@ -150,6 +201,11 @@ function TaskRow({
           {!done && subProgress.completed > 0 && (
             <span className="num text-caption text-muted">
               {subProgress.completed}/{subProgress.total}
+            </span>
+          )}
+          {waitsFor && (
+            <span className="text-caption text-muted" data-waits-for={rec.id}>
+              {t('plan.waitsFor', { title: waitsFor })}
             </span>
           )}
           <span className="task-meta-inline task-time num">{rec.time}</span>
@@ -241,7 +297,14 @@ function HeaderActions({ isDemo }: { isDemo: boolean }) {
   )
 }
 
+/** The plan page. Loading a saved file replaces everything the page holds, so
+ *  the page itself is simply started again from storage. */
 export default function Plan({ demo }: { demo?: Answers }) {
+  const [round, setRound] = useState(0)
+  return <PlanPage key={round} demo={demo} onReload={() => setRound((n) => n + 1)} />
+}
+
+function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) {
   const { t, tp, locale } = useT()
   const navigate = useNavigate()
   const location = useLocation()
@@ -249,27 +312,43 @@ export default function Plan({ demo }: { demo?: Answers }) {
   const isDemo = !!demo
   const wide = useMediaQuery(PANEL_QUERY)
 
-  const [answers] = useState<Answers>(() => demo ?? store.load().answers)
-  const [done, setDone] = useState<Record<string, boolean>>(() => (demo ? {} : store.load().done))
+  const [saved] = useState(() => store.load())
+  const [answers] = useState<Answers>(() => demo ?? saved.answers)
+  // The plan is built from the basis: the answers as they stood before the
+  // plan's own tasks changed them (see lib/update.ts).
+  const [basis] = useState<Answers>(() => demo ?? saved.basis)
+  const [done, setDone] = useState<Record<string, boolean>>(() => (demo ? {} : saved.done))
+  // Which finished tasks the plan keeps is settled when the page opens, so
+  // ticking a task never reshuffles the list under the reader.
+  const [doneAtOpen] = useState(done)
   const [full, setFull] = useState<boolean>(() => (demo ? false : store.loadFull()))
 
-  const plan = useMemo(() => buildPlan(answers, locale, { full }), [answers, locale, full])
+  const plan = useMemo(
+    () => buildPlan(basis, locale, { done: doneAtOpen, current: answers }),
+    [basis, answers, locale, doneAtOpen],
+  )
+  // What changed in the plan because answers were updated, said once.
+  const [change, setChange] = useState<PlanChange | null>(() => {
+    const given = isDemo ? null : store.peekChange()
+    return given && !isEmptyChange(given) ? given : null
+  })
+  useEffect(() => store.clearChange(), [])
+  const [checkupOffer, setCheckupOffer] = useState(() => !demo && store.checkupDue(saved))
   usePageTitle(isDemo ? t('plan.samplePageTitle') : t('plan.pageTitle'))
 
   // Phase 1 + Phase 2 interactive controls
   const [sprintMode, setSprintMode] = useState(false)
-  const [emergencyOn, setEmergencyOn] = useState(() => plan.urgentActions.length > 0)
   const [previewTaskId, setPreviewTaskId] = useState<string | null>(null)
   const [showEmergencySheet, setShowEmergencySheet] = useState(false)
 
-  // Urgent actions shown in the pinned "Act right now" crimson strip
-  const urgentActions = useMemo(() => {
-    if (!emergencyOn) return []
-    if (plan.urgentActions.length > 0) return plan.urgentActions
-    return getAllUrgentActions(locale)
-  }, [emergencyOn, plan.urgentActions, locale])
+  // Urgent actions shown in the pinned "Act right now" strip. Only a recent
+  // incident or exposed recovery words put anything here.
+  const urgentActions = plan.urgentActions
 
-  const allTaskLookup = useMemo(() => [...urgentActions, ...plan.actions], [urgentActions, plan.actions])
+  const allTaskLookup = useMemo(
+    () => [...urgentActions, ...plan.actions, ...plan.extras],
+    [urgentActions, plan.actions, plan.extras],
+  )
 
   const earned = earnedPoints(plan.actions, done)
   const completed = plan.actions.filter((r) => isActionDone(r, done)).length
@@ -283,7 +362,10 @@ export default function Plan({ demo }: { demo?: Answers }) {
     return sum + (sub.total > 0 ? (a.points * sub.completed) / sub.total : 0)
   }, 0)
   const [shownGlow, sparkFrom] = useLanternLit(glow, MAX_POINTS)
-  const lit = visualLit(litShare(shownGlow, MAX_POINTS))
+  // Habits already in place light part of the lantern from the start; the
+  // rest fills as tasks are finished. The score itself stays plan progress.
+  const lit = lanternLit(plan.protections, shownGlow, MAX_POINTS)
+  const protectedCount = plan.protections.filter((p) => p.inPlace).length
 
   const previewAction = useMemo(
     () => (previewTaskId ? plan.actions.find((a) => a.id === previewTaskId && !isActionDone(a, done)) ?? null : null),
@@ -350,8 +432,13 @@ export default function Plan({ demo }: { demo?: Answers }) {
   }, [visibleActions])
 
   const handleExportHtml = useCallback(() => {
-    void import('../lib/export').then(({ exportReport }) => exportReport(plan, done, locale))
-  }, [plan, done, locale])
+    void import('../lib/export').then(({ exportReport }) =>
+      exportReport(plan, done, locale, isDemo ? undefined : { answers, basis }),
+    )
+  }, [plan, done, locale, answers, basis, isDemo])
+
+  const topThreats = plan.threats.slice(0, TOP_RISKS)
+  const coveredCount = topThreats.filter(({ threat }) => threatStatus(plan, threat.id, done).status === 'covered').length
 
   const handleDownloadIcs = useCallback(() => {
     const ics = buildCheckupIcs(plan, locale)
@@ -369,13 +456,20 @@ export default function Plan({ demo }: { demo?: Answers }) {
       total,
       subtitle: t('export.card.subtitle', { done: completed, total }),
       footerNote: t('export.card.footer'),
+      lit,
+      statusLines: [
+        t('plan.threat.coveredCount', { n: coveredCount, total: topThreats.length }),
+        ...(plan.protections.length > 0
+          ? [t('export.protections', { n: protectedCount, total: plan.protections.length })]
+          : []),
+      ],
     })
     canvas.toBlob((blob) => {
       if (!blob) return
       downloadBlob(blob, 'risklantern-score-card.png')
       toast(t('plan.exports.cardToast'))
     }, 'image/png')
-  }, [earned, completed, total, t])
+  }, [earned, completed, total, t, lit, coveredCount, topThreats.length, plan.protections.length, protectedCount])
 
   const handlePrintEmergencySheet = useCallback(() => {
     setShowEmergencySheet(true)
@@ -430,7 +524,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
     if (wasDone || !nowDone) return
 
     const quick = prefersReducedMotion()
-    if (!rec.urgent) {
+    if (!rec.urgent && !rec.optional) {
       setLeaving((s) => new Set(s).add(rec.id))
       later(
         () =>
@@ -446,7 +540,9 @@ export default function Plan({ demo }: { demo?: Answers }) {
     // Check if completing this task just cleared its entire bucket
     const bucketTasks = rec.urgent
       ? urgentActions
-      : plan.actions.filter((a) => a.milestone === rec.milestone)
+      : rec.optional
+        ? []
+        : plan.actions.filter((a) => a.milestone === rec.milestone)
     const bucketJustCleared =
       bucketTasks.length > 0 &&
       bucketTasks.some((a) => !isActionDone(a, done)) &&
@@ -467,7 +563,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
       })
     }
 
-    if (from === 'row' && origin instanceof HTMLElement && origin.dataset.check === rec.id && !rec.urgent) {
+    if (from === 'row' && origin instanceof HTMLElement && origin.dataset.check === rec.id && !rec.urgent && !rec.optional) {
       const open = buckets[rec.milestone].filter((a) => a.id !== rec.id && !isActionDone(a, next))
       const order = plan.actions.map((a) => a.id)
       const after = open.find((a) => order.indexOf(a.id) > order.indexOf(rec.id)) ?? open[0]
@@ -499,8 +595,8 @@ export default function Plan({ demo }: { demo?: Answers }) {
       navigate('/assessment', { replace: true })
       return
     }
-    store.save({ answers, done })
-  }, [answers, done, navigate, isDemo])
+    store.save({ answers, basis, done })
+  }, [answers, basis, done, navigate, isDemo])
 
   if (Object.keys(answers).length === 0) return null
 
@@ -528,9 +624,20 @@ export default function Plan({ demo }: { demo?: Answers }) {
   }
 
   const finished = plan.actions.filter((a) => isActionDone(a, done) && !leaving.has(a.id))
+  // A short task under "Later" names the longer one it waits for, until that is done.
+  const waitingOn = (rec: PlannedAction): string | undefined =>
+    (rec.waitsFor ?? []).flatMap((id) => {
+      const other = plan.actions.find((a) => a.id === id)
+      return other && !isActionDone(other, done) ? [other.title] : []
+    })[0]
+  // One sentence on why a step built for a higher risk level is not on the list.
+  const SKIP_REASONS = ['separate-inbox', 'lockdown-mode', 'passphrase', 'slip39', 'multisig'] as const
+  const skipReason = (id: string, title: string): string => {
+    const known = SKIP_REASONS.find((k) => k === id)
+    return known ? t(`plan.skip.rec.${known}` as const) : `${title}. ${t('plan.skip.levelReason')}`
+  }
   const panelOpen = wide && !!sheetId
   const tierLabel = t(scoreTierKey(earned))
-  const topThreats = plan.threats.slice(0, 5)
   const urgentDoneCount = urgentActions.filter((a) => isActionDone(a, done)).length
 
   return (
@@ -556,6 +663,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
                 maxPoints={MAX_POINTS}
                 previewPoints={previewAction?.points ?? 0}
                 compact
+                lantern={lit}
                 label={t('plan.score.label')}
               />
             </div>
@@ -575,9 +683,8 @@ export default function Plan({ demo }: { demo?: Answers }) {
                   {t('plan.score.tasks', { done: completed, total })}
                   <span aria-hidden="true" className="mobile-arc-sep"> ·</span>
                 </span>
-                <span className="mobile-arc-meta-item">
-                  <Odometer value={remainingMinutes} className="font-semibold text-ink" />{' '}
-                  {t('plan.progress.minutesUnit')}
+                <span className="mobile-arc-meta-item" data-time-left="true">
+                  {t('plan.timeLeft', { time: formatDuration(remainingMinutes, locale) })}
                 </span>
               </p>
             </div>
@@ -602,46 +709,46 @@ export default function Plan({ demo }: { demo?: Answers }) {
             )}
 
             <h1 className="text-h1 font-extrabold">{t('plan.h1')}</h1>
-            <p className="mt-2 text-muted">
-              {t('plan.summary', { level: levels[plan.tier] })}{' '}
-              {tp('plan.summaryTasks', total, { time: formatDuration(totalMinutes, locale) })}
+            {/* The reveal: the reader's own worry set against the real ranking. */}
+            <p className="plan-reveal mt-2" data-reveal={plan.reveal.kind}>
+              {plan.reveal.kind === 'top'
+                ? t('plan.reveal.top', { risk: plan.reveal.risk })
+                : plan.reveal.kind === 'match'
+                  ? t('plan.reveal.match', { worry: plan.reveal.worry ?? '' })
+                  : t('plan.reveal.differs', {
+                      worry: plan.reveal.worry ?? '',
+                      risk: plan.reveal.risk,
+                      rank: plan.reveal.rank ?? 0,
+                      total: plan.reveal.total ?? 0,
+                    })}
             </p>
 
-            {/* Plan toolbar: 15-minute sprint + Active emergency toggle */}
-            <div className="plan-toolbar no-print">
-              <button
-                type="button"
-                aria-pressed={sprintMode}
-                data-sprint-toggle="true"
-                onClick={() => setSprintMode((v) => !v)}
-                className={`toggle-pill${sprintMode ? ' is-active' : ''}`}
-              >
-                {sprintMode ? t('plan.sprint.active') : t('plan.sprint.toggle')}
-              </button>
-              <button
-                type="button"
-                aria-pressed={emergencyOn}
-                data-emergency-toggle="true"
-                onClick={() => setEmergencyOn((v) => !v)}
-                className={`toggle-pill is-urgent${emergencyOn ? ' is-active' : ''}`}
-              >
-                {emergencyOn ? t('plan.emergency.on') : t('plan.emergency.off')}
-              </button>
-            </div>
-
-            {sprintMode && (
-              <div className="sprint-banner no-print" role="status" data-sprint-banner="true">
-                {t('plan.sprint.summary', {
-                  done: sprint.completed,
-                  total: sprint.total,
-                  time: formatDuration(sprint.minutesLeft, locale),
-                  points: sprint.pointsLeft,
-                })}
+            {change && (
+              <div className="plan-note no-print" role="status" data-plan-change="true">
+                <div className="min-w-0 flex-1 space-y-1">
+                  {change.added.length > 0 && (
+                    <p className="font-semibold">
+                      {tp('plan.change.added', change.added.length, {
+                        groups: new Intl.ListFormat(locale, { type: 'conjunction' }).format(change.groups),
+                      })}
+                    </p>
+                  )}
+                  {change.urgent.length > 0 && <p className="font-semibold">{tp('plan.change.urgent', change.urgent.length)}</p>}
+                  {change.completed.length > 0 && <p>{tp('plan.change.completed', change.completed.length)}</p>}
+                  {change.reopened.length > 0 && <p>{tp('plan.change.reopened', change.reopened.length)}</p>}
+                  {change.removed.length > 0 && <p>{tp('plan.change.removed', change.removed.length)}</p>}
+                  {change.scoreBefore !== change.scoreAfter && (
+                    <p>{t('plan.change.score', { before: change.scoreBefore, after: change.scoreAfter })}</p>
+                  )}
+                </div>
+                <button type="button" onClick={() => setChange(null)} className="btn btn-secondary shrink-0">
+                  {t('plan.change.dismiss')}
+                </button>
               </div>
             )}
 
-            {/* Pinned "Act right now" crimson emergency strip */}
-            {emergencyOn && urgentActions.length > 0 && (
+            {/* Pinned "Act right now" strip: only for what happened in the last 30 days. */}
+            {urgentActions.length > 0 && (
               <section
                 aria-labelledby="act-now-heading"
                 className="act-now-card"
@@ -676,13 +783,96 @@ export default function Plan({ demo }: { demo?: Answers }) {
               </section>
             )}
 
+            {/* Protections already in place: up front, not buried. */}
+            <details className="protect-card" data-protections="true">
+              <summary>
+                <span className="protect-mark" aria-hidden="true">
+                  <Icon name={protectedCount > 0 ? 'checkCircle' : 'shield'} className="icon-sm" />
+                </span>
+                <span className="min-w-0 flex-1 font-display font-bold" data-protections-title="true">
+                  {protectedCount > 0
+                    ? t('plan.protect.title', { n: protectedCount, total: plan.protections.length })
+                    : t('plan.protect.none')}
+                </span>
+                <Icon name="chevronRight" className="fold-chevron" />
+              </summary>
+              <div className="protect-body">
+                <p className="text-meta text-muted">
+                  {protectedCount > 0 ? t('plan.protect.lead') : t('plan.protect.noneText')}
+                </p>
+                <ul className="mt-2 space-y-1.5">
+                  {plan.protections.map((p) => (
+                    <li key={p.id} className="protect-row" data-protection={p.id} data-in-place={p.inPlace}>
+                      <Icon name={p.inPlace ? 'checkCircle' : 'minus'} className={`icon-sm ${p.inPlace ? 'text-good' : 'text-muted'}`} />
+                      <span className="min-w-0 flex-1">{t(`protection.${p.id}` as const)}</span>
+                      <span className={`text-caption font-semibold ${p.inPlace ? 'text-good' : 'text-muted'}`}>
+                        {p.inPlace ? t('plan.protect.inPlace') : t('plan.protect.open')}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+
+            {/* The first step, before anything else asks for attention. */}
+            {startWith && (
+              <button
+                type="button"
+                onClick={() => openTask(startWith.id)}
+                className="start-card no-print mt-3"
+                data-start-here="true"
+              >
+                <span className="min-w-0 flex-1 text-left">
+                  <span className="block font-display text-body font-bold text-ink">
+                    {t('plan.startHere', { title: startWith.title })}
+                  </span>
+                </span>
+                <span className="btn btn-primary shrink-0">
+                  {t('plan.openSteps')}
+                  <Icon name="arrowRight" className="icon-sm" />
+                </span>
+              </button>
+            )}
+
+            {plan.seedFollowUp && !isDemo && (
+              <div className="plan-note no-print" data-seed-prompt="true">
+                <p className="min-w-0 flex-1">{t('plan.seedPrompt.text')}</p>
+                <Link to="/answers" state={{ focus: 'seed_where' }} className="btn btn-secondary shrink-0">
+                  {t('plan.seedPrompt.cta')}
+                </Link>
+              </div>
+            )}
+
+            {checkupOffer && (
+              <div className="plan-note no-print" data-checkup-offer="true">
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{t('checkup.offer.title')}</p>
+                  <p className="text-muted">{t('checkup.offer.text')}</p>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <Link to="/checkup" className="btn btn-primary">
+                    {t('checkup.offer.start')}
+                  </Link>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => {
+                      store.snoozeCheckup()
+                      setCheckupOffer(false)
+                    }}
+                  >
+                    {t('checkup.offer.later')}
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Ranked risks with Exposed / Improving / Covered + Before/After impact preview */}
             <section className="pt-8">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-h2 font-extrabold">{t('plan.heading')}</h2>
                 <span className="num text-caption text-muted">
-                  {topThreats.filter(({ threat }) => threatStatus(plan, threat.id, done).status === 'covered').length} / {topThreats.length}{' '}
-                  {t('plan.threat.covered').toLowerCase()}
+                  {t('plan.threat.coveredCount', { n: coveredCount, total: topThreats.length })}
                 </span>
               </div>
               <ol className="mt-4">
@@ -701,11 +891,9 @@ export default function Plan({ demo }: { demo?: Answers }) {
                           <span className="risk-copy">
                             <span className="risk-title font-display font-bold">{threat.name}</span>
                             <span className="risk-meta">
-                              <span className={`risk-status-pill is-${st.status}`} data-threat-status={st.status}>
-                                {t(statusKey(st.status))}
-                              </span>
-                              <span className="pill pill-likely">{t(`risk.likely.${step3(likelihood)}` as 'risk.likely.1' | 'risk.likely.2' | 'risk.likely.3')}</span>
-                              <span className="pill pill-harm">{t(`risk.harm.${step3(impact)}` as 'risk.harm.1' | 'risk.harm.2' | 'risk.harm.3')}</span>
+                              <StatusPill status={st.status} marked />
+                              <span className="chip chip-likely">{t(`risk.likely.${step3(likelihood)}` as 'risk.likely.1' | 'risk.likely.2' | 'risk.likely.3')}</span>
+                              <span className="chip chip-harm">{t(`risk.harm.${step3(impact)}` as 'risk.harm.1' | 'risk.harm.2' | 'risk.harm.3')}</span>
                             </span>
                           </span>
                           <Icon name="chevronRight" className="fold-chevron" />
@@ -713,20 +901,33 @@ export default function Plan({ demo }: { demo?: Answers }) {
                         <div className="fold-body space-y-3">
                           <p className="text-meta text-muted">{threat.blurb}</p>
 
-                          {/* Before / After threat impact preview */}
-                          <div className="risk-before-after" data-before-after={threat.id}>
-                            <span className="font-semibold text-ink">{t('plan.threat.beforeAfter')}:</span>
-                            <span className="text-muted">{t('plan.threat.nowLabel')}</span>
-                            <span className={`risk-status-pill is-${st.status}`}>{t(statusKey(st.status))}</span>
-                            <span aria-hidden="true">-&gt;</span>
-                            <span className="text-muted">{t('plan.threat.afterLabel')}</span>
-                            <span className="risk-status-pill is-covered">{t('plan.threat.covered')}</span>
-                            <span className="text-muted">
-                              {remaining === 0 && st.total > 0
-                                ? t('plan.threat.allStepsDone')
-                                : t('plan.threat.stepsRemaining', { remaining, total: st.total })}
-                            </span>
-                          </div>
+                          {st.habits > 0 && <p className="text-meta text-good">{tp('plan.threat.habits', st.habits)}</p>}
+
+                          {/* Where this risk stands now, and where the linked steps take it. */}
+                          {st.total > 0 ? (
+                            <div className="risk-before-after" data-before-after={threat.id}>
+                              <span className="font-semibold text-ink">{t('plan.threat.beforeAfter')}:</span>
+                              <span className="text-muted">{t('plan.threat.nowLabel')}</span>
+                              <StatusPill status={st.status} />
+                              <span aria-hidden="true">-&gt;</span>
+                              <span className="text-muted">{t('plan.threat.afterLabel')}</span>
+                              <StatusPill status="covered" />
+                              <span className="text-muted">
+                                {remaining === 0
+                                  ? t('plan.threat.allStepsDone')
+                                  : t('plan.threat.stepsRemaining', { remaining, total: st.total })}
+                              </span>
+                            </div>
+                          ) : (
+                            st.status === 'no-step' && (
+                              <p className="text-meta" data-no-step={threat.id}>
+                                {t(`plan.threat.noStep.${plan.noStep[threat.id] ?? 'none'}` as const)}
+                              </p>
+                            )
+                          )}
+                          {st.status === 'covered' && (
+                            <p className="text-caption text-muted">{t('plan.threat.coveredMeans')}</p>
+                          )}
 
                           {defenders.length > 0 && (
                             <p className="text-meta">
@@ -769,32 +970,36 @@ export default function Plan({ demo }: { demo?: Answers }) {
             {/* Your tasks */}
             <section className="pt-10">
               <h2 className="text-h2 font-extrabold">{t('plan.tasks')}</h2>
+              <p className="mt-2 text-muted" data-plan-summary="true">
+                {t('plan.summary', { level: levels[plan.tier] })}{' '}
+                {tp('plan.summaryTasks', total, { time: formatDuration(totalMinutes, locale) })}
+              </p>
 
-              {startWith && (
+              <div className="plan-toolbar no-print">
                 <button
                   type="button"
-                  onClick={() => openTask(startWith.id)}
-                  className="start-card no-print mt-4"
+                  aria-pressed={sprintMode}
+                  data-sprint-toggle="true"
+                  onClick={() => setSprintMode((v) => !v)}
+                  className={`toggle-pill${sprintMode ? ' is-active' : ''}`}
                 >
-                  <span className="min-w-0 flex-1 text-left">
-                    <span className="block font-display text-body font-bold text-ink">
-                      {t('plan.startHere', { title: startWith.title })}
-                    </span>
-                  </span>
-                  <span className="btn btn-primary shrink-0">
-                    {t('plan.openSteps')}
-                    <Icon name="arrowRight" className="icon-sm" />
-                  </span>
+                  {sprintMode ? t('plan.sprint.active') : t('plan.sprint.toggle')}
                 </button>
+              </div>
+
+              {sprintMode && (
+                <div className="sprint-banner no-print" role="status" data-sprint-banner="true">
+                  {t('plan.sprint.summary', {
+                    done: sprint.completed,
+                    total: sprint.total,
+                    time: formatDuration(sprint.minutesLeft, locale),
+                    points: sprint.pointsLeft,
+                  })}
+                </div>
               )}
 
-              {/* Category colour legend */}
-              <div className="cat-legend mt-4">
-                <span className="cat-pill cat-foundation">{badgeMeta('do-first', locale).label}</span>
-                <span className="cat-pill cat-value">{badgeMeta('best-value', locale).label}</span>
-                <span className="cat-pill cat-shield">{badgeMeta('biggest-shield', locale).label}</span>
-                <span className="cat-pill cat-easy">{badgeMeta('easiest', locale).label}</span>
-              </div>
+              {/* What the labels mean, written out beside each one. */}
+              <Legend className="mt-4" />
 
               {sprintMode && visibleActions.every((a) => isActionDone(a, done)) && (
                 <p className="mt-5 rounded-card border border-line bg-surface p-4 text-meta text-muted">
@@ -842,6 +1047,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
                             onToggle={(el) => toggleRow(rec, el)}
                             onOpen={() => openTask(rec.id)}
                             onPreview={setPreviewTaskId}
+                            waitsFor={waitingOn(rec)}
                           />
                         ))}
                       </ul>
@@ -854,10 +1060,31 @@ export default function Plan({ demo }: { demo?: Answers }) {
                 )
               })}
 
-              {plan.moreCount > 0 && (
-                <div className="mt-6">
-                  <Button variant="secondary" onClick={toggleFull}>
-                    {tp('plan.more.show', plan.moreCount)}
+              {/* Optional extra steps, for every risk level. They carry no points. */}
+              {plan.moreCount > 0 && !sprintMode && (
+                <div className="mt-6" data-more-steps="true">
+                  {full && (
+                    <div className="mb-4">
+                      <h3 className="text-h3 font-extrabold">{t('plan.more.title')}</h3>
+                      <p className="text-caption text-muted">{t('plan.more.lead')}</p>
+                      <ul className="task-list mt-3">
+                        {plan.extras.map((rec) => (
+                          <TaskRow
+                            key={rec.id}
+                            rec={rec}
+                            done={isActionDone(rec, done)}
+                            subProgress={subtaskProgress(rec, done)}
+                            leaving={false}
+                            current={sheetId === rec.id}
+                            onToggle={(el) => toggleRow(rec, el)}
+                            onOpen={() => openTask(rec.id)}
+                          />
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <Button variant="secondary" onClick={toggleFull} data-more-toggle="true">
+                    {full ? t('plan.more.hide') : tp('plan.more.show', plan.moreCount)}
                   </Button>
                 </div>
               )}
@@ -884,6 +1111,28 @@ export default function Plan({ demo }: { demo?: Answers }) {
                 </div>
               )}
 
+              {/* What you can skip: common advice, and steps built for a higher risk level. */}
+              <section className="skip-card" aria-labelledby="skip-heading" data-skip-section="true">
+                <h2 id="skip-heading" className="text-h3 font-extrabold">
+                  {t('plan.skip.title')}
+                </h2>
+                <p className="mt-1 text-meta text-muted">{t('plan.skip.intro')}</p>
+                <ul className="mt-3 space-y-2 text-meta">
+                  {plan.skipAdvice.map((id) => (
+                    <li key={id} className="skip-row" data-skip-item={id}>
+                      <Icon name="x" className="icon-sm text-muted" />
+                      <span>{t(`plan.skip.${id}` as const)}</span>
+                    </li>
+                  ))}
+                  {plan.skipped.map((n) => (
+                    <li key={n.id} className="skip-row" data-skip-item={n.id}>
+                      <Icon name="x" className="icon-sm text-muted" />
+                      <span>{skipReason(n.id, n.title)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
               {/* What your risk level means (preserves draggable semicircular RiskDial) */}
               <div className="mt-6">
                 <Fold summary={t('plan.levelWhy')}>
@@ -901,33 +1150,19 @@ export default function Plan({ demo }: { demo?: Answers }) {
                 </Fold>
               </div>
 
-              {/* Covered & skipped notes */}
-              {(plan.covered.length > 0 || plan.skipped.length > 0) && (
-                <div className="mt-4">
-                  <Fold summary={t('plan.have.title')}>
-                    {plan.covered.length > 0 && (
-                      <div className="mb-4">
-                        <p className="text-meta font-semibold">{t('plan.have.intro')}</p>
-                        <ul className="mt-1.5 list-disc space-y-1 pl-5 text-meta text-muted">
-                          {plan.covered.map((n) => (
-                            <li key={n.id}>{n.title}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    {plan.skipped.length > 0 && (
-                      <div>
-                        <p className="text-meta font-semibold">{t('plan.skip.level')}</p>
-                        <ul className="mt-1.5 list-disc space-y-1 pl-5 text-meta text-muted">
-                          {plan.skipped.map((n) => (
-                            <li key={n.id}>{n.title}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </Fold>
-                </div>
-              )}
+              {/* "What if?" story and the check-up, reachable at any time. */}
+              <div className="mt-6 grid gap-3 no-print sm:grid-cols-2">
+                <Link to="/whatif" className="story-link" data-whatif-link="true">
+                  <span className="font-display font-bold text-ink">{t('whatif.link')}</span>
+                  <span className="text-meta text-muted">{t('whatif.linkText')}</span>
+                </Link>
+                {!isDemo && (
+                  <Link to="/checkup" className="story-link" data-checkup-link="true">
+                    <span className="font-display font-bold text-ink">{t('checkup.link')}</span>
+                    <span className="text-meta text-muted">{t('checkup.offer.text')}</span>
+                  </Link>
+                )}
+              </div>
 
               {/* 3 Offline Client-Side Exports (zero external requests) */}
               <section className="exports-card no-print" aria-labelledby="offline-exports-heading">
@@ -984,6 +1219,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
                     <Icon name="download" className="icon-sm" />
                     {t('plan.save')}
                   </Button>
+                  {!isDemo && <RestorePlan onRestored={onReload} />}
                   {isDemo ? (
                     <ButtonLink to="/assessment" variant="secondary">
                       {t('plan.startOwnAssessment')}
@@ -994,7 +1230,9 @@ export default function Plan({ demo }: { demo?: Answers }) {
                     </ButtonLink>
                   )}
                 </div>
-                <p className="mt-2 text-caption text-muted">{t('plan.saveNote')}</p>
+                <p className="mt-2 max-w-[70ch] text-caption text-muted" data-save-note="true">
+                  {t('plan.saveNote')}
+                </p>
 
                 {!isDemo && (
                   <div className="erase-row">
@@ -1020,6 +1258,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
                 score={earned}
                 maxPoints={MAX_POINTS}
                 previewPoints={previewAction?.points ?? 0}
+                lantern={lit}
                 label={t('plan.score.label')}
               />
             </div>
@@ -1042,8 +1281,8 @@ export default function Plan({ demo }: { demo?: Answers }) {
             <div className="arc-stat-grid">
               <div className="arc-stat-card">
                 <p className="arc-stat-label">{t('plan.progress.timeLeftLabel')}</p>
-                <p className="arc-stat-val num">
-                  <Odometer value={remainingMinutes} /> {t('plan.progress.minutesUnit')}
+                <p className="arc-stat-val num" data-time-left="true">
+                  {formatDuration(remainingMinutes, locale)}
                 </p>
               </div>
               <div className="arc-stat-card">
@@ -1065,18 +1304,13 @@ export default function Plan({ demo }: { demo?: Answers }) {
                     className={`flex items-center justify-between gap-2 rounded-control px-1.5 py-1 text-caption${isPreview ? ' bg-good-bg' : ''}`}
                   >
                     <span className="risk-side-name min-w-0 font-medium text-ink">{threat.name}</span>
-                    <span className={`risk-status-pill is-${st.status}`}>{t(statusKey(st.status))}</span>
+                    <StatusPill status={st.status} />
                   </li>
                 )
               })}
             </ul>
 
-            <div className="cat-legend mt-4 justify-center border-t border-line pt-3">
-              <span className="cat-pill cat-foundation">{badgeMeta('do-first', locale).label}</span>
-              <span className="cat-pill cat-value">{badgeMeta('best-value', locale).label}</span>
-              <span className="cat-pill cat-shield">{badgeMeta('biggest-shield', locale).label}</span>
-              <span className="cat-pill cat-easy">{badgeMeta('easiest', locale).label}</span>
-            </div>
+            <Legend className="mt-4 border-t border-line pt-3" />
           </aside>
         </div>
       </main>

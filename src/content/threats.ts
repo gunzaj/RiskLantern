@@ -14,7 +14,11 @@ export const THREATS: Threat[] = [
         2 +
           (has(f, 'crypto.small', 'crypto.medium', 'crypto.large') ? 0.5 : 0) +
           (has(f, 'public.somewhat', 'public.yes') ? 0.5 : 0) +
-          (f.has('incident.phishing') ? 0.5 : 0),
+          (f.has('incident.phishing') ? 0.5 : 0) -
+          // A passkey refuses to work on a fake site; a password manager will
+          // not fill a password in on one.
+          (f.has('mfa.key') ? 0.3 : f.has('mfa.app') ? 0.15 : 0) -
+          (f.has('pm.all') ? 0.15 : 0),
       ),
     impact: (f) => (has(f, 'crypto.small', 'crypto.medium', 'crypto.large') ? 3 : 2),
   },
@@ -27,7 +31,9 @@ export const THREATS: Threat[] = [
       Math.min(
         3,
         2 +
-          (f.has('pm.none') ? 0.5 : 0) +
+          // A habit in place earns credit: a manager for every account is
+          // clearly better than one for some, which beats none at all.
+          (f.has('pm.none') ? 0.5 : f.has('pm.all') ? -0.6 : f.has('pm.some') ? -0.1 : 0) +
           (f.has('incident.breach') ? 0.5 : 0) +
           (f.has('incident.hack') ? 0.5 : 0),
       ),
@@ -59,7 +65,9 @@ export const THREATS: Threat[] = [
           (has(f, 'moneymfa.none') ? 0.8 : 0) +
           (has(f, 'moneymfa.sms', 'moneymfa.unsure') ? 0.5 : 0) +
           (has(f, 'mfa.sms', 'sms.money') ? 0.3 : 0) +
-          (has(f, 'incident.hack', 'incident.breach') ? 0.4 : 0),
+          (has(f, 'incident.hack', 'incident.breach') ? 0.4 : 0) -
+          (has(f, 'moneymfa.app', 'moneymfa.key') && !f.has('moneymfa.sms') ? 0.4 : 0) -
+          (f.has('alerts.yes') ? 0.15 : 0),
       ),
     impact: (f) =>
       has(f, 'invest.large') ? 3 : has(f, 'invest.medium') ? 2.5 : has(f, 'money.bank', 'money.broker', 'money.retirement') ? 2 : 1.5,
@@ -103,7 +111,8 @@ export const THREATS: Threat[] = [
     likelihood: (f) =>
       Math.min(
         3,
-        1.2 +
+        1.2 -
+          (f.has('devicebackup.yes') ? 0.4 : 0) +
           (has(f, 'devicebackup.no') ? 0.9 : 0) +
           (has(f, 'devicebackup.partial', 'devicebackup.unsure') ? 0.4 : 0) +
           (has(f, 'pm.none') ? 0.3 : 0) +
@@ -121,7 +130,7 @@ export const THREATS: Threat[] = [
         3,
         1.5 +
           (has(f, 'crypto.small', 'crypto.medium', 'crypto.large') ? 0.5 : 0) +
-          (has(f, 'updates.off', 'updates.unsure') ? 0.5 : f.has('updates.partial') ? 0.3 : 0),
+          (has(f, 'updates.off', 'updates.unsure') ? 0.5 : f.has('updates.partial') ? 0.3 : f.has('updates.on') ? -0.3 : 0),
       ),
     impact: (f) => (has(f, 'crypto.small', 'crypto.medium', 'crypto.large') ? 3 : 2),
   },
@@ -139,7 +148,11 @@ export const THREATS: Threat[] = [
       if (f.has('custody.hot')) base = f.has('hww.yes') ? 2 : 2.5
       else if (f.has('hww.yes')) base = 1
       else if (f.has('custody.exchange')) base = 1.2
-      if (has(f, 'seed.typed')) base += 0.5
+      // Typing the words into the app wallet they belong to is how those apps
+      // work. Anywhere else (or an old answer that never said where) counts.
+      const saidWhere = has(f, 'seedtyped.hotapp', 'seedtyped.hwdevice', 'seedtyped.exposed', 'seedtyped.unsure')
+      if (has(f, 'seedtyped.exposed', 'seedtyped.hwdevice') || (f.has('seed.typed') && !saidWhere)) base += 0.5
+      else if (f.has('seed.never')) base -= 0.2
       return Math.min(3, base)
     },
     impact: () => 3,

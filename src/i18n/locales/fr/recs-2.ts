@@ -185,7 +185,7 @@ export const recs2: Record<string, RecText> = {
     why: 'Sur un téléphone, un ordinateur ou une plateforme d’échange, ta crypto n’est pas plus en sécurité que cet appareil ou cette entreprise. Un portefeuille matériel garde les clés secrètes dans un appareil à part, qu’un virus ne peut pas atteindre, même si ton ordinateur est infecté. Pour la crypto que tu gardes toi-même, c’est le plus grand progrès de sécurité que tu puisses faire d’un seul coup.',
     steps: [
       'Achète-le sur le site du fabricant lui-même. Jamais sur une place de marché en ligne ni chez un revendeur.',
-      'Installe-le toi-même, comme un appareil neuf. Si des mots de récupération sont déjà fournis à l’arrivée, quelqu’un d’autre les connaît : renvoie-le.',
+      'Installe-le toi-même, comme un appareil neuf, avec des mots de récupération tout nouveaux. Ne restaure jamais tes anciens mots dessus. Si des mots de récupération sont déjà fournis à l’arrivée, quelqu’un d’autre les connaît : renvoie-le.',
       'Envoie d’abord un petit montant pour tester, puis le reste.',
       'Ne garde que l’argent de tes dépenses dans les applis de ton téléphone ou de ton ordinateur.',
     ],
@@ -197,7 +197,7 @@ export const recs2: Record<string, RecText> = {
       'Pendant l’installation, l’appareil affiche tes mots de récupération. Écris-les à la main sur du papier. Ne les prends jamais en photo et ne les tape jamais nulle part.',
       'Installe l’appli du fabricant sur ton ordinateur ou ton téléphone.',
       'Envoie un petit montant pour tester (disons 20 €) vers le nouveau portefeuille et vérifie qu’il arrive.',
-      'Transfère le reste de tes économies. Ne garde que l’argent de tes dépenses dans les applis de ton téléphone ou de ton ordinateur.',
+      'Transfère le reste de tes économies. Garde l’ancien portefeuille et ses mots de récupération jusqu’à ce que tout soit bien arrivé, puis supprime toutes les copies numériques des anciens mots.',
     ],
     toolsTitle: "Choisis un portefeuille matériel",
     tools: [
@@ -256,6 +256,63 @@ export const recs2: Record<string, RecText> = {
     ],
     warning:
       'Toute personne qui voit ces mots peut prendre ta crypto. Fais-le à l’abri des regards et range tout dès que tu as fini. Ces mots n’ont leur place que sur du papier ou du métal. Ne les tape jamais sur un appareil ni sur un site web : aucune vraie entreprise ne te les demandera jamais.',
+  },
+  'wallet-migrate': {
+    title: 'Transfère ta crypto vers un nouveau portefeuille avec de nouveaux mots de récupération',
+    time: 'environ une heure',
+    need: 'Un stylo et du papier, ton portefeuille actuel et un second appareil à installer comme nouveau portefeuille.',
+    learn: [
+      { q: 'Pourquoi ne puis-je pas simplement changer un mot de passe ?', a: 'Un portefeuille n’a pas de mot de passe que l’on peut changer. Les mots de récupération sont la clé elle-même. Dès que quelqu’un d’autre a pu les voir, la seule solution sûre est un nouveau portefeuille avec de nouveaux mots.' },
+      { q: 'Pourquoi ne pas restaurer mes anciens mots dans le nouveau portefeuille ?', a: 'Restaurer recrée le même portefeuille, avec la même clé. La personne qui a tes anciens mots y aurait toujours un accès complet.' },
+    ],
+    why: 'Des mots de récupération qui ont été tapés sur un téléphone ou un ordinateur, ou qui existent en photo ou en fichier, ont peut-être déjà été copiés par un virus ou par quelqu’un qui est entré dans ce compte. Tu ne peux pas vérifier si c’est arrivé. Un nouveau portefeuille, avec des mots qui n’ont jamais touché un écran, règle la question.',
+    steps: [
+      'Installe un nouveau portefeuille qui génère des mots de récupération tout nouveaux. Ne restaure jamais les anciens.',
+      'Écris les nouveaux mots uniquement sur du papier. Pas de photo, pas de fichier.',
+      'Envoie d’abord un petit montant pour tester, de l’ancien portefeuille vers le nouveau, puis le reste.',
+      'Garde les anciens mots de récupération jusqu’à ce que tous les fonds soient bien arrivés. Ensuite, supprime toutes les copies numériques des anciens mots.',
+    ],
+    subtasks: [
+      'Procure-toi un second portefeuille matériel, qui sera le nouveau portefeuille. Si tu n’as qu’un seul appareil : emprunte ou achète un second appareil, ou bien mets ta crypto en attente sur un compte de plateforme d’échange que tu as déjà, réinitialise l’appareil comme nouveau portefeuille, puis renvoie-la dessus.',
+      'Choisis « créer un nouveau portefeuille ». Jamais « restaurer », et n’entre jamais les anciens mots.',
+      'Écris les nouveaux mots de récupération à la main sur du papier. Ne les prends pas en photo et ne les tape nulle part.',
+      'Demande au nouveau portefeuille d’afficher une adresse de réception sur son propre écran.',
+      'Envoie un petit montant pour tester depuis l’ancien portefeuille et attends qu’il arrive.',
+      'Transfère le reste et vérifie que tout est bien arrivé.',
+      'Garde les anciens mots de récupération jusqu’à ce que tous les fonds soient bien arrivés.',
+      'Ensuite, supprime chaque photo, fichier, note et entrée de gestionnaire de mots de passe qui contient les anciens mots, et vide la corbeille.',
+    ],
+    warning:
+      'Génère des mots de récupération tout nouveaux. Ne restaure jamais les anciens dans le nouveau portefeuille. Garde les anciens mots jusqu’à ce que tous les fonds soient bien arrivés.',
+  },
+  'seed-compromised': {
+    title: 'Transfère ta crypto vers un nouveau portefeuille dès maintenant',
+    time: '~30 minutes',
+    need: 'Ton téléphone ou ton ordinateur, un stylo et du papier, et le portefeuille où se trouve ta crypto.',
+    learn: [
+      { q: 'Pourquoi ne puis-je pas simplement changer un mot de passe ?', a: 'Un portefeuille n’a pas de mot de passe que l’on peut changer. Les mots de récupération sont la clé elle-même. Dès que quelqu’un d’autre a pu les voir, la seule solution sûre est un nouveau portefeuille avec de nouveaux mots.' },
+      { q: 'Pourquoi ne pas restaurer mes anciens mots dans le nouveau portefeuille ?', a: 'Restaurer recrée le même portefeuille, avec la même clé. La personne qui a tes anciens mots y aurait toujours un accès complet.' },
+    ],
+    why: 'Des mots de récupération qui ont été tapés sur un site web, dans un formulaire ou dans un chat, ou donnés à une autre personne, ne sont plus secrets. La personne qui les a peut tout prendre à n’importe quel moment, et rien ne permet de récupérer ce qui est parti. La seule solution est un nouveau portefeuille avec de nouveaux mots.',
+    steps: [
+      'Crée un tout nouveau portefeuille aujourd’hui. Une nouvelle appli de portefeuille suffit pour l’instant.',
+      'Laisse-le générer des mots de récupération tout nouveaux. Ne restaure jamais les anciens.',
+      'Écris les nouveaux mots sur du papier. Pas de photo, pas de fichier, pas de message.',
+      'Envoie tout de l’ancien portefeuille vers le nouveau : d’abord un petit montant pour tester, puis le reste.',
+      'Garde les anciens mots de récupération jusqu’à ce que tous les fonds soient bien arrivés. Après cela, n’utilise plus jamais l’ancien portefeuille.',
+    ],
+    subtasks: [
+      'Installe une appli de portefeuille connue depuis la boutique d’applications officielle, ou prends un second portefeuille matériel si tu en as déjà un.',
+      'Choisis « créer un nouveau portefeuille ». Jamais « restaurer » ni « importer », et ne tape jamais les anciens mots.',
+      'Écris les nouveaux mots de récupération à la main sur du papier et vérifie-les une fois.',
+      'Dans le nouveau portefeuille, choisis « recevoir » et copie l’adresse.',
+      'Depuis l’ancien portefeuille, envoie un petit montant pour tester vers cette adresse et attends qu’il arrive.',
+      'Envoie le reste, crypto par crypto, et vérifie que chacune est bien arrivée.',
+      'Garde les anciens mots de récupération jusqu’à ce que tout soit bien arrivé. Ensuite, arrête pour de bon d’utiliser l’ancien portefeuille.',
+      'Supprime chaque photo, note ou message qui contient les anciens mots.',
+    ],
+    warning:
+      'N’attends pas l’arrivée d’un portefeuille matériel. Utilise une nouvelle appli de portefeuille dès aujourd’hui, puis refais un transfert plus tard. Ne restaure jamais tes anciens mots dans le nouveau portefeuille : cela recopierait le problème.',
   },
   'test-recovery': {
     title: 'Vérifie que tes mots de récupération fonctionnent vraiment',

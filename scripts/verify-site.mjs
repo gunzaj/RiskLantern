@@ -49,7 +49,7 @@ const KNOWN_BAD = {
   de: 'waermt ungeschuetzt geschuetzt fuer ueber zurueck pruefen geraet geraete geraeten schluessel passwoerter persoenlich koennen oeffentlich oeffne muessen moeglich spaeter bestaetigen bestaetigung aendern naechste naechsten rueckgaengig ausschliesslich schliessen schliesst menue'.split(' '),
   es: 'aplicacion codigo transaccion recuperacion ultima actualizacion operacion sesion contrasenas contrasena navegacion numeros despues conexion pagina telefono rapido'.split(' '),
   fr: 'verifier materiel ecran recuperation reglages derniere reseau deconnectez telechargements immediatement etapes securite securisez reponse probleme apres verification'.split(' '),
-  pt: 'codigo voce nao transacao recuperacao versao atualizacao configuracoes permissao seguranca opcoes emergencia telefone'.split(' '),
+  pt: 'codigo voce nao transacao recuperacao versao atualizacao configuracoes permissao seguranca opcoes emergencia'.split(' '),
   it: 'piu cosi perche attivita'.split(' '),
 }
 
@@ -1013,10 +1013,131 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
       await page.evaluate(() => { for (const d of document.querySelectorAll('details.risk')) d.open = true })
       await inspect(page, lang, label + ' expanded risks')
 
-      stage = 'sprint and emergency'
+      // ── Release 1 regressions: a plan people can trust ──────────────────
+      stage = 'plan layout'
+      await page.evaluate(() => window.scrollTo(0, 0))
+      const layout = await page.evaluate(() => {
+        const top = (sel) => {
+          const el = document.querySelector(sel)
+          if (!el) return null
+          const r = el.getBoundingClientRect()
+          return r.width > 0 ? { top: r.top + scrollY, bottom: r.bottom + scrollY } : null
+        }
+        const text = (sel) => [...document.querySelectorAll(sel)].map((el) => (el.textContent || '').trim())
+        const visibleText = (sel) => [...document.querySelectorAll(sel)]
+          .filter((el) => el.getBoundingClientRect().width > 0).map((el) => (el.textContent || '').trim())
+        const statuses = [...document.querySelectorAll('[data-risk-id]')].map((li) => {
+          const pill = li.querySelector('[data-threat-status]')
+          return {
+            id: li.getAttribute('data-risk-id'),
+            status: pill && pill.getAttribute('data-threat-status'),
+            words: pill ? (pill.textContent || '').trim() : '',
+            icon: !!(pill && pill.querySelector('svg')),
+            linked: !!li.querySelector('[data-before-after]'),
+            why: !!li.querySelector('[data-no-step]'),
+          }
+        })
+        const skip = document.querySelector('[data-skip-section]')
+        return {
+          reveal: text('[data-reveal]'),
+          protections: top('[data-protections]'),
+          protectionsTitle: text('[data-protections-title]'),
+          protectionRows: document.querySelectorAll('[data-protection]').length,
+          start: top('[data-start-here]'),
+          risks: top('[data-risk-id]'),
+          tasks: top('.task-list'),
+          skip: top('[data-skip-section]'),
+          skipItems: text('[data-skip-item]'),
+          skipFolded: !!(skip && skip.closest('details')),
+          skipInsideProtections: !!(skip && skip.closest('[data-protections]')),
+          emergencyToggle: document.querySelectorAll('[data-emergency-toggle]').length,
+          legend: [...document.querySelectorAll('[data-legend]')].filter((el) => el.getBoundingClientRect().width > 0)
+            .map((el) => [...el.querySelectorAll('li')].map((li) => [...li.children].map((c) => (c.textContent || '').trim()))),
+          timeLeft: visibleText('[data-time-left]'),
+          summary: text('[data-plan-summary]'),
+          saveNote: text('[data-save-note]'),
+          statuses,
+          body: document.body.innerText,
+          viewport: innerHeight,
+        }
+      })
+      check('C', 'Plan opens with the reveal', layout.reveal.length === 1 && layout.reveal[0].length > 10, label + ': ' + JSON.stringify(layout.reveal))
+      check('C', 'Protections are shown up front', !!layout.protections && layout.protectionsTitle.length === 1 && layout.protectionsTitle[0].length > 0 && layout.protectionRows > 0,
+        label + ': ' + JSON.stringify([layout.protectionsTitle, layout.protectionRows]))
+      const order = [layout.protections, layout.start, layout.risks, layout.tasks, layout.skip]
+      check('C', 'Plan order: protections, first step, risks, tasks, skip',
+        order.every(Boolean) && order.every((o, i) => i === 0 || o.top > order[i - 1].top),
+        label + ': ' + JSON.stringify(order.map((o) => o && Math.round(o.top))))
+      if (viewport.width === 390) {
+        check('C', 'First step is visible without scrolling on a phone', !!layout.start && layout.start.bottom <= layout.viewport,
+          label + ': start card ends at ' + (layout.start && Math.round(layout.start.bottom)) + 'px of ' + layout.viewport + 'px')
+      }
+      check('C', 'Manual emergency toggle is gone', layout.emergencyToggle === 0, label + ': toggle still rendered')
+      check('C', 'Legend labels explain themselves inline',
+        layout.legend.length > 0 && layout.legend.every((rows) => rows.length === 4 && rows.every((r) => r.length === 2 && r[0] && r[1].length > 5)),
+        label + ': ' + JSON.stringify(layout.legend))
+      check('C', 'One duration format on the plan',
+        // "330 min" in one place and "5.5 hours" in another is the regression.
+        layout.timeLeft.length > 0 && layout.timeLeft.every((x) => x.length > 2 && !/\b\d{3,}\b/.test(x) && !/\bmin\b/.test(x)),
+        label + ': ' + JSON.stringify(layout.timeLeft) + ' / ' + JSON.stringify(layout.summary))
+      check('C', 'What you can skip is rendered', !!layout.skip && layout.skipItems.length >= 2 && layout.skipItems.every((x) => x.length > 15) && !layout.skipFolded && !layout.skipInsideProtections,
+        label + ': ' + JSON.stringify({ items: layout.skipItems.length, folded: layout.skipFolded }))
+      check('C', 'Saved-file note says what the file holds', layout.saveNote.length === 1 && layout.saveNote[0].length > 40, label + ': ' + JSON.stringify(layout.saveNote))
+      if (lang === 'en') {
+        check('C', 'No internal design notes in the copy', !/Pinned at the top/i.test(layout.body), label + ': internal explainer still shown')
+        check('C', 'Saved-file note says what the file holds', /answers/.test(layout.saveNote[0] || '') && /do not come back/.test(layout.saveNote[0] || ''), label + ': ' + layout.saveNote[0])
+      }
+      const STATUSES = ['needs-work', 'partly', 'covered', 'no-step']
+      check('C', 'Risk statuses are words plus a mark, and never bare',
+        layout.statuses.length === 5 && layout.statuses.every((r) => STATUSES.includes(r.status) && r.words.length > 2 && r.icon),
+        label + ': ' + JSON.stringify(layout.statuses))
+      check('C', 'Needs work always has a linked task', layout.statuses.every((r) => r.status !== 'needs-work' || r.linked),
+        label + ': ' + JSON.stringify(layout.statuses.filter((r) => r.status === 'needs-work' && !r.linked)))
+      check('C', 'No extra step needed says why', layout.statuses.every((r) => r.status !== 'no-step' || r.why),
+        label + ': ' + JSON.stringify(layout.statuses.filter((r) => r.status === 'no-step')))
+
+      stage = 'protections and more steps'
+      await page.locator('[data-protections] > summary').click()
+      await inspect(page, lang, label + ' protections open')
+      const beforeMore = await requireKnob('before more steps')
+      const more = page.locator('[data-more-toggle="true"]')
+      check('C', 'Every risk level can open more steps', await more.count() === 1, label + ': no "more steps" button on a medium-risk plan')
+      if (await more.count()) {
+        await more.click()
+        const extraRows = await page.locator('[data-more-steps] .task-row').count()
+        const afterMore = await requireKnob('after more steps')
+        check('C', 'Every risk level can open more steps', extraRows > 0 && afterMore === beforeMore,
+          label + ': ' + extraRows + ' extra rows, score ' + beforeMore + ' -> ' + afterMore)
+        await inspect(page, lang, label + ' more steps')
+      }
+
+      stage = 'sprint'
       await page.locator('[data-sprint-toggle="true"]').click()
-      await page.locator('[data-emergency-toggle="true"]').click()
-      await inspect(page, lang, label + ' sprint and emergency')
+      await inspect(page, lang, label + ' sprint')
+
+      stage = 'incident guides'
+      await navigate(page, lang, 'help')
+      await page.waitForSelector('[data-incident-guides]')
+      const guides = await page.locator('[data-incident-guides] details').count()
+      check('C', 'Incident guides are reachable without a plan', guides >= 4, label + ': ' + guides + ' guides on the help page')
+      await page.evaluate(() => { for (const d of document.querySelectorAll('[data-incident-guides] details')) d.open = true })
+      await inspect(page, lang, label + ' help guides')
+
+      stage = 'what if story'
+      await navigate(page, lang, 'whatif')
+      await page.waitForSelector('[data-story="true"]')
+      await page.locator('[data-lock="yes"]').click()
+      for (let i = 0; i < 5; i++) await page.locator('[data-story-next="true"]').click()
+      await page.waitForSelector('[data-story-end="true"]')
+      const story = await page.evaluate(() => ({
+        moments: [...document.querySelectorAll('[data-moment]')].map((el) => [el.getAttribute('data-moment'), el.getAttribute('data-outcome'), !!el.querySelector('[data-outcome-label] svg')]),
+        timers: /\b\d+\s?%|\bseconds? left\b/i.test(document.body.innerText),
+      }))
+      check('C', 'What-if story walks five moments to one next step',
+        story.moments.length === 5 && story.moments.every((m) => ['habit', 'task', 'open'].includes(m[1]) && m[2]) && story.moments[0][1] === 'habit' && !story.timers,
+        label + ': ' + JSON.stringify(story))
+      await inspect(page, lang, label + ' what if story')
+      await page.evaluate(() => localStorage.removeItem('risklantern.whatif.v1'))
 
       if ([360, 1440].includes(viewport.width)) {
         stage = 'saved plan score states'
@@ -1052,6 +1173,111 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
             label + ': unexpected ' + state + ' score ' + score)
           await inspect(page, lang, label + ' ' + state + ' plan')
         }
+      }
+      if (viewport.width === 390) {
+        const HOLDER = {
+          ...DEMO, money_accounts: ['bank', 'crypto'], crypto_holdings: ['medium'], crypto_where: ['hot'],
+          backup: ['cloud'], seed_handling: ['typed'], verify: ['computer'], past_incidents: ['hacked'],
+        }
+        const openPlan = async (name, store) => {
+          await page.evaluate((value) => {
+            localStorage.removeItem('risklantern.fullplan')
+            localStorage.setItem('risklantern.v1', JSON.stringify(value))
+          }, { version: 2, done: {}, ...store })
+          await page.goto(savedPlanUrl(name), { waitUntil: 'load' })
+          await settle(page, lang)
+          await page.waitForSelector('.task-check')
+        }
+        const has = (sel) => page.locator(sel).count().then((n) => n > 0)
+
+        // A plan saved before the follow-up questions existed: an old incident
+        // is not an emergency, and a calm prompt asks where the words were typed.
+        stage = 'saved plan without follow-ups'
+        await openPlan('legacy', { answers: HOLDER })
+        check('C', 'Old incidents are not emergencies', !(await has('[data-act-now-strip]')), label + ': "Act right now" shown for an incident with no date')
+        check('C', 'Typed recovery words get a calm follow-up prompt', await has('[data-seed-prompt]'), label + ': no prompt to say where the words were typed')
+        check('C', 'Dangerous crypto answers get their required task', await has('[data-required="get-hww"]'), label + ': digital copy of words guarding $1,000+ has no required move')
+        await inspect(page, lang, label + ' legacy crypto plan')
+
+        stage = 'saved plan with exposed words'
+        await openPlan('exposed', { answers: { ...HOLDER, seed_where: ['site'], incident_recent: ['none'] } })
+        check('C', 'Exposed recovery words are urgent', await has('[data-act-now-strip] [data-check="seed-compromised"]'), label + ': no urgent move for words typed into a website')
+        check('C', 'Old incidents are not emergencies', !(await has('[data-act-now-strip] [data-check="account-hacked"]')), label + ': an incident older than 30 days is in "Act right now"')
+        check('C', 'Typed recovery words get a calm follow-up prompt', !(await has('[data-seed-prompt]')), label + ': prompt shown although the follow-up is answered')
+        await inspect(page, lang, label + ' urgent crypto plan')
+
+        stage = 'saved plan with a recent incident'
+        await openPlan('recent', { answers: { ...DEMO, past_incidents: ['hacked', 'breach'], incident_recent: ['hacked'] } })
+        check('C', 'Recent incidents get their guide', await has('[data-act-now-strip] [data-check="account-hacked"]'), label + ': recent hack has no urgent guide')
+
+        // Finished before this release, and the answer already says so: the
+        // task stays, as done, with its points.
+        stage = 'honest answers keep points'
+        const pmDone = Object.fromEntries([['password-manager', true], ...Array.from({ length: 12 }, (_, i) => ['password-manager:' + i, true])])
+        await openPlan('honest', { answers: { ...DEMO, pm: ['all'] }, done: pmDone })
+        const kept = await requireKnob('finished task with matching answer')
+        check('C', 'Honest answers keep earned points', kept > 0, label + ': score is ' + kept + ' after the answer was updated to match a finished task')
+
+        // The story with a real plan behind it: open moments link to their task.
+        stage = 'what if story with a plan'
+        await navigate(page, lang, 'whatif')
+        await page.waitForSelector('[data-story="true"]')
+        await page.locator('[data-lock="no"]').click()
+        for (let i = 0; i < 5; i++) await page.locator('[data-story-next="true"]').click()
+        await page.waitForSelector('[data-story-end="true"]')
+        const linked = await page.locator('[data-story-task]').evaluateAll((els) => els.map((el) => el.getAttribute('href')))
+        check('C', 'What-if story links open moments to their task',
+          linked.length > 0 && linked.every((href) => /#\/plan\?task=/.test(href)) && linked[0].endsWith('screen-lock'),
+          label + ': ' + JSON.stringify(linked))
+        await inspect(page, lang, label + ' what if story with tasks')
+        await page.evaluate(() => localStorage.removeItem('risklantern.whatif.v1'))
+
+        stage = 'check-up'
+        await openPlan('checkup', { answers: DEMO, createdAt: Date.now() - 100 * 24 * 60 * 60 * 1000 })
+        check('C', 'Check-up is offered after 90 days', await has('[data-checkup-offer]'), label + ': no offer on a 100-day-old plan')
+        await inspect(page, lang, label + ' check-up offer')
+        await navigate(page, lang, 'checkup')
+        await page.waitForSelector('[data-checkup-topic]')
+        let asked = 0
+        for (; asked < 7 && await has('[data-checkup-topic]'); asked++) {
+          if (asked === 0) {
+            await page.locator('[data-checkup-choice="changed"]').click()
+            await inspect(page, lang, label + ' check-up question')
+          }
+          await page.locator('[data-checkup-choice="same"]').click()
+          await page.locator('[data-checkup-next="true"]').click()
+        }
+        const outcome = await page.locator('[data-checkup-result]').getAttribute('data-checkup-result').catch(() => null)
+        check('C', 'Check-up asks at most six questions and ends with a result', asked <= 6 && outcome === 'nothing', label + ': ' + asked + ' questions, result ' + outcome)
+        const checkedAt = await page.evaluate(() => JSON.parse(localStorage.getItem('risklantern.v1')).checkedAt)
+        check('C', 'Check-up asks at most six questions and ends with a result', Date.now() - checkedAt < 60000, label + ': check-up date not stored')
+        await inspect(page, lang, label + ' check-up result')
+
+        // Restore: a file is untrusted. A foreign file changes nothing, a real
+        // one replaces the plan only after a yes.
+        stage = 'restore a saved plan'
+        await page.evaluate(() => localStorage.removeItem('risklantern.v1'))
+        await page.goto(urlFor('#/'), { waitUntil: 'load' })
+        await settle(page, lang)
+        const fileOf = (name, text) => ({ name, mimeType: 'text/html', buffer: Buffer.from(text) })
+        await page.setInputFiles('[data-restore-input="true"]', fileOf('holiday.html', '<html><script>window.__pwned = 1</script><body>hello</body></html>'))
+        await page.waitForSelector('.toast[data-open="true"]')
+        const refused = await page.evaluate(() => ({ stored: localStorage.getItem('risklantern.v1'), ran: window.__pwned, hash: location.hash }))
+        check('C', 'Foreign files are refused safely', refused.stored === null && refused.ran === undefined && !refused.hash.startsWith('#/plan'), label + ': ' + JSON.stringify(refused))
+        await inspect(page, lang, label + ' restore refused')
+        const payload = { app: 'risklantern', schema: 2, savedAt: 1, answers: { ...DEMO, bogus: ['x'] }, basis: DEMO, done: { ...pmDone, 'no-such-task': true } }
+        const saved = '<!doctype html><title>RiskLantern</title><script type="application/json" id="risklantern-plan-data">' + JSON.stringify(payload) + '</' + 'script>'
+        await page.setInputFiles('[data-restore-input="true"]', fileOf('risklantern-plan.html', saved))
+        await page.waitForFunction(() => location.hash.startsWith('#/plan') && !!document.querySelector('.task-check'))
+        const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('risklantern.v1')))
+        check('C', 'A saved plan file restores answers and progress',
+          !!restored && restored.answers.pm[0] === 'some' && !('bogus' in restored.answers) && restored.done['password-manager'] === true && !('no-such-task' in restored.done),
+          label + ': ' + JSON.stringify(restored && { answers: Object.keys(restored.answers).length, done: Object.keys(restored.done).length }))
+        await page.setInputFiles('[data-restore-input="true"]', fileOf('risklantern-plan.html', saved))
+        await page.waitForSelector('[role="alertdialog"]')
+        check('C', 'Restoring over a plan asks first', true)
+        await inspect(page, lang, label + ' restore confirm')
+        await page.keyboard.press('Escape')
       }
       console.log('  checked ' + label)
     } catch (e) {

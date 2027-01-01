@@ -65,6 +65,16 @@ export const questions: Record<string, QuestionText> = {
       nothing: { label: 'Nein, nichts davon' },
     },
   },
+  incident_recent: {
+    title: 'Was davon ist in den letzten 30 Tagen passiert?',
+    help: 'Für etwas, das erst kürzlich passiert ist, stehen dringende Schritte ganz oben in deinem Plan. Ältere Vorfälle zählen trotzdem zu deinen Risiken.',
+    options: {
+      phished: { label: 'Ich bin auf einen Betrug oder eine gefälschte Nachricht hereingefallen' },
+      hacked: { label: 'Jemand ist in eines meiner Konten eingedrungen' },
+      stolen: { label: 'Mein Handy, mein Computer oder mein Geldbeutel wurde gestohlen' },
+      none: { label: 'Nichts davon, es ist länger her' },
+    },
+  },
   family: {
     title: 'Falls dir etwas zustößt: Müsste dann jemand anderes an dein Geld oder deine Konten kommen?',
     help: 'Zum Beispiel Partner, Kinder oder andere Angehörige.',
@@ -199,6 +209,17 @@ export const questions: Record<string, QuestionText> = {
     options: {
       never: { label: 'Nein, nie' },
       typed: { label: 'Ja, mindestens einmal' },
+      unsure: { label: 'Weiß ich nicht' },
+    },
+  },
+  seed_where: {
+    title: 'Wo hast du sie eingetippt?',
+    help: 'Kreuze jeden Ort an, der passt. Wenn du nicht sicher bist, ob du sie je eingetippt hast, kreuze an, wo es passiert sein könnte. Eine Wallet-App mit ihren eigenen Wörtern einzurichten ist normal. Alles andere ist es nicht.',
+    options: {
+      'hot-app': { label: 'In die Wallet-App, zu der diese Wörter gehören', hint: 'Um eine App-Wallet einzurichten oder wiederherzustellen: MetaMask, Trust Wallet, Phantom …' },
+      'hw-device': { label: 'Die Wörter meiner Hardware-Wallet, in ein Handy oder einen Computer', hint: 'Zum Beispiel, um sie in einer App zu „importieren“ oder zu „synchronisieren“' },
+      site: { label: 'In eine Website, ein Formular oder einen Chat', hint: 'Auch ein „Support“-Chat, eine E-Mail oder ein Pop-up' },
+      shared: { label: 'Ich habe sie jemandem gegeben oder geschickt', hint: 'Auch „Support-Mitarbeitern“ oder einem Helfer' },
       unsure: { label: 'Weiß ich nicht' },
     },
   },

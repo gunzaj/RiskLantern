@@ -24,7 +24,7 @@ export const recs3: Record<string, RecText> = {
     why: 'Em um celular, em um computador ou em uma corretora, a sua cripto só está tão segura quanto aquele aparelho ou aquela empresa. Uma carteira de hardware guarda as chaves secretas dentro de um aparelho à parte, onde um vírus não chega, mesmo que o seu computador esteja infectado. É a melhoria de segurança que mais faz diferença para a cripto que você mesmo guarda.',
     steps: [
       'Compre no site do próprio fabricante. Nunca em marketplace nem em revendedor.',
-      'Configure você mesmo, como um aparelho novo. Se ele chegar com as palavras de recuperação já preenchidas, outra pessoa conhece essas palavras: devolva.',
+      'Configure você mesmo, como um aparelho novo, com palavras de recuperação totalmente novas. Nunca restaure nele as suas palavras antigas. Se ele chegar com palavras já preenchidas, outra pessoa conhece essas palavras: devolva.',
       'Envie primeiro um valor pequeno de teste e depois o resto.',
       'Deixe só o dinheiro do dia a dia em aplicativos no celular ou no computador.',
     ],
@@ -36,7 +36,7 @@ export const recs3: Record<string, RecText> = {
       'Durante a configuração, o aparelho mostra as suas palavras de recuperação. Escreva à mão, no papel. Nunca fotografe nem digite essas palavras.',
       'Instale o aplicativo do fabricante no seu computador ou celular.',
       'Envie um valor pequeno de teste (digamos R$ 100) para a nova carteira e confira se chegou.',
-      'Passe o resto das suas economias para lá. Deixe só o dinheiro do dia a dia em aplicativos no celular ou no computador.',
+      'Passe o resto das suas economias para lá. Guarde a carteira antiga e as palavras de recuperação dela até tudo ter chegado em segurança. Só então apague todas as cópias digitais das palavras antigas.',
     ],
     toolsTitle: "Escolha uma carteira de hardware",
     tools: [
@@ -104,6 +104,75 @@ export const recs3: Record<string, RecText> = {
       'Compare o seu papel com a tela, palavra por palavra. Depois confira mais uma vez.',
       'Guarde o papel em um lugar seguro e longe da carteira: outro cômodo, um cofre ou com alguém de confiança.',
       'Se você já teve uma cópia digital: apague as fotos, as anotações e os arquivos na internet, e esvazie também a lixeira.',
+    ],
+  },
+  'wallet-migrate': {
+    title: 'Passe sua cripto para uma carteira nova, com palavras de recuperação novas',
+    time: 'cerca de uma hora',
+    need: 'Papel e caneta, a sua carteira atual e um segundo aparelho para configurar como a carteira nova.',
+    warning:
+      'Gere palavras de recuperação totalmente novas. Nunca restaure as antigas na carteira nova. Guarde as palavras antigas até toda a cripto ter chegado em segurança.',
+    learn: [
+      {
+        q: 'Por que não posso simplesmente trocar uma senha?',
+        a: 'Uma carteira não tem uma senha que dê para trocar. As palavras de recuperação são a própria chave. Se outra pessoa pode ter visto essas palavras, a única saída segura é uma carteira nova, com palavras novas.',
+      },
+      {
+        q: 'Por que não restaurar as minhas palavras antigas na carteira nova?',
+        a: 'Restaurar recria a mesma carteira, com a mesma chave. Quem tiver as suas palavras antigas continuaria com acesso total.',
+      },
+    ],
+    why: 'Palavras de recuperação que foram digitadas em um celular ou computador, ou que existem em foto ou em arquivo, podem já ter sido copiadas por um vírus ou por alguém que entrou naquela conta. Não há como conferir se isso aconteceu. Uma carteira nova, com palavras que nunca passaram por uma tela, resolve a questão.',
+    steps: [
+      'Configure uma carteira nova que gere palavras de recuperação totalmente novas. Nunca restaure as antigas.',
+      'Escreva as palavras novas só no papel. Sem foto, sem arquivo.',
+      'Envie um valor pequeno de teste da carteira antiga para a nova e depois o resto.',
+      'Guarde as palavras de recuperação antigas até toda a cripto ter chegado em segurança. Depois apague todas as cópias digitais das palavras antigas.',
+    ],
+    subtasks: [
+      'Arrume uma segunda carteira de hardware para ser a carteira nova. Se você só tem um aparelho: peça emprestado ou compre um segundo. Ou deixe a cripto por um tempo em uma conta de corretora que você já tem, zere o aparelho, configure-o como carteira nova e mande a cripto de volta.',
+      'Escolha “criar nova carteira”. Nunca “restaurar”, e nunca digite as palavras antigas.',
+      'Escreva as novas palavras de recuperação à mão, no papel. Não fotografe nem digite essas palavras.',
+      'Peça para a carteira nova mostrar um endereço de recebimento na própria tela.',
+      'Envie um valor pequeno de teste da carteira antiga e espere chegar.',
+      'Passe o resto e confira se chegou tudo.',
+      'Guarde as palavras de recuperação antigas até toda a cripto ter chegado em segurança.',
+      'Depois apague todas as fotos, arquivos, anotações e registros no gerenciador de senhas que contenham as palavras antigas, e esvazie a lixeira.',
+    ],
+  },
+  'seed-compromised': {
+    title: 'Passe sua cripto para uma carteira nova agora',
+    time: '~30 minutos',
+    need: 'Seu celular ou computador, papel e caneta e a carteira em que está a sua cripto.',
+    warning:
+      'Não espere uma carteira de hardware chegar. Use um aplicativo de carteira novo hoje e mude de novo mais tarde. Nunca restaure as suas palavras antigas na carteira nova: isso copiaria o problema.',
+    learn: [
+      {
+        q: 'Por que não posso simplesmente trocar uma senha?',
+        a: 'Uma carteira não tem uma senha que dê para trocar. As palavras de recuperação são a própria chave. Se outra pessoa pode ter visto essas palavras, a única saída segura é uma carteira nova, com palavras novas.',
+      },
+      {
+        q: 'Por que não restaurar as minhas palavras antigas na carteira nova?',
+        a: 'Restaurar recria a mesma carteira, com a mesma chave. Quem tiver as suas palavras antigas continuaria com acesso total.',
+      },
+    ],
+    why: 'Palavras de recuperação que foram digitadas em um site, em um formulário ou em um chat, ou entregues a outra pessoa, não são mais secretas. Quem estiver com elas pode levar tudo a qualquer momento, e não tem como pedir de volta. A única solução é uma carteira nova, com palavras novas.',
+    steps: [
+      'Crie uma carteira totalmente nova hoje. Por enquanto, um aplicativo de carteira novo serve.',
+      'Deixe que ela gere palavras de recuperação totalmente novas. Nunca restaure as antigas.',
+      'Escreva as palavras novas no papel. Sem foto, sem arquivo, sem mensagem.',
+      'Envie tudo da carteira antiga para a nova: primeiro um valor pequeno de teste, depois o resto.',
+      'Guarde as palavras de recuperação antigas até toda a cripto ter chegado em segurança. Depois disso, nunca mais use a carteira antiga.',
+    ],
+    subtasks: [
+      'Instale um aplicativo de carteira conhecido pela loja oficial de aplicativos, ou use uma segunda carteira de hardware, se você já tiver uma.',
+      'Escolha “criar nova carteira”. Nunca “restaurar” nem “importar”, e nunca digite as palavras antigas.',
+      'Escreva as novas palavras de recuperação à mão, no papel, e confira uma vez.',
+      'Na carteira nova, escolha “receber” e copie o endereço.',
+      'Da carteira antiga, envie um valor pequeno de teste para esse endereço e espere chegar.',
+      'Envie o resto, moeda por moeda, e confira se cada uma chegou.',
+      'Guarde as palavras de recuperação antigas até tudo ter chegado em segurança. Depois, pare de usar a carteira antiga de vez.',
+      'Apague todas as fotos, anotações e mensagens que contenham as palavras antigas.',
     ],
   },
   'test-recovery': {

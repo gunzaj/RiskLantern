@@ -10,7 +10,7 @@ export const recs3: Record<string, RecText> = {
     why: 'Auf einem Handy, einem Computer oder einer Börse ist dein Krypto nur so sicher wie dieses Gerät oder diese Firma. Eine Hardware-Wallet bewahrt die geheimen Schlüssel in einem eigenen Gerät auf, an das ein Virus nicht herankommt, selbst wenn dein Computer befallen ist. Für Krypto, das du selbst verwahrst, ist sie der größte einzelne Schritt zu mehr Sicherheit.',
     steps: [
       'Kauf sie auf der eigenen Website des Herstellers. Nie auf einem Marktplatz oder bei einem Zwischenhändler.',
-      'Richte sie selbst als neues Gerät ein. Sind bei der Lieferung schon Wiederherstellungswörter eingetragen, kennt sie noch jemand anderes: Schick das Gerät zurück.',
+      'Richte sie selbst als neues Gerät ein, mit ganz neuen Wiederherstellungswörtern. Stell darauf nie eine Wallet mit deinen alten Wörtern wieder her. Sind bei der Lieferung schon Wörter eingetragen, kennt sie noch jemand anderes: Schick das Gerät zurück.',
       'Schick zuerst einen kleinen Testbetrag, dann den Rest.',
       'Lass in Apps auf deinem Handy oder Computer nur Geld zum Ausgeben.',
     ],
@@ -22,7 +22,7 @@ export const recs3: Record<string, RecText> = {
       'Beim Einrichten zeigt dir das Gerät deine Wiederherstellungswörter. Schreib sie von Hand auf Papier. Nie fotografieren, nie abtippen.',
       'Installiere die App des Herstellers auf deinem Computer oder Handy.',
       'Schick einen kleinen Testbetrag (zum Beispiel 20 €) an die neue Wallet und prüfe, ob er ankommt.',
-      'Bring den Rest deiner Ersparnisse hinüber. Lass in Apps auf deinem Handy oder Computer nur Geld zum Ausgeben.',
+      'Bring den Rest deiner Ersparnisse hinüber. Behalte die alte Wallet und ihre Wiederherstellungswörter, bis alles sicher angekommen ist. Lösch erst dann jede digitale Kopie der alten Wörter.',
     ],
     learn: [
       {
@@ -103,6 +103,75 @@ export const recs3: Record<string, RecText> = {
       {
         q: 'Warum kein Foto, keine Notiz und nicht mein Passwortmanager?',
         a: 'An alles, was auf einem Handy, einem Computer oder in einem Online-Konto liegt, kann ein Virus herankommen oder jemand, der in dieses Konto eindringt. Papier und Metall kann niemand hacken.',
+      },
+    ],
+  },
+  'wallet-migrate': {
+    title: 'Bring dein Krypto in eine neue Wallet mit neuen Wiederherstellungswörtern',
+    time: 'etwa eine Stunde',
+    need: 'Stift und Papier, deine jetzige Wallet und ein zweites Gerät, das du als neue Wallet einrichtest.',
+    warning:
+      'Lass ganz neue Wiederherstellungswörter erzeugen. Gib die alten Wörter nie in die neue Wallet ein, um sie wiederherzustellen. Behalte die alten Wörter, bis dein ganzes Krypto sicher angekommen ist.',
+    why: 'Wiederherstellungswörter, die in ein Handy oder einen Computer eingetippt wurden oder die es als Foto oder Datei gibt, kann ein Virus schon kopiert haben. Oder jemand, der in dieses Konto eingedrungen ist. Ob das passiert ist, kannst du nicht prüfen. Eine neue Wallet mit Wörtern, die nie einen Bildschirm berührt haben, schafft Klarheit.',
+    steps: [
+      'Richte eine neue Wallet ein, die ganz neue Wiederherstellungswörter erzeugt. Stell nie die alte Wallet mit den alten Wörtern wieder her.',
+      'Schreib die neuen Wörter nur auf Papier. Kein Foto, keine Datei.',
+      'Schick einen kleinen Testbetrag von der alten Wallet an die neue, dann den Rest.',
+      'Behalte die alten Wiederherstellungswörter, bis dein ganzes Krypto sicher angekommen ist. Lösch dann jede digitale Kopie der alten Wörter.',
+    ],
+    subtasks: [
+      'Besorg dir eine zweite Hardware-Wallet, die deine neue Wallet wird. Hast du nur ein Gerät: Leih oder kauf dir ein zweites. Oder park das Krypto auf einem Börsenkonto, das du schon hast, setz das Gerät zurück, richte es als neue Wallet ein und schick das Krypto zurück.',
+      'Wähle „Neue Wallet erstellen“. Nie „Wiederherstellen“, und gib nie die alten Wörter ein.',
+      'Schreib die neuen Wiederherstellungswörter von Hand auf Papier. Nicht fotografieren, nicht abtippen.',
+      'Lass dir von der neuen Wallet auf ihrem eigenen Display eine Empfangsadresse anzeigen.',
+      'Schick einen kleinen Testbetrag von der alten Wallet und warte, bis er angekommen ist.',
+      'Bring den Rest hinüber und prüfe, ob alles angekommen ist.',
+      'Behalte die alten Wiederherstellungswörter, bis dein ganzes Krypto sicher angekommen ist.',
+      'Lösch danach jedes Foto, jede Datei, jede Notiz und jeden Eintrag im Passwortmanager mit den alten Wörtern und leere den Papierkorb.',
+    ],
+    learn: [
+      {
+        q: 'Warum kann ich nicht einfach ein Passwort ändern?',
+        a: 'Eine Wallet hat kein Passwort, das sich ändern lässt. Die Wiederherstellungswörter sind der Schlüssel selbst. Sobald jemand anderes sie gesehen haben könnte, gibt es nur einen sicheren Weg: eine neue Wallet mit neuen Wörtern.',
+      },
+      {
+        q: 'Warum nicht meine alten Wörter in der neuen Wallet wiederherstellen?',
+        a: 'Beim Wiederherstellen entsteht dieselbe Wallet mit demselben Schlüssel noch einmal. Wer deine alten Wörter hat, hätte weiterhin vollen Zugriff.',
+      },
+    ],
+  },
+  'seed-compromised': {
+    title: 'Bring dein Krypto jetzt in eine neue Wallet',
+    time: '~30 Minuten',
+    need: 'Dein Handy oder deinen Computer, Stift und Papier und die Wallet, in der dein Krypto liegt.',
+    warning:
+      'Warte nicht, bis eine Hardware-Wallet geliefert wird. Nimm noch heute eine neue Wallet-App und zieh später noch einmal um. Gib deine alten Wörter nie in die neue Wallet ein, um sie wiederherzustellen: Damit würdest du das Problem mitkopieren.',
+    why: 'Wiederherstellungswörter, die in eine Website, ein Formular oder einen Chat eingetippt oder einer anderen Person gegeben wurden, sind nicht mehr geheim. Wer sie hat, kann jederzeit alles nehmen, und nichts holt es zurück. Die einzige Lösung ist eine neue Wallet mit neuen Wörtern.',
+    steps: [
+      'Erstelle noch heute eine ganz neue Wallet. Eine neue Wallet-App reicht fürs Erste.',
+      'Lass sie ganz neue Wiederherstellungswörter erzeugen. Stell nie die alte Wallet mit den alten Wörtern wieder her.',
+      'Schreib die neuen Wörter auf Papier. Kein Foto, keine Datei, keine Nachricht.',
+      'Schick alles von der alten Wallet an die neue: zuerst einen kleinen Testbetrag, dann den Rest.',
+      'Behalte die alten Wiederherstellungswörter, bis dein ganzes Krypto sicher angekommen ist. Nutze die alte Wallet danach nie wieder.',
+    ],
+    subtasks: [
+      'Installiere eine bekannte Wallet-App aus dem offiziellen App-Store, oder nimm eine zweite Hardware-Wallet, falls du schon eine hast.',
+      'Wähle „Neue Wallet erstellen“. Nie „Wiederherstellen“ oder „Importieren“, und tippe nie die alten Wörter ein.',
+      'Schreib die neuen Wiederherstellungswörter von Hand auf Papier und prüfe sie einmal.',
+      'Wähle in der neuen Wallet „Empfangen“ und kopiere die Adresse.',
+      'Schick von der alten Wallet einen kleinen Testbetrag an diese Adresse und warte, bis er angekommen ist.',
+      'Schick den Rest, Coin für Coin, und prüfe bei jedem, ob er angekommen ist.',
+      'Behalte die alten Wiederherstellungswörter, bis alles sicher angekommen ist. Nutze die alte Wallet danach nie wieder.',
+      'Lösch jedes Foto, jede Notiz und jede Nachricht mit den alten Wörtern.',
+    ],
+    learn: [
+      {
+        q: 'Warum kann ich nicht einfach ein Passwort ändern?',
+        a: 'Eine Wallet hat kein Passwort, das sich ändern lässt. Die Wiederherstellungswörter sind der Schlüssel selbst. Sobald jemand anderes sie gesehen haben könnte, gibt es nur einen sicheren Weg: eine neue Wallet mit neuen Wörtern.',
+      },
+      {
+        q: 'Warum nicht meine alten Wörter in der neuen Wallet wiederherstellen?',
+        a: 'Beim Wiederherstellen entsteht dieselbe Wallet mit demselben Schlüssel noch einmal. Wer deine alten Wörter hat, hätte weiterhin vollen Zugriff.',
       },
     ],
   },

@@ -66,10 +66,10 @@ export type GroupId = 'basics' | 'about' | 'money' | 'worries' | 'crypto'
 
 export const QUESTION_GROUPS: { id: GroupId; ids: string[] }[] = [
   { id: 'basics', ids: ['pm', 'email_mfa', 'sms_money', 'updates', 'device_backup'] },
-  { id: 'about', ids: ['past_incidents', 'family', 'travel', 'public_profile', 'at_risk'] },
+  { id: 'about', ids: ['past_incidents', 'incident_recent', 'family', 'travel', 'public_profile', 'at_risk'] },
   { id: 'money', ids: ['money_accounts', 'invest_size', 'money_mfa', 'money_alerts'] },
   { id: 'worries', ids: ['worries'] },
-  { id: 'crypto', ids: ['crypto_holdings', 'crypto_where', 'backup', 'seed_handling', 'verify', 'passphrase'] },
+  { id: 'crypto', ids: ['crypto_holdings', 'crypto_where', 'backup', 'seed_handling', 'seed_where', 'verify', 'passphrase'] },
 ]
 
 export function questionGroup(questionId: string, locale: Locale = getLocale()): string | undefined {

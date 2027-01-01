@@ -107,6 +107,21 @@ export interface Rec {
   minTier?: 0 | 1 | 2
   urgent?: boolean
   is2026?: boolean
+  /** A dangerous answer makes this task mandatory: it is placed in the plan
+   *  before ranking starts and can never be pushed out by the task limit. */
+  mandatory?: (f: Flags) => boolean
+  /** The habit this task builds, and the answers that report it. Used so that
+   *  updating an answer to match a finished task never costs points. */
+  habit?: RecHabit
+}
+
+export interface RecHabit {
+  /** Questions whose answers say whether the habit is in place. */
+  questions: string[]
+  inPlace: (f: Flags) => boolean
+  /** What the plan keeps working from when the answers were updated to match
+   *  a finished task. Default: the earlier answers to `questions`. */
+  revert?: (next: Answers, basis: Answers) => Answers
 }
 
 export type ActionBadge = 'do-first' | 'best-value' | 'biggest-shield' | 'easiest'
@@ -115,6 +130,12 @@ export interface PlannedAction extends Rec {
   milestone: MilestoneId
   points: number
   badges: ActionBadge[]
+  /** Placed by a dangerous answer, not by ranking. */
+  isRequired?: boolean
+  /** An extra step beyond the plan: optional, and worth no points. */
+  optional?: boolean
+  /** Ids of longer tasks this one waits for, when that is why it sits under "Later". */
+  waitsFor?: string[]
 }
 
 export interface ScoredThreat {
@@ -146,7 +167,44 @@ export interface PlanNote {
   title: string
 }
 
-export type ThreatStatus = 'exposed' | 'improving' | 'covered'
+/** needs-work: no habit in place and no linked task done.
+ *  partly: a habit or a finished task protects, with steps remaining.
+ *  covered: every recommended step is in place.
+ *  no-step: nothing on the list fits this user for this risk. */
+export type ThreatStatus = 'needs-work' | 'partly' | 'covered' | 'no-step'
+
+export type ProtectionId =
+  | 'pm'
+  | 'email-2fa'
+  | 'no-sms'
+  | 'updates'
+  | 'device-backup'
+  | 'money-2fa'
+  | 'alerts'
+  | 'hardware-wallet'
+  | 'offline-backup'
+  | 'never-typed'
+  | 'verify-device'
+
+/** One of the counted protections, as it applies to this user. */
+export interface ProtectionState {
+  id: ProtectionId
+  inPlace: boolean
+  threats: string[]
+  /** The plan task that puts it in place, when there is one. */
+  recId?: string
+}
+
+export type SkipAdviceId = 'antivirus' | 'vpn' | 'rotate'
+
+/** The opening line of the plan: the user's worry set against the real ranking. */
+export interface Reveal {
+  kind: 'top' | 'match' | 'differs'
+  risk: string
+  worry?: string
+  rank?: number
+  total?: number
+}
 
 export interface PlanResult {
   tier: 0 | 1 | 2
@@ -161,6 +219,17 @@ export interface PlanResult {
   covered: PlanNote[]
   /** Tasks that apply in principle but are not needed at this risk level. */
   skipped: PlanNote[]
-  /** How many more tasks the full plan holds than the short one shown. */
+  /** How many optional steps exist beyond the plan. */
   moreCount: number
+  /** Optional steps beyond the plan, best first. Worth no points. */
+  extras: PlannedAction[]
+  /** The counted protections that apply to this user. */
+  protections: ProtectionState[]
+  /** Common advice this user can skip. */
+  skipAdvice: SkipAdviceId[]
+  reveal: Reveal
+  /** Recovery words were typed (or maybe typed) and we never asked where. */
+  seedFollowUp: boolean
+  /** Top risks with no task in the plan: why there is none. */
+  noStep: Record<string, 'level' | 'none'>
 }

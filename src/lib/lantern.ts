@@ -11,3 +11,8 @@ export function visualLit(share: number): number {
   return Math.pow(clamp(share), 0.6)
 }
 
+/** The share that draws as the given brightness: the inverse of visualLit. */
+export function shareForLit(lit: number): number {
+  return Math.pow(clamp(lit), 1 / 0.6)
+}
+

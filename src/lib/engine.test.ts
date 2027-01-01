@@ -241,7 +241,8 @@ describe('buildPlan, task dependencies', () => {
     crypto_holdings: ['medium'],
     crypto_where: ['hot'],
     seed_handling: ['typed'],
-    backup: ['digital'],
+    seed_where: ['hot-app'],
+    backup: ['none'],
     verify: ['computer'],
     passphrase: ['no'],
   }
@@ -461,8 +462,15 @@ describe('buildPlan, exchange, wallet app and hardware wallet are different risk
   })
 
   it('treats a recovery phrase in a password manager or online storage as a digital copy', () => {
+    // Under $1,000: a paper copy first, then delete the digital one.
     for (const place of ['pm', 'cloud', 'digital', 'unsure']) {
-      expect(ids(holder(['hot'], { backup: [place] })), place).toContain('backup-fix')
+      expect(ids(holder(['hot'], { backup: [place], crypto_holdings: ['small'] })), place).toContain('backup-fix')
+    }
+    // From $1,000: the words move with the crypto to a new wallet instead.
+    for (const place of ['pm', 'cloud', 'digital']) {
+      const plan = ids(holder(['hot'], { backup: [place] }))
+      expect(plan, place).toContain('get-hww')
+      expect(plan, place).not.toContain('backup-fix')
     }
     expect(ids(holder(['cold'], { backup: ['metal', 'multi'] }))).not.toContain('backup-fix')
   })
@@ -516,22 +524,23 @@ describe('buildPlan, short plans and what is left out', () => {
     worries: ['unsure'],
   }
 
-  it('starts someone at the everyday level with a shorter list, and offers the rest', () => {
-    const short = buildPlan(everyday)
-    expect(short.tier).toBe(0)
-    expect(short.actions.length).toBeLessThanOrEqual(8)
-    const full = buildPlan(everyday, 'en', { full: true })
-    expect(full.actions.length).toBe(short.actions.length + short.moreCount)
-    expect(full.moreCount).toBe(0)
-    for (const plan of [short, full]) {
-      expect(plan.actions.reduce((sum, a) => sum + a.points, 0)).toBe(1000)
-    }
+  it('starts someone at the everyday level with a shorter list, and offers the rest as optional steps', () => {
+    const plan = buildPlan(everyday)
+    expect(plan.tier).toBe(0)
+    expect(plan.actions.length).toBeLessThanOrEqual(8)
+    expect(plan.moreCount).toBeGreaterThan(0)
+    expect(plan.extras.length).toBe(plan.moreCount)
+    // The score belongs to the plan alone: extra steps are worth no points.
+    expect(plan.actions.reduce((sum, a) => sum + a.points, 0)).toBe(1000)
+    expect(plan.extras.every((a) => a.optional && a.points === 0)).toBe(true)
+    const inPlan = new Set(plan.actions.map((a) => a.id))
+    expect(plan.extras.some((a) => inPlan.has(a.id))).toBe(false)
   })
 
   it('never drops a foundation task from the short list', () => {
-    const full = buildPlan(everyday, 'en', { full: true })
-    const short = buildPlan(everyday).actions.map((a) => a.id)
-    for (const a of full.actions.filter((a) => a.foundation)) expect(short, a.id).toContain(a.id)
+    const plan = buildPlan(everyday)
+    expect(plan.extras.filter((a) => a.foundation)).toEqual([])
+    expect(plan.actions.some((a) => a.foundation)).toBe(true)
   })
 
   it('names what the answers already cover and what this risk level can skip', () => {
@@ -542,9 +551,12 @@ describe('buildPlan, short plans and what is left out', () => {
     for (const note of [...plan.covered, ...plan.skipped]) expect(ids, note.id).not.toContain(note.id)
   })
 
-  it('does not shorten the plan above the everyday level', () => {
+  it('lets every risk level open more steps without changing the score', () => {
     const plan = buildPlan({ ...everyday, invest_size: ['large'] })
     expect(plan.tier).toBeGreaterThan(0)
-    expect(plan.moreCount).toBe(0)
+    expect(plan.actions.length).toBe(12)
+    expect(plan.moreCount).toBeGreaterThan(0)
+    expect(plan.actions.reduce((sum, a) => sum + a.points, 0)).toBe(1000)
+    expect(plan.extras.every((a) => a.points === 0)).toBe(true)
   })
 })

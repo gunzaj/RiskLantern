@@ -28,6 +28,12 @@ const plan: PlanResult = {
     covered: [],
     skipped: [],
     moreCount: 0,
+  extras: [],
+  protections: [],
+  skipAdvice: [],
+  reveal: { kind: 'top', risk: '' },
+  seedFollowUp: false,
+  noStep: {},
       urgentActions: [],
   threats: [
     {
@@ -119,7 +125,7 @@ function openExport(html: string, storage: Map<string, string>): string {
   const script = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'))
   const el = () => ({
     textContent: '',
-    style: {},
+    style: { setProperty() {} },
     hidden: true,
     setAttribute() {},
     focus() {},
@@ -140,6 +146,7 @@ function openExport(html: string, storage: Map<string, string>): string {
     },
     {
       querySelectorAll: () => [actionEl],
+      querySelector: () => null,
       getElementById: (id: string) => (els[id] ??= el()),
     },
   )

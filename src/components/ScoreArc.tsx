@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { LanternCanvas } from './LanternCanvas'
+import { shareForLit } from '../lib/lantern'
 
 const RADIUS = 90
 const ARC_LENGTH = Math.PI * RADIUS
@@ -12,7 +13,11 @@ export function ScoreArc({
   previewPoints = 0,
   compact = false,
   label = 'Security score',
+  lantern,
 }: {
+  /** Lantern brightness, 0..1. The arc always shows plan points; the lantern
+   *  may start partly lit from habits already in place. */
+  lantern?: number
   score: number
   maxPoints?: number
   previewPoints?: number
@@ -107,7 +112,7 @@ export function ScoreArc({
         )}
       </svg>
       <div className="score-arc-lantern">
-        <LanternCanvas share={share} />
+        <LanternCanvas share={lantern === undefined ? share : shareForLit(lantern)} />
       </div>
     </div>
   )

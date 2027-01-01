@@ -111,6 +111,11 @@ describe('Assessment', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /tricked by a scam/ }))
     expect(next).toHaveProperty('disabled', false)
     fireEvent.click(next)
+    // A scam, a hacked account or a stolen device gets one follow-up: was it recent?
+    expect(heading()).toBe('Which of these happened in the last 30 days?')
+    expect(screen.queryByRole('checkbox', { name: /got into one of my accounts/ })).toBeNull()
+    fireEvent.click(screen.getByRole('checkbox', { name: /None of them/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Continue/ }))
     expect(heading()).toBe('If something happened to you, would someone else need to get to your money or accounts?')
   })
 

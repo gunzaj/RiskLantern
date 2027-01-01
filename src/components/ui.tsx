@@ -70,6 +70,7 @@ export function Button({
   type = 'button',
   className = '',
   disabled = false,
+  ...rest
 }: {
   children: ReactNode
   onClick?: () => void
@@ -77,9 +78,9 @@ export function Button({
   type?: 'button' | 'submit'
   className?: string
   disabled?: boolean
-}) {
+} & { [key: `data-${string}`]: string }) {
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={buttonClass(variant, className)}>
+    <button type={type} onClick={onClick} disabled={disabled} className={buttonClass(variant, className)} {...rest}>
       {children}
     </button>
   )

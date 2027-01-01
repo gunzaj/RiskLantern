@@ -2,18 +2,30 @@ import { QUESTIONS } from '../content/questions'
 import { RECS } from '../content/recommendations'
 import { normalizeSelection } from './questions'
 import type { Answers } from './types'
+import { applyAnswers, type PlanChange } from './update'
+import type { Locale } from '../i18n'
 
 export const SCHEMA_VERSION = 2
 const KEY = 'risklantern.v1'
 const DRAFT_KEY = 'risklantern.assessment.v1'
 const FULL_KEY = 'risklantern.fullplan'
 const EDIT_KEY = 'risklantern.answers-draft.v1'
-const ALL_KEYS = [KEY, DRAFT_KEY, FULL_KEY, EDIT_KEY]
+const STORY_KEY = 'risklantern.whatif.v1'
+const ALL_KEYS = [KEY, DRAFT_KEY, FULL_KEY, EDIT_KEY, STORY_KEY]
 
-interface Store {
+export interface Store {
   version: number
   answers: Answers
   done: Record<string, boolean>
+  /** The answers the plan is built from (see lib/update.ts). Saved plans from
+   *  before this field existed have none, which reads as "same as answers". */
+  basis: Answers
+  /** When the plan was first built, and when it was last checked (ms). Saved
+   *  plans from before these existed get "now" the first time they are saved. */
+  createdAt?: number
+  checkedAt?: number
+  /** "Not now" on the check-up offer: when it was said. */
+  snoozedAt?: number
 }
 
 // Valid done keys: action ids plus "id:index" subtask keys. Anything else
@@ -38,7 +50,7 @@ function migrateAnswers(answers: Answers): Answers {
   return rest
 }
 
-function sanitizeAnswers(raw: Answers): Answers {
+export function sanitizeAnswers(raw: Answers): Answers {
   const answers = migrateAnswers(raw)
   const cleanAnswers: Answers = {}
   for (const [qid, values] of Object.entries(answers)) {
@@ -50,17 +62,33 @@ function sanitizeAnswers(raw: Answers): Answers {
   return cleanAnswers
 }
 
-function sanitize(answers: Answers, done: Record<string, boolean>): Store {
-  const cleanAnswers = sanitizeAnswers(answers)
-
+export function sanitizeDone(done: Record<string, unknown>): Record<string, boolean> {
   const keys = validDoneKeys()
   const cleanDone: Record<string, boolean> = {}
   for (const [k, v] of Object.entries(done)) {
-    if (v && keys.has(k)) cleanDone[k] = true
+    if (v === true && keys.has(k)) cleanDone[k] = true
   }
-
-  return { version: SCHEMA_VERSION, answers: cleanAnswers, done: cleanDone }
+  return cleanDone
 }
+
+const time = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : undefined)
+
+function sanitize(parsed: Partial<Store>): Store {
+  const answers = sanitizeAnswers(parsed.answers ?? {})
+  const store: Store = {
+    version: SCHEMA_VERSION,
+    answers,
+    done: sanitizeDone(parsed.done ?? {}),
+    basis: parsed.basis && Object.keys(parsed.basis).length > 0 ? sanitizeAnswers(parsed.basis) : answers,
+  }
+  for (const key of ['createdAt', 'checkedAt', 'snoozedAt'] as const) {
+    const value = time(parsed[key])
+    if (value) store[key] = value
+  }
+  return store
+}
+
+const empty = (): Store => ({ version: SCHEMA_VERSION, answers: {}, done: {}, basis: {} })
 
 export function load(): Store {
   try {
@@ -68,28 +96,104 @@ export function load(): Store {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<Store>
       // Old or unknown schema versions start fresh rather than misbehaving.
-      if (parsed.version === SCHEMA_VERSION) {
-        return sanitize(parsed.answers ?? {}, parsed.done ?? {})
-      }
+      if (parsed.version === SCHEMA_VERSION) return sanitize(parsed)
     }
   } catch {
     // corrupted or unavailable storage, start fresh
   }
-  return { version: SCHEMA_VERSION, answers: {}, done: {} }
+  return empty()
 }
 
-export function save(store: Pick<Store, 'answers' | 'done'>) {
+/** Save the plan. Fields left out keep their stored value, so a caller that
+ *  only changed the ticks cannot lose the dates or the basis. */
+export function save(store: Pick<Store, 'answers' | 'done'> & Partial<Store>, now: number = Date.now()) {
   try {
-    localStorage.setItem(
-      KEY,
-      JSON.stringify({ ...store, version: SCHEMA_VERSION } satisfies Store),
-    )
+    const current = load()
+    const hasPlan = Object.keys(store.answers).length > 0
+    const next: Store = {
+      ...current,
+      ...store,
+      basis: store.basis ?? (Object.keys(current.basis).length > 0 ? current.basis : store.answers),
+      version: SCHEMA_VERSION,
+    }
+    if (hasPlan && !next.createdAt) next.createdAt = now
+    localStorage.setItem(KEY, JSON.stringify(next))
   } catch {
     // private mode etc., app still works in-memory
   }
 }
 
+/** Take new answers into the saved plan: finished tasks keep their points,
+ *  and the caller is told what changed in the plan (see lib/update.ts). */
+export function commitAnswers(next: Answers, locale?: Locale): PlanChange {
+  const current = load()
+  const { state, change } = applyAnswers(
+    { answers: current.answers, basis: current.basis, done: current.done },
+    sanitizeAnswers(next),
+    locale,
+  )
+  save({ ...current, ...state })
+  lastChange = Object.keys(current.answers).length > 0 ? change : null
+  return change
+}
+
+// What changed in the plan on the last answer update, for the plan page to
+// say once. Held in memory only: nothing about the plan goes into the browser
+// history or outlives the tab.
+let lastChange: PlanChange | null = null
+export const peekChange = (): PlanChange | null => lastChange
+export const clearChange = () => {
+  lastChange = null
+}
+
+// ── 90-day check-up ──────────────────────────────────────────
+export const CHECKUP_AFTER_DAYS = 90
+const SNOOZE_DAYS = 7
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Whether to offer the check-up: the plan was built or last checked at least
+ *  90 days ago, and "Not now" was not said in the last week. */
+export function checkupDue(store: Store, now: number = Date.now()): boolean {
+  const since = Math.max(store.createdAt ?? 0, store.checkedAt ?? 0)
+  if (!since || Object.keys(store.answers).length === 0) return false
+  if (store.snoozedAt && now - store.snoozedAt < SNOOZE_DAYS * DAY_MS) return false
+  return now - since >= CHECKUP_AFTER_DAYS * DAY_MS
+}
+
+export function markChecked(now: number = Date.now()) {
+  const s = load()
+  save({ ...s, checkedAt: now, snoozedAt: undefined }, now)
+}
+
+export function snoozeCheckup(now: number = Date.now()) {
+  const s = load()
+  save({ ...s, snoozedAt: now }, now)
+}
+
+// ── "What if?" story ─────────────────────────────────────────
+// Answers to the questions the story asks itself (the assessment does not ask
+// about a screen lock). Local only, and wiped with everything else.
+export function loadStory(): Record<string, string> {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORY_KEY) ?? '{}') as unknown
+    if (!parsed || typeof parsed !== 'object') return {}
+    const lock = (parsed as Record<string, unknown>).screenLock
+    return lock === 'yes' || lock === 'no' ? { screenLock: lock } : {}
+  } catch {
+    return {}
+  }
+}
+
+export function saveStory(story: Record<string, string>) {
+  try {
+    localStorage.setItem(STORY_KEY, JSON.stringify(story))
+  } catch {
+    // private mode: the story still works for this visit
+  }
+}
+
 export function clear() {
+  lastChange = null
   try {
     ALL_KEYS.forEach((k) => localStorage.removeItem(k))
   } catch {

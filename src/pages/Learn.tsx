@@ -5,7 +5,7 @@ import { Icon } from '../components/Icon'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { useT, type UiKey } from '../i18n'
 import { localizeLearnTopic } from '../i18n/content'
-import { buildPlan } from '../lib/engine'
+import { savedPlanSteps } from '../lib/engine'
 import { load } from '../lib/storage'
 import { usePageTitle } from '../lib/usePageTitle'
 import {
@@ -38,9 +38,7 @@ export default function Learn() {
 
   const topics = useMemo(() => LEARN_TOPICS.map((topic) => localizeLearnTopic(topic, locale)), [locale])
   const planActionIds = useMemo(() => {
-    const { answers } = load()
-    if (Object.keys(answers).length === 0) return [] as string[]
-    return buildPlan(answers, locale).actions.map((a) => a.id)
+    return savedPlanSteps(load(), locale).map((a) => a.id)
   }, [locale])
   const inPlan = useMemo(() => topicIdsInPlan(planActionIds), [planActionIds])
   const planCount = topics.filter((topic) => inPlan.has(topic.id)).length

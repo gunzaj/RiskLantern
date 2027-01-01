@@ -1,12 +1,14 @@
 import type { Rec } from '../lib/types'
 
-const isCrypto = (f: Set<string>) =>
+export const isCrypto = (f: Set<string>) =>
   f.has('crypto.small') || f.has('crypto.medium') || f.has('crypto.large')
+// "$1,000 or more": the line from which a hardware wallet is advised.
+export const bigCrypto = (f: Set<string>) => f.has('crypto.medium') || f.has('crypto.large')
 
 // Everything about recovery words, address checks and passphrases assumes you
 // hold the crypto yourself. With coins only on an exchange there are no words
 // to back up, so those tasks would be noise.
-const exchangeOnly = (f: Set<string>) =>
+export const exchangeOnly = (f: Set<string>) =>
   f.has('custody.exchange') && !f.has('custody.hot') && !f.has('custody.cold')
 // True once we know there is no hardware wallet in the picture.
 const noHardwareWallet = (f: Set<string>) =>
@@ -17,6 +19,34 @@ const noHardwareWallet = (f: Set<string>) =>
 // wallet must not reach someone with a small balance in a phone app.
 const hardwareWalletInReach = (f: Set<string>) =>
   f.has('hww.yes') || f.has('crypto.medium') || f.has('crypto.large')
+
+// Holds the keys themselves: recovery words exist and are theirs to protect.
+export const selfCustody = (f: Set<string>) => isCrypto(f) && !exchangeOnly(f)
+
+// ── Dangerous answers ──────────────────────────────────────────
+// Each of these puts a task in the plan before ranking starts (see `mandatory`
+// below and the urgent task for exposed words), so the task limit can never
+// push it out.
+
+// Recovery words typed into a website, a form or a chat, or given to someone:
+// they are no longer secret. Urgent.
+export const seedExposed = (f: Set<string>) => selfCustody(f) && f.has('seedtyped.exposed')
+// A hardware wallet's words that touched a phone or computer, or a digital
+// copy of the words guarding $1,000 or more: move to a new wallet.
+export const migrateNeeded = (f: Set<string>) =>
+  selfCustody(f) &&
+  ((f.has('hww.yes') && f.has('seedtyped.hwdevice')) || (f.has('backup.digital') && bigCrypto(f)))
+// A digital copy guarding less than $1,000, or no copy at all: make a safe one.
+export const backupNeeded = (f: Set<string>) =>
+  selfCustody(f) && (f.has('backup.none') || (f.has('backup.digital') && !bigCrypto(f)))
+// The plan tells this user to get a hardware wallet. A wallet move that is not
+// urgent is folded into that task instead of standing beside it.
+export const hardwareWalletDue = (f: Set<string>) => isCrypto(f) && !f.has('hww.yes') && bigCrypto(f)
+
+const NEW_WALLET_LEARN = [
+  { q: "Why can I not just change a password?", a: "A wallet has no password that can be changed. The recovery words are the key itself. Once someone else may have seen them, the only safe move is a new wallet with new words." },
+  { q: "Why not restore my old words in the new wallet?", a: "Restoring rebuilds the same wallet with the same key. Whoever has your old words would still have full access." },
+]
 
 export const RECS: Rec[] = [
   // ── Accounts ───────────────────────────────────────────────
@@ -69,6 +99,7 @@ export const RECS: Rec[] = [
     ],
     foundation: true,
     hide: (f) => f.has('pm.all'),
+    habit: { questions: ['pm'], inPlace: (f) => f.has('pm.all') },
   },
   {
     id: 'password-salt',
@@ -150,6 +181,7 @@ export const RECS: Rec[] = [
     ],
     foundation: true,
     hide: (f) => f.has('mfa.app') || f.has('mfa.key'),
+    habit: { questions: ['email_mfa'], inPlace: (f) => f.has('mfa.app') || f.has('mfa.key') },
   },
   {
     id: 'passkeys',
@@ -182,6 +214,7 @@ export const RECS: Rec[] = [
     ],
     tools: [{ name: 'Passkeys Directory: which sites support passkeys', url: 'https://passkeys.directory' }],
     hide: (f) => f.has('mfa.key'),
+    habit: { questions: ['email_mfa'], inPlace: (f) => f.has('mfa.key') },
   },
   {
     id: 'kill-sms-2fa',
@@ -226,6 +259,10 @@ export const RECS: Rec[] = [
       { name: '2FAS', url: 'https://2fas.com', tags: ['Free', 'Open source', 'iPhone & Android'], note: 'Simple to use, with optional encrypted backup. Works on both phone types.' },
     ],
     show: (f) => f.has('sms.money') || f.has('sms.unsure') || f.has('mfa.sms') || f.has('moneymfa.sms') || f.has('incident.simswap') || f.has('worry.simswap'),
+    habit: {
+      questions: ['sms_money', 'email_mfa', 'money_mfa'],
+      inPlace: (f) => f.has('sms.no') && !f.has('mfa.sms') && !f.has('moneymfa.sms'),
+    },
   },
   {
     id: 'carrier-pin',
@@ -480,7 +517,7 @@ export const RECS: Rec[] = [
       'Tell friends and family that your account was compromised so they question unexpected messages or money requests.',
       'Report the takeover to the service if it offers a way, and ignore anyone who offers to recover the account for a fee.',
     ],
-    show: (f) => f.has('incident.hack'),
+    show: (f) => f.has('incident.hack') && f.has('recent.hack'),
   },
 
   // ── Devices ────────────────────────────────────────────────
@@ -513,6 +550,7 @@ export const RECS: Rec[] = [
       'From now on: restart when your device asks instead of clicking "remind me later".',
     ],
     hide: (f) => f.has('updates.on'),
+    habit: { questions: ['updates'], inPlace: (f) => f.has('updates.on') },
   },
   {
     id: 'official-apps',
@@ -617,7 +655,7 @@ export const RECS: Rec[] = [
       'If your wallet was also stolen, freeze your bank cards in the bank app or call the number on your card.',
       'Tell family and friends what happened, and file a police report if you need one for insurance.',
     ],
-    show: (f) => f.has('incident.theft'),
+    show: (f) => f.has('incident.theft') && f.has('recent.theft'),
   },
   {
     id: 'travel-devices',
@@ -700,6 +738,7 @@ export const RECS: Rec[] = [
       (f.has('money.bank') || f.has('money.broker') || f.has('money.retirement')) &&
       (f.has('moneymfa.none') || f.has('moneymfa.sms') || f.has('moneymfa.unsure')),
     hide: (f) => f.has('moneymfa.app') || f.has('moneymfa.key'),
+    habit: { questions: ['money_mfa'], inPlace: (f) => f.has('moneymfa.app') || f.has('moneymfa.key') },
   },
   {
     id: 'money-alerts',
@@ -731,6 +770,7 @@ export const RECS: Rec[] = [
     show: (f) =>
       (f.has('money.bank') || f.has('money.broker') || f.has('money.retirement') || f.has('money.crypto')) &&
       (f.has('alerts.no') || f.has('alerts.unsure')),
+    habit: { questions: ['money_alerts'], inPlace: (f) => f.has('alerts.yes') },
   },
   {
     id: 'credit-freeze',
@@ -827,7 +867,7 @@ export const RECS: Rec[] = [
       'Report it to the police or national cybercrime portal and keep messages, addresses and transaction details.',
       'Tell your bank if you shared ID or personal details, and ignore anyone who offers to get your money back for a fee.',
     ],
-    show: (f) => f.has('incident.phishing'),
+    show: (f) => f.has('incident.phishing') && f.has('recent.phishing'),
   },
   {
     id: 'device-backup',
@@ -866,6 +906,7 @@ export const RECS: Rec[] = [
     foundation: true,
     show: (f) => f.has('devicebackup.no') || f.has('devicebackup.partial') || f.has('devicebackup.unsure'),
     hide: (f) => f.has('devicebackup.yes'),
+    habit: { questions: ['device_backup'], inPlace: (f) => f.has('devicebackup.yes') },
   },
   {
     id: 'money-inheritance',
@@ -950,7 +991,7 @@ export const RECS: Rec[] = [
     why: "On a phone, a computer, or an exchange, your crypto is only as safe as that device or that company. A hardware wallet keeps the secret keys inside a separate device that a virus cannot reach, even if your computer is infected. It is the biggest single safety upgrade for crypto you hold yourself.",
     steps: [
       "Buy it from the maker's own website. Never from a marketplace or a reseller.",
-      "Set it up yourself as a new device. If recovery words are already filled in when it arrives, someone else knows them: send it back.",
+      "Set it up yourself as a new device with brand-new recovery words. Never restore your old words onto it. If words are already filled in when it arrives, someone else knows them: send it back.",
       "Send a small test amount first, then the rest.",
       "Keep only spending money in apps on your phone or computer.",
     ],
@@ -962,7 +1003,7 @@ export const RECS: Rec[] = [
       "During setup the device shows your recovery words. Write them by hand on paper. Never photograph or type them.",
       "Install the maker's app on your computer or phone.",
       "Send a small test amount (say $20) to the new wallet and check that it arrives.",
-      "Move the rest of your savings over. Keep only spending money in apps on your phone or computer.",
+      "Move the rest of your savings over. Keep the old wallet and its recovery words until everything has arrived safely, then delete every digital copy of the old words.",
     ],
     warning: "The golden rule from day one: never type your recovery words into a phone, a computer, or a website. Not for support, not for an update, not to \"verify\" your wallet. Anyone who asks for them is a thief.",
     category: 'crypto',
@@ -978,7 +1019,17 @@ export const RECS: Rec[] = [
       { name: 'Blockstream Jade', url: 'https://blockstream.com/jade/', tags: ['Open source', 'Bitcoin only'], note: 'Open source and one of the cheapest good options. For Bitcoin only.' },
       { name: 'Foundation Passport', url: 'https://foundation.xyz/passport/', tags: ['Open source', 'Bitcoin only'], note: 'Open source, for Bitcoin only. Works without a cable: it talks to your phone through QR codes.' },
     ],
-    show: (f) => isCrypto(f) && !f.has('hww.yes') && (f.has('crypto.medium') || f.has('crypto.large')),
+    show: hardwareWalletDue,
+    // The new device is the new wallet: it makes its own new recovery words.
+    mandatory: migrateNeeded,
+    habit: {
+      questions: ['crypto_where'],
+      inPlace: (f) => f.has('hww.yes'),
+      revert: (next, basis) => {
+        const rest = (next.crypto_where ?? []).filter((v) => v !== 'cold')
+        return { crypto_where: rest.length > 0 ? rest : (basis.crypto_where ?? []) }
+      },
+    },
   },
   {
     id: 'verify-device-screen',
@@ -1009,6 +1060,7 @@ export const RECS: Rec[] = [
     minutes: 10,
     requires: ['get-hww'],
     show: (f) => isCrypto(f) && !exchangeOnly(f) && hardwareWalletInReach(f) && !f.has('verify.device') && !f.has('verify.na'),
+    habit: { questions: ['verify'], inPlace: (f) => f.has('verify.device') },
   },
   {
     id: 'backup-fix',
@@ -1040,7 +1092,92 @@ export const RECS: Rec[] = [
     reduction: 0.8,
     time: '~45 minutes',
     minutes: 45,
-    show: (f) => isCrypto(f) && (f.has('backup.none') || f.has('backup.digital') || f.has('backup.single-paper')),
+    // A digital copy of words guarding $1,000 or more is handled by the move
+    // to a new wallet, which comes with new words on paper.
+    show: (f) =>
+      isCrypto(f) &&
+      !(f.has('backup.digital') && bigCrypto(f)) &&
+      (f.has('backup.none') ||
+        f.has('backup.digital') ||
+        // One sheet of paper is one fire away from nothing, unless there is
+        // also a second copy or a metal one.
+        (f.has('backup.single-paper') && !f.has('backup.multi') && !f.has('backup.metal'))),
+    mandatory: backupNeeded,
+    habit: {
+      questions: ['backup'],
+      inPlace: (f) =>
+        !f.has('backup.none') &&
+        !f.has('backup.digital') &&
+        (f.has('backup.single-paper') || f.has('backup.multi') || f.has('backup.metal')),
+    },
+  },
+  {
+    id: 'wallet-migrate',
+    title: "Move your crypto to a new wallet with new recovery words",
+    need: "Pen and paper, your current wallet, and a second device to set up as the new wallet.",
+    learn: NEW_WALLET_LEARN,
+    why: "Recovery words that were typed into a phone or computer, or that exist as a photo or a file, may already have been copied by a virus or by someone who got into that account. You cannot check whether that happened. A new wallet with words that never touched a screen settles it.",
+    steps: [
+      "Set up a new wallet that generates brand-new recovery words. Never restore the old ones.",
+      "Write the new words on paper only. No photo, no file.",
+      "Send a small test amount from the old wallet to the new one, then the rest.",
+      "Keep the old recovery words until all funds have arrived safely. Then delete every digital copy of the old words.",
+    ],
+    subtasks: [
+      "Get a second hardware wallet to be the new wallet. With only one device: borrow or buy a second one, or park the crypto in an exchange account you already have, reset the device as a new wallet, and send it back.",
+      "Choose \"create new wallet\". Never \"restore\", and never enter the old words.",
+      "Write the new recovery words by hand on paper. Do not photograph or type them.",
+      "Let the new wallet show a receiving address on its own screen.",
+      "Send a small test amount from the old wallet and wait until it arrives.",
+      "Move the rest over and check that everything has arrived.",
+      "Keep the old recovery words until all funds have arrived safely.",
+      "Then delete every photo, file, note, and password manager entry that holds the old words, and empty the trash.",
+    ],
+    warning: "Generate brand-new recovery words. Never restore the old ones into the new wallet. Keep the old words until all funds have arrived safely.",
+    category: 'crypto',
+    threats: ['remote-key-theft', 'malware'],
+    effort: 2,
+    reduction: 0.85,
+    time: 'about an hour',
+    minutes: 60,
+    // Shown only when it is required, and only when it is not already part
+    // of "get a hardware wallet" or of the urgent move.
+    show: (f) => migrateNeeded(f) && !hardwareWalletDue(f) && !seedExposed(f),
+    mandatory: (f) => migrateNeeded(f) && !hardwareWalletDue(f) && !seedExposed(f),
+    habit: { questions: ['seed_handling', 'seed_where', 'backup'], inPlace: (f) => !migrateNeeded(f) },
+  },
+  {
+    id: 'seed-compromised',
+    urgent: true,
+    title: "Move your crypto to a new wallet now",
+    need: "Your phone or computer, pen and paper, and the wallet that holds your crypto.",
+    learn: NEW_WALLET_LEARN,
+    why: "Recovery words that were typed into a website, a form, or a chat, or given to another person, are no longer secret. Whoever has them can take everything at any moment, and nothing can call it back. The only fix is a new wallet with new words.",
+    steps: [
+      "Create a brand-new wallet today. A new wallet app is fine for now.",
+      "Let it generate brand-new recovery words. Never restore the old ones.",
+      "Write the new words on paper. No photo, no file, no message.",
+      "Send everything from the old wallet to the new one: a small test first, then the rest.",
+      "Keep the old recovery words until all funds have arrived safely. After that, never use the old wallet again.",
+    ],
+    subtasks: [
+      "Install a well-known wallet app from the official app store, or take a second hardware wallet if you already own one.",
+      "Choose \"create new wallet\". Never \"restore\" or \"import\", and never type the old words.",
+      "Write the new recovery words by hand on paper and check them once.",
+      "In the new wallet, choose \"receive\" and copy the address.",
+      "From the old wallet, send a small test amount to that address and wait until it arrives.",
+      "Send the rest, coin by coin, and check that each one has arrived.",
+      "Keep the old recovery words until everything has arrived safely. Then stop using the old wallet for good.",
+      "Delete every photo, note, or message that holds the old words.",
+    ],
+    warning: "Do not wait for a hardware wallet to arrive. Use a new wallet app today and move again later. Never restore your old words into the new wallet: that would copy the problem.",
+    category: 'crypto',
+    threats: ['remote-key-theft', 'phishing'],
+    effort: 1,
+    reduction: 0.9,
+    time: '~30 minutes',
+    minutes: 30,
+    show: seedExposed,
   },
   {
     id: 'test-recovery',
@@ -1104,6 +1241,7 @@ export const RECS: Rec[] = [
     ],
     requires: ['backup-fix'],
     show: (f) => isCrypto(f) && !exchangeOnly(f) && (f.has('crypto.medium') || f.has('crypto.large')) && !f.has('backup.metal'),
+    habit: { questions: ['backup'], inPlace: (f) => f.has('backup.metal') },
   },
   {
     id: 'split-hot-cold',
@@ -1171,6 +1309,7 @@ export const RECS: Rec[] = [
     // hardware wallet and a solid backup first. Telling them to add a 25th word they
     // might forget is how funds get permanently lost, so this waits.
     show: (f) => isCrypto(f) && !noHardwareWallet(f) && hardwareWalletInReach(f) && !f.has('passphrase.yes') && !f.has('passphrase.unknown'),
+    habit: { questions: ['passphrase'], inPlace: (f) => f.has('passphrase.yes') },
   },
   {
     id: 'slip39',

@@ -12,6 +12,7 @@ describe('V2 Arc: Act right now emergency routing', () => {
     const plan = buildPlan({
       ...DEMO_ANSWERS,
       past_incidents: ['hacked', 'stolen', 'phished'],
+      incident_recent: ['hacked', 'stolen', 'phished'],
     })
     const urgentIds = plan.urgentActions.map((a) => a.id)
     expect(urgentIds).toContain('account-hacked')
@@ -25,9 +26,22 @@ describe('V2 Arc: Act right now emergency routing', () => {
     expect(plan.actions.reduce((s, a) => s + a.points, 0)).toBe(1000)
   })
 
-  it('returns all 3 urgent incident steps via getAllUrgentActions for on-demand toggle', () => {
+  it('keeps every incident guide reachable without a plan, for the Hacked? page', () => {
     const all = getAllUrgentActions('en')
-    expect(all.map((a) => a.id).sort()).toEqual(['account-hacked', 'lost-phone', 'money-taken'])
+    expect(all.map((a) => a.id).sort()).toEqual(['account-hacked', 'lost-phone', 'money-taken', 'seed-compromised'])
+  })
+
+  it('treats an incident from years ago as a raised risk, not as an emergency', () => {
+    const old = buildPlan({ ...DEMO_ANSWERS, past_incidents: ['hacked', 'phished'], incident_recent: ['none'] })
+    expect(old.urgentActions).toEqual([])
+    // A saved plan from before the 30-day question existed counts as older.
+    expect(buildPlan({ ...DEMO_ANSWERS, past_incidents: ['hacked'] }).urgentActions).toEqual([])
+    const calm = buildPlan({ ...DEMO_ANSWERS, past_incidents: ['nothing'] })
+    const score = (p: typeof old, id: string) => p.threats.find((t) => t.threat.id === id)!.score
+    expect(score(old, 'password-reuse')).toBeGreaterThan(score(calm, 'password-reuse'))
+    // Only what was recent gets its guide.
+    const one = buildPlan({ ...DEMO_ANSWERS, past_incidents: ['hacked', 'phished'], incident_recent: ['phished'] })
+    expect(one.urgentActions.map((a) => a.id)).toEqual(['money-taken'])
   })
 })
 
@@ -54,20 +68,20 @@ describe('V2 Arc: 15-minute sprint mode', () => {
 })
 
 describe('V2 Arc: Before/After threat status transitions', () => {
-  it('transitions cleanly from exposed -> improving -> covered as defending tasks complete', () => {
+  it('transitions cleanly from needs work -> partly covered -> covered as defending tasks complete', () => {
     const plan = buildPlan(DEMO_ANSWERS)
     const targetThreat = plan.threats.find((th) => {
       const defs = plan.actions.filter((a) => a.threats.includes(th.threat.id))
-      return defs.length >= 2
+      return defs.length >= 2 && threatStatus(plan, th.threat.id, {}).habits === 0
     })
     expect(targetThreat).toBeDefined()
     const tid = targetThreat!.threat.id
     const defenders = plan.actions.filter((a) => a.threats.includes(tid))
 
-    expect(threatStatus(plan, tid, {}).status).toBe('exposed')
+    expect(threatStatus(plan, tid, {}).status).toBe('needs-work')
 
     let done = setActionDone(defenders[0], {}, true)
-    expect(threatStatus(plan, tid, done).status).toBe('improving')
+    expect(threatStatus(plan, tid, done).status).toBe('partly')
 
     for (const d of defenders) done = setActionDone(d, done, true)
     expect(threatStatus(plan, tid, done).status).toBe('covered')

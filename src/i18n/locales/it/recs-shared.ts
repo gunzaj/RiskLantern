@@ -29,6 +29,18 @@ export const cryptoLearn = {
   },
 }
 
+// The same two explainers open both "move to a new wallet" tasks.
+export const newWalletLearn: NonNullable<RecText['learn']> = [
+  {
+    q: 'Perché non posso semplicemente cambiare una password?',
+    a: 'Un wallet non ha una password che si può cambiare. Le parole di recupero sono la chiave stessa. Se qualcun altro potrebbe averle viste, l’unica mossa sicura è un nuovo wallet con nuove parole.',
+  },
+  {
+    q: 'Perché non ripristinare le mie vecchie parole nel nuovo wallet?',
+    a: 'Il ripristino ricostruisce lo stesso wallet con la stessa chiave. Chi ha le tue vecchie parole avrebbe ancora accesso completo.',
+  },
+]
+
 export const authAppLookFor: string[] = [
   'Open source, oppure di un’azienda con una lunga storia di sicurezza.',
   'Un modo per fare il backup o spostare i tuoi codici, così un telefono perso non è un disastro.',

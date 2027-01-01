@@ -84,6 +84,10 @@ export interface ScoreCardOptions {
   brandLabel?: string
   subtitle?: string
   footerNote?: string
+  /** Lantern brightness as the plan page shows it (habits plus progress). */
+  lit?: number
+  /** Short lines under the summary: risks covered, protections in place. */
+  statusLines?: string[]
 }
 
 /** Draw an anonymized 1200x630 light-mode Shareable Score Card onto a canvas
@@ -100,7 +104,7 @@ export function renderScoreCardCanvas(opts: ScoreCardOptions): HTMLCanvasElement
   const maxPoints = opts.maxPoints ?? 1000
   const score = Math.max(0, Math.min(maxPoints, Math.round(opts.score)))
   const share = maxPoints > 0 ? score / maxPoints : 0
-  const lit = visualLit(share)
+  const lit = opts.lit ?? visualLit(share)
 
   // Warm parchment background
   const bg = ctx.createLinearGradient(0, 0, W, H)
@@ -225,8 +229,15 @@ export function renderScoreCardCanvas(opts: ScoreCardOptions): HTMLCanvasElement
     }
   }
   lines.push(line)
+  const top = lines.length > 1 ? 392 : 402
   lines.forEach((text, index) => {
-    ctx.fillText(text, rx, (lines.length > 1 ? 398 : 408) + index * 38)
+    ctx.fillText(text, rx, top + index * 38)
+  })
+  // The same risk statuses and protections the plan page shows, as counts.
+  ctx.fillStyle = '#5e574e'
+  ctx.font = '500 24px system-ui, -apple-system, sans-serif'
+  ;(opts.statusLines ?? []).slice(0, 2).forEach((text, index) => {
+    ctx.fillText(text, rx, top + lines.length * 38 + 2 + index * 32)
   })
 
   // Footer
