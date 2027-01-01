@@ -137,7 +137,7 @@ function TaskRow({
         <button type="button" data-title={rec.id} onClick={onOpen} className="task-title">
           <span>{rec.title}</span>
         </button>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="task-tags flex flex-wrap items-center gap-1.5">
           {rec.urgent && (
             <span className="cat-pill">{t('plan.emergency.urgentBadge')}</span>
           )}
@@ -154,11 +154,22 @@ function TaskRow({
               {subProgress.completed}/{subProgress.total}
             </span>
           )}
+          <span className="task-meta-inline task-time num">{rec.time}</span>
+          {rec.points > 0 && (
+            <span className="task-meta-inline task-points-inline num">{t('points.count', { points: rec.points })}</span>
+          )}
         </div>
       </div>
       <span className="task-time num">{rec.time}</span>
       {rec.points > 0 ? (
-        <span className="task-points num">{rec.points}</span>
+        <span className="task-points num" aria-label={t('points.count', { points: rec.points })}>
+          <span className="task-points-short" aria-hidden="true">
+            {rec.points}
+          </span>
+          <span className="task-points-full" aria-hidden="true">
+            {t('points.count', { points: rec.points })}
+          </span>
+        </span>
       ) : (
         <span className="task-points num" aria-hidden="true" />
       )}
@@ -558,10 +569,19 @@ export default function Plan({ demo }: { demo?: Answers }) {
                 </b>
                 <span className="num text-meta text-muted">{t('plan.score.of', { max: MAX_POINTS })}</span>
               </p>
-              <p className="mt-0.5 text-caption text-muted">
-                {tierLabel} · {t('plan.score.tasks', { done: completed, total })} ·{' '}
-                <Odometer value={remainingMinutes} className="font-semibold text-ink" />{' '}
-                {t('plan.progress.minutesUnit')}
+              <p className="mobile-arc-meta mt-0.5 text-caption text-muted">
+                <span className="mobile-arc-meta-item">
+                  {tierLabel}
+                  <span aria-hidden="true" className="mobile-arc-sep"> ·</span>
+                </span>
+                <span className="mobile-arc-meta-item">
+                  {t('plan.score.tasks', { done: completed, total })}
+                  <span aria-hidden="true" className="mobile-arc-sep"> ·</span>
+                </span>
+                <span className="mobile-arc-meta-item">
+                  <Odometer value={remainingMinutes} className="font-semibold text-ink" />{' '}
+                  {t('plan.progress.minutesUnit')}
+                </span>
               </p>
             </div>
           </div>
@@ -678,14 +698,18 @@ export default function Plan({ demo }: { demo?: Answers }) {
                     <li key={threat.id} className={`risk-item${isPreview ? ' is-preview' : ''}`} data-risk-id={threat.id}>
                       <details className="fold fold-top risk">
                         <summary>
-                          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
+                          <span className="risk-icon" aria-hidden="true">
                             <Icon name={THREAT_ICON[threat.id] ?? 'alert'} className="icon-sm text-muted" />
-                            <span className="font-display font-bold">{threat.name}</span>
-                            <span className={`risk-status-pill is-${st.status}`} data-threat-status={st.status}>
-                              {t(statusKey(st.status))}
+                          </span>
+                          <span className="risk-copy">
+                            <span className="risk-title font-display font-bold">{threat.name}</span>
+                            <span className="risk-meta">
+                              <span className={`risk-status-pill is-${st.status}`} data-threat-status={st.status}>
+                                {t(statusKey(st.status))}
+                              </span>
+                              <span className="pill pill-likely">{t(`risk.likely.${step3(likelihood)}` as 'risk.likely.1' | 'risk.likely.2' | 'risk.likely.3')}</span>
+                              <span className="pill pill-harm">{t(`risk.harm.${step3(impact)}` as 'risk.harm.1' | 'risk.harm.2' | 'risk.harm.3')}</span>
                             </span>
-                            <span className="pill pill-likely">{t(`risk.likely.${step3(likelihood)}` as 'risk.likely.1' | 'risk.likely.2' | 'risk.likely.3')}</span>
-                            <span className="pill pill-harm">{t(`risk.harm.${step3(impact)}` as 'risk.harm.1' | 'risk.harm.2' | 'risk.harm.3')}</span>
                           </span>
                           <Icon name="chevronRight" className="fold-chevron" />
                         </summary>
@@ -1043,7 +1067,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
                     key={threat.id}
                     className={`flex items-center justify-between gap-2 rounded-control px-1.5 py-1 text-caption${isPreview ? ' bg-good-bg' : ''}`}
                   >
-                    <span className="min-w-0 truncate font-medium text-ink">{threat.name}</span>
+                    <span className="risk-side-name min-w-0 font-medium text-ink">{threat.name}</span>
                     <span className={`risk-status-pill is-${st.status}`}>{t(statusKey(st.status))}</span>
                   </li>
                 )

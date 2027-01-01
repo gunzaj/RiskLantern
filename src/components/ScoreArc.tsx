@@ -53,6 +53,9 @@ export function ScoreArc({
         aria-valuenow={clamped}
       >
         <defs>
+          <clipPath id={`${gradId}-clip`}>
+            <rect x="0" y="0" width="240" height="128" />
+          </clipPath>
           <linearGradient id={gradId} gradientUnits="userSpaceOnUse" x1="30" y1="128" x2="210" y2="128">
             <stop offset="0%" stopColor="#f59e0b" />
             <stop offset="50%" stopColor="#ffb627" />
@@ -66,13 +69,16 @@ export function ScoreArc({
           <circle key={i} className="score-arc-tick" cx={pt.x} cy={pt.y} r={compact ? 2.5 : 3} />
         ))}
 
-        <path
-          className="score-arc-fill"
-          d="M 30 128 A 90 90 0 0 1 210 128"
-          stroke={`url(#${gradId})`}
-          strokeDasharray={ARC_LENGTH}
-          strokeDashoffset={fillOffset}
-        />
+        {share > 0 && ARC_LENGTH * share >= (compact ? 30 : 8) && (
+          <path
+            className="score-arc-fill"
+            clipPath={`url(#${gradId}-clip)`}
+            d="M 30 128 A 90 90 0 0 1 210 128"
+            stroke={`url(#${gradId})`}
+            strokeDasharray={ARC_LENGTH}
+            strokeDashoffset={fillOffset}
+          />
+        )}
 
         {hasPreview && (
           <path

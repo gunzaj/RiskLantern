@@ -196,7 +196,7 @@ export const recs4: Record<string, RecText> = {
     time: '~10 minuti',
     need: 'Il tuo hardware wallet e la sua app ufficiale.',
     warning: 'Se lo schermo mostra solo codice esadecimale e non riesci a leggere destinatario o permesso, rifiuta la transazione.',
-    why: 'I truffatori moderni non hanno piu bisogno delle parole di recupero: ti ingannano per firmare alla cieca un permesso malevolo. Attivare la firma chiara sul dispositivo chiude questa falla.',
+    why: 'I truffatori moderni non hanno più bisogno delle parole di recupero: ti ingannano per firmare alla cieca un permesso malevolo. Attivare la firma chiara sul dispositivo chiude questa falla.',
     steps: [
       'Aggiorna il firmware e l app ufficiale del tuo hardware wallet all ultima versione.',
       'Attiva la firma chiara o le anteprime leggibili delle transazioni nelle impostazioni.',
@@ -210,7 +210,7 @@ export const recs4: Record<string, RecText> = {
     ],
     learn: [
       { q: 'Cos e la firma alla cieca?', a: 'Approvare una transazione quando l hardware wallet non mostra destinatario, token o permesso in parole chiare. Gli aggressori la usano per svuotare i wallet.' },
-      { q: 'Come aiuta la firma chiara?', a: 'Decodifica l operazione direttamente sullo schermo del dispositivo cosi verifichi destinatario, importo e limiti prima di confermare.' },
+      { q: 'Come aiuta la firma chiara?', a: 'Decodifica l operazione direttamente sullo schermo del dispositivo così verifichi destinatario, importo e limiti prima di confermare.' },
     ],
   },
   'separate-browser-profile': {
@@ -230,7 +230,7 @@ export const recs4: Record<string, RecText> = {
       'Usa questo profilo pulito solo per la finanza, mai per la navigazione normale o i download.',
     ],
     learn: [
-      { q: 'Perche un profilo separato e importante?', a: 'Estensioni e navigazione quotidiana condividono cookie e permessi nello stesso profilo. Un profilo pulito tiene lontani i ladri di sessione.' },
+      { q: 'Perché un profilo separato e importante?', a: 'Estensioni e navigazione quotidiana condividono cookie e permessi nello stesso profilo. Un profilo pulito tiene lontani i ladri di sessione.' },
       { q: 'Posso usare il mio gestore password li?', a: 'Si. Tieni solo il gestore password (o il bridge del wallet se serve) e nient altro.' },
     ],
   },

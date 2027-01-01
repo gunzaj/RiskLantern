@@ -214,3 +214,22 @@
   animation-duration: 2.1s;
   animation-delay: -0.7s;
 }
+
+/* Keep the undo toast inside the viewport on narrow phones. */
+.toaster {
+  inset-inline: 0;
+  padding-inline: 12px;
+}
+.toast {
+  max-width: min(34rem, calc(100vw - 24px));
+  min-width: 0;
+  box-sizing: border-box;
+}
+.toast-msg {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+.toast-action {
+  flex-shrink: 0;
+}

@@ -163,7 +163,12 @@ export default function Landing() {
                         </span>
                       </span>
                       <span className="task-time">{rec.time}</span>
-                      <span className="task-points num">{rec.points}</span>
+                      <span className="task-points num">
+                        <span className="task-points-short" aria-hidden="true">
+                          {rec.points}
+                        </span>
+                        <span className="task-points-full">{t('points.count', { points: rec.points })}</span>
+                      </span>
                     </button>
                   </li>
                 )

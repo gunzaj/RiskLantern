@@ -187,14 +187,18 @@ figcaption {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  max-width: 100%;
   min-height: 2.75rem;
+  height: auto;
   padding: 0.5rem 1.25rem;
   border: 1px solid transparent;
   border-radius: 999px;
   font-size: var(--text-meta);
   font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition:
     background-color var(--dur-fast) var(--ease-out),
@@ -662,7 +666,9 @@ label:has(.lang-select:focus-visible) {
 .score-arc-fill {
   fill: none;
   stroke-width: 12;
-  stroke-linecap: round;
+  /* Butt caps: a round cap on a short fill hangs below the left end of the
+     arc and reads as a stretched teardrop. The circular knob marks progress. */
+  stroke-linecap: butt;
   transition: stroke-dashoffset 480ms var(--ease-out);
 }
 .score-arc-preview {
