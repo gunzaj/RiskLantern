@@ -75,6 +75,12 @@ describe('Trezor disclosure', () => {
       covered: [],
       skipped: [],
       moreCount: 0,
+      extras: [],
+      protections: [],
+      skipAdvice: [],
+      reveal: { kind: 'top', risk: '' },
+      seedFollowUp: false,
+      noStep: {},
     }
     const doc = new DOMParser().parseFromString(buildReportHtml(plan, {}, Date.now(), locale), 'text/html')
     expect(doc.body.textContent).toContain(expected)
