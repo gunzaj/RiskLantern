@@ -1014,7 +1014,7 @@ export const RECS: Rec[] = [
     minutes: 120,
     toolsTitle: 'Pick a hardware wallet',
     tools: [
-      { name: 'Trezor', url: 'https://trezor.io', pick: true, tags: ['Open source', 'Many coins'], note: 'Open source and built for beginners, with clear steps on its own screen. A good first choice.' },
+      { name: 'Trezor', url: 'https://trezor.io', tags: ['Open source', 'Many coins'], note: 'Open source and built for beginners, with clear steps on its own screen. A good first choice.' },
       { name: 'BitBox02', url: 'https://bitbox.swiss', tags: ['Open source', 'Many coins'], note: 'Open source, made in Switzerland, with a very simple setup. Also sold in a Bitcoin-only version.' },
       { name: 'Blockstream Jade', url: 'https://blockstream.com/jade/', tags: ['Open source', 'Bitcoin only'], note: 'Open source and one of the cheapest good options. For Bitcoin only.' },
       { name: 'Foundation Passport', url: 'https://foundation.xyz/passport/', tags: ['Open source', 'Bitcoin only'], note: 'Open source, for Bitcoin only. Works without a cable: it talks to your phone through QR codes.' },

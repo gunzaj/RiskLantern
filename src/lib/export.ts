@@ -121,7 +121,7 @@ function actionHtml(a: PlannedAction, locale: Locale): string {
         ${need}
         ${warning}
         ${learnBlock}
-        ${toolsBlock}
+        ${toolsBlock}${a.id === 'get-hww' ? `<p class="note">${esc(tr('task.trezorDisclosure'))}</p>` : ''}
         ${lookFor}
         ${checklist}
         <details class="fold aiprompt">
