@@ -314,8 +314,27 @@
   }
 }
 
-@media (max-width: 359px) {
-  .learn-header .wordmark {
+@media (max-width: 639.98px) {
+  .learn-header {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+  .learn-header > nav {
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-left: auto;
+    max-width: 100%;
+  }
+  .learn-header .link {
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  .learn-header .link-harm > span:nth-of-type(1) {
+    display: inline;
+  }
+  .learn-header .link-harm > span:nth-of-type(2) {
     display: none;
   }
 }
