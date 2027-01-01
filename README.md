@@ -62,6 +62,20 @@ npm run build    # typecheck + production build → dist/
 npm run preview  # serve the production build locally
 ```
 
+### Verify a deployment
+
+```bash
+npm run build
+npm run verify:site -- --local
+npm run verify:site -- https://risklantern.pages.dev/
+```
+
+The verifier checks all six languages at 360px, 390px, and 1440px, internal links,
+security headers, performance, asset budgets, and visual regressions. It needs
+Playwright or Playwright Core (local, in `/workspace/risklantern-audit`, or global)
+and Chrome or Chromium. Run it before merging and again after deploying. Add a
+regression check to `scripts/verify-site.mjs` whenever a site bug is found.
+
 ## Deploy
 
 To host the site on Cloudflare Pages at https://risklantern.pages.dev/, connect the repository
