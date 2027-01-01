@@ -38,6 +38,8 @@ export const ui: Record<UiKey, string> = {
   'landing.why.cite': 'La regla de oro del modelado de amenazas, según Shostack, OWASP y EFF',
   'landing.footer':
     'Solo orientación educativa. Se basa en guías públicas de NCSC, CISA, EFF y NIST.',
+  'landing.footer.github': 'Verifica el código fuente en GitHub',
+  'landing.footer.newTab': 'se abre en una nueva pestaña',
 
   // ── Assessment ─────────────────────────────────────────────
   'assessment.title': 'Evaluación',

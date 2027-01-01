@@ -43,6 +43,8 @@ export const en = {
   'landing.why.cite': 'The threat-modeling golden rule, after Shostack, OWASP & EFF',
   'landing.footer':
     'Educational guidance only. Draws on public guidance from NCSC, CISA, EFF and NIST.',
+  'landing.footer.github': 'Verify the source code on GitHub',
+  'landing.footer.newTab': 'opens in a new tab',
 
   // ── Assessment ─────────────────────────────────────────────
   'assessment.title': 'Assessment',

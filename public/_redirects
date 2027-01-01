@@ -1,0 +1,5 @@
+# RiskLantern uses hash routing.
+# Cloudflare Pages automatically serves the root index.html with HTTP 200
+# when a requested path matches neither a static asset nor a custom 404.html.
+# Do not add a root 404.html or a catch-all rewrite, which could override
+# static assets or cause an infinite redirect loop.

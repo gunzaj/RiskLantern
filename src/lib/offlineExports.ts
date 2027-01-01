@@ -1,4 +1,5 @@
 import type { PlanResult } from './types'
+import { SITE_HOST } from './site'
 import { getLocale, t, type Locale } from '../i18n'
 import { visualLit } from './lantern'
 
@@ -177,6 +178,14 @@ export function renderScoreCardCanvas(opts: ScoreCardOptions): HTMLCanvasElement
   ctx.font = '700 24px system-ui, -apple-system, sans-serif'
   ctx.fillText(opts.brandLabel ?? 'risklantern', rx, 128)
 
+  // Live site address, opposite the wordmark in the top-right corner.
+  ctx.save()
+  ctx.textAlign = 'right'
+  ctx.fillStyle = '#5e574e'
+  ctx.font = '500 22px system-ui, -apple-system, sans-serif'
+  ctx.fillText(SITE_HOST, W - 76, 128)
+  ctx.restore()
+
   // Big score
   ctx.fillStyle = '#8a5a0c'
   ctx.font = '800 108px system-ui, -apple-system, sans-serif'
@@ -200,10 +209,25 @@ export function renderScoreCardCanvas(opts: ScoreCardOptions): HTMLCanvasElement
   ctx.fillStyle = '#8a5a0c'
   ctx.fillText(pillText, rx + 22, 326)
 
-  // Tasks summary
+  // Tasks summary: wrap longer translations without truncating any text.
   ctx.fillStyle = '#1c1915'
   ctx.font = '600 30px system-ui, -apple-system, sans-serif'
-  ctx.fillText(opts.subtitle ?? `${opts.completed} of ${opts.total} security steps completed`, rx, 408)
+  const subtitle = opts.subtitle ?? `${opts.completed} of ${opts.total} security steps completed`
+  const lines: string[] = []
+  let line = ''
+  for (const word of subtitle.split(/\s+/)) {
+    const candidate = line ? line + ' ' + word : word
+    if (line && ctx.measureText(candidate).width > W - 76 - rx) {
+      lines.push(line)
+      line = word
+    } else {
+      line = candidate
+    }
+  }
+  lines.push(line)
+  lines.forEach((text, index) => {
+    ctx.fillText(text, rx, (lines.length > 1 ? 398 : 408) + index * 38)
+  })
 
   // Footer
   ctx.strokeStyle = '#e6e0d3'

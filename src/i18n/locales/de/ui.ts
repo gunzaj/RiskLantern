@@ -38,6 +38,8 @@ export const ui: Record<UiKey, string> = {
   'landing.why.cite': 'Die Goldene Regel der Bedrohungsmodellierung, nach Shostack, OWASP & EFF',
   'landing.footer':
     'Nur Bildungszwecke, keine Beratung. Basiert auf öffentlichen Empfehlungen von NCSC, CISA, EFF und NIST.',
+  'landing.footer.github': 'Quellcode auf GitHub prüfen',
+  'landing.footer.newTab': 'öffnet sich in einem neuen Tab',
 
   // ── Assessment ─────────────────────────────────────────────
   'assessment.title': 'Einschätzung',
