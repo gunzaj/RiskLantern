@@ -1094,3 +1094,22 @@
     white-space: nowrap;
   }
 }
+
+/* Plan navigation stays aligned to the right, beside or below the logo. */
+.plan-header-actions {
+  margin-left: auto;
+  max-width: 100%;
+}
+
+.menu-pop > label:has(> .lang-select) > .lang-select {
+  height: calc(100% + 1px);
+  width: 100%;
+}
+
+@media (max-width: 767.98px) {
+  .plan-header-actions {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+}

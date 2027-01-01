@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { visualLit } from '../lib/lantern'
-import { motionFactor, useMotionMode } from '../lib/motionMode'
+import { useMediaQuery } from '../lib/useMediaQuery'
 
 interface Ember {
   x: number
@@ -38,7 +38,7 @@ function roundRect(
 }
 
 /** Living 2D <canvas> lantern flame that grows and brightens with the score
- *  and respects Full / Subtle / Reduced motion + prefers-reduced-motion. */
+ *  and stays still when the browser prefers reduced motion. */
 export function LanternCanvas({
   share,
   className = '',
@@ -48,12 +48,11 @@ export function LanternCanvas({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const shareRef = useRef(share)
-  const mode = useMotionMode()
-  const modeRef = useRef(mode)
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const mf = reduced ? 0 : 1
 
   useEffect(() => {
     shareRef.current = share
-    modeRef.current = mode
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
@@ -85,7 +84,6 @@ export function LanternCanvas({
         canvas.height = H
       }
 
-      const mf = motionFactor(modeRef.current)
       const target = visualLit(shareRef.current)
       lit = mf === 0 ? target : lit + (target - lit) * Math.min(1, dt * 5)
 
@@ -205,7 +203,7 @@ export function LanternCanvas({
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000))
       last = now
       if (visible) drawFrame(dt, now / 1000)
-      if (motionFactor(modeRef.current) > 0 && visible) {
+      if (mf > 0 && visible) {
         raf = requestAnimationFrame(loop)
       } else {
         raf = 0
@@ -229,7 +227,7 @@ export function LanternCanvas({
 
     // Always draw at least one crisp frame immediately
     drawFrame(0.016, performance.now() / 1000)
-    if (motionFactor(modeRef.current) > 0) {
+    if (mf > 0) {
       raf = requestAnimationFrame(loop)
     }
 
@@ -237,7 +235,7 @@ export function LanternCanvas({
       if (raf) cancelAnimationFrame(raf)
       io?.disconnect()
     }
-  }, [mode, share])
+  }, [mf, share])
 
   return (
     <canvas

@@ -5,7 +5,6 @@ import { Icon } from '../components/Icon'
 import { Check } from '../components/Check'
 import { LanternMark } from '../components/Lantern'
 import { LanguagePicker } from '../components/LanguagePicker'
-import { MotionControl } from '../components/MotionControl'
 import { ScoreArc } from '../components/ScoreArc'
 import { Odometer } from '../components/Odometer'
 import { useT } from '../i18n'
@@ -66,17 +65,16 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen">
-      <header className="land-header mx-auto flex max-w-5xl items-center justify-between gap-2 px-5 py-4 sm:gap-3 sm:px-6">
+      <header className="land-header mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-4 sm:px-6">
         <Brand />
-        <nav className="flex items-center gap-1.5 sm:gap-4">
+        <nav className="flex items-center gap-5">
           <Link to="/learn" className="link">
             {t('learn.nav')}
           </Link>
           <HelpLink />
           <LanguagePicker />
-          <MotionControl />
           <span className="max-sm:hidden">
-            <Link to={hasPlan ? '/plan' : '/assessment'} className="link">
+            <Link to={hasPlan ? '/plan' : '/assessment'} className="link link-accent">
               {hasPlan ? t('plan.pageTitle') : t('landing.start')}
             </Link>
           </span>

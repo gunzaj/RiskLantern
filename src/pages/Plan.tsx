@@ -8,7 +8,6 @@ import type { ActionBadge, Answers, MilestoneId, PlannedAction, ThreatStatus } f
 import { Brand, Button, ButtonLink, Fold, HelpLink } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { LanguagePicker } from '../components/LanguagePicker'
-import { MotionControl } from '../components/MotionControl'
 import { ScoreArc } from '../components/ScoreArc'
 import { Odometer } from '../components/Odometer'
 import { EmergencySheet } from '../components/EmergencySheet'
@@ -16,7 +15,6 @@ import { useT } from '../i18n'
 import { pickStarter } from '../lib/starter'
 import { usePageTitle } from '../lib/usePageTitle'
 import { prefersReducedMotion } from '../lib/motion'
-import { isReducedMotion } from '../lib/motionMode'
 import { dismissToast, toast } from '../lib/toast'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { RiskDial } from '../components/RiskDial'
@@ -431,7 +429,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
     }
     if (wasDone || !nowDone) return
 
-    const quick = prefersReducedMotion() || isReducedMotion()
+    const quick = prefersReducedMotion()
     if (!rec.urgent) {
       setLeaving((s) => new Set(s).add(rec.id))
       later(
@@ -491,7 +489,7 @@ export default function Plan({ demo }: { demo?: Answers }) {
     const el = document.getElementById('plan-done') as HTMLDetailsElement | null
     if (!el) return
     el.open = true
-    el.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() || isReducedMotion() ? 'auto' : 'smooth' })
+    el.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
     el.querySelector('summary')?.focus({ preventScroll: true })
   }
 
@@ -540,10 +538,9 @@ export default function Plan({ demo }: { demo?: Answers }) {
       className={`plan min-h-screen${panelOpen ? ' panel-open' : ''}`}
       style={{ ['--lit' as string]: lit }}
     >
-      <header className="no-print plan-shell flex flex-wrap items-center justify-between gap-2 py-4 md:pt-6">
+      <header className="no-print plan-shell plan-header flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 md:py-4 md:pt-6">
         <Brand />
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <MotionControl />
+        <div className="plan-header-actions flex flex-wrap items-center justify-end gap-3 sm:gap-4">
           <HelpLink compact />
           <HeaderActions isDemo={isDemo} />
         </div>
