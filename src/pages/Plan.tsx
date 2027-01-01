@@ -892,8 +892,8 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
                             <span className="risk-title font-display font-bold">{threat.name}</span>
                             <span className="risk-meta">
                               <StatusPill status={st.status} marked />
-                              <span className="pill pill-likely">{t(`risk.likely.${step3(likelihood)}` as 'risk.likely.1' | 'risk.likely.2' | 'risk.likely.3')}</span>
-                              <span className="pill pill-harm">{t(`risk.harm.${step3(impact)}` as 'risk.harm.1' | 'risk.harm.2' | 'risk.harm.3')}</span>
+                              <span className="chip chip-likely">{t(`risk.likely.${step3(likelihood)}` as 'risk.likely.1' | 'risk.likely.2' | 'risk.likely.3')}</span>
+                              <span className="chip chip-harm">{t(`risk.harm.${step3(impact)}` as 'risk.harm.1' | 'risk.harm.2' | 'risk.harm.3')}</span>
                             </span>
                           </span>
                           <Icon name="chevronRight" className="fold-chevron" />

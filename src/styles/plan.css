@@ -872,6 +872,10 @@
   background: var(--color-accent-bg);
   font-size: var(--text-meta);
 }
+/* The words keep a readable width; on a phone the buttons drop below them. */
+.plan-note > :first-child {
+  flex: 1 1 16rem;
+}
 
 /* What you can skip: its own card, apart from what is already in place. */
 .skip-card {

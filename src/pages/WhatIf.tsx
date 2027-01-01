@@ -120,8 +120,8 @@ export default function WhatIf() {
                 <ul className="mt-2 space-y-1">
                   {m.tasks.map((a) => (
                     <li key={a.id}>
-                      <Link to={`/plan?task=${encodeURIComponent(a.id)}`} className="link link-accent" data-story-task={a.id}>
-                        {t('whatif.openTask', { title: a.title })}
+                      <Link to={`/plan?task=${encodeURIComponent(a.id)}`} className="story-task" data-story-task={a.id}>
+                        <span>{t('whatif.openTask', { title: a.title })}</span>
                         <Icon name="arrowRight" className="icon-sm" />
                       </Link>
                     </li>
