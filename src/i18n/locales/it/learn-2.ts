@@ -588,14 +588,14 @@ export const learn2: Record<string, LearnText> = {
     oneLine: 'Qualcuno che usa i tuoi dati personali per aprire crediti o conti a tuo nome.',
     lead: 'Si ha un furto d’identità quando dati personali trapelati, come nome, indirizzo, data di nascita o numero del documento d’identità, vengono riutilizzati per aprire prestiti, carte di credito o contratti telefonici a tuo nome. Di solito non perdi soldi direttamente, ma rimettere tutto a posto richiede tempo.',
     simple: [
-      'Il blocco del credito è la difesa pratica più forte: impedisce ai finanziatori di consultare la tua scheda creditizia, quindi non si può aprire un nuovo credito a tuo nome finché non togli il blocco.',
-      'Poiché nel tempo i tuoi dati possono comparire in più fughe di dati, conviene attivare il blocco una volta e lasciarlo. Puoi toglierlo per pochi minuti quando chiedi davvero un credito.',
+      'La difesa pratica è controllare cosa risulta a tuo nome: una visura gratuita alla Centrale dei Rischi della Banca d’Italia e a CRIF ti mostra i prestiti e i finanziamenti registrati, così noti quelli che non sono tuoi.',
+      'Poiché nel tempo i tuoi dati possono comparire in più fughe di dati, conviene ripetere il controllo ogni tanto. Se trovi qualcosa che non riconosci, contesta con la società che lo ha segnalato e sporgi denuncia.',
     ],
-    analogy: 'Mettere un fermo sul tuo nome in ogni banca, così nessuno può aprire un conto al posto tuo.',
+    analogy: 'Controllare lo scontrino prima di uscire dal negozio: se c’è una riga che non hai comprato, te ne accorgi e la contesti.',
     howTitle: 'Come proteggerti',
     how: [
-      'Blocca la tua scheda creditizia presso ogni agenzia di informazioni creditizie del tuo paese.',
-      'Conserva in un posto sicuro le credenziali, il PIN o le istruzioni per togliere il blocco.',
+      'Chiedi la tua visura gratuita alla Centrale dei Rischi della Banca d’Italia e a CRIF, e controlla ogni riga.',
+      'Se qualcosa non è tuo, contesta subito con la banca o la finanziaria e sporgi denuncia.',
       'Attiva gli avvisi per i nuovi conti e controlla regolarmente gli estratti conto.',
       'Fai attenzione ai messaggi che parlano di una violazione o di un debito che non riconosci: contatta direttamente l’azienda.',
     ],
@@ -609,8 +609,8 @@ export const learn2: Record<string, LearnText> = {
     ],
     words: [
       { term: 'Furto d’identità', def: 'Usare i dati personali di un’altra persona per aprire conti o ottenere credito.' },
-      { term: 'Blocco del credito (credit freeze)', def: 'Un blocco che impedisce ai nuovi finanziatori di consultare la tua scheda creditizia.' },
-      { term: 'Agenzia di informazioni creditizie', def: 'Un’azienda che conserva la tua storia creditizia, come Equifax, Experian o TransUnion.' },
+      { term: 'Visura', def: 'Il documento con i dati che una centrale rischi ha registrato a tuo nome. Per i privati la richiesta è gratuita.' },
+      { term: 'Centrale rischi', def: 'Un archivio che registra i prestiti e i finanziamenti a tuo nome. Le banche lo consultano prima di concederti credito.' },
     ],
   },
   'recovery-codes': {

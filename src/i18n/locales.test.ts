@@ -165,4 +165,18 @@ describe.each(NON_ENGLISH)('locale %s', (code) => {
       expect(JSON.stringify(tx), at('dashes')).not.toMatch(/[\u2013\u2014]/)
     }
   })
+
+  // The "credit freeze" task is adapted to each country: outside the US there
+  // is nothing to freeze, so the task asks the reader to check what is on file
+  // in their name. The explainer behind it has to describe the same thing, not
+  // a US system the reader cannot use.
+  it('explains the local credit check, not the US credit freeze', async () => {
+    const learn = ((await import(`./locales/${code}/learn.ts`)) as { learn: Record<string, LearnText> }).learn
+    await load()
+    const usOnly = /Equifax|Experian|TransUnion/
+    expect(JSON.stringify(pack.content.recs['credit-freeze']), 'task').not.toMatch(usOnly)
+    for (const id of ['credit-freeze', 'identity-theft']) {
+      expect(JSON.stringify(learn[id]), id).not.toMatch(usOnly)
+    }
+  })
 })

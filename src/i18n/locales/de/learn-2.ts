@@ -588,14 +588,14 @@ export const learn2: Record<string, LearnText> = {
     oneLine: 'Jemand nutzt deine persönlichen Daten, um in deinem Namen Kredite oder Konten zu eröffnen.',
     lead: 'Bei Identitätsdiebstahl werden geleakte persönliche Daten wie Name, Adresse, Geburtsdatum oder Ausweisnummer genutzt, um in deinem Namen Kredite, Kreditkarten oder Handyverträge abzuschließen. Meist verlierst du nicht direkt Geld, aber das Aufräumen kostet Zeit.',
     simple: [
-      'Eine Kreditsperre ist der stärkste praktische Schutz: Sie verhindert, dass Kreditgeber deine Daten bei der Auskunftei abfragen. So kann in deinem Namen kein neuer Kredit eröffnet werden, bis du die Sperre aufhebst.',
-      'Deine Daten können im Lauf der Zeit in mehreren Datenlecks auftauchen. Deshalb hilft es, einmal zu sperren und die Sperre bestehen zu lassen. Wenn du wirklich einen Kredit beantragst, kannst du sie für ein paar Minuten aufheben.',
+      'Du kannst prüfen, was Auskunfteien wie die Schufa über dich gespeichert haben. Die kostenlose Datenkopie zeigt dir, ob dort ein Konto, ein Kredit oder ein Vertrag steht, der nicht von dir stammt.',
+      'Deine Daten können im Lauf der Zeit in mehreren Datenlecks auftauchen. Deshalb hilft es, die Datenkopie jedes Jahr neu anzufordern. Findest du einen unbekannten Eintrag, widersprich bei der Auskunftei und erstatte Anzeige bei der Polizei.',
     ],
-    analogy: 'Bei jeder Bank einen Sperrvermerk auf deinen Namen setzen, damit niemand für dich ein Konto eröffnen kann.',
+    analogy: 'Einmal im Jahr nachsehen, ob jemand in deinem Namen unterschrieben hat.',
     howTitle: 'So schützt du dich',
     how: [
-      'Lass deine Daten bei jeder Auskunftei in deinem Land sperren.',
-      'Bewahre die Zugangsdaten, die PIN oder die Anleitung zum Aufheben der Sperre an einem sicheren Ort auf.',
+      'Fordere deine kostenlose Datenkopie bei der Schufa an (oder bei der Auskunftei deines Landes).',
+      'Prüfe jeden Eintrag und melde alles Unbekannte sofort der Auskunftei und dem betroffenen Unternehmen.',
       'Schalte Benachrichtigungen für neue Konten ein und prüfe deine Kontoauszüge regelmäßig.',
       'Sei vorsichtig bei Nachrichten, die ein Datenleck oder eine Schuld erwähnen, die du nicht kennst: Wende dich direkt an die Firma.',
     ],
@@ -609,8 +609,8 @@ export const learn2: Record<string, LearnText> = {
     ],
     words: [
       { term: 'Identitätsdiebstahl', def: 'Jemand nutzt die persönlichen Daten einer anderen Person, um Konten zu eröffnen oder Kredit zu bekommen.' },
-      { term: 'Kreditsperre (Credit Freeze)', def: 'Eine Sperre, die verhindert, dass neue Kreditgeber deine Daten bei der Auskunftei abfragen.' },
-      { term: 'Auskunftei', def: 'Eine Firma, die deine Kredithistorie speichert, zum Beispiel Equifax, Experian oder TransUnion.' },
+      { term: 'Datenkopie', def: 'Die kostenlose Auskunft darüber, was eine Auskunftei über dich gespeichert hat. Sie steht dir einmal im Jahr zu.' },
+      { term: 'Auskunftei', def: 'Eine Firma, die speichert, welche Konten, Kredite und Verträge auf deinen Namen laufen, zum Beispiel die Schufa.' },
     ],
   },
   'recovery-codes': {

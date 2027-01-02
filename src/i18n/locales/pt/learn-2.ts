@@ -491,14 +491,14 @@ export const learn2: Record<string, LearnText> = {
     oneLine: 'Alguém usar os seus dados pessoais para abrir crédito ou contas no seu nome.',
     lead: 'Roubo de identidade é quando dados pessoais vazados, como nome, endereço, data de nascimento ou número de documento, são reutilizados para abrir empréstimos, cartões de crédito ou planos de celular no seu nome. Em geral você não perde dinheiro diretamente, mas limpar a bagunça leva tempo.',
     simple: [
-      'O congelamento de crédito é a defesa prática mais forte: ele impede que quem concede crédito consulte o seu cadastro de crédito, então ninguém consegue abrir crédito novo no seu nome até você retirar o congelamento.',
-      'Como os seus dados podem aparecer em vários vazamentos ao longo do tempo, vale a pena congelar uma vez e deixar assim. Você pode descongelar por alguns minutos quando for mesmo pedir crédito.',
+      'A defesa prática é conferir o que existe no seu CPF. O Registrato, do Banco Central, mostra de graça as contas, as chaves Pix e os empréstimos ligados a ele, para você achar o que não é seu antes de a dívida aparecer.',
+      'Como os seus dados podem aparecer em vários vazamentos ao longo do tempo, vale a pena conferir de novo uma vez por ano. Se aparecer algo que você não reconhece, reclame na instituição na hora.',
     ],
-    analogy: 'Colocar um bloqueio no seu nome em todos os bancos, para que ninguém consiga abrir uma conta por você.',
+    analogy: 'Conferir a lista de tudo o que existe no seu nome, para ver se alguém abriu uma conta por você.',
     howTitle: 'Como se proteger',
     how: [
-      'Congele o seu cadastro de crédito em cada birô de crédito do seu país.',
-      'Guarde o login, o PIN ou as instruções de descongelamento em um lugar seguro.',
+      'Entre no Registrato, no site do Banco Central, com a sua conta gov.br e confira as contas, as chaves Pix e os empréstimos no seu CPF.',
+      'Se algo não for seu, reclame na instituição na hora e registre um boletim de ocorrência.',
       'Ative alertas de contas novas e confira os seus extratos com regularidade.',
       'Cuidado com mensagens que falam de um vazamento ou de uma dívida que você não reconhece: entre em contato direto com a empresa.',
     ],
@@ -506,8 +506,8 @@ export const learn2: Record<string, LearnText> = {
     doesnt: ['Não impede alguém de usar uma conta que você já tem', 'Não muda a sua pontuação de crédito (score)'],
     words: [
       { term: 'Roubo de identidade', def: 'Usar os dados pessoais de outra pessoa para abrir contas ou conseguir crédito.' },
-      { term: 'Congelamento de crédito', def: 'Um bloqueio que impede novos credores de consultar o seu cadastro de crédito.' },
-      { term: 'Birô de crédito', def: 'Uma empresa que guarda o seu histórico de crédito, como Equifax, Experian ou TransUnion.' },
+      { term: 'Registrato', def: 'Um serviço gratuito do Banco Central que lista as contas, as chaves Pix e os empréstimos registrados no seu CPF.' },
+      { term: 'Boletim de ocorrência', def: 'O registro formal da fraude, que você faz quando encontra uma conta ou um empréstimo que não é seu.' },
     ],
   },
   'recovery-codes': {

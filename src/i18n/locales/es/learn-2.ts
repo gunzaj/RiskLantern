@@ -493,14 +493,14 @@ export const learn2: Record<string, LearnText> = {
     oneLine: 'Que alguien use tus datos personales para abrir créditos o cuentas a tu nombre.',
     lead: 'El robo de identidad ocurre cuando datos personales filtrados, como tu nombre, tu dirección, tu fecha de nacimiento o tu documento de identidad, se usan para contratar préstamos, tarjetas de crédito o líneas de teléfono a tu nombre. Normalmente no pierdes dinero directamente, pero arreglarlo lleva tiempo.',
     simple: [
-      'Una congelación de crédito es la defensa práctica más fuerte: impide que los prestamistas consulten tu historial de crédito, así que no se puede abrir un crédito nuevo a tu nombre hasta que levantes la congelación.',
-      'Como tus datos pueden aparecer en varias filtraciones con el tiempo, conviene congelar una vez y dejarlo así. Puedes descongelar durante unos minutos cuando de verdad solicites un crédito.',
+      'Revisar qué figura a tu nombre es la defensa práctica a tu alcance: un informe de crédito gratuito te muestra los préstamos, tarjetas y deudas que hay a tu nombre, para que detectes los que no son tuyos.',
+      'Como tus datos pueden aparecer en varias filtraciones con el tiempo, conviene volver a pedir el informe una vez al año. En España es el de la CIRBE del Banco de España.',
     ],
-    analogy: 'Poner un bloqueo a tu nombre en todos los bancos para que nadie pueda abrir una cuenta por ti.',
+    analogy: 'Alguien que firma con tu nombre y deja que la cuenta te llegue a ti.',
     howTitle: 'Cómo protegerte',
     how: [
-      'Congela tu historial de crédito en cada buró de crédito de tu país.',
-      'Guarda en un lugar seguro el acceso, el PIN o las instrucciones para descongelar.',
+      'Pide tu informe de crédito gratuito (en España, el de la CIRBE del Banco de España) y revísalo línea por línea.',
+      'Si aparece algo que no reconoces, reclama ante la entidad que lo declaró y presenta una denuncia.',
       'Activa las alertas de cuentas nuevas y revisa tus extractos con regularidad.',
       'Ten cuidado con los mensajes que mencionan una filtración o una deuda que no reconoces: contacta directamente con la empresa.',
     ],
@@ -508,8 +508,8 @@ export const learn2: Record<string, LearnText> = {
     doesnt: ['No impide que alguien use una cuenta que ya tienes', 'No cambia tu puntuación de crédito'],
     words: [
       { term: 'Robo de identidad', def: 'Usar los datos personales de otra persona para abrir cuentas o conseguir crédito.' },
-      { term: 'Congelación de crédito', def: 'Un bloqueo que impide que nuevos prestamistas consulten tu historial de crédito.' },
-      { term: 'Buró de crédito', def: 'Una empresa que guarda tu historial de crédito, como Equifax, Experian o TransUnion.' },
+      { term: 'Informe de crédito', def: 'Una lista de los préstamos, tarjetas y deudas que figuran a tu nombre.' },
+      { term: 'Buró de crédito', def: 'Una entidad que guarda el historial de crédito de las personas de un país.' },
     ],
   },
   'recovery-codes': {

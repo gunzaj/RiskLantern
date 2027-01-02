@@ -588,14 +588,14 @@ export const learn2: Record<string, LearnText> = {
     oneLine: 'Quelqu’un utilise tes données personnelles pour ouvrir un crédit ou des comptes à ton nom.',
     lead: 'L’usurpation d’identité, c’est quand des informations personnelles qui ont fuité, comme ton nom, ton adresse, ta date de naissance ou ton numéro d’identité national, sont réutilisées pour ouvrir des prêts, des cartes de crédit ou des contrats de téléphone à ton nom. En général, tu ne perds pas d’argent directement, mais le nettoyage prend du temps.',
     simple: [
-      'Le gel du crédit est la défense la plus solide en pratique : il empêche les prêteurs de consulter ton dossier de crédit, donc aucun nouveau crédit ne peut être ouvert à ton nom tant que tu n’as pas levé le gel.',
-      'Comme tes données peuvent apparaître dans plusieurs fuites au fil du temps, mieux vaut geler une fois et laisser le gel en place. Tu peux le lever quelques minutes quand tu demandes vraiment un crédit.',
+      'En France, la défense la plus utile en pratique est de vérifier ce qui existe à ton nom : le fichier FICOBA recense tous les comptes ouverts à ton nom, et le consulter permet de repérer ceux qui ne sont pas à toi.',
+      'Comme tes données peuvent apparaître dans plusieurs fuites au fil du temps, reste attentif après cette vérification. Si une banque te refuse un crédit sans raison claire, vérifie aussi ton inscription au FICP auprès de la Banque de France.',
     ],
-    analogy: 'Faire bloquer ton nom dans toutes les banques pour que personne ne puisse ouvrir un compte à ta place.',
+    analogy: 'Quelqu’un qui commande à ton nom, et tu ne le découvres qu’en relisant la facture ligne par ligne.',
     howTitle: 'Comment te protéger',
     how: [
-      'Gèle ton dossier de crédit auprès de chaque bureau de crédit de ton pays.',
-      'Range en lieu sûr l’identifiant, le code PIN ou les instructions pour lever le gel.',
+      'Demande la liste de tes comptes bancaires (FICOBA) auprès de ton centre des impôts ou de la CNIL. La démarche d’accès à FICOBA est indiquée sur le site officiel service-public.fr.',
+      'Parcours la liste ligne par ligne. Pour un compte inconnu, contacte la banque concernée et porte plainte.',
       'Active les alertes pour les nouveaux comptes et vérifie régulièrement tes relevés.',
       'Méfie-toi des messages qui parlent d’une fuite ou d’une dette que tu ne reconnais pas : contacte directement l’entreprise.',
     ],
@@ -609,8 +609,8 @@ export const learn2: Record<string, LearnText> = {
     ],
     words: [
       { term: 'Usurpation d’identité', def: 'Utiliser les données personnelles de quelqu’un d’autre pour ouvrir des comptes ou obtenir un crédit.' },
-      { term: 'Gel du crédit (credit freeze)', def: 'Un verrou qui empêche les nouveaux prêteurs de consulter ton dossier de crédit.' },
-      { term: 'Bureau de crédit', def: 'Une entreprise qui conserve ton historique de crédit, comme Equifax, Experian ou TransUnion.' },
+      { term: 'FICOBA', def: 'Un fichier de l’administration qui liste tous les comptes bancaires ouverts en France, avec le nom de leur titulaire. Il ne contient ni les soldes ni les opérations.' },
+      { term: 'FICP', def: 'Un fichier que tu peux consulter auprès de la Banque de France. Vérifie ton inscription si une banque te refuse un crédit sans raison claire.' },
     ],
   },
   'recovery-codes': {
