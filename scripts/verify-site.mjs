@@ -111,6 +111,31 @@ function transliterations() {
   ])]]))
 }
 
+// English sentences from the source text. A page in another language must not
+// show any of them: that is how an untranslated section is told apart from a
+// translated one. Only whole sentences of five words or more count, so a
+// product name or a shared word never trips it.
+function englishSentences() {
+  const files = [
+    path.join(ROOT, 'src', 'i18n', 'locales', 'en.ts'),
+    ...['questions.ts', 'threats.ts', 'recommendations.ts', 'learn.ts'].map((f) => path.join(ROOT, 'src', 'content', f)),
+  ]
+  const out = new Set()
+  for (const file of files) {
+    if (!fs.existsSync(file)) continue
+    const text = fs.readFileSync(file, 'utf8')
+    for (const m of text.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g)) {
+      const value = (m[1] ?? m[2]).replace(/\\(['"])/g, '$1').replace(/\{\w+\}/g, '\u0000')
+      // Placeholders split a string: each part is checked on its own.
+      for (const part of value.split('\u0000')) {
+        const sentence = part.trim()
+        if (sentence.length >= 40 && sentence.split(/\s+/).length >= 6 && /^[\x20-\x7e\u2018\u2019\u201c\u201d\u2026]+$/.test(sentence)) out.add(sentence)
+      }
+    }
+  }
+  return [...out]
+}
+
 async function loadPlaywright() {
   const bases = [path.join(ROOT, 'package.json'), path.join(process.cwd(), 'package.json'), '/workspace/risklantern-audit/package.json']
   const globalRoots = new Set([
@@ -689,6 +714,7 @@ function cssLight(color) {
 async function runChecks({ browser, base, local, initialHtml, initialHeaders }) {
   const origin = base.origin
   const badWords = transliterations()
+  const english = englishSentences()
   const links = new Map()
   const images = new Set()
   const initialScripts = Object.fromEntries(LOCALES.map((l) => [l, new Set()]))
@@ -867,6 +893,13 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
     const data = await page.evaluate(inspectDocument, { badWords: badWords[lang], motion: MOTION })
     collect(data)
     check('C', 'Requested locale is rendered', data.lang.split('-')[0] === lang, label + ': rendered ' + data.lang)
+    if (lang !== 'en') {
+      const leftovers = await page.evaluate((sentences) => {
+        const text = document.body.innerText.replace(/\s+/g, ' ')
+        return sentences.filter((s) => text.includes(s)).slice(0, 2)
+      }, english)
+      check('C', 'No untranslated English text', leftovers.length === 0, label + ': ' + leftovers.map((s) => JSON.stringify(s.slice(0, 70))).join(' | '))
+    }
     const categories = [
       ['A', 'Horizontal overflow'], ['A', 'No injected or unexpected scripts'],
       ['A', 'Light mode under dark OS preference'], ['A', 'Task and risk titles are not truncated'],
@@ -927,6 +960,83 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
     await perf.close()
   }
 
+  // ── Accessibility: an automated WCAG scan of every screen ────────────────
+  // Run in English at a phone and a desktop width. The scanner is evaluated in
+  // the page from here, so the site's own script policy stays untouched.
+  const scanAccessibility = async () => {
+    let source
+    try {
+      source = fs.readFileSync(createRequire(path.join(ROOT, 'package.json')).resolve('axe-core/axe.min.js'), 'utf8')
+    } catch {
+      check('C', 'Accessibility scan finds no violations', false, 'axe-core is not installed (run npm ci)')
+      return
+    }
+    const STORY_PLAN = {
+      ...DEMO, money_accounts: ['bank', 'crypto'], crypto_holdings: ['small'], crypto_where: ['hot'], backup: ['multi'],
+      seed_handling: ['typed'], seed_where: ['site'], verify: ['computer'], past_incidents: ['hacked'], incident_recent: ['hacked'],
+    }
+    for (const viewport of [VIEWPORTS[1], VIEWPORTS[2]]) {
+      const session = await openContext('en', viewport, () => {})
+      const { page, label } = session
+      try {
+        await page.goto(urlFor('#/'), { waitUntil: 'load', timeout: 30000 })
+        await settle(page, 'en')
+        const scan = async (name, route, prepare) => {
+          if (route !== null) await navigate(page, 'en', route)
+          if (prepare) await prepare()
+          await settle(page, 'en')
+          await page.evaluate(source)
+          const found = await page.evaluate(async () => {
+            const result = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] })
+            return result.violations.map((v) => v.id + ' (' + v.impact + ', ' + v.nodes.length + 'x): ' + v.nodes[0].target.join(' ').slice(0, 80))
+          })
+          check('C', 'Accessibility scan finds no violations', found.length === 0, label + ' ' + name + ': ' + found.join(' | '))
+        }
+        const openAll = () => page.evaluate(() => { for (const d of document.querySelectorAll('details')) d.open = true })
+        await scan('landing', null)
+        await scan('assessment', 'assessment', () => page.waitForSelector('main [role="radio"], main [role="checkbox"]'))
+        await scan('sample plan', 'sample', async () => { await page.waitForSelector('button.task-title'); await openAll() })
+        await scan('learn', 'learn')
+        await scan('help', 'help', openAll)
+        await scan('story without a plan', 'whatif', () => page.waitForSelector('[data-story="true"]'))
+        await page.evaluate((answers) => localStorage.setItem('risklantern.v1', JSON.stringify({ version: 2, answers, done: {}, createdAt: Date.now() - 100 * 864e5 })), STORY_PLAN)
+        await page.goto(savedPlanUrl('a11y'), { waitUntil: 'load' })
+        await settle(page, 'en')
+        await scan('plan with urgent steps', null, async () => { await page.waitForSelector('.task-check'); await openAll() })
+        await scan('plan with a task open', null, async () => {
+          await page.locator('button.task-title:visible').first().click()
+          await page.waitForSelector('.task-sheet.is-open')
+        })
+        await scan('answers', 'answers', () => page.waitForSelector('.ans-q'))
+        await scan('check-up', 'checkup', async () => {
+          await page.waitForSelector('[data-checkup-topic]')
+          await page.locator('[data-checkup-choice="changed"]').click()
+        })
+        await scan('story', 'whatif', async () => {
+          await page.waitForSelector('[data-story="true"]')
+          await page.locator('[data-lock="no"]').click()
+          for (let i = 0; i < 5; i++) await page.locator('[data-story-next="true"]').click()
+          await page.waitForSelector('[data-story-end="true"]')
+        })
+        // Keyboard: nothing that can take focus is invisible.
+        await page.goto(savedPlanUrl('a11y-keys'), { waitUntil: 'load' })
+        await settle(page, 'en')
+        await page.waitForSelector('.task-check')
+        const hiddenStops = await page.evaluate(() => [...document.querySelectorAll('main summary, main button, main a[href]')]
+          .filter((el) => el.tabIndex >= 0 && el.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }))
+          .filter((el) => { const r = el.getBoundingClientRect(); return r.width < 8 || r.height < 8 })
+          .map((el) => el.tagName + '.' + String(el.className).slice(0, 40)))
+        check('C', 'No invisible keyboard stops on the plan', hiddenStops.length === 0, label + ': ' + hiddenStops.join(' | '))
+      } catch (e) {
+        check('C', 'Accessibility scan finds no violations', false, label + ': ' + errText(e).split('\n')[0])
+      } finally {
+        await session.close()
+      }
+    }
+  }
+  console.log('Scanning accessibility...')
+  await scanAccessibility()
+
   const cases = LOCALES.flatMap((lang) => VIEWPORTS.map((viewport) => ({ lang, viewport })))
   console.log('Checking ' + cases.length + ' locale and viewport combinations...')
   await pool(cases, 4, async ({ lang, viewport }) => {
@@ -951,6 +1061,11 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
       check('C', 'Localized footer GitHub link', !!footer && footer.visible && footer.text === FOOTER[lang], label + ': ' + JSON.stringify(footer))
       verifyMeta(await page.evaluate(metadata, null), label)
       const storyLink = await page.locator('[data-landing-story="true"]').evaluateAll((els) => els.map((el) => ({ href: el.getAttribute('href'), shown: el.getBoundingClientRect().width > 0 })))
+      const hero = await page.evaluate(() => ({
+        inHero: document.querySelectorAll('.land-hero a, .land-hero button.link').length,
+        more: [...document.querySelectorAll('[data-landing-more] a, [data-landing-more] button')].length,
+      }))
+      check('C', 'Landing hero keeps to the main button and the sample', hero.inHero <= 3 && hero.more === 3, label + ': ' + JSON.stringify(hero))
       check('C', 'The what-if story can be found from the landing page', storyLink.length === 1 && storyLink[0].shown && /#\/whatif$/.test(storyLink[0].href || ''), label + ': ' + JSON.stringify(storyLink))
 
       stage = 'assessment'
@@ -1148,6 +1263,15 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
         label + ': ' + JSON.stringify({ sampleStory, sampleTasks: sampleTasks.slice(0, 2), touched }))
       await inspect(page, lang, label + ' sample story')
 
+      // The Learn library: its list and one explainer, in every language.
+      stage = 'learn library'
+      await navigate(page, lang, 'learn')
+      await page.waitForSelector('main a[href*="learn/"]')
+      await inspect(page, lang, label + ' learn library')
+      await navigate(page, lang, 'learn/seed-phrase')
+      await page.waitForSelector('main h1')
+      await inspect(page, lang, label + ' learn explainer')
+
       stage = 'incident guides'
       await navigate(page, lang, 'help')
       await page.waitForSelector('[data-incident-guides]')
@@ -1247,6 +1371,9 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
           label + ': the saved plan leaves out the urgent wallet move')
         check('C', 'Saved file carries the urgent steps', savedFile.includes('id="risklantern-plan-data"') && !savedFile.includes('\u2014'),
           label + ': the saved plan has no restore data, or contains an em-dash')
+        const checklist = await download('[data-save-checklist="true"]')
+        check('C', 'Checklist-only file leaves the answers out', !checklist.includes('risklantern-plan-data') && checklist.includes('data-id="seed-compromised"') && (await has('[data-checklist-note]')),
+          label + ': the checklist-only file still holds answers, or lost its tasks')
         check('C', 'Saved file holds the whole plan', savedFile.includes('class="extras"') && savedFile.includes('class="skip"'),
           label + ': the saved plan leaves out the optional steps or what can be skipped')
         const ics = await download('[data-export-ics="true"]')
@@ -1260,7 +1387,7 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
           done: el.getAttribute('data-act-now-done'), summary: !!el.querySelector('[data-act-now-summary]'),
           // A closed <details> keeps its layout boxes, so ask the browser what is really shown.
           rowsShown: [...el.querySelectorAll('.task-row')].filter((r) => r.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })).length,
-          closed: !el.querySelector('details').open,
+          closed: el.querySelector('details') ? !el.querySelector('details').open : false,
         }))
         check('C', 'Finished urgent steps step back to one line', strip.done === 'true' && strip.summary && strip.closed && strip.rowsShown === 0, label + ': ' + JSON.stringify(strip))
         await inspect(page, lang, label + ' urgent steps done')
@@ -1304,6 +1431,8 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
         const emailMoment = await page.locator('[data-moment="email"]').evaluate((el) => ({
           outcome: el.getAttribute('data-outcome'), first: el.querySelector('[data-story-task]')?.getAttribute('href') || '',
         }))
+        const guide = await page.locator('[data-story-guide="true"]').getAttribute('href').catch(() => null)
+        check('C', 'The story points to the real stolen-phone guide', /#\/help\?guide=lost-phone$/.test(guide || ''), label + ': ' + guide)
         check('C', 'An unlocked phone leaves email open in the story', emailMoment.outcome === 'task' && emailMoment.first.endsWith('screen-lock'), label + ': ' + JSON.stringify(emailMoment))
         await inspect(page, lang, label + ' what if story with tasks')
         await page.evaluate(() => localStorage.removeItem('risklantern.whatif.v1'))
@@ -1319,6 +1448,38 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
         const smsOutcome = await page.locator('[data-moment="sms"]').getAttribute('data-outcome')
         check('C', 'Only dropping text-message codes stops that moment in the story', smsOutcome !== 'habit', label + ': text-message moment reads as stopped with codes still in use')
         await page.evaluate(() => localStorage.removeItem('risklantern.whatif.v1'))
+
+        // The same plan open in two tabs: a tick in one is not lost to a tick in the other.
+        stage = 'two tabs'
+        await openPlan('two-tabs', { answers: DEMO })
+        const second = await session.context.newPage()
+        await second.goto(savedPlanUrl('two-tabs-b'), { waitUntil: 'load' })
+        await second.waitForSelector('.task-check')
+        const [tickA, tickB] = await page.locator('.task-list [data-check]').evaluateAll((els) => els.slice(0, 2).map((el) => el.getAttribute('data-check')))
+        await page.locator('[data-check="' + tickA + '"]').click()
+        await second.waitForSelector('[data-check="' + tickA + '"][aria-checked="true"]', { timeout: 5000 }).catch(() => {})
+        await second.locator('[data-check="' + tickB + '"]').click()
+        const both = await second.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('risklantern.v1')).done).map((k) => k.split(':')[0]))
+        check('C', 'Progress made in two tabs is kept', both.includes(tickA) && both.includes(tickB), label + ': ticked ' + tickA + ' and ' + tickB + ', stored ' + JSON.stringify([...new Set(both)]))
+        await second.close()
+
+        // On paper: task names under a risk, "not yet" protections and a box to tick.
+        stage = 'print'
+        await page.emulateMedia({ media: 'print' })
+        const paper = await page.evaluate(() => {
+          // The print styles hide every button. These are buttons on screen
+          // and words on paper, so they must not be hidden with the rest.
+          const printed = (el) => getComputedStyle(el).display !== 'none'
+          const names = [...document.querySelectorAll('[data-risk-id] .text-link')]
+          const rows = [...document.querySelectorAll('[data-protection] .protect-row')]
+          return {
+            namedTasks: names.length > 0 && names.every(printed),
+            protections: rows.length > 0 && rows.every(printed),
+            boxes: [...document.querySelectorAll('.task-list .task-row')].every((row) => getComputedStyle(row, '::before').borderTopStyle === 'solid'),
+          }
+        })
+        check('C', 'The printed plan is complete', paper.namedTasks && paper.protections && paper.boxes, label + ': ' + JSON.stringify(paper))
+        await page.emulateMedia({ media: 'screen' })
 
         stage = 'check-up'
         await openPlan('checkup', { answers: DEMO, createdAt: Date.now() - 100 * 24 * 60 * 60 * 1000 })

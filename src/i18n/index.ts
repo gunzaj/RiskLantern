@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { en, type UiKey } from './locales/en'
 import { DEFAULT_LOCALE, LANG_KEY, detectLocale, type Locale } from './locales'
-import type { ContentPack } from './content'
+import type { ContentPack, LearnText } from './content'
 
 export type { UiKey } from './locales/en'
 export { LOCALES, isLocale, type Locale } from './locales'
@@ -22,6 +22,20 @@ const loaders: Record<Exclude<Locale, 'en'>, () => Promise<{ default: LocalePack
   pt: () => import('./locales/pt'),
   it: () => import('./locales/it'),
 }
+
+// The Learn library is the largest part of a translation and is read by few
+// visits, so it is its own chunk per language: fetched when a screen that shows
+// explainers opens, never on the first page load.
+type LearnPack = Record<string, LearnText>
+const learnLoaders: Record<Exclude<Locale, 'en'>, () => Promise<{ learn: LearnPack }>> = {
+  de: () => import('./locales/de/learn'),
+  es: () => import('./locales/es/learn'),
+  fr: () => import('./locales/fr/learn'),
+  pt: () => import('./locales/pt/learn'),
+  it: () => import('./locales/it/learn'),
+}
+const learnPacks: Partial<Record<Locale, LearnPack>> = {}
+let learnVersion = 0
 
 const packs: Partial<Record<Locale, LocalePack | null>> = { en: null }
 let current: Locale = DEFAULT_LOCALE
@@ -45,6 +59,36 @@ async function load(locale: Locale): Promise<void> {
 /** Translated content for a locale, or undefined for English / not loaded. */
 export function getContent(locale: Locale = current): ContentPack | undefined {
   return packs[locale]?.content
+}
+
+/** Translated explainers for a locale, once they have arrived. */
+export function getLearn(locale: Locale = current): LearnPack | undefined {
+  return learnPacks[locale]
+}
+
+/** Fetch the explainers for a locale. If that fails (offline), the English
+ *  text stands in, which is better than an empty page. */
+export async function loadLearn(locale: Locale = current): Promise<void> {
+  if (locale === 'en' || learnPacks[locale]) return
+  try {
+    learnPacks[locale] = (await learnLoaders[locale]()).learn
+  } catch {
+    learnPacks[locale] = {}
+  }
+  learnVersion++
+  listeners.forEach((fn) => fn())
+}
+
+/** For a screen that shows explainers: starts the fetch and says whether the
+ *  text in the current language is ready to show. */
+export function useLearn(): boolean {
+  const snapshot = () => `${current}:${learnVersion}`
+  useSyncExternalStore(subscribe, snapshot, snapshot)
+  const locale = current
+  useEffect(() => {
+    void loadLearn(locale)
+  }, [locale])
+  return locale === 'en' || !!learnPacks[locale]
 }
 
 function applyToDocument(locale: Locale) {

@@ -481,6 +481,45 @@
     min-height: 0;
     padding: 0;
   }
+  /* A box to tick with a pen, where the screen has its checkbox. A task that
+     is already done prints its box filled. */
+  .task-row {
+    position: relative;
+    padding-left: 1.75rem !important;
+  }
+  .task-row::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.625rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 1.5px solid #333;
+    border-radius: 2px;
+  }
+  .task-row:has([aria-checked='true'])::before {
+    background: #333;
+    print-color-adjust: exact;
+  }
+  /* Task names under a risk and protections that are "not yet" are buttons
+     on screen. On paper they are words, and must not vanish with the buttons. */
+  .risk .text-link {
+    display: inline !important;
+    padding: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .protect-row-btn {
+    display: flex !important;
+  }
+  .protect-link {
+    text-decoration: none;
+  }
+  /* The task sheet, toasts and the sticky score bar belong to the screen. */
+  .task-sheet,
+  .mobile-arc-bar {
+    display: none !important;
+  }
   .task-time,
   .task-points {
     display: inline;

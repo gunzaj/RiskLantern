@@ -13,7 +13,10 @@ export function Odometer({
   const str = String(Math.max(0, Math.round(value)))
 
   return (
-    <span className={`odo ${className}`} aria-label={ariaLabel ?? str}>
+    // The rolling digits are decoration. The number itself is plain text for
+    // screen readers: a label on a bare <span> is one browsers may ignore.
+    <span className={`odo ${className}`}>
+      <span className="sr-only">{ariaLabel ?? str}</span>
       {str.split('').map((ch, idx) => {
         const digit = Number(ch)
         if (Number.isNaN(digit)) {

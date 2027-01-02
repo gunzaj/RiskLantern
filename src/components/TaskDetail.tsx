@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { badgeMeta } from '../lib/badges'
 import { threatNames } from '../lib/prompt'
-import { useT } from '../i18n'
+import { useT, useLearn } from '../i18n'
 import { localizeLearnTopic } from '../i18n/content'
 import { linkify } from '../lib/linkify'
 import { subtaskKey, subtaskProgress, isActionDone } from '../lib/progress'
@@ -116,10 +116,13 @@ export function TaskDetail({
   const hasTools = (action.tools?.length ?? 0) > 0
   const hasBuiltIn = (action.builtIn?.length ?? 0) > 0
   const [quick, setQuick] = useState<string | null>(null)
+  // Explainer links wait for the text in the reader's language.
+  const learnReady = useLearn()
   const topics = useMemo(() => {
+    if (!learnReady) return []
     const all = LEARN_TOPICS.map((topic) => localizeLearnTopic(topic, locale))
     return topicsForAction(action.id, all)
-  }, [action.id, locale])
+  }, [action.id, locale, learnReady])
   const hasLearn = (action.learn?.length ?? 0) > 0
 
   return (

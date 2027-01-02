@@ -292,3 +292,14 @@
   white-space: normal;
   text-align: left;
 }
+
+/* Secondary ways in: one quiet row under the hero. */
+.land-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-line);
+}

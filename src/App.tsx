@@ -4,6 +4,7 @@ import Landing from './pages/Landing'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { Toaster } from './components/Toaster'
 import './styles/motion.css'
+import { useLearn } from './i18n'
 import { DEMO_ANSWERS } from './content/demo'
 
 const Assessment = lazy(() => import('./pages/Assessment'))
@@ -27,6 +28,12 @@ function ScrollToTop() {
   return null
 }
 
+// The Learn pages wait for the explainers in the reader's language, so they
+// never show English first and then swap.
+function LearnReady({ children }: { children: React.ReactNode }) {
+  return useLearn() ? children : <RouteFallback />
+}
+
 function RouteFallback() {
   return <div className="min-h-screen" aria-busy="true" />
 }
@@ -46,8 +53,22 @@ export default function App() {
             <Route path="/help" element={<Help />} />
             <Route path="/checkup" element={<Checkup />} />
             <Route path="/whatif" element={<WhatIf />} />
-            <Route path="/learn" element={<Learn />} />
-            <Route path="/learn/:id" element={<LearnTopic />} />
+            <Route
+              path="/learn"
+              element={
+                <LearnReady>
+                  <Learn />
+                </LearnReady>
+              }
+            />
+            <Route
+              path="/learn/:id"
+              element={
+                <LearnReady>
+                  <LearnTopic />
+                </LearnReady>
+              }
+            />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

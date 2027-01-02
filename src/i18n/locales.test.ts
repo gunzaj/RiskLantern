@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { QUESTIONS } from '../content/questions'
 import { RECS } from '../content/recommendations'
 import { THREATS } from '../content/threats'
+import { LEARN_TOPICS } from '../content/learn'
 import { en, type UiKey } from './locales/en'
 import { LOCALES } from './locales'
 import type { LocalePack } from './index'
+import type { LearnText } from './content'
 
 // Translations are plain data keyed by id and aligned by index, so the app
 // would happily render a pack with a missing step or a dropped placeholder.
@@ -123,6 +125,44 @@ describe.each(NON_ENGLISH)('locale %s', (code) => {
         })
       check(r.steps, tx.steps, 'steps')
       check(r.subtasks ?? [], tx.subtasks, 'subtasks')
+    }
+  })
+
+  // The Learn library is content like any other: a reader who picked German
+  // must not be handed English explainers.
+  it('translates every Learn explainer with the same shape as the English one', async () => {
+    // The explainers are their own file per language, loaded on demand.
+    const learn = ((await import(`./locales/${code}/learn.ts`)) as { learn: Record<string, LearnText> }).learn
+    expect(Object.keys(learn).sort()).toEqual(LEARN_TOPICS.map((t) => t.id).sort())
+    for (const topic of LEARN_TOPICS) {
+      const tx = learn[topic.id]
+      const at = (field: string) => `${topic.id} ${field}`
+      for (const field of ['name', 'oneLine', 'lead'] as const) {
+        expect(filled(tx[field]), at(field)).toBe(true)
+      }
+      // Sentences must really be translated. A name can be the same word
+      // ("Passkeys", "Phishing"), so it is not compared.
+      expect(tx.oneLine, at('oneLine')).not.toBe(topic.oneLine)
+      expect(tx.lead, at('lead')).not.toBe(topic.lead)
+      expect(tx.simple?.length, at('simple')).toBe(topic.simple.length)
+      expect(tx.how?.length, at('how')).toBe(topic.how.length)
+      expect(tx.helps?.length, at('helps')).toBe(topic.helps?.length)
+      expect(tx.doesnt?.length, at('doesnt')).toBe(topic.doesnt?.length)
+      expect(tx.words?.length ?? 0, at('words')).toBe(topic.words.length)
+      expect(tx.tools?.length, at('tools')).toBe(topic.tools?.length)
+      expect(filled(tx.analogy), at('analogy')).toBe(!!topic.analogy)
+      expect(filled(tx.howTitle), at('howTitle')).toBe(!!topic.howTitle)
+      for (const line of [...tx.simple, ...tx.how, ...(tx.helps ?? []), ...(tx.doesnt ?? [])]) {
+        expect(filled(line), at('line')).toBe(true)
+      }
+      for (const w of tx.words ?? []) expect(filled(w.term) && filled(w.def), at('words')).toBe(true)
+      topic.tools?.forEach((tool, i) => {
+        expect(filled(tx.tools![i].note), at(`${tool.name} note`)).toBe(!!tool.note)
+        // Names and links come from the English source, never from a translation.
+        expect(Object.keys(tx.tools![i]).filter((k) => k !== 'note'), at(`${tool.name} keys`)).toEqual([])
+      })
+      // No dashes as punctuation, in any field.
+      expect(JSON.stringify(tx), at('dashes')).not.toMatch(/[\u2013\u2014]/)
     }
   })
 })

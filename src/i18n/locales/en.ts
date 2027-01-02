@@ -633,6 +633,11 @@ export const en = {
   "whatif.end.step": "Start with this: {title}",
   "whatif.end.noPlan": "Take the 3-minute assessment, so the story can use your own answers.",
   "whatif.restart": "Start the story again",
+  "whatif.end.real": "If your phone really is stolen:",
+  "whatif.end.guide": "open the step-by-step guide",
+  "plan.saveChecklist": "Save checklist only",
+  "plan.saveChecklistNote": "The checklist-only file leaves your answers out, so it is safe to share or print. It cannot be loaded back.",
+  "landing.more": "More ways to start",
 } as const
 
 

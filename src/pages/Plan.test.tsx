@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import Plan from './Plan'
 import * as store from '../lib/storage'
@@ -139,7 +139,23 @@ describe('Plan page', () => {
     // Unticking brings the strip back in full.
     fireEvent.click(strip().querySelector('[role="checkbox"]') as HTMLElement)
     expect(strip().getAttribute('data-act-now-done')).toBe('false')
-    expect((strip().querySelector('details') as HTMLDetailsElement).open).toBe(true)
+    // While a step is open there is nothing to fold, so no hidden keyboard stop.
+    expect(strip().querySelector('details')).toBeNull()
+    expect(strip().querySelector('summary')).toBeNull()
+  })
+
+  it('reads the score and the points out as text, not as labels a browser may ignore', () => {
+    renderPlan(DEMO_ANSWERS)
+    for (const el of $$('.odo, .task-points')) expect(el.hasAttribute('aria-label')).toBe(false)
+    expect($('.odo .sr-only')!.textContent).toBe('0')
+    expect($('.task-points .sr-only')!.textContent).toMatch(/^\d+ points$/)
+  })
+
+  it('offers a checklist-only file beside the one that can be loaded back', () => {
+    renderPlan(DEMO_ANSWERS)
+    expect($('[data-save-plan]')).toBeTruthy()
+    expect($('[data-save-checklist]')!.textContent).toBe('Save checklist only')
+    expect($('[data-checklist-note]')!.textContent).toMatch(/leaves your answers out/)
   })
 
   it('leads from a protection that is not in place to the task that puts it there', () => {
@@ -150,6 +166,37 @@ describe('Plan page', () => {
     expect(row.getAttribute('data-protection-task')).toBe('money-mfa')
     fireEvent.click(row)
     expect(document.querySelector('.task-sheet.is-open, [role="dialog"]')).toBeTruthy()
+  })
+
+  it('picks up a tick made in another tab instead of overwriting it', () => {
+    renderPlan(DEMO_ANSWERS)
+    const boxes = $$('.task-list [role="checkbox"]') as HTMLElement[]
+    const [first, second] = boxes.map((b) => b.getAttribute('data-check')!)
+    // The other tab finishes the first task and saves.
+    const other = store.load()
+    const done = { ...other.done, [first]: true, ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`${first}:${i}`, true])) }
+    localStorage.setItem(store.KEY, JSON.stringify({ ...other, done }))
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: store.KEY }))
+    })
+    expect($(`[data-check="${first}"]`)!.getAttribute('aria-checked')).toBe('true')
+    // A tick here now keeps both.
+    fireEvent.click($(`[data-check="${second}"]`) as HTMLElement)
+    const saved = store.load().done
+    expect(saved[first] || saved[`${first}:0`]).toBe(true)
+    expect(saved[second] || saved[`${second}:0`]).toBe(true)
+  })
+
+  it('starts again from storage when the answers change in another tab', () => {
+    renderPlan(DEMO_ANSWERS)
+    expect($('[data-act-now-strip]')).toBeNull()
+    const other = store.load()
+    const answers = { ...DEMO_ANSWERS, past_incidents: ['hacked'], incident_recent: ['hacked'] }
+    localStorage.setItem(store.KEY, JSON.stringify({ ...other, answers, basis: answers }))
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: store.KEY }))
+    })
+    expect($('[data-act-now-strip]')).toBeTruthy()
   })
 
   it('offers the check-up after 90 days, and "Not now" holds for the visit', () => {

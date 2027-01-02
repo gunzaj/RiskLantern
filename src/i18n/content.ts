@@ -1,6 +1,6 @@
 import type { Question, Rec, Threat } from '../lib/types'
 import type { LearnTopic } from '../content/learn'
-import { getContent } from './index'
+import { getContent, getLearn } from './index'
 import type { Locale } from './locales'
 
 // Translated text for the content modules. Structure and logic (flags, scoring,
@@ -61,7 +61,6 @@ export interface ContentPack {
   questions: Record<string, QuestionText>
   threats: Record<string, ThreatText>
   recs: Record<string, RecText>
-  learn?: Record<string, LearnText>
 }
 
 export function localizeQuestion(q: Question, locale?: Locale): Question {
@@ -118,7 +117,7 @@ export function localizeRec(rec: Rec, locale?: Locale): Rec {
 }
 
 export function localizeLearnTopic(topic: LearnTopic, locale?: Locale): LearnTopic {
-  const tx = getContent(locale)?.learn?.[topic.id]
+  const tx = getLearn(locale)?.[topic.id]
   if (!tx) return topic
   return {
     ...topic,

@@ -622,4 +622,9 @@ export const ui: Record<UiKey, string> = {
   "whatif.end.step": "Inizia da qui: {title}",
   "whatif.end.noPlan": "Fai la valutazione di 3 minuti, così la storia può usare le tue risposte.",
   "whatif.restart": "Ricomincia la storia",
+  "whatif.end.real": "Se il telefono ti viene rubato davvero:",
+  "whatif.end.guide": "apri la guida passo passo",
+  "plan.saveChecklist": "Salva solo la lista",
+  "plan.saveChecklistNote": "Il file con la sola lista non contiene le tue risposte, quindi puoi condividerlo o stamparlo. Non può essere ricaricato.",
+  "landing.more": "Altri modi per iniziare",
 }
