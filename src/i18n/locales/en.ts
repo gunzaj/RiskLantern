@@ -437,6 +437,7 @@ export const en = {
   "plan.emergency.pill": "Act right now",
   "plan.emergency.title": "Urgent incident steps",
   "plan.emergency.sub": "These cannot wait. Do them before anything else on your list.",
+  "plan.emergency.allDone": "All urgent steps are done.",
   "plan.emergency.urgentBadge": "Urgent",
   "plan.tier.dim": "Dim spark",
   "plan.tier.warming": "Warming up",

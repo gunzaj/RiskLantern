@@ -194,6 +194,7 @@ export const recs1: Record<string, RecText> = {
         q: 'Quem é a minha “operadora”?',
         a: 'A empresa que cobra pela sua linha de celular, ou seja, a sua operadora de telefonia móvel. Confira a sua última fatura ou as configurações do celular se não tiver certeza.',
       },
+      { q: 'E o PIN do próprio chip?', a: 'É outra trava, diferente, e também vale a pena. Um PIN do chip impede que um ladrão coloque o seu chip em outro celular para receber as suas ligações e os seus códigos. Você ativa nas configurações do celular, em “Bloqueio do chip” ou “PIN do SIM”. Anote o PIN antes: depois de três tentativas erradas o chip é bloqueado, e só a sua operadora consegue desbloquear.' },
     ],
     why: 'Um PIN na operadora (ou bloqueio de portabilidade) dificulta muito que um golpista passe o seu número para o chip dele, que é o mecanismo por trás dos ataques de SIM swap. É uma ligação ou uma configuração de aplicativo de cinco minutos.',
     steps: [

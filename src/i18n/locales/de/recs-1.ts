@@ -233,6 +233,7 @@ export const recs1: Record<string, RecText> = {
         q: 'Wer ist mein „Mobilfunkanbieter“?',
         a: 'Das Unternehmen, das dir deinen Handyvertrag in Rechnung stellt (zum Beispiel Telekom, Vodafone, O2). Schau auf deine letzte Rechnung oder in die Einstellungen deines Handys, wenn du unsicher bist.',
       },
+      { q: 'Und die PIN auf der SIM-Karte selbst?', a: 'Das ist eine andere Sperre, und sie lohnt sich auch. Eine SIM-PIN verhindert, dass ein Dieb deine SIM-Karte in ein anderes Handy steckt und dort deine Anrufe und Codes erhält. Du schaltest sie in den Einstellungen deines Handys ein, unter „SIM-Sperre“ oder „SIM-PIN“. Schreib dir die PIN vorher auf: Nach drei falschen Versuchen ist die Karte gesperrt, und nur dein Mobilfunkanbieter kann sie entsperren.' },
     ],
   },
   'breach-check': {

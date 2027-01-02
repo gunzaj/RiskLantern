@@ -8,6 +8,7 @@ import { earnedPoints, isActionDone, threatStatus } from './progress'
 import { lanternLit, startGlow } from './protections'
 import { FILE_MARKER, filePayload } from './restore'
 import { TOP_RISKS } from './engine'
+import { skipLines } from './skip'
 import type { Answers, ThreatStatus } from './types'
 
 function tierLevelName(plan: PlanResult, locale: Locale): string {
@@ -46,6 +47,7 @@ export interface SavedAnswers {
   basis: Answers
   createdAt?: number
   checkedAt?: number
+  incidentAt?: number
 }
 
 const step3 = (v: number) => Math.max(1, Math.min(3, Math.round(v)))
@@ -162,7 +164,7 @@ export function buildReportHtml(
   // Urgent steps are part of the file too: the step that cannot wait must not
   // be the one thing missing from the copy someone keeps.
   const relevantKeys = new Set<string>()
-  ;[...plan.urgentActions, ...plan.actions].forEach((a) => {
+  ;[...plan.urgentActions, ...plan.actions, ...plan.extras].forEach((a) => {
     relevantKeys.add(a.id)
     a.subtasks?.forEach((_s, i) => relevantKeys.add(`${a.id}:${i}`))
   })
@@ -207,6 +209,22 @@ export function buildReportHtml(
 <h2 id="urgent-label">${esc(tr('plan.emergency.title'))}</h2>
 <p class="lead">${esc(tr('plan.emergency.sub'))}</p>
 ${plan.urgentActions.map((a) => actionHtml(a, locale)).join('')}
+</section>`
+    : ''
+
+  // The optional extra steps and what can be skipped, as on the plan page, so
+  // the file is the whole plan and not a part of it.
+  const extrasHtml = plan.extras.length
+    ? `<h2>${esc(tr('plan.more.title'))}</h2>
+<p class="lead">${esc(tr('plan.more.lead'))}</p>
+<div class="extras">${plan.extras.map((a) => actionHtml(a, locale)).join('')}</div>`
+    : ''
+  const skips = skipLines(plan, locale)
+  const skipHtml = skips.length
+    ? `<section class="skip" aria-labelledby="skip-label">
+<h2 id="skip-label">${esc(tr('plan.skip.title'))}</h2>
+<p class="lead">${esc(tr('plan.skip.intro'))}</p>
+<ul>${skips.map((line) => `<li>${esc(line.text)}</li>`).join('')}</ul>
 </section>`
     : ''
 
@@ -270,6 +288,7 @@ ${plan.worries
             // With its dates, a restored plan is not mistaken for a new one.
             createdAt: saved.createdAt,
             checkedAt: saved.checkedAt,
+            incidentAt: saved.incidentAt,
           },
           exportedAt,
         ),
@@ -329,6 +348,11 @@ ${plan.worries
   .urgent h2 { margin:0.375rem 0 0; font-size:1.25rem; color:var(--harm); }
   .urgent .lead { margin-bottom:0.75rem; font-size:0.875rem; }
   .urgent-pill { display:inline-block; margin:0; padding:0.1875rem 0.625rem; border-radius:999px; background:var(--harm-bg); color:var(--harm); font-size:0.75rem; font-weight:700; }
+  .extras { margin-top:0.75rem; }
+  .skip { margin-top:2.5rem; padding:1rem 1.25rem; border:1px dashed var(--line-strong); border-radius:14px; }
+  .skip h2 { margin:0; font-size:1.25rem; }
+  .skip ul { margin:0.75rem 0 0; padding-left:1.25rem; font-size:0.875rem; }
+  .skip li { margin:0.375rem 0; }
   .chip.status { border:1px solid currentColor; }
   .chip.status[data-status="needs-work"] { background:var(--harm-bg); color:var(--harm); }
   .chip.status[data-status="partly"] { background:var(--likely-bg); color:var(--likely); }
@@ -439,6 +463,10 @@ ${worriesHtml}
 <h2>${esc(tr('plan.tasks'))}</h2>
 ${milestones}
 
+${extrasHtml}
+
+${skipHtml}
+
 <h2>${esc(tr('plan.help.title'))}</h2>
 <ol class="help">
   <li>${esc(tr('plan.help.1'))}</li>
@@ -461,11 +489,13 @@ ${dataBlock}
   var TEXT = ${scriptJson(TEXT)};
   function fmt(s, vars) { return s.replace(/\\{(\\w+)\\}/g, function (m, k) { return k in vars ? vars[k] : m; }); }
   var ACTIONS = ${scriptJson([
-    ...plan.urgentActions.map((a) => ({ id: a.id, points: 0, subs: a.subtasks?.length ?? 0, urgent: 1 })),
+    ...plan.urgentActions.map((a) => ({ id: a.id, points: 0, subs: a.subtasks?.length ?? 0, aside: 1 })),
     ...plan.actions.map((a) => ({ id: a.id, points: a.points, subs: a.subtasks?.length ?? 0 })),
+    ...plan.extras.map((a) => ({ id: a.id, points: 0, subs: a.subtasks?.length ?? 0, aside: 1 })),
   ])};
-  // Urgent steps can be ticked, but the score and the task count are the plan's.
-  var TOTAL = ACTIONS.filter(function (a) { return !a.urgent; }).length;
+  // Urgent and optional steps can be ticked, but the score and the task count
+  // are the plan's.
+  var TOTAL = ACTIONS.filter(function (a) { return !a.aside; }).length;
   var RISKS = ${scriptJson(riskData)};
   var START = ${start.toFixed(4)};
   var done = ${scriptJson(carried)};
@@ -510,7 +540,7 @@ ${dataBlock}
         var label = document.getElementById('count-' + id);
         if (label) label.textContent = fmt(complete ? TEXT.stepsComplete : TEXT.stepsDone, { done: n, total: a.subs });
       }
-      if (complete && !a.urgent) { earned += parseInt(el.getAttribute('data-points'), 10); count++; }
+      if (complete && !a.aside) { earned += parseInt(el.getAttribute('data-points'), 10); count++; }
     });
     var bar = document.getElementById('bar');
     document.getElementById('progress').textContent = fmt(TEXT.tasksDone, { done: count, total: TOTAL });

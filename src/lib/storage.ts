@@ -7,6 +7,7 @@ import type { Locale } from '../i18n'
 import { CHECKUP_AFTER_DAYS } from './checkupRhythm'
 
 export const SCHEMA_VERSION = 2
+const DAY_MS = 24 * 60 * 60 * 1000
 const KEY = 'risklantern.v1'
 const DRAFT_KEY = 'risklantern.assessment.v1'
 const FULL_KEY = 'risklantern.fullplan'
@@ -28,7 +29,17 @@ export interface Store {
   checkedAt?: number
   /** "Not now" on the check-up offer: when it was said. */
   snoozedAt?: number
+  /** When "this happened in the last 30 days" was answered. Thirty days on,
+   *  the incident is no longer recent and the answer reads as "longer ago". */
+  incidentAt?: number
 }
+
+// "Recent" means the last 30 days. The answer is only true for so long.
+export const RECENT_DAYS = 30
+const hasRecentIncident = (answers: Answers) => (answers.incident_recent ?? []).some((v) => v !== 'none')
+const sameValues = (a: string[] = [], b: string[] = []) => a.length === b.length && a.every((v) => b.includes(v))
+const longerAgo = (answers: Answers): Answers =>
+  hasRecentIncident(answers) ? { ...answers, incident_recent: ['none'] } : answers
 
 // Valid done keys: action ids plus "id:index" subtask keys. Anything else
 // (e.g. from an older content version) is stale and gets dropped.
@@ -83,7 +94,7 @@ function sanitize(parsed: Partial<Store>): Store {
     done: sanitizeDone(parsed.done ?? {}),
     basis: parsed.basis && Object.keys(parsed.basis).length > 0 ? sanitizeAnswers(parsed.basis) : answers,
   }
-  for (const key of ['createdAt', 'checkedAt', 'snoozedAt'] as const) {
+  for (const key of ['createdAt', 'checkedAt', 'snoozedAt', 'incidentAt'] as const) {
     const value = time(parsed[key])
     if (value) store[key] = value
   }
@@ -92,13 +103,21 @@ function sanitize(parsed: Partial<Store>): Store {
 
 const empty = (): Store => ({ version: SCHEMA_VERSION, answers: {}, done: {}, basis: {} })
 
-export function load(): Store {
+export function load(now: number = Date.now()): Store {
   try {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<Store>
       // Old or unknown schema versions start fresh rather than misbehaving.
-      if (parsed.version === SCHEMA_VERSION) return sanitize(parsed)
+      if (parsed.version === SCHEMA_VERSION) {
+        const store = sanitize(parsed)
+        // An incident that was recent thirty days ago is not recent now: the
+        // urgent steps leave the top of the plan, the raised risk stays.
+        if (store.incidentAt && now - store.incidentAt > RECENT_DAYS * DAY_MS) {
+          return { ...store, answers: longerAgo(store.answers), basis: longerAgo(store.basis), incidentAt: undefined }
+        }
+        return store
+      }
     }
   } catch {
     // corrupted or unavailable storage, start fresh
@@ -110,7 +129,7 @@ export function load(): Store {
  *  only changed the ticks cannot lose the dates or the basis. */
 export function save(store: Pick<Store, 'answers' | 'done'> & Partial<Store>, now: number = Date.now()) {
   try {
-    const current = load()
+    const current = load(now)
     const hasPlan = Object.keys(store.answers).length > 0
     const next: Store = {
       ...current,
@@ -119,6 +138,14 @@ export function save(store: Pick<Store, 'answers' | 'done'> & Partial<Store>, no
       version: SCHEMA_VERSION,
     }
     if (hasPlan && !next.createdAt) next.createdAt = now
+    // The 30 days count from when the answer was given or changed. A plan
+    // saved before this date existed starts counting now. A date that comes
+    // with the data (a restored file) is kept.
+    if (!hasRecentIncident(next.answers)) delete next.incidentAt
+    else if (store.incidentAt === undefined) {
+      const changed = !sameValues(current.answers.incident_recent, next.answers.incident_recent)
+      if (changed || !current.incidentAt) next.incidentAt = now
+    }
     localStorage.setItem(KEY, JSON.stringify(next))
   } catch {
     // private mode etc., app still works in-memory
@@ -151,7 +178,6 @@ export const clearChange = () => {
 // ── 90-day check-up ──────────────────────────────────────────
 export { CHECKUP_AFTER_DAYS }
 const SNOOZE_DAYS = 7
-const DAY_MS = 24 * 60 * 60 * 1000
 
 /** Whether to offer the check-up: the plan was built or last checked at least
  *  90 days ago, and "Not now" was not said in the last week. */

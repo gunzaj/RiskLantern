@@ -9,6 +9,7 @@ import type { PlanChange } from '../lib/update'
 import { isEmptyChange } from '../lib/update'
 import { lanternLit } from '../lib/protections'
 import { RestorePlan } from '../components/RestorePlan'
+import { skipLines } from '../lib/skip'
 import { Brand, Button, ButtonLink, Fold, HelpLink } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { LanguagePicker } from '../components/LanguagePicker'
@@ -437,7 +438,9 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
         plan,
         done,
         locale,
-        isDemo ? undefined : { answers, basis, createdAt: saved.createdAt, checkedAt: saved.checkedAt },
+        isDemo
+          ? undefined
+          : { answers, basis, createdAt: saved.createdAt, checkedAt: saved.checkedAt, incidentAt: saved.incidentAt },
       ),
     )
   }, [plan, done, locale, answers, basis, isDemo, saved])
@@ -635,15 +638,10 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
       const other = plan.actions.find((a) => a.id === id)
       return other && !isActionDone(other, done) ? [other.title] : []
     })[0]
-  // One sentence on why a step built for a higher risk level is not on the list.
-  const SKIP_REASONS = ['separate-inbox', 'lockdown-mode', 'passphrase', 'slip39', 'multisig'] as const
-  const skipReason = (id: string, title: string): string => {
-    const known = SKIP_REASONS.find((k) => k === id)
-    return known ? t(`plan.skip.rec.${known}` as const) : `${title}. ${t('plan.skip.levelReason')}`
-  }
   const panelOpen = wide && !!sheetId
   const tierLabel = t(scoreTierKey(earned))
   const urgentDoneCount = urgentActions.filter((a) => isActionDone(a, done)).length
+  const urgentAllDone = urgentActions.length > 0 && urgentDoneCount === urgentActions.length
 
   return (
     <div
@@ -756,9 +754,20 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
             {urgentActions.length > 0 && (
               <section
                 aria-labelledby="act-now-heading"
-                className="act-now-card"
+                className={`act-now-card${urgentAllDone ? ' is-done' : ''}`}
                 data-act-now-strip="true"
+                data-act-now-done={urgentAllDone}
               >
+                {/* Once every urgent step is ticked, the strip steps back to
+                    one line. The steps stay one tap away. */}
+                {urgentAllDone && (
+                  <p className="flex items-center gap-2 text-meta font-semibold text-good" data-act-now-summary="true">
+                    <Icon name="checkCircle" className="icon-sm" />
+                    {t('plan.emergency.allDone')}
+                  </p>
+                )}
+                <details className="act-now-steps" open={!urgentAllDone} key={String(urgentAllDone)}>
+                <summary className={urgentAllDone ? 'link mt-1' : 'sr-only'}>{t('plan.emergency.title')}</summary>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="act-now-pill">{t('plan.emergency.pill')}</span>
@@ -785,6 +794,7 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
                     />
                   ))}
                 </ul>
+                </details>
               </section>
             )}
 
@@ -806,15 +816,30 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
                   {protectedCount > 0 ? t('plan.protect.lead') : t('plan.protect.noneText')}
                 </p>
                 <ul className="mt-2 space-y-1.5">
-                  {plan.protections.map((p) => (
-                    <li key={p.id} className="protect-row" data-protection={p.id} data-in-place={p.inPlace}>
-                      <Icon name={p.inPlace ? 'checkCircle' : 'minus'} className={`icon-sm ${p.inPlace ? 'text-good' : 'text-muted'}`} />
-                      <span className="min-w-0 flex-1">{t(`protection.${p.id}` as const)}</span>
-                      <span className={`text-caption font-semibold ${p.inPlace ? 'text-good' : 'text-muted'}`}>
-                        {p.inPlace ? t('plan.protect.inPlace') : t('plan.protect.open')}
-                      </span>
-                    </li>
-                  ))}
+                  {plan.protections.map((p) => {
+                    // "Not yet" leads straight to the task that puts it in place.
+                    const task = p.inPlace ? undefined : allTaskLookup.find((a) => a.id === p.recId)
+                    const row = (
+                      <>
+                        <Icon name={p.inPlace ? 'checkCircle' : 'minus'} className={`icon-sm ${p.inPlace ? 'text-good' : 'text-muted'}`} />
+                        <span className={`min-w-0 flex-1${task ? ' protect-link' : ''}`}>{t(`protection.${p.id}` as const)}</span>
+                        <span className={`text-caption font-semibold ${p.inPlace ? 'text-good' : 'text-muted'}`}>
+                          {p.inPlace ? t('plan.protect.inPlace') : t('plan.protect.open')}
+                        </span>
+                      </>
+                    )
+                    return (
+                      <li key={p.id} data-protection={p.id} data-in-place={p.inPlace}>
+                        {task ? (
+                          <button type="button" className="protect-row protect-row-btn" data-protection-task={task.id} onClick={() => openTask(task.id)}>
+                            {row}
+                          </button>
+                        ) : (
+                          <div className="protect-row">{row}</div>
+                        )}
+                      </li>
+                    )
+                  })}
                 </ul>
               </div>
             </details>
@@ -1123,16 +1148,10 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
                 </h2>
                 <p className="mt-1 text-meta text-muted">{t('plan.skip.intro')}</p>
                 <ul className="mt-3 space-y-2 text-meta">
-                  {plan.skipAdvice.map((id) => (
-                    <li key={id} className="skip-row" data-skip-item={id}>
+                  {skipLines(plan, locale).map((line) => (
+                    <li key={line.id} className="skip-row" data-skip-item={line.id}>
                       <Icon name="x" className="icon-sm text-muted" />
-                      <span>{t(`plan.skip.${id}` as const)}</span>
-                    </li>
-                  ))}
-                  {plan.skipped.map((n) => (
-                    <li key={n.id} className="skip-row" data-skip-item={n.id}>
-                      <Icon name="x" className="icon-sm text-muted" />
-                      <span>{skipReason(n.id, n.title)}</span>
+                      <span>{line.text}</span>
                     </li>
                   ))}
                 </ul>
@@ -1157,7 +1176,7 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
 
               {/* "What if?" story and the check-up, reachable at any time. */}
               <div className="mt-6 grid gap-3 no-print sm:grid-cols-2">
-                <Link to="/whatif" className="story-link" data-whatif-link="true">
+                <Link to={isDemo ? '/whatif?sample=1' : '/whatif'} className="story-link" data-whatif-link="true">
                   <span className="font-display font-bold text-ink">{t('whatif.link')}</span>
                   <span className="text-meta text-muted">{t('whatif.linkText')}</span>
                 </Link>
