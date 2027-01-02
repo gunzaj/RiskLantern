@@ -25,6 +25,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: npm
+      # The verifier's accessibility scan uses a library from the project's
+      # own dev dependencies, so they are installed here as in CI.
+      - run: npm ci
       - name: Wait for Cloudflare Pages to deploy this commit
         if: github.event_name == 'push'
         env:
