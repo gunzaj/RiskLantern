@@ -43,10 +43,12 @@ function rawAnswers(v: unknown): Answers {
 }
 
 const countValues = (a: Answers) => Object.values(a).reduce((n, v) => n + v.length, 0)
-const stamp = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : undefined)
+// A date from a file counts only if it is a real moment in the past: one in
+// the future would hold the check-up back for as long as it said.
+const stamp = (v: unknown, now: number) => (typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= now ? v : undefined)
 
 /** Read a saved plan out of a file's text. Never throws. */
-export function parsePlanFile(text: string): RestoreResult {
+export function parsePlanFile(text: string, now: number = Date.now()): RestoreResult {
   if (text.length > MAX_BYTES) return { ok: false, error: 'tooBig' }
   const ours = text.includes('RiskLantern') || text.includes('risklantern')
   // The block is matched as text. The file is never parsed as HTML or run.
@@ -82,7 +84,7 @@ export function parsePlanFile(text: string): RestoreResult {
 
   return {
     ok: true,
-    plan: { answers, basis, done, createdAt: stamp(raw.createdAt), checkedAt: stamp(raw.checkedAt) },
+    plan: { answers, basis, done, createdAt: stamp(raw.createdAt, now), checkedAt: stamp(raw.checkedAt, now) },
     skipped: countValues(given) === 0 ? 0 : skipped,
   }
 }

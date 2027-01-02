@@ -877,6 +877,23 @@
   flex: 1 1 16rem;
 }
 
+/* Side panel: a risk and its status. The status keeps to one line; when the
+   two do not fit side by side, it drops under the name. */
+.risk-side-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+}
+.risk-side-row > .risk-side-name {
+  flex: 1 1 8rem;
+}
+.risk-side-row > .risk-status-pill {
+  flex: none;
+  white-space: nowrap;
+}
+
 /* What you can skip: its own card, apart from what is already in place. */
 .skip-card {
   margin-top: 2rem;

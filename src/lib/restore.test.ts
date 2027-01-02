@@ -36,6 +36,43 @@ describe('saved plan file', () => {
     expect(buildReportHtml(plan, done, 1, 'en')).not.toContain(FILE_MARKER)
   })
 
+  it('carries the urgent steps, which cannot be the one thing missing from the file', () => {
+    const exposed = {
+      ...DEMO_ANSWERS,
+      money_accounts: ['bank', 'crypto'],
+      crypto_holdings: ['small'],
+      crypto_where: ['hot'],
+      backup: ['multi'],
+      seed_handling: ['typed'],
+      seed_where: ['site'],
+      verify: ['computer'],
+    }
+    const urgentPlan = buildPlan(exposed, 'en')
+    expect(urgentPlan.urgentActions.map((a) => a.id)).toEqual(['seed-compromised'])
+    const file = buildReportHtml(urgentPlan, { 'seed-compromised:0': true }, 1, 'en', { answers: exposed, basis: exposed })
+    expect(file).toContain('data-id="seed-compromised"')
+    expect(file).toContain('Act right now')
+    expect(file).toContain('Never restore your old words into the new wallet')
+    // Ticks on urgent steps travel with the file, but the score stays the plan's.
+    expect(file).toContain('"seed-compromised:0":true')
+    expect(file).toContain(`0 of ${urgentPlan.actions.length} tasks done.`)
+    expect(file.indexOf('data-id="seed-compromised"')).toBeLessThan(file.indexOf('class="threats"'))
+    // A plan with nothing urgent has no such section.
+    expect(html).not.toContain('class="urgent"')
+  })
+
+  it('keeps the dates of the plan, so a restored plan is not mistaken for a new one', () => {
+    const now = 1_800_000_000_000
+    const built = now - 120 * 24 * 60 * 60 * 1000
+    const dated = buildReportHtml(plan, done, now, 'en', { answers: DEMO_ANSWERS, basis: DEMO_ANSWERS, createdAt: built, checkedAt: built + 1000 })
+    const result = parsePlanFile(dated, now)
+    expect(result.ok && result.plan.createdAt).toBe(built)
+    expect(result.ok && result.plan.checkedAt).toBe(built + 1000)
+    // A date in the future would hold the check-up back: it is not believed.
+    const future = parsePlanFile(dated.replace(`"createdAt":${built}`, `"createdAt":${now + 10_000}`), now)
+    expect(future.ok && future.plan.createdAt).toBeUndefined()
+  })
+
   it('keeps only question ids, answer values and task ids it knows', () => {
     const payload = {
       app: 'risklantern',
@@ -111,6 +148,21 @@ describe('check-up timing', () => {
     store.clear()
     expect(store.load().checkedAt).toBeUndefined()
     expect(store.checkupDue(store.load(), t0 + 400 * DAY)).toBe(false)
+  })
+
+  it('keeps a check-up that was left midway, and drops it with everything else', async () => {
+    const store = await import('./storage')
+    expect(store.loadCheckupDraft()).toBeNull()
+    store.saveCheckupDraft({ answers: { ...DEMO_ANSWERS, pm: ['all'], nope: ['x'] }, step: 2, choice: { accounts: 'changed', devices: 'same' } })
+    const draft = store.loadCheckupDraft()!
+    expect(draft.step).toBe(2)
+    expect(draft.choice).toEqual({ accounts: 'changed', devices: 'same' })
+    expect(draft.answers.pm).toEqual(['all'])
+    expect(draft.answers.nope).toBeUndefined()
+    memory.set('risklantern.checkup-draft.v1', JSON.stringify({ version: 2, answers: {}, step: 'x', choice: { a: 'maybe' } }))
+    expect(store.loadCheckupDraft()).toEqual({ answers: {}, step: 0, choice: {} })
+    store.clear()
+    expect(store.loadCheckupDraft()).toBeNull()
   })
 
   it('reads a plan saved before this release without losing answers or progress', async () => {

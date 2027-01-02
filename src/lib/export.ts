@@ -40,6 +40,14 @@ export function planFingerprint(plan: PlanResult): string {
 
 const MAX_POINTS = 1000
 
+/** The answers behind a plan, and when it was built and last checked. */
+export interface SavedAnswers {
+  answers: Answers
+  basis: Answers
+  createdAt?: number
+  checkedAt?: number
+}
+
 const step3 = (v: number) => Math.max(1, Math.min(3, Math.round(v)))
 
 function actionHtml(a: PlannedAction, locale: Locale): string {
@@ -115,7 +123,7 @@ function actionHtml(a: PlannedAction, locale: Locale): string {
       ${box}
       <div class="body">
         <h4 class="title">${esc(a.title)}</h4>
-        <p class="facts"><span>${esc(a.time)}</span><span class="pts">${esc(tr('points.plus', { points: a.points }))}</span></p>
+        <p class="facts"><span>${esc(a.time)}</span>${a.points > 0 ? `<span class="pts">${esc(tr('points.plus', { points: a.points }))}</span>` : ''}</p>
         ${badges}
         <p class="why">${esc(a.why)}</p>
         ${need}
@@ -142,7 +150,7 @@ export function buildReportHtml(
   locale: Locale = getLocale(),
   /** The answers behind the plan. With them the file can be loaded back into
    *  the app; without them (the sample plan) it is a checklist only. */
-  saved?: { answers: Answers; basis: Answers },
+  saved?: SavedAnswers,
 ): string {
   const tr = (key: Parameters<typeof t>[0], vars?: Record<string, string | number>) => t(key, vars, locale)
   const date = new Date(exportedAt).toLocaleDateString(locale, {
@@ -151,8 +159,10 @@ export function buildReportHtml(
     day: 'numeric',
   })
 
+  // Urgent steps are part of the file too: the step that cannot wait must not
+  // be the one thing missing from the copy someone keeps.
   const relevantKeys = new Set<string>()
-  plan.actions.forEach((a) => {
+  ;[...plan.urgentActions, ...plan.actions].forEach((a) => {
     relevantKeys.add(a.id)
     a.subtasks?.forEach((_s, i) => relevantKeys.add(`${a.id}:${i}`))
   })
@@ -190,6 +200,15 @@ export function buildReportHtml(
       return `<h3>${esc(milestoneLabel(id, locale))} <span>${esc(tr(`milestone.${id}.sub`))}</span></h3>${actions.map((a) => actionHtml(a, locale)).join('')}`
     })
     .join('')
+
+  const urgentHtml = plan.urgentActions.length
+    ? `<section class="urgent" aria-labelledby="urgent-label">
+<p class="urgent-pill">${esc(tr('plan.emergency.pill'))}</p>
+<h2 id="urgent-label">${esc(tr('plan.emergency.title'))}</h2>
+<p class="lead">${esc(tr('plan.emergency.sub'))}</p>
+${plan.urgentActions.map((a) => actionHtml(a, locale)).join('')}
+</section>`
+    : ''
 
   const worriesHtml = plan.worries.length
     ? `<details class="fold worries-wrap">
@@ -243,7 +262,17 @@ ${plan.worries
   // stays in this file.
   const dataBlock = saved
     ? `<script type="application/json" id="${FILE_MARKER}">${scriptJson(
-        filePayload({ answers: saved.answers, basis: saved.basis, done: { ...done } }, exportedAt),
+        filePayload(
+          {
+            answers: saved.answers,
+            basis: saved.basis,
+            done: { ...done },
+            // With its dates, a restored plan is not mistaken for a new one.
+            createdAt: saved.createdAt,
+            checkedAt: saved.checkedAt,
+          },
+          exportedAt,
+        ),
       )}</script>`
     : ''
   const restoreNote = saved ? `<p class="note">${esc(tr('export.restoreNote'))}</p>` : ''
@@ -296,6 +325,10 @@ ${plan.worries
   .lamp .glow { position:absolute; inset:-35%; border-radius:50%; background:radial-gradient(circle, rgb(255 182 39 / 0.75), rgb(255 182 39 / 0) 68%); opacity:var(--lit, 0); transition:opacity 220ms ease-out; }
   .lamp .flame { opacity:calc(0.25 + 0.75 * var(--lit, 0)); transform-origin:50% 72%; transform:scale(calc(0.55 + 0.45 * var(--lit, 0))); }
   .protections { font-weight:600; color:var(--on-night); }
+  .urgent { margin:1.5rem 0; padding:1rem 1rem 0.25rem; border:1px solid #e7b5a6; border-left:4px solid var(--harm); border-radius:14px; background:#fff9f8; }
+  .urgent h2 { margin:0.375rem 0 0; font-size:1.25rem; color:var(--harm); }
+  .urgent .lead { margin-bottom:0.75rem; font-size:0.875rem; }
+  .urgent-pill { display:inline-block; margin:0; padding:0.1875rem 0.625rem; border-radius:999px; background:var(--harm-bg); color:var(--harm); font-size:0.75rem; font-weight:700; }
   .chip.status { border:1px solid currentColor; }
   .chip.status[data-status="needs-work"] { background:var(--harm-bg); color:var(--harm); }
   .chip.status[data-status="partly"] { background:var(--likely-bg); color:var(--likely); }
@@ -395,6 +428,8 @@ ${personas}
   <button type="button" class="reset" id="reset">${esc(tr('export.reset'))}</button>
 </section>
 
+${urgentHtml}
+
 <h2>${esc(tr('plan.heading'))}</h2>
 <ul class="threats">${threats}
 </ul>
@@ -425,7 +460,12 @@ ${dataBlock}
   var MAX = ${MAX_POINTS};
   var TEXT = ${scriptJson(TEXT)};
   function fmt(s, vars) { return s.replace(/\\{(\\w+)\\}/g, function (m, k) { return k in vars ? vars[k] : m; }); }
-  var ACTIONS = ${scriptJson(plan.actions.map((a) => ({ id: a.id, points: a.points, subs: a.subtasks?.length ?? 0 })))};
+  var ACTIONS = ${scriptJson([
+    ...plan.urgentActions.map((a) => ({ id: a.id, points: 0, subs: a.subtasks?.length ?? 0, urgent: 1 })),
+    ...plan.actions.map((a) => ({ id: a.id, points: a.points, subs: a.subtasks?.length ?? 0 })),
+  ])};
+  // Urgent steps can be ticked, but the score and the task count are the plan's.
+  var TOTAL = ACTIONS.filter(function (a) { return !a.urgent; }).length;
   var RISKS = ${scriptJson(riskData)};
   var START = ${start.toFixed(4)};
   var done = ${scriptJson(carried)};
@@ -470,10 +510,10 @@ ${dataBlock}
         var label = document.getElementById('count-' + id);
         if (label) label.textContent = fmt(complete ? TEXT.stepsComplete : TEXT.stepsDone, { done: n, total: a.subs });
       }
-      if (complete) { earned += parseInt(el.getAttribute('data-points'), 10); count++; }
+      if (complete && !a.urgent) { earned += parseInt(el.getAttribute('data-points'), 10); count++; }
     });
     var bar = document.getElementById('bar');
-    document.getElementById('progress').textContent = fmt(TEXT.tasksDone, { done: count, total: ACTIONS.length });
+    document.getElementById('progress').textContent = fmt(TEXT.tasksDone, { done: count, total: TOTAL });
     document.getElementById('earned').textContent = earned;
     document.getElementById('fill').style.width = Math.min(100, (earned / MAX) * 100) + '%';
     bar.setAttribute('aria-valuenow', earned);
@@ -553,7 +593,7 @@ export function exportReport(
   plan: PlanResult,
   done: Record<string, boolean>,
   locale: Locale = getLocale(),
-  saved?: { answers: Answers; basis: Answers },
+  saved?: SavedAnswers,
 ): void {
   const html = buildReportHtml(plan, done, Date.now(), locale, saved)
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' })

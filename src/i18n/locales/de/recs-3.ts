@@ -79,7 +79,7 @@ export const recs3: Record<string, RecText> = {
     time: '~45 Minuten',
     warning:
       'Wer diese Wörter sieht, kann dein Krypto nehmen. Arbeite ungestört und räum danach sofort alles weg. Die Wörter gehören nur auf Papier oder Metall. Tippe sie nie in ein Gerät oder eine Website ein: Keine echte Firma fragt jemals danach.',
-    why: 'Feuer, Wasser und schlichtes Verlieren vernichten mehr Krypto, als Hacker stehlen – ganz ohne Dieb. Und eine Kopie auf dem Handy, in einem Online-Speicher oder im Passwortmanager kann gestohlen werden, ohne dass du es merkst. Eine saubere Kopie auf Papier an einem sicheren Ort löst beides.',
+    why: 'Feuer, Wasser und schlichtes Verlieren vernichten mehr Krypto, als Hacker stehlen, und das ganz ohne Dieb. Und eine Kopie auf dem Handy, in einem Online-Speicher oder im Passwortmanager kann gestohlen werden, ohne dass du es merkst. Eine saubere Kopie auf Papier an einem sicheren Ort löst beides.',
     steps: [
       'Gibt es eine Kopie als Foto, als Notiz, in einem Online-Speicher oder im Passwortmanager: Mach zuerst eine Kopie auf Papier und lösch dann jede digitale.',
       'Schreib die Wörter von Hand, deutlich und in der richtigen Reihenfolge. Vergleiche sie mit dem, was deine Wallet anzeigt.',
@@ -299,7 +299,7 @@ export const recs3: Record<string, RecText> = {
     steps: [
       'Prüfe, ob deine Hardware-Wallet das kann. Such nach „SLIP-39“ oder „Shamir-Backup“ (viele Trezor-Modelle haben es).',
       'Erstelle 3 Teile, von denen 2 beliebige reichen, und bewahre sie an drei verschiedenen sicheren Orten auf.',
-      'Schreib in einfachen Worten auf, wie es funktioniert – für die Person, die es eines Tages wiederherstellen muss.',
+      'Schreib für die Person, die es eines Tages wiederherstellen muss, in einfachen Worten auf, wie es funktioniert.',
       'Halte es einfach. Denk dir nichts wie 7 von 12 aus: Mit komplizierten Lösungen sperren sich Leute selbst aus.',
     ],
     subtasks: [

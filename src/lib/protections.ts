@@ -37,14 +37,16 @@ export const PROTECTIONS: Protection[] = [
   {
     id: 'no-sms',
     applies: () => true,
-    // Every question that could reveal a text-message code has to say "no".
+    // Every question that could reveal a text-message code has to say "no",
+    // and the email has to have a second lock that is not a text message. An
+    // email with a password alone sends no codes, but that is not a protection.
     inPlace: (f) =>
       f.has('sms.no') &&
       !f.has('mfa.sms') &&
       !f.has('mfa.unsure') &&
       !f.has('moneymfa.sms') &&
       !f.has('moneymfa.unsure') &&
-      (f.has('mfa.none') || f.has('mfa.app') || f.has('mfa.key')),
+      (f.has('mfa.app') || f.has('mfa.key')),
     threats: ['sim-swap'],
     recId: 'kill-sms-2fa',
   },

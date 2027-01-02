@@ -21,3 +21,13 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      # The site verifier drives a real browser over the production build: all
+      # six languages at three widths, with a regression check for every bug
+      # fixed so far. The browser is installed for this job only, so the app's
+      # own dependencies stay as they are.
+      - name: Install a browser for the site verifier
+        run: |
+          npm install --global playwright@1
+          playwright install --with-deps chromium
+      - name: Verify the built site
+        run: node scripts/verify-site.mjs --local

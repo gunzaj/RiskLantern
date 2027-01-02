@@ -4,6 +4,7 @@ import { normalizeSelection } from './questions'
 import type { Answers } from './types'
 import { applyAnswers, type PlanChange } from './update'
 import type { Locale } from '../i18n'
+import { CHECKUP_AFTER_DAYS } from './checkupRhythm'
 
 export const SCHEMA_VERSION = 2
 const KEY = 'risklantern.v1'
@@ -11,7 +12,8 @@ const DRAFT_KEY = 'risklantern.assessment.v1'
 const FULL_KEY = 'risklantern.fullplan'
 const EDIT_KEY = 'risklantern.answers-draft.v1'
 const STORY_KEY = 'risklantern.whatif.v1'
-const ALL_KEYS = [KEY, DRAFT_KEY, FULL_KEY, EDIT_KEY, STORY_KEY]
+const CHECKUP_KEY = 'risklantern.checkup-draft.v1'
+const ALL_KEYS = [KEY, DRAFT_KEY, FULL_KEY, EDIT_KEY, STORY_KEY, CHECKUP_KEY]
 
 export interface Store {
   version: number
@@ -147,7 +149,7 @@ export const clearChange = () => {
 }
 
 // ── 90-day check-up ──────────────────────────────────────────
-export const CHECKUP_AFTER_DAYS = 90
+export { CHECKUP_AFTER_DAYS }
 const SNOOZE_DAYS = 7
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -168,6 +170,52 @@ export function markChecked(now: number = Date.now()) {
 export function snoozeCheckup(now: number = Date.now()) {
   const s = load()
   save({ ...s, snoozedAt: now }, now)
+}
+
+// A check-up that was started and not finished: the answers changed so far,
+// the question reached, and what was picked at each one. Kept like the
+// answers-page draft, so leaving midway never throws the edits away. Cleared
+// when the check-up is finished or everything is erased.
+export interface CheckupDraft {
+  answers: Answers
+  step: number
+  choice: Record<string, 'same' | 'changed'>
+}
+
+export function saveCheckupDraft(draft: CheckupDraft) {
+  try {
+    localStorage.setItem(
+      CHECKUP_KEY,
+      JSON.stringify({ version: SCHEMA_VERSION, ...draft, answers: sanitizeAnswers(draft.answers) }),
+    )
+  } catch {
+    // private mode etc., the check-up still works in-memory
+  }
+}
+
+export function loadCheckupDraft(): CheckupDraft | null {
+  try {
+    const raw = localStorage.getItem(CHECKUP_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as { version?: number; answers?: Answers; step?: unknown; choice?: unknown }
+    if (parsed.version !== SCHEMA_VERSION) return null
+    const choice: CheckupDraft['choice'] = {}
+    if (parsed.choice && typeof parsed.choice === 'object') {
+      for (const [k, v] of Object.entries(parsed.choice)) if (v === 'same' || v === 'changed') choice[k] = v
+    }
+    const step = typeof parsed.step === 'number' && parsed.step >= 0 ? Math.floor(parsed.step) : 0
+    return { answers: sanitizeAnswers(parsed.answers ?? {}), step, choice }
+  } catch {
+    return null
+  }
+}
+
+export function clearCheckupDraft() {
+  try {
+    localStorage.removeItem(CHECKUP_KEY)
+  } catch {
+    // ignore
+  }
 }
 
 // ── "What if?" story ─────────────────────────────────────────

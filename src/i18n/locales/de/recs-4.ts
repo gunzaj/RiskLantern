@@ -75,8 +75,8 @@ export const recs4: Record<string, RecText> = {
     warning: 'Speichere das vollständige Passwort mit Salz nicht im Tresor, sonst verliert das Salz seinen Sinn. Schreib das Geheimnis auf Papier und bewahre es zu Hause auf, falls du es vergisst.',
     why: 'Auch ein verschlüsselter Tresor kann durch ein gestohlenes Master-Passwort oder Schadsoftware auf deinem Gerät offengelegt werden. Ein geheimer Zusatz, den du nur im Kopf behältst, sorgt dafür, dass eine Kopie des Tresors nicht zum Anmelden reicht: Der Angreifer hat nur den ersten Teil, nicht das ganze Passwort. Für die Konten, die alles andere freischalten, ist das ein günstiges zusätzliches Schloss.',
     steps: [
-      'Wähl ein kurzes Geheimnis, das nur du kennst: 4–6 Zeichen oder ein Wort. Speichere es nie im Passwortmanager.',
-      'Speichere im Manager nur den ersten Teil jedes wichtigen Passworts – zuerst E-Mail, Bank und Kryptobörsen – und tippe das Geheimnis nach dem Autofill hinten an.',
+      'Wähl ein kurzes Geheimnis, das nur du kennst: 4 bis 6 Zeichen oder ein Wort. Speichere es nie im Passwortmanager.',
+      'Speichere im Manager nur den ersten Teil jedes wichtigen Passworts und tippe das Geheimnis nach dem Autofill hinten an. Fang mit E-Mail, Bank und Kryptobörsen an.',
       'Teste jeden Login nach der Änderung einmal, damit du sicher bist, dass das vollständige Passwort mit Salz funktioniert.',
       'Bewahre eine Papierkopie des Geheimnisses zu Hause auf, wie dein Master-Passwort, und ändere es auf allen gesalzenen Konten, falls es je bekannt wird.',
     ],

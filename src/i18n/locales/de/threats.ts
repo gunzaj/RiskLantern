@@ -32,7 +32,7 @@ export const threats: Record<string, ThreatText> = {
   'data-loss': {
     name: "Verlust von Fotos, Dateien und Zugangsdaten",
     blurb:
-      'Ein defektes Handy, Ransomware oder ein vergessenes Passwort ohne Wiederherstellungsweg. Dafür braucht es keinen Angreifer – und für die meisten Menschen ist das wahrscheinlicher als jeder gezielte Hack.',
+      'Ein defektes Handy, Ransomware oder ein vergessenes Passwort ohne Wiederherstellungsweg. Dafür braucht es keinen Angreifer, und für die meisten Menschen ist das wahrscheinlicher als jeder gezielte Hack.',
   },
   malware: {
     name: "Viren und schädliche Apps",

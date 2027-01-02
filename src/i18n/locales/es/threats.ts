@@ -40,7 +40,7 @@ export const threats: Record<string, ThreatText> = {
       'Aplicaciones infectadas, software pirata y extensiones de navegador maliciosas pueden robar contraseñas, cambiar las direcciones de cartera que pegas o espiar todo lo que haces.',
   },
   'remote-key-theft': {
-    name: "Roban las claves de tus criptomonedas desde tu teléfono u ordenador",
+    name: "Roban las claves de tus criptomonedas desde tu teléfono o computadora",
     blurb:
       'Si tus claves o tus palabras de recuperación tocan alguna vez una computadora conectada a internet, el malware puede copiarlas. Para evitar esto existen las carteras de hardware.',
   },
