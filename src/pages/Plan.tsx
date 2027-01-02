@@ -619,6 +619,22 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
     el.querySelector('summary')?.focus({ preventScroll: true })
   }
 
+  // The same plan open in a second tab: a tick made there arrives here
+  // instead of being overwritten by the next tick made here. If the answers
+  // changed there (or everything was erased), this tab starts again from storage.
+  useEffect(() => {
+    if (isDemo) return
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== null && e.key !== store.KEY) return
+      const other = store.load()
+      const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+      if (!same(other.answers, answers) || !same(other.basis, basis)) onReload()
+      else setDone((mine) => (same(mine, other.done) ? mine : other.done))
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [isDemo, answers, basis, onReload])
+
   useEffect(() => {
     if (isDemo) return
     if (Object.keys(answers).length === 0) {

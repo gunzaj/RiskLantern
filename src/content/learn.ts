@@ -833,7 +833,7 @@ export const LEARN_TOPICS: LearnTopic[] = [
     howTitle: 'How to use it',
     how: [
       'Choose a reputable metal backup plate or make your own with a letter punch.',
-      'Stamp the words in the correct order, then have someone else read them back.',
+      'Stamp the words in the correct order, then check them yourself against the original, one by one. Nobody else should see them.',
       'Store it privately and separately from your hardware wallet.',
       'Test restoring from it once so you know the words are right.',
     ],
@@ -1151,7 +1151,7 @@ export const LEARN_TOPICS: LearnTopic[] = [
     oneLine: 'Adding a short secret only you know to passwords saved in your password manager.',
     lead: 'Salting a password here means storing the main part of a password in your password manager and adding a few extra characters that stay only in your head. Even if someone gets into your vault, they still do not have the whole password.',
     simple: [
-      'Let your password manager create a long random password, but save only the first part of it. When you sign in, let autofill type that part and then add your own short secret at the end-for example, 4 extra digits you keep only in your head and never write down.',
+      'Let your password manager create a long random password, but save only the first part of it. When you sign in, let autofill type that part and then add your own short secret at the end: for example, 4 extra digits that are never saved in the vault.',
       'A copied vault then shows only the first part. Someone who steals it still has to know your secret tail before any of those passwords will work.',
       'Be honest about the limits: one tail shared on every account is still a single secret. If one salted website leaks its passwords while your vault is exposed, comparing the two can reveal the tail. Four digits alone is only 10,000 possibilities, so a slightly longer secret or a word is safer on the accounts that matter most.',
     ],

@@ -8,7 +8,7 @@ import { CHECKUP_AFTER_DAYS } from './checkupRhythm'
 
 export const SCHEMA_VERSION = 2
 const DAY_MS = 24 * 60 * 60 * 1000
-const KEY = 'risklantern.v1'
+export const KEY = 'risklantern.v1'
 const DRAFT_KEY = 'risklantern.assessment.v1'
 const FULL_KEY = 'risklantern.fullplan'
 const EDIT_KEY = 'risklantern.answers-draft.v1'

@@ -111,6 +111,31 @@ function transliterations() {
   ])]]))
 }
 
+// English sentences from the source text. A page in another language must not
+// show any of them: that is how an untranslated section is told apart from a
+// translated one. Only whole sentences of five words or more count, so a
+// product name or a shared word never trips it.
+function englishSentences() {
+  const files = [
+    path.join(ROOT, 'src', 'i18n', 'locales', 'en.ts'),
+    ...['questions.ts', 'threats.ts', 'recommendations.ts', 'learn.ts'].map((f) => path.join(ROOT, 'src', 'content', f)),
+  ]
+  const out = new Set()
+  for (const file of files) {
+    if (!fs.existsSync(file)) continue
+    const text = fs.readFileSync(file, 'utf8')
+    for (const m of text.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g)) {
+      const value = (m[1] ?? m[2]).replace(/\\(['"])/g, '$1').replace(/\{\w+\}/g, '\u0000')
+      // Placeholders split a string: each part is checked on its own.
+      for (const part of value.split('\u0000')) {
+        const sentence = part.trim()
+        if (sentence.length >= 40 && sentence.split(/\s+/).length >= 6 && /^[\x20-\x7e\u2018\u2019\u201c\u201d\u2026]+$/.test(sentence)) out.add(sentence)
+      }
+    }
+  }
+  return [...out]
+}
+
 async function loadPlaywright() {
   const bases = [path.join(ROOT, 'package.json'), path.join(process.cwd(), 'package.json'), '/workspace/risklantern-audit/package.json']
   const globalRoots = new Set([
@@ -689,6 +714,7 @@ function cssLight(color) {
 async function runChecks({ browser, base, local, initialHtml, initialHeaders }) {
   const origin = base.origin
   const badWords = transliterations()
+  const english = englishSentences()
   const links = new Map()
   const images = new Set()
   const initialScripts = Object.fromEntries(LOCALES.map((l) => [l, new Set()]))
@@ -867,6 +893,13 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
     const data = await page.evaluate(inspectDocument, { badWords: badWords[lang], motion: MOTION })
     collect(data)
     check('C', 'Requested locale is rendered', data.lang.split('-')[0] === lang, label + ': rendered ' + data.lang)
+    if (lang !== 'en') {
+      const leftovers = await page.evaluate((sentences) => {
+        const text = document.body.innerText.replace(/\s+/g, ' ')
+        return sentences.filter((s) => text.includes(s)).slice(0, 2)
+      }, english)
+      check('C', 'No untranslated English text', leftovers.length === 0, label + ': ' + leftovers.map((s) => JSON.stringify(s.slice(0, 70))).join(' | '))
+    }
     const categories = [
       ['A', 'Horizontal overflow'], ['A', 'No injected or unexpected scripts'],
       ['A', 'Light mode under dark OS preference'], ['A', 'Task and risk titles are not truncated'],
@@ -1230,6 +1263,15 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
         label + ': ' + JSON.stringify({ sampleStory, sampleTasks: sampleTasks.slice(0, 2), touched }))
       await inspect(page, lang, label + ' sample story')
 
+      // The Learn library: its list and one explainer, in every language.
+      stage = 'learn library'
+      await navigate(page, lang, 'learn')
+      await page.waitForSelector('main a[href*="learn/"]')
+      await inspect(page, lang, label + ' learn library')
+      await navigate(page, lang, 'learn/seed-phrase')
+      await page.waitForSelector('main h1')
+      await inspect(page, lang, label + ' learn explainer')
+
       stage = 'incident guides'
       await navigate(page, lang, 'help')
       await page.waitForSelector('[data-incident-guides]')
@@ -1406,6 +1448,38 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
         const smsOutcome = await page.locator('[data-moment="sms"]').getAttribute('data-outcome')
         check('C', 'Only dropping text-message codes stops that moment in the story', smsOutcome !== 'habit', label + ': text-message moment reads as stopped with codes still in use')
         await page.evaluate(() => localStorage.removeItem('risklantern.whatif.v1'))
+
+        // The same plan open in two tabs: a tick in one is not lost to a tick in the other.
+        stage = 'two tabs'
+        await openPlan('two-tabs', { answers: DEMO })
+        const second = await session.context.newPage()
+        await second.goto(savedPlanUrl('two-tabs-b'), { waitUntil: 'load' })
+        await second.waitForSelector('.task-check')
+        const [tickA, tickB] = await page.locator('.task-list [data-check]').evaluateAll((els) => els.slice(0, 2).map((el) => el.getAttribute('data-check')))
+        await page.locator('[data-check="' + tickA + '"]').click()
+        await second.waitForSelector('[data-check="' + tickA + '"][aria-checked="true"]', { timeout: 5000 }).catch(() => {})
+        await second.locator('[data-check="' + tickB + '"]').click()
+        const both = await second.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('risklantern.v1')).done).map((k) => k.split(':')[0]))
+        check('C', 'Progress made in two tabs is kept', both.includes(tickA) && both.includes(tickB), label + ': ticked ' + tickA + ' and ' + tickB + ', stored ' + JSON.stringify([...new Set(both)]))
+        await second.close()
+
+        // On paper: task names under a risk, "not yet" protections and a box to tick.
+        stage = 'print'
+        await page.emulateMedia({ media: 'print' })
+        const paper = await page.evaluate(() => {
+          // The print styles hide every button. These are buttons on screen
+          // and words on paper, so they must not be hidden with the rest.
+          const printed = (el) => getComputedStyle(el).display !== 'none'
+          const names = [...document.querySelectorAll('[data-risk-id] .text-link')]
+          const rows = [...document.querySelectorAll('[data-protection] .protect-row')]
+          return {
+            namedTasks: names.length > 0 && names.every(printed),
+            protections: rows.length > 0 && rows.every(printed),
+            boxes: [...document.querySelectorAll('.task-list .task-row')].every((row) => getComputedStyle(row, '::before').borderTopStyle === 'solid'),
+          }
+        })
+        check('C', 'The printed plan is complete', paper.namedTasks && paper.protections && paper.boxes, label + ': ' + JSON.stringify(paper))
+        await page.emulateMedia({ media: 'screen' })
 
         stage = 'check-up'
         await openPlan('checkup', { answers: DEMO, createdAt: Date.now() - 100 * 24 * 60 * 60 * 1000 })

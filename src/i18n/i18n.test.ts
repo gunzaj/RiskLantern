@@ -95,3 +95,26 @@ describe.each(LOCALES.filter((l) => l.code !== 'en').map((l) => l.code))('plan i
     for (const a of plan.actions) expect(html).toContain(`data-id="${a.id}"`)
   })
 })
+
+describe('Learn explainers', () => {
+  it('are fetched on demand, and shown in the reader\'s language once they arrive', async () => {
+    const { getLearn, loadLearn } = await import('./index')
+    const { localizeLearnTopic } = await import('./content')
+    const { LEARN_TOPICS } = await import('../content/learn')
+    const topic = LEARN_TOPICS.find((x) => x.id === 'seed-phrase')!
+    await setLocale('de')
+    // The language pack itself does not carry them: the first page stays small.
+    expect(getLearn('de')).toBeUndefined()
+    expect(localizeLearnTopic(topic, 'de').oneLine).toBe(topic.oneLine)
+    await loadLearn('de')
+    const german = localizeLearnTopic(topic, 'de')
+    expect(german.oneLine).not.toBe(topic.oneLine)
+    expect(german.how).toHaveLength(topic.how.length)
+    // Links and tool names always come from the source.
+    expect(german.tools?.map((x) => x.url)).toEqual(topic.tools?.map((x) => x.url))
+    expect(german.tools?.map((x) => x.name)).toEqual(topic.tools?.map((x) => x.name))
+    // English needs no fetch.
+    await loadLearn('en')
+    expect(getLearn('en')).toBeUndefined()
+  })
+})

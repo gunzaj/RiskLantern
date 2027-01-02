@@ -9,7 +9,7 @@ import { Icon } from '../components/Icon'
 import { Check } from '../components/Check'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { LearnQuick } from '../components/LearnQuick'
-import { useT } from '../i18n'
+import { useLearn, useT } from '../i18n'
 import { localizeLearnTopic } from '../i18n/content'
 import { BuildScreen, type BuildFacts } from '../components/BuildScreen'
 import { TOP_RISKS, buildPlan } from '../lib/engine'
@@ -85,6 +85,8 @@ function firstUnansweredStep(answers: Answers): number {
 
 export default function Assessment() {
   const { t, locale } = useT()
+  // Explainer names in the reader's language; the chips wait for them.
+  const learnReady = useLearn()
   const navigate = useNavigate()
   const location = useLocation()
   const [params] = useSearchParams()
@@ -311,7 +313,7 @@ export default function Assessment() {
           )}
           <h1 className="text-h1 font-extrabold">{question.title}</h1>
           {question.help && <p className="mt-2 text-muted">{question.help}</p>}
-          {helpTopics.length > 0 && (
+          {learnReady && helpTopics.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
               {helpTopics.map((topic) => (
                 <button
