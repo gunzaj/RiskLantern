@@ -106,20 +106,7 @@ export default function Landing() {
               <Link to="/sample" className="link link-accent">
                 {t('landing.sample')}
               </Link>
-              <Link to="/whatif" className="link land-story-link" data-landing-story="true">
-                {t('whatif.link')}
-              </Link>
-              <RestorePlan className="link" onRestored={() => navigate('/plan')} />
             </div>
-            <p className="mt-5 flex max-w-[46ch] items-center gap-2 text-meta text-muted">
-              <Icon name="book" className="icon-sm text-accent-text" />
-              <span>
-                <Link to="/learn" className="text-link">
-                  {t('learn.nav')}
-                </Link>{' '}
-               · {t('learn.eyebrow')}
-              </span>
-            </p>
           </div>
 
           <figure
@@ -180,6 +167,18 @@ export default function Landing() {
             </ul>
           </figure>
         </section>
+
+        {/* Other ways in, kept out of the way of the one main button. */}
+        <nav className="land-more" aria-label={t('landing.more')} data-landing-more="true">
+          <Link to="/whatif" className="link land-story-link" data-landing-story="true">
+            {t('whatif.link')}
+          </Link>
+          <RestorePlan className="link" onRestored={() => navigate('/plan')} />
+          <Link to="/learn" className="link">
+            <Icon name="book" className="icon-sm" />
+            {t('learn.title')}
+          </Link>
+        </nav>
 
         {/* How it works: plain content, on the page without scripts or scrolling. */}
         <section aria-labelledby="how-title" className="mt-20">

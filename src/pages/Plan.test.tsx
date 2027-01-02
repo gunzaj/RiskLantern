@@ -139,7 +139,23 @@ describe('Plan page', () => {
     // Unticking brings the strip back in full.
     fireEvent.click(strip().querySelector('[role="checkbox"]') as HTMLElement)
     expect(strip().getAttribute('data-act-now-done')).toBe('false')
-    expect((strip().querySelector('details') as HTMLDetailsElement).open).toBe(true)
+    // While a step is open there is nothing to fold, so no hidden keyboard stop.
+    expect(strip().querySelector('details')).toBeNull()
+    expect(strip().querySelector('summary')).toBeNull()
+  })
+
+  it('reads the score and the points out as text, not as labels a browser may ignore', () => {
+    renderPlan(DEMO_ANSWERS)
+    for (const el of $$('.odo, .task-points')) expect(el.hasAttribute('aria-label')).toBe(false)
+    expect($('.odo .sr-only')!.textContent).toBe('0')
+    expect($('.task-points .sr-only')!.textContent).toMatch(/^\d+ points$/)
+  })
+
+  it('offers a checklist-only file beside the one that can be loaded back', () => {
+    renderPlan(DEMO_ANSWERS)
+    expect($('[data-save-plan]')).toBeTruthy()
+    expect($('[data-save-checklist]')!.textContent).toBe('Save checklist only')
+    expect($('[data-checklist-note]')!.textContent).toMatch(/leaves your answers out/)
   })
 
   it('leads from a protection that is not in place to the task that puts it there', () => {

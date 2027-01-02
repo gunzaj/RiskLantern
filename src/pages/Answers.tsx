@@ -151,7 +151,7 @@ export default function Answers() {
         </p>
       </main>
 
-      <div className="ans-bar glass">
+      <footer className="ans-bar glass">
         <div className="ans-bar-in">
           <p className="ans-status num" role="status">
             {missing.length > 0 ? (
@@ -184,7 +184,7 @@ export default function Answers() {
             </Button>
           </div>
         </div>
-      </div>
+      </footer>
     </div>
   )
 }

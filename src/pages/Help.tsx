@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Brand } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { HelpSteps } from '../components/HelpSteps'
@@ -16,6 +16,8 @@ export default function Help() {
   usePageTitle(t('help.title'))
   // Every incident guide, whether or not the plan lists it as urgent.
   const guides = getAllUrgentActions(locale)
+  // A link can open one guide directly (the story ends on the stolen-phone one).
+  const wanted = useSearchParams()[0].get('guide')
   const hasPlan = Object.keys(load().answers).length > 0
   return (
     <div className="min-h-screen">
@@ -36,7 +38,7 @@ export default function Help() {
           <p className="mt-1 text-meta text-muted">{t('help.guides.lead')}</p>
           <div className="mt-3">
             {guides.map((g) => (
-              <Fold key={g.id} summary={<span className="font-display font-bold">{g.title}</span>}>
+              <Fold key={g.id} open={g.id === wanted} summary={<span className="font-display font-bold">{g.title}</span>}>
                 <div data-guide={g.id} className="space-y-3 text-meta">
                   <p className="text-muted">{g.why}</p>
                   {g.warning && (

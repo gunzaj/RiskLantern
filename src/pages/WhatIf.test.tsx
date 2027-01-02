@@ -46,6 +46,8 @@ describe('"Your phone is stolen tonight"', () => {
     }
     expect(document.body.textContent).not.toMatch(/\d+\s?%|seconds left/)
     expect(screen.getByText(/^Start with this:/)).toBeTruthy()
+    // And, for the day it really happens, the way to the actual guide.
+    expect($('[data-story-guide]')!.getAttribute('href')).toBe('/help?guide=lost-phone')
   })
 
   it('keeps the screen-lock answer in this browser, and wipes it with everything else', () => {

@@ -114,14 +114,17 @@ export function Fold({
   children,
   className = '',
   id,
+  open,
 }: {
   summary: ReactNode
   children: ReactNode
   className?: string
   id?: string
+  /** Start opened. The reader can still close it. */
+  open?: boolean
 }) {
   return (
-    <details id={id} className={`fold ${className}`}>
+    <details id={id} className={`fold ${className}`} open={open || undefined}>
       <summary>
         <span className="min-w-0 flex-1">{summary}</span>
         <Icon name="chevronRight" className="fold-chevron" />

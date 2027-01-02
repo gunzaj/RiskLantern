@@ -50,7 +50,13 @@ export function PromptBox({ rec }: { rec: Rec }) {
         <span aria-live="polite">{copied ? t('promptbox.copied') : t('promptbox.copy')}</span>
       </button>
       <p className="mt-2 text-caption text-muted">{t('promptbox.note')}</p>
-      <pre className="mt-3 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-control bg-fill p-3 font-sans text-meta text-muted [overflow-wrap:anywhere]">
+      {/* A box that scrolls has to be reachable by keyboard to be scrolled. */}
+      <pre
+        tabIndex={0}
+        role="group"
+        aria-label={t('promptbox.copy')}
+        className="mt-3 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-control bg-fill p-3 font-sans text-meta text-muted [overflow-wrap:anywhere]"
+      >
         {prompt}
       </pre>
     </div>

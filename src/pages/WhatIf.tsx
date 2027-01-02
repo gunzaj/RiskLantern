@@ -174,7 +174,13 @@ export default function WhatIf() {
                 </ButtonLink>
               </>
             )}
-            <p className="mt-4">
+            <p className="mt-4 border-t border-accent-line pt-3 text-meta">
+              {t('whatif.end.real')}{' '}
+              <Link to="/help?guide=lost-phone" className="text-link" data-story-guide="true">
+                {t('whatif.end.guide')}
+              </Link>
+            </p>
+            <p className="mt-2">
               <button
                 type="button"
                 className="link"

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { badgeMeta } from '../lib/badges'
 import { TOP_RISKS, buildPlan, tierBasis, tierLevels, tierSummaries } from '../lib/engine'
@@ -94,6 +94,19 @@ function StatusPill({ status, marked = false }: { status: ThreatStatus; marked?:
       <Icon name={STATUS_ICON[status]} className="status-icon" />
       {t(statusKey(status))}
     </span>
+  )
+}
+
+/** The urgent steps. While any is open they are simply shown, with nothing to
+ *  fold and so no extra keyboard stop. Once all are ticked they fold away
+ *  behind one visible control. */
+function ActNowSteps({ folded, summary, children }: { folded: boolean; summary: string; children: ReactNode }) {
+  if (!folded) return <div data-act-now-steps="open">{children}</div>
+  return (
+    <details className="act-now-steps" data-act-now-steps="folded">
+      <summary className="link mt-1">{summary}</summary>
+      {children}
+    </details>
   )
 }
 
@@ -217,7 +230,8 @@ function TaskRow({
       </div>
       <span className="task-time num">{rec.time}</span>
       {rec.points > 0 ? (
-        <span className="task-points num" aria-label={t('points.count', { points: rec.points })}>
+        <span className="task-points num">
+          <span className="sr-only">{t('points.count', { points: rec.points })}</span>
           <span className="task-points-short" aria-hidden="true">
             {rec.points}
           </span>
@@ -444,6 +458,14 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
       ),
     )
   }, [plan, done, locale, answers, basis, isDemo, saved])
+
+  // The same plan without the answers behind it: safe to share or print, but
+  // it cannot be loaded back.
+  const handleExportChecklist = useCallback(() => {
+    void import('../lib/export').then(({ exportReport }) =>
+      exportReport(plan, done, locale, undefined, 'risklantern-checklist.html'),
+    )
+  }, [plan, done, locale])
 
   const topThreats = plan.threats.slice(0, TOP_RISKS)
   const coveredCount = topThreats.filter(({ threat }) => threatStatus(plan, threat.id, done).status === 'covered').length
@@ -766,8 +788,7 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
                     {t('plan.emergency.allDone')}
                   </p>
                 )}
-                <details className="act-now-steps" open={!urgentAllDone} key={String(urgentAllDone)}>
-                <summary className={urgentAllDone ? 'link mt-1' : 'sr-only'}>{t('plan.emergency.title')}</summary>
+                <ActNowSteps folded={urgentAllDone} summary={t('plan.emergency.title')}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="act-now-pill">{t('plan.emergency.pill')}</span>
@@ -794,7 +815,7 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
                     />
                   ))}
                 </ul>
-                </details>
+                </ActNowSteps>
               </section>
             )}
 
@@ -1243,6 +1264,12 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
                     <Icon name="download" className="icon-sm" />
                     {t('plan.save')}
                   </Button>
+                  {!isDemo && (
+                    <Button variant="secondary" onClick={handleExportChecklist} data-save-checklist="true">
+                      <Icon name="download" className="icon-sm" />
+                      {t('plan.saveChecklist')}
+                    </Button>
+                  )}
                   {!isDemo && <RestorePlan onRestored={onReload} />}
                   {isDemo ? (
                     <ButtonLink to="/assessment" variant="secondary">
@@ -1257,6 +1284,11 @@ function PlanPage({ demo, onReload }: { demo?: Answers; onReload: () => void }) 
                 <p className="mt-2 max-w-[70ch] text-caption text-muted" data-save-note="true">
                   {t('plan.saveNote')}
                 </p>
+                {!isDemo && (
+                  <p className="mt-1 max-w-[70ch] text-caption text-muted" data-checklist-note="true">
+                    {t('plan.saveChecklistNote')}
+                  </p>
+                )}
 
                 {!isDemo && (
                   <div className="erase-row">
