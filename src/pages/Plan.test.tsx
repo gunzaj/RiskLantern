@@ -127,6 +127,31 @@ describe('Plan page', () => {
     expect($('[data-seed-prompt]')).toBeNull()
   })
 
+  it('steps the urgent strip back to one line once every urgent step is ticked', () => {
+    renderPlan({ ...HOLDER, seed_where: ['site'], incident_recent: ['none'] })
+    const strip = () => $('[data-act-now-strip]')!
+    expect(strip().getAttribute('data-act-now-done')).toBe('false')
+    expect($('[data-act-now-summary]')).toBeNull()
+    fireEvent.click(strip().querySelector('[role="checkbox"]') as HTMLElement)
+    expect(strip().getAttribute('data-act-now-done')).toBe('true')
+    expect($('[data-act-now-summary]')!.textContent).toBe('All urgent steps are done.')
+    expect((strip().querySelector('details') as HTMLDetailsElement).open).toBe(false)
+    // Unticking brings the strip back in full.
+    fireEvent.click(strip().querySelector('[role="checkbox"]') as HTMLElement)
+    expect(strip().getAttribute('data-act-now-done')).toBe('false')
+    expect((strip().querySelector('details') as HTMLDetailsElement).open).toBe(true)
+  })
+
+  it('leads from a protection that is not in place to the task that puts it there', () => {
+    renderPlan(DEMO_ANSWERS)
+    // In place: plain text. Not yet: a button.
+    expect($('[data-protection="email-2fa"] button')).toBeNull()
+    const row = $('[data-protection="money-2fa"] button') as HTMLElement
+    expect(row.getAttribute('data-protection-task')).toBe('money-mfa')
+    fireEvent.click(row)
+    expect(document.querySelector('.task-sheet.is-open, [role="dialog"]')).toBeTruthy()
+  })
+
   it('offers the check-up after 90 days, and "Not now" holds for the visit', () => {
     renderPlan(DEMO_ANSWERS, { createdAt: Date.now() - 100 * 24 * 60 * 60 * 1000 })
     expect($('[data-checkup-offer]')).toBeTruthy()

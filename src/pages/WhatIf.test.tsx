@@ -2,6 +2,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import Landing from './Landing'
 import WhatIf from './WhatIf'
 import * as store from '../lib/storage'
 import { DEMO_ANSWERS } from '../content/demo'
@@ -10,9 +11,9 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = () => {}
 })
 
-const renderStory = () =>
+const renderStory = (path = '/whatif') =>
   render(
-    <MemoryRouter initialEntries={['/whatif']}>
+    <MemoryRouter initialEntries={[path]}>
       <WhatIf />
     </MemoryRouter>,
   )
@@ -73,6 +74,27 @@ describe('"Your phone is stolen tonight"', () => {
     expect(email.textContent).toMatch(/no screen lock is already signed in/)
     expect(email.querySelector('[data-story-task]')!.getAttribute('href')).toBe('/plan?task=screen-lock')
     expect($('[data-story-end] a')!.getAttribute('href')).toBe('/plan?task=screen-lock')
+  })
+
+  it('tells the sample plan\'s story from the sample, and touches nothing of the visitor\'s own', () => {
+    renderStory('/whatif?sample=1')
+    expect(screen.queryByText(/You have no plan yet/)).toBeNull()
+    fireEvent.click($('[data-lock="no"]')!)
+    walk()
+    // The sample has a second lock on email; its tasks open in the sample plan.
+    expect(outcomes().email).toBe('task')
+    expect($('[data-story-task]')!.getAttribute('href')).toBe('/sample?task=screen-lock')
+    expect(store.loadStory()).toEqual({})
+    expect(Object.keys(store.load().answers)).toHaveLength(0)
+  })
+
+  it('can be found from the landing page, without a plan', () => {
+    render(
+      <MemoryRouter>
+        <Landing />
+      </MemoryRouter>,
+    )
+    expect($('[data-landing-story]')!.getAttribute('href')).toBe('/whatif')
   })
 
   it('works without a plan and points to the assessment', () => {

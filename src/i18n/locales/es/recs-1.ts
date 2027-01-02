@@ -190,6 +190,7 @@ export const recs1: Record<string, RecText> = {
         q: '¿Quién es mi «operadora»?',
         a: 'La empresa que te factura la línea de teléfono (por ejemplo Movistar, Telcel, Claro, Vodafone). Mira tu última factura o los ajustes de tu teléfono si no lo sabes.',
       },
+      { q: '¿Y el PIN de la propia tarjeta SIM?', a: 'Es otro bloqueo distinto, y también vale la pena. Un PIN de la SIM impide que un ladrón ponga tu tarjeta SIM en otro teléfono para recibir tus llamadas y códigos. Se activa en los ajustes del teléfono, en «Bloqueo de SIM» o «PIN de la SIM». Apunta antes el PIN: tras tres intentos fallidos la tarjeta se bloquea, y solo tu compañía telefónica puede desbloquearla.' },
     ],
     why: 'Un PIN de portabilidad (o bloqueo de portabilidad) hace mucho más difícil que un estafador pase tu número a su SIM, el mecanismo detrás de los ataques de SIM swap. Es una llamada de cinco minutos o un ajuste en la aplicación.',
     steps: [

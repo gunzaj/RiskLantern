@@ -165,6 +165,7 @@ export const recs1: Record<string, RecText> = {
         q: 'Chi è il mio «operatore»?',
         a: 'L’azienda che ti fattura la linea telefonica (per esempio Vodafone, TIM, WindTre). Se non sei sicuro, guarda l’ultima fattura o le impostazioni del telefono.',
       },
+      { q: 'E il PIN della SIM stessa?', a: 'È un blocco diverso, e vale la pena avere anche questo. Un PIN della SIM impedisce a un ladro di mettere la tua SIM in un altro telefono per ricevere le tue chiamate e i tuoi codici. Si attiva nelle impostazioni del telefono, alla voce «Blocco SIM» o «PIN della SIM». Prima annota il PIN: dopo tre tentativi sbagliati la SIM si blocca, e solo il tuo operatore può sbloccarla.' },
     ],
     why: 'Un PIN dell’operatore (o un blocco della portabilità) rende molto più difficile per un truffatore spostare il tuo numero sulla sua SIM, il meccanismo alla base degli attacchi di SIM swap. Bastano cinque minuti: una telefonata o un’impostazione nell’app.',
     steps: [

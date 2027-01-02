@@ -106,6 +106,9 @@ export default function Landing() {
               <Link to="/sample" className="link link-accent">
                 {t('landing.sample')}
               </Link>
+              <Link to="/whatif" className="link land-story-link" data-landing-story="true">
+                {t('whatif.link')}
+              </Link>
               <RestorePlan className="link" onRestored={() => navigate('/plan')} />
             </div>
             <p className="mt-5 flex max-w-[46ch] items-center gap-2 text-meta text-muted">

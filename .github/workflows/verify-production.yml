@@ -1,0 +1,50 @@
+name: Verify production
+
+# After a push to main, wait for Cloudflare Pages to deploy that commit, then
+# run the site verifier against the live site: all six languages at three
+# widths, with a regression check for every bug fixed so far.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: read
+
+concurrency:
+  group: verify-production
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Wait for Cloudflare Pages to deploy this commit
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 60); do
+            result=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/check-runs" \
+              --jq '[.check_runs[] | select(.name == "Cloudflare Pages")][0] | "\(.status) \(.conclusion)"')
+            echo "Attempt $attempt: Cloudflare Pages is ${result:-not reported yet}"
+            case "$result" in
+              "completed success") exit 0 ;;
+              completed*) echo "The deploy did not succeed, so there is nothing new to verify."; exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "Cloudflare Pages did not report a deploy within 15 minutes."
+          exit 1
+      - name: Install a browser for the site verifier
+        run: |
+          npm install --global playwright@1
+          playwright install --with-deps chromium
+      - name: Verify the live site
+        run: node scripts/verify-site.mjs https://risklantern.pages.dev/

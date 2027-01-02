@@ -50,11 +50,10 @@ export function storyMoments(
 
   const email = decide('email', inPlace('email-2fa') || finished('mfa-email'), open('mfa-email'))
 
-  const sms = decide(
-    'sms',
-    inPlace('no-sms') || finished('kill-sms-2fa') || finished('carrier-pin'),
-    open('kill-sms-2fa', 'carrier-pin'),
-  )
+  // Only "no account sends codes by text" stops this one. A PIN at the phone
+  // company stops someone moving the number to their own SIM, but this thief
+  // is holding the SIM itself.
+  const sms = decide('sms', inPlace('no-sms') || finished('kill-sms-2fa'), open('kill-sms-2fa'))
 
   const hasMoney = !!protection('money-2fa') || !!protection('alerts')
   const loginLocked = !protection('money-2fa') || inPlace('money-2fa') || finished('money-mfa')

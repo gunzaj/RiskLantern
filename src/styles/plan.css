@@ -850,6 +850,35 @@
   gap: 0.5rem;
   font-size: var(--text-meta);
 }
+.protect-row-btn {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-meta);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.protect-link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 3px;
+}
+.act-now-card.is-done {
+  border-color: var(--color-line);
+  border-left-color: var(--color-good-fill, var(--color-good));
+  background: var(--color-surface);
+}
+.act-now-steps > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.act-now-steps > summary::-webkit-details-marker {
+  display: none;
+}
 .protect-row > .icon-sm {
   flex: none;
   margin-top: 0.1875rem;

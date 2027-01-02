@@ -16,6 +16,7 @@ export interface SavedPlan {
   done: Record<string, boolean>
   createdAt?: number
   checkedAt?: number
+  incidentAt?: number
 }
 
 export type RestoreError = 'notOurs' | 'old' | 'damaged' | 'tooBig' | 'empty'
@@ -84,7 +85,14 @@ export function parsePlanFile(text: string, now: number = Date.now()): RestoreRe
 
   return {
     ok: true,
-    plan: { answers, basis, done, createdAt: stamp(raw.createdAt, now), checkedAt: stamp(raw.checkedAt, now) },
+    plan: {
+      answers,
+      basis,
+      done,
+      createdAt: stamp(raw.createdAt, now),
+      checkedAt: stamp(raw.checkedAt, now),
+      incidentAt: stamp(raw.incidentAt, now),
+    },
     skipped: countValues(given) === 0 ? 0 : skipped,
   }
 }

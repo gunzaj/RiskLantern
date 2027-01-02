@@ -105,8 +105,8 @@ with production branch `main`, build command `npm run build`, and build output d
 The security and cache headers are in `public/_headers`. Cloudflare Pages provides automatic SPA
 fallback, and the app uses hash routing (see `public/_redirects`).
 
-The legacy `netlify.toml` and `vercel.json` remain for other static hosts with the same build
-command and publish directory.
+Cloudflare Pages is the only host. After every push to `main`, the `Verify production` workflow
+waits for the deploy and runs the site verifier against the live site.
 
 ---
 

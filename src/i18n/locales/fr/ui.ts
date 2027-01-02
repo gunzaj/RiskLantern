@@ -426,6 +426,7 @@ export const ui: Record<UiKey, string> = {
   "plan.emergency.pill": "Agir maintenant",
   "plan.emergency.title": "Étapes urgentes en cas d’incident",
   "plan.emergency.sub": "Elles ne peuvent pas attendre. Fais-les avant tout le reste de ta liste.",
+  "plan.emergency.allDone": "Toutes les étapes urgentes sont faites.",
   "plan.emergency.urgentBadge": "Urgent",
   "plan.tier.dim": "Étincelle",
   "plan.tier.warming": "En montée",

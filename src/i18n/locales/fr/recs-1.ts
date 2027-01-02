@@ -151,6 +151,7 @@ export const recs1: Record<string, RecText> = {
     learn: [
       { q: 'Qu’est-ce qu’un SIM swap ?', a: 'Un escroc convainc ton opérateur de transférer ton numéro sur une carte SIM qu’il détient. Il reçoit alors tes appels et tes SMS, y compris tes codes de connexion. Un code PIN de transfert oblige d’abord l’opérateur à demander un secret que toi seul connais.' },
       { q: 'Qui est mon « opérateur » ?', a: 'L’entreprise qui te facture ta ligne téléphonique (par exemple Orange, SFR, Bouygues). Consulte ta dernière facture ou les réglages de ton téléphone si tu n’es pas sûr.' },
+      { q: 'Et le code PIN de la carte SIM elle-même ?', a: 'C’est un autre verrou, et il vaut aussi la peine. Un code PIN de carte SIM empêche un voleur de mettre ta carte SIM dans un autre téléphone pour recevoir tes appels et tes codes. Tu l’actives dans les réglages de ton téléphone, sous « Verrouillage SIM » ou « Code PIN de la SIM ». Note d’abord le code : après trois essais ratés, la carte se bloque et seul ton opérateur peut la débloquer.' },
     ],
     why: 'Un code PIN chez l’opérateur (ou un verrouillage du transfert) rend beaucoup plus difficile pour un escroc de déplacer ton numéro vers sa carte SIM, le mécanisme derrière les attaques par SIM swap. C’est un appel ou un réglage d’application de cinq minutes.',
     steps: [

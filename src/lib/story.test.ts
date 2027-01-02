@@ -85,6 +85,20 @@ describe('"Your phone is stolen tonight"', () => {
     expect(of('email', storyMoments(null, {}, 'no')).outcome).toBe('open')
   })
 
+  it('does not count a PIN at the phone company as stopping codes sent to the stolen phone', () => {
+    // Text-message codes are still in use; the thief holds the SIM itself.
+    const texting = { ...careful, sms_money: ['yes'], invest_size: ['large'] }
+    const plan = buildPlan(texting, 'en')
+    const pin = [...plan.actions, ...plan.extras].find((a) => a.id === 'carrier-pin')!
+    expect(pin).toBeDefined()
+    const sms = storyMoments(plan, setActionDone(pin, {}, true), 'yes').find((m) => m.id === 'sms')!
+    expect(sms.outcome).toBe('task')
+    expect(sms.tasks.map((a) => a.id)).toEqual(['kill-sms-2fa'])
+    // Dropping the codes does stop it.
+    const drop = [...plan.actions, ...plan.extras].find((a) => a.id === 'kill-sms-2fa')!
+    expect(storyMoments(plan, setActionDone(drop, {}, true), 'yes').find((m) => m.id === 'sms')!.outcome).toBe('habit')
+  })
+
   it('updates once a linked task is finished', () => {
     const plan = buildPlan(careless, 'en')
     const backup = plan.actions.find((a) => a.id === 'device-backup')!

@@ -61,6 +61,20 @@ describe('saved plan file', () => {
     expect(html).not.toContain('class="urgent"')
   })
 
+  it('holds the whole plan: optional extra steps and what can be skipped', () => {
+    expect(plan.extras.length).toBeGreaterThan(0)
+    expect(html).toContain('More steps (optional)')
+    for (const extra of plan.extras) expect(html, extra.id).toContain(`data-id="${extra.id}"`)
+    expect(html).toContain('What you can skip')
+    expect(html).toContain('Paying for antivirus.')
+    // Ticking an extra never moves the score or the task count.
+    const extra = plan.extras[0]
+    const ticked = buildReportHtml(plan, setActionDone(extra, done, true), 1, 'en')
+    expect(ticked).toContain(`<b id="earned">${plan.actions[0].points}</b>`)
+    expect(ticked).toContain(`1 of ${plan.actions.length} tasks done.`)
+    expect(ticked).toContain('"aside":1')
+  })
+
   it('keeps the dates of the plan, so a restored plan is not mistaken for a new one', () => {
     const now = 1_800_000_000_000
     const built = now - 120 * 24 * 60 * 60 * 1000
@@ -68,6 +82,9 @@ describe('saved plan file', () => {
     const result = parsePlanFile(dated, now)
     expect(result.ok && result.plan.createdAt).toBe(built)
     expect(result.ok && result.plan.checkedAt).toBe(built + 1000)
+    const withIncident = buildReportHtml(plan, done, now, 'en', { answers: DEMO_ANSWERS, basis: DEMO_ANSWERS, incidentAt: now - 5000 })
+    const incident = parsePlanFile(withIncident, now)
+    expect(incident.ok && incident.plan.incidentAt).toBe(now - 5000)
     // A date in the future would hold the check-up back: it is not believed.
     const future = parsePlanFile(dated.replace(`"createdAt":${built}`, `"createdAt":${now + 10_000}`), now)
     expect(future.ok && future.plan.createdAt).toBeUndefined()
@@ -148,6 +165,51 @@ describe('check-up timing', () => {
     store.clear()
     expect(store.load().checkedAt).toBeUndefined()
     expect(store.checkupDue(store.load(), t0 + 400 * DAY)).toBe(false)
+  })
+
+  it('stops treating an incident as recent thirty days after it was reported', async () => {
+    const store = await import('./storage')
+    const t0 = 1_800_000_000_000
+    const hacked = { ...DEMO_ANSWERS, past_incidents: ['hacked', 'breach'], incident_recent: ['hacked'] }
+    store.save({ answers: hacked, done: {} }, t0)
+    expect(store.load(t0).incidentAt).toBe(t0)
+    // Still urgent on day 30, with the date untouched by ordinary saves.
+    store.save({ answers: hacked, done: { 'password-manager': true } }, t0 + 10 * DAY)
+    const day30 = store.load(t0 + 30 * DAY)
+    expect(day30.incidentAt).toBe(t0)
+    expect(buildPlan(day30.basis, 'en').urgentActions.map((a) => a.id)).toEqual(['account-hacked'])
+    // On day 31 the answer reads "longer ago": no emergency, but the raised risk stays.
+    const day31 = store.load(t0 + 31 * DAY)
+    expect(day31.answers.incident_recent).toEqual(['none'])
+    expect(day31.basis.incident_recent).toEqual(['none'])
+    expect(day31.answers.past_incidents).toEqual(['hacked', 'breach'])
+    expect(buildPlan(day31.basis, 'en').urgentActions).toEqual([])
+    const score = (a: typeof hacked) => buildPlan(a, 'en').threats.find((t) => t.threat.id === 'password-reuse')!.score
+    expect(score(day31.answers as typeof hacked)).toBe(score(hacked))
+
+    // Reporting something new restarts the thirty days.
+    store.save({ answers: hacked, done: {} }, t0 + 40 * DAY)
+    expect(store.load(t0 + 41 * DAY).incidentAt).toBe(t0 + 40 * DAY)
+    expect(store.load(t0 + 41 * DAY).answers.incident_recent).toEqual(['hacked'])
+    // "None" carries no date.
+    store.save({ answers: { ...hacked, incident_recent: ['none'] }, done: {} }, t0 + 42 * DAY)
+    expect(store.load(t0 + 43 * DAY).incidentAt).toBeUndefined()
+  })
+
+  it('starts the thirty days now for a plan saved before the date existed, and keeps a restored date', async () => {
+    const store = await import('./storage')
+    const t0 = 1_800_000_000_000
+    const hacked = { ...DEMO_ANSWERS, past_incidents: ['hacked'], incident_recent: ['hacked'] }
+    memory.set('risklantern.v1', JSON.stringify({ version: 2, answers: hacked, done: {} }))
+    // With no date yet it is never expired on sight.
+    expect(store.load(t0 + 500 * DAY).answers.incident_recent).toEqual(['hacked'])
+    store.save({ answers: hacked, done: {} }, t0)
+    expect(store.load(t0).incidentAt).toBe(t0)
+    // A date that comes with the data (a restored file) wins over "now".
+    store.clear()
+    store.save({ answers: hacked, done: {}, incidentAt: t0 - 29 * DAY }, t0)
+    expect(store.load(t0).incidentAt).toBe(t0 - 29 * DAY)
+    expect(store.load(t0 + 2 * DAY).answers.incident_recent).toEqual(['none'])
   })
 
   it('keeps a check-up that was left midway, and drops it with everything else', async () => {

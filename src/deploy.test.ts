@@ -1,10 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import netlifyToml from '../netlify.toml?raw'
 import cloudflareHeaders from '../public/_headers?raw'
 import cloudflareRedirects from '../public/_redirects?raw'
 import indexHtml from '../index.html?raw'
-import vercel from '../vercel.json'
 import { SITE_URL } from './lib/site'
 
 function parseHeaders(source: string): Record<string, Record<string, string>> {
@@ -26,25 +24,19 @@ function parseHeaders(source: string): Record<string, Record<string, string>> {
 }
 
 describe('deploy config', () => {
-  it('serves the same security headers on Netlify and Vercel', () => {
-    const vercelHeaders = Object.fromEntries(
-      vercel.headers[0].headers.map(({ key, value }) => [key, value]),
-    )
-    const netlifyHeaders = Object.fromEntries(
-      [...netlifyToml.split('[headers.values]')[1].matchAll(/^\s*([\w-]+) = "(.*)"$/gm)].map(
-        ([, key, value]) => [key, value],
-      ),
-    )
-    expect(netlifyHeaders).toEqual(vercelHeaders)
-    expect(vercelHeaders['Content-Security-Policy']).toContain("frame-ancestors 'none'")
-  })
-
-  it('preserves security headers and caches hashed assets on Cloudflare Pages', () => {
+  // Cloudflare Pages is the only host. The headers are spelled out here, so a
+  // loosened policy has to be changed in two places on purpose.
+  it('serves strict security headers and caches hashed assets on Cloudflare Pages', () => {
     const rules = parseHeaders(cloudflareHeaders)
-    const existing = Object.fromEntries(
-      vercel.headers[0].headers.map(({ key, value }) => [key, value]),
-    )
-    expect(rules['/*']).toEqual({ ...existing, 'X-Frame-Options': 'DENY' })
+    expect(rules['/*']).toEqual({
+      'Content-Security-Policy':
+        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      'Referrer-Policy': 'no-referrer',
+      'X-Content-Type-Options': 'nosniff',
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+      'X-Frame-Options': 'DENY',
+    })
     expect(rules['/assets/*']).toEqual({
       'Cache-Control': 'public, max-age=31536000, immutable',
     })

@@ -950,6 +950,8 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
       }, GITHUB)
       check('C', 'Localized footer GitHub link', !!footer && footer.visible && footer.text === FOOTER[lang], label + ': ' + JSON.stringify(footer))
       verifyMeta(await page.evaluate(metadata, null), label)
+      const storyLink = await page.locator('[data-landing-story="true"]').evaluateAll((els) => els.map((el) => ({ href: el.getAttribute('href'), shown: el.getBoundingClientRect().width > 0 })))
+      check('C', 'The what-if story can be found from the landing page', storyLink.length === 1 && storyLink[0].shown && /#\/whatif$/.test(storyLink[0].href || ''), label + ': ' + JSON.stringify(storyLink))
 
       stage = 'assessment'
       await navigate(page, lang, 'assessment')
@@ -1104,6 +1106,17 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
       stage = 'protections and more steps'
       await page.locator('[data-protections] > summary').click()
       await inspect(page, lang, label + ' protections open')
+      const openRow = page.locator('[data-protection-task]').first()
+      const wanted = await openRow.getAttribute('data-protection-task').catch(() => null)
+      check('C', 'A protection that is not in place opens its task', !!wanted, label + ': no "Not yet" protection links to a task')
+      if (wanted) {
+        await openRow.click()
+        await page.waitForSelector('.task-sheet.is-open')
+        check('C', 'A protection that is not in place opens its task', page.url().includes('task=' + wanted), label + ': opened ' + page.url() + ' for ' + wanted)
+        await page.keyboard.press('Escape')
+        if (await page.locator('.task-sheet.is-open').count()) await page.locator('.task-sheet.is-open .task-sheet-head button').first().click()
+        await page.waitForSelector('.task-sheet.is-open', { state: 'detached' }).catch(async () => {})
+      }
       const beforeMore = await requireKnob('before more steps')
       const more = page.locator('[data-more-toggle="true"]')
       check('C', 'Every risk level can open more steps', await more.count() === 1, label + ': no "more steps" button on a medium-risk plan')
@@ -1119,6 +1132,21 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
       stage = 'sprint'
       await page.locator('[data-sprint-toggle="true"]').click()
       await inspect(page, lang, label + ' sprint')
+
+      stage = 'sample story'
+      await navigate(page, lang, 'sample')
+      await page.waitForSelector('[data-whatif-link="true"]')
+      const sampleStory = await page.locator('[data-whatif-link="true"]').getAttribute('href')
+      await navigate(page, lang, 'whatif?sample=1')
+      await page.waitForSelector('[data-story="true"]')
+      await page.locator('[data-lock="no"]').click()
+      for (let i = 0; i < 5; i++) await page.locator('[data-story-next="true"]').click()
+      await page.waitForSelector('[data-story-end="true"]')
+      const sampleTasks = await page.locator('[data-story-task]').evaluateAll((els) => els.map((el) => el.getAttribute('href')))
+      const touched = await page.evaluate(() => [localStorage.getItem('risklantern.whatif.v1'), localStorage.getItem('risklantern.v1')])
+      check('C', 'The sample plan tells its own story', /whatif\?sample=1$/.test(sampleStory || '') && sampleTasks.length > 0 && sampleTasks.every((href) => /#\/sample\?task=/.test(href)) && touched.every((v) => v === null),
+        label + ': ' + JSON.stringify({ sampleStory, sampleTasks: sampleTasks.slice(0, 2), touched }))
+      await inspect(page, lang, label + ' sample story')
 
       stage = 'incident guides'
       await navigate(page, lang, 'help')
@@ -1219,14 +1247,33 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
           label + ': the saved plan leaves out the urgent wallet move')
         check('C', 'Saved file carries the urgent steps', savedFile.includes('id="risklantern-plan-data"') && !savedFile.includes('\u2014'),
           label + ': the saved plan has no restore data, or contains an em-dash')
+        check('C', 'Saved file holds the whole plan', savedFile.includes('class="extras"') && savedFile.includes('class="skip"'),
+          label + ': the saved plan leaves out the optional steps or what can be skipped')
         const ics = await download('[data-export-ics="true"]')
         const start = /DTSTART:(\d{4})(\d{2})(\d{2})T/.exec(ics)
         const days = start ? (Date.UTC(+start[1], +start[2] - 1, +start[3]) - Date.now()) / 864e5 : -1
         check('C', 'Calendar reminder and in-app check-up share the 90-day rhythm', days > 88 && days < 91, label + ': reminder is ' + Math.round(days) + ' days ahead')
 
+        // Every urgent step ticked: the strip steps back to one line.
+        for (const box of await page.locator('[data-act-now-strip] [data-check][aria-checked="false"]').all()) await box.click()
+        const strip = await page.locator('[data-act-now-strip]').evaluate((el) => ({
+          done: el.getAttribute('data-act-now-done'), summary: !!el.querySelector('[data-act-now-summary]'),
+          // A closed <details> keeps its layout boxes, so ask the browser what is really shown.
+          rowsShown: [...el.querySelectorAll('.task-row')].filter((r) => r.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })).length,
+          closed: !el.querySelector('details').open,
+        }))
+        check('C', 'Finished urgent steps step back to one line', strip.done === 'true' && strip.summary && strip.closed && strip.rowsShown === 0, label + ': ' + JSON.stringify(strip))
+        await inspect(page, lang, label + ' urgent steps done')
+
         stage = 'saved plan with a recent incident'
-        await openPlan('recent', { answers: { ...DEMO, past_incidents: ['hacked', 'breach'], incident_recent: ['hacked'] } })
+        const recentAnswers = { ...DEMO, past_incidents: ['hacked', 'breach'], incident_recent: ['hacked'] }
+        await openPlan('recent', { answers: recentAnswers, incidentAt: Date.now() - 5 * 864e5 })
         check('C', 'Recent incidents get their guide', await has('[data-act-now-strip] [data-check="account-hacked"]'), label + ': recent hack has no urgent guide')
+        // "The last 30 days" is only true for 30 days.
+        await openPlan('expired', { answers: recentAnswers, incidentAt: Date.now() - 31 * 864e5 })
+        check('C', 'An incident stops being recent after 30 days', !(await has('[data-act-now-strip]')), label + ': "Act right now" still shown 31 days after the incident was reported')
+        const aged = await page.evaluate(() => JSON.parse(localStorage.getItem('risklantern.v1')).answers)
+        check('C', 'An incident stops being recent after 30 days', aged.incident_recent.join() === 'none' && aged.past_incidents.includes('hacked'), label + ': ' + JSON.stringify([aged.incident_recent, aged.past_incidents]))
 
         // Finished before this release, and the answer already says so: the
         // task stays, as done, with its points.
@@ -1259,6 +1306,18 @@ async function runChecks({ browser, base, local, initialHtml, initialHeaders }) 
         }))
         check('C', 'An unlocked phone leaves email open in the story', emailMoment.outcome === 'task' && emailMoment.first.endsWith('screen-lock'), label + ': ' + JSON.stringify(emailMoment))
         await inspect(page, lang, label + ' what if story with tasks')
+        await page.evaluate(() => localStorage.removeItem('risklantern.whatif.v1'))
+
+        // A PIN at the phone company does not stop codes sent to the stolen phone.
+        stage = 'what if story and text-message codes'
+        const pinDone = Object.fromEntries([['carrier-pin', true], ...Array.from({ length: 12 }, (_, i) => ['carrier-pin:' + i, true])])
+        await openPlan('texting', { answers: { ...DEMO, sms_money: ['yes'] }, done: pinDone })
+        await navigate(page, lang, 'whatif')
+        await page.waitForSelector('[data-story="true"]')
+        await page.locator('[data-lock="yes"]').click()
+        for (let i = 0; i < 5; i++) await page.locator('[data-story-next="true"]').click()
+        const smsOutcome = await page.locator('[data-moment="sms"]').getAttribute('data-outcome')
+        check('C', 'Only dropping text-message codes stops that moment in the story', smsOutcome !== 'habit', label + ': text-message moment reads as stopped with codes still in use')
         await page.evaluate(() => localStorage.removeItem('risklantern.whatif.v1'))
 
         stage = 'check-up'

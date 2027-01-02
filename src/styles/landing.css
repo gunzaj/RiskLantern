@@ -285,3 +285,10 @@
 }
 
 .land-preview-lamp { width: 104px; flex: none; }
+
+/* The story link is a whole question. In longer languages it wraps instead of
+   pushing the page wider than a small phone. */
+.link.land-story-link {
+  white-space: normal;
+  text-align: left;
+}

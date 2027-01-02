@@ -277,6 +277,7 @@ export const RECS: Rec[] = [
     learn: [
       { q: 'What is a SIM swap?', a: 'A scammer convinces your phone company to move your number onto a SIM card they hold. They then receive your calls and texts, including login codes. A port-out PIN makes the carrier ask for a secret only you know first.' },
       { q: 'Who is my "carrier"?', a: 'The company that bills you for your phone line (for example Verizon, Vodafone, Telekom). Check your latest bill or your phone\'s settings if you\'re not sure.' },
+      { q: 'What about a PIN on the SIM card itself?', a: 'That is a different lock, and worth having too. A SIM PIN stops a thief from putting your SIM card into another phone to receive your calls and codes. You switch it on in your phone settings, under "SIM lock" or "SIM PIN". Write the PIN down first: after three wrong tries the card locks, and only your phone company can unlock it.' },
     ],
     why: "A PIN on your phone line (some companies call it a port freeze or number lock) makes it much harder for a scammer to move your number to their SIM, the mechanism behind SIM-swap attacks. It's a five-minute call or app setting.",
     steps: [

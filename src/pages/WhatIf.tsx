@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Brand, ButtonLink } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { useT } from '../i18n'
 import { buildPlan } from '../lib/engine'
 import { load, loadStory, saveStory } from '../lib/storage'
+import { DEMO_ANSWERS } from '../content/demo'
 import { nextStoryStep, storyMoments, type Moment, type Outcome } from '../lib/story'
 import { usePageTitle } from '../lib/usePageTitle'
 import '../styles/story.css'
@@ -22,13 +23,18 @@ const OUTCOME_ICON: Record<Outcome, 'checkCircle' | 'half' | 'alert'> = {
 export default function WhatIf() {
   const { t, locale } = useT()
   usePageTitle(t('whatif.title'))
-  const [saved] = useState(() => load())
+  // Opened from the sample plan, the story is about the sample: it reads and
+  // writes nothing of the visitor's own.
+  const [params] = useSearchParams()
+  const sample = params.get('sample') === '1'
+  const planPath = sample ? '/sample' : '/plan'
+  const [saved] = useState(() => (sample ? { answers: DEMO_ANSWERS, basis: DEMO_ANSWERS, done: {} } : load()))
   const hasPlan = Object.keys(saved.answers).length > 0
   const plan = useMemo(
     () => (hasPlan ? buildPlan(saved.basis, locale, { done: saved.done, current: saved.answers }) : null),
     [hasPlan, saved, locale],
   )
-  const [story, setStory] = useState(() => loadStory())
+  const [story, setStory] = useState<Record<string, string>>(() => (sample ? {} : loadStory()))
   const moments = useMemo(() => storyMoments(plan, saved.done, story.screenLock), [plan, saved.done, story.screenLock])
   const [shown, setShown] = useState(1)
   const ended = shown > moments.length
@@ -48,7 +54,7 @@ export default function WhatIf() {
   function answerLock(value: 'yes' | 'no') {
     const next = { ...story, screenLock: value }
     setStory(next)
-    saveStory(next)
+    if (!sample) saveStory(next)
   }
 
   function advance() {
@@ -121,7 +127,7 @@ export default function WhatIf() {
                 <ul className="mt-2 space-y-1">
                   {m.tasks.map((a) => (
                     <li key={a.id}>
-                      <Link to={`/plan?task=${encodeURIComponent(a.id)}`} className="story-task" data-story-task={a.id}>
+                      <Link to={`${planPath}?task=${encodeURIComponent(a.id)}`} className="story-task" data-story-task={a.id}>
                         <span>{t('whatif.openTask', { title: a.title })}</span>
                         <Icon name="arrowRight" className="icon-sm" />
                       </Link>
@@ -146,7 +152,7 @@ export default function WhatIf() {
             {nextStep ? (
               <>
                 <p className="mt-1.5">{t('whatif.end.step', { title: nextStep.title })}</p>
-                <ButtonLink to={`/plan?task=${encodeURIComponent(nextStep.id)}`} className="mt-3">
+                <ButtonLink to={`${planPath}?task=${encodeURIComponent(nextStep.id)}`} className="mt-3">
                   {t('plan.openSteps')}
                   <Icon name="arrowRight" className="icon-sm" />
                 </ButtonLink>
@@ -163,8 +169,8 @@ export default function WhatIf() {
             ) : (
               <>
                 <p className="mt-1.5">{t('checkup.offer.text')}</p>
-                <ButtonLink to="/checkup" className="mt-3">
-                  {t('checkup.offer.start')}
+                <ButtonLink to={sample ? '/assessment' : '/checkup'} className="mt-3">
+                  {sample ? t('plan.startOwnAssessment') : t('checkup.offer.start')}
                 </ButtonLink>
               </>
             )}
@@ -184,9 +190,9 @@ export default function WhatIf() {
         )}
 
         <p className="mt-8">
-          <Link to={hasPlan ? '/plan' : '/'} className="link">
+          <Link to={hasPlan ? planPath : '/'} className="link">
             <Icon name="arrowLeft" className="icon-sm" />
-            {hasPlan ? t('answers.backToPlan') : t('plan.backHome')}
+            {sample ? t('landing.sample') : hasPlan ? t('answers.backToPlan') : t('plan.backHome')}
           </Link>
         </p>
       </main>
